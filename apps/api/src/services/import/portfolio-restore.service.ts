@@ -6,6 +6,7 @@ import {
   DATA_GATHERING_QUEUE_PRIORITY_HIGH,
   TAG_ID_EXCLUDE_FROM_ANALYSIS
 } from '@ghostfolio/common/config';
+import { ghostfolioBackupFormat } from '@ghostfolio/common/interfaces/broker-import.interface';
 
 import {
   BadRequestException,
@@ -34,6 +35,9 @@ export class PortfolioRestoreService {
     preview: boolean,
     mode: 'IMPORT' | 'REPLACE' = 'IMPORT'
   ) {
+    const sourceFormat = ghostfolioBackupFormat(input.backup);
+    if (sourceFormat === 'UNKNOWN')
+      throw new BadRequestException('Unsupported Ghostfolio backup format.');
     const result = await this.prisma.$transaction(
       async (tx) => {
         // Serializes restores and gives the preview a stable view of this user's data.
@@ -129,7 +133,12 @@ export class PortfolioRestoreService {
             'Two source accounts cannot be merged into one destination account.'
           );
         const errors: string[] = [];
-        const warnings: string[] = [];
+        const warnings: string[] =
+          sourceFormat === 'LEGACY_NG'
+            ? [
+                'Legacy NG backup: only the explicitly exported cash ledger and metadata can be restored; missing broker provenance is not reconstructed.'
+              ]
+            : [];
         const accountPlan = included.map((a) => {
           const targetId = choice.get(a.id);
           const target =
@@ -177,6 +186,68 @@ export class PortfolioRestoreService {
                 `Account ${account.name}: the linked activity must belong to the same source account.`
               );
           }
+        for (const source of included) {
+          if (!source.brokerImports) continue;
+          if (
+            !Array.isArray(source.brokerImports) ||
+            source.brokerImports.length > 5000 ||
+            !source.cashManagement
+          )
+            throw new BadRequestException(
+              'Broker provenance requires a complete cash ledger.'
+            );
+          const keys = new Set<string>();
+          for (const record of source.brokerImports) {
+            if (
+              !record ||
+              !/^[a-f0-9]{64}$/.test(record.key) ||
+              !/^[a-f0-9]{64}$/.test(record.fingerprint) ||
+              keys.has(record.key) ||
+              typeof record.cashReference !== 'string' ||
+              !record.cashReference.startsWith('broker:') ||
+              !record.details ||
+              typeof record.details !== 'object' ||
+              !/^[a-f0-9]{64}$/.test(record.details.outputFingerprint) ||
+              typeof record.details.originalAmount !== 'string' ||
+              !/^-?\d+(\.\d+)?$/.test(record.details.originalAmount) ||
+              !['operationDate', 'valueDate'].every(
+                (k) =>
+                  typeof record.details[k] === 'string' &&
+                  /^\d{4}-\d{2}-\d{2}$/.test(record.details[k])
+              ) ||
+              !/^[A-Z]{3}$/.test(record.details.currency) ||
+              typeof record.details.sourceType !== 'string' ||
+              record.details.sourceType.length > 100 ||
+              typeof record.details.amount !== 'string' ||
+              !/^-?\d+(\.\d+)?$/.test(record.details.amount)
+            )
+              throw new BadRequestException('Invalid broker provenance.');
+            if (
+              !['PROTOCOL', 'ORDER_REFERENCE'].includes(
+                record.details.identitySource
+              ) ||
+              typeof record.details.orderIdentity !== 'string' ||
+              (record.details.orderIdentity !== '' &&
+                !/^[a-f0-9]{64}$/.test(record.details.orderIdentity))
+            )
+              throw new BadRequestException('Invalid broker source identity.');
+            keys.add(record.key);
+            const event = source.cashManagement.events.find(
+              (e) => e.importReference === record.cashReference
+            );
+            if (
+              !event ||
+              (record.orderId &&
+                (!activities.some(
+                  (a) => a.id === record.orderId && a.accountId === source.id
+                ) ||
+                  event.orderId !== record.orderId))
+            )
+              throw new BadRequestException(
+                'Broker provenance references a missing activity or cash movement.'
+              );
+          }
+        }
         const activityIds = new Set(
           activities.map((a) => a.id).filter(Boolean)
         );
@@ -457,6 +528,7 @@ export class PortfolioRestoreService {
           );
         const plan = {
           digest,
+          sourceFormat,
           accounts: accountPlan,
           destinationAccounts: destination.map((a) => ({
             id: a.id,
@@ -695,6 +767,31 @@ export class PortfolioRestoreService {
               tx,
               { currency: a.currency }
             );
+          }
+        for (const source of included)
+          for (const record of source.brokerImports ?? []) {
+            const scope = { accountId: accounts.get(source.id), userId };
+            const data = {
+              ...scope,
+              key: record.key,
+              fingerprint: record.fingerprint,
+              orderId: record.orderId ? orderIds[record.orderId] : null,
+              cashReference: record.cashReference,
+              details: record.details as unknown as Prisma.InputJsonObject
+            };
+            const existing = await tx.brokerImportRecord.findUnique({
+              where: { accountId_userId_key: { ...scope, key: record.key } }
+            });
+            if (
+              existing &&
+              (existing.fingerprint !== data.fingerprint ||
+                existing.orderId !== data.orderId ||
+                existing.cashReference !== data.cashReference)
+            )
+              throw new ConflictException(
+                'Broker provenance conflicts with the destination.'
+              );
+            if (!existing) await tx.brokerImportRecord.create({ data });
           }
         if (
           mode === 'IMPORT' &&

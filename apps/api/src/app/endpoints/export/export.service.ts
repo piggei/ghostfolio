@@ -2,6 +2,7 @@ import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-
 import { environment } from '@ghostfolio/api/environments/environment';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
 import {
@@ -10,7 +11,7 @@ import {
   UserSettings
 } from '@ghostfolio/common/interfaces';
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { Platform, Prisma, Type as ActivityType } from '@prisma/client';
 import { groupBy, uniqBy } from 'lodash-es';
 
@@ -21,7 +22,8 @@ export class ExportService {
     private readonly activitiesService: ActivitiesService,
     private readonly marketDataService: MarketDataService,
     private readonly tagService: TagService,
-    private readonly cashManagementService?: CashManagementService
+    private readonly cashManagementService?: CashManagementService,
+    @Optional() private readonly configuration?: ConfigurationService
   ) {}
 
   public async export({
@@ -145,6 +147,14 @@ export class ExportService {
           accountId: account.id,
           userId
         });
+        if (this.cashManagementService.exportBrokerProvenance) {
+          const provenance =
+            await this.cashManagementService.exportBrokerProvenance({
+              accountId: account.id,
+              userId
+            });
+          if (provenance.length) account.brokerImports = provenance;
+        }
         if (snapshot) {
           account.cashManagement = {
             version: 2,
@@ -211,7 +221,16 @@ export class ExportService {
       });
 
     return {
-      meta: { date: new Date().toISOString(), version: environment.version },
+      meta: {
+        date: new Date().toISOString(),
+        version: environment.version,
+        ...(this.configuration?.get('GHOSTFOLIO_NG')
+          ? {
+              distribution: 'GHOSTFOLIO_NG' as const,
+              formatVersion: 1 as const
+            }
+          : {})
+      },
       accounts,
       assetProfiles: customAssetProfiles.map(
         ({

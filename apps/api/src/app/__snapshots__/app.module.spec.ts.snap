@@ -1461,6 +1461,40 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "permission": "createActivity",
   },
+  "POST /import/broker": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [],
+    "permission": "createActivity",
+    "scopes": [
+      "activity:create",
+      "account:update",
+      "portfolio:read:values",
+    ],
+  },
+  "POST /import/broker/preview": {
+    "guards": [
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "AuthGuard('jwt')",
+      "HasPermissionGuard",
+      "ImpersonationGuard",
+      "ScopeGuard",
+    ],
+    "interceptors": [],
+    "permission": "createActivity",
+    "scopes": [
+      "activity:create",
+      "account:update",
+      "portfolio:read:values",
+    ],
+  },
   "POST /import/restore": {
     "guards": [
       "AuthGuard('jwt')",

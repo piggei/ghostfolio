@@ -12,6 +12,10 @@ import { AccountBalanceDto } from './account-balance.dto';
 import { CreateAccountDto } from './create-account.dto';
 
 export class CreateAccountWithBalancesDto extends CreateAccountDto {
+  @IsArray()
+  @IsOptional()
+  brokerImports?: import('../interfaces/broker-import.interface').BrokerImportProvenance[];
+
   // Nullable currencies exist in historical accounts. Preserve them only when
   // restoring legacy balances, never for an activated cash ledger.
   @ValidateIf(

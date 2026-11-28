@@ -251,6 +251,13 @@ export class ImportService {
     const ghostfolioDataSources = this.configurationService.get(
       'DATA_SOURCES_GHOSTFOLIO_DATA_PROVIDER'
     );
+    if (
+      accountsWithBalancesDto.some((account) => account.brokerImports?.length)
+    )
+      throw new ImportValidationError(
+        'Use full JSON restore to preserve broker provenance and cash history.'
+      );
+
     const maxActivitiesToImport = this.getMaxActivitiesToImport({ user });
     const platformIdMapping: { [oldPlatformId: string]: string } = {};
     const tagIdMapping: { [oldTagId: string]: string } = {};
@@ -552,6 +559,7 @@ export class ImportService {
           'balance',
           'balances',
           'cashManagement',
+          'brokerImports',
           'isExcluded',
           'platformId',
           'tags'

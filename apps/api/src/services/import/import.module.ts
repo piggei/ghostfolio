@@ -15,11 +15,12 @@ import { TagModule } from '@ghostfolio/api/services/tag/tag.module';
 
 import { Module } from '@nestjs/common';
 
+import { BrokerImportService } from './broker/broker-import.service';
 import { ImportService } from './import.service';
 import { PortfolioRestoreService } from './portfolio-restore.service';
 
 @Module({
-  exports: [ImportService, PortfolioRestoreService],
+  exports: [ImportService, PortfolioRestoreService, BrokerImportService],
   imports: [
     CashManagementModule,
     AccountModule,
@@ -36,6 +37,6 @@ import { PortfolioRestoreService } from './portfolio-restore.service';
     SymbolProfileModule,
     TagModule
   ],
-  providers: [ImportService, PortfolioRestoreService]
+  providers: [ImportService, PortfolioRestoreService, BrokerImportService]
 })
 export class ImportModule {}

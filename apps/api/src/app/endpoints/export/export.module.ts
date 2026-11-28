@@ -3,6 +3,7 @@ import { TransformDataSourceInRequestModule } from '@ghostfolio/api/interceptors
 import { AccountModule } from '@ghostfolio/api/services/account/account.module';
 import { ActivitiesModule } from '@ghostfolio/api/services/activities/activities.module';
 import { ApiModule } from '@ghostfolio/api/services/api/api.module';
+import { ConfigurationModule } from '@ghostfolio/api/services/configuration/configuration.module';
 import { MarketDataModule } from '@ghostfolio/api/services/market-data/market-data.module';
 import { TagModule } from '@ghostfolio/api/services/tag/tag.module';
 
@@ -15,6 +16,7 @@ import { ExportService } from './export.service';
   controllers: [ExportController],
   imports: [
     CashManagementModule,
+    ConfigurationModule,
     AccountModule,
     ActivitiesModule,
     ApiModule,

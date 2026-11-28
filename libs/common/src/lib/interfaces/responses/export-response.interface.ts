@@ -14,6 +14,7 @@ import { UserSettings } from '../user-settings.interface';
 export interface ExportResponse {
   accounts: (Omit<Account, 'createdAt' | 'updatedAt' | 'userId'> & {
     balances: AccountBalance[];
+    brokerImports?: import('../broker-import.interface').BrokerImportProvenance[];
     cashManagement?: import('../cash-management.interface').CashManagementExport;
     tags?: string[];
   })[];
@@ -39,6 +40,8 @@ export interface ExportResponse {
     marketData: MarketData[];
   })[];
   meta: {
+    distribution?: 'GHOSTFOLIO_NG';
+    formatVersion?: 1;
     date: string;
     version: string;
   };

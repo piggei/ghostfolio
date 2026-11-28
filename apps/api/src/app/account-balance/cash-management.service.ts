@@ -91,6 +91,23 @@ export class CashManagementService {
     private readonly exchangeRateDataService?: ExchangeRateDataService
   ) {}
 
+  public async exportBrokerProvenance(scope: CashAccountScope) {
+    const records = await this.prismaService.brokerImportRecord.findMany({
+      where: scope,
+      orderBy: { key: 'asc' }
+    });
+    return records.map(
+      ({ key, fingerprint, orderId, cashReference, details }) => ({
+        key,
+        fingerprint,
+        orderId,
+        cashReference,
+        details:
+          details as unknown as import('@ghostfolio/common/interfaces/broker-import.interface').BrokerImportProvenance['details']
+      })
+    );
+  }
+
   public async exportCsv(scope: CashAccountScope) {
     return this.inAccountTransaction(scope, async (transaction, account) => {
       const state =
@@ -907,6 +924,117 @@ export class CashManagementService {
 
       return this.toApiSnapshot(state, this.calculateState(state));
     });
+  }
+
+  /** Broker writers share the caller's account lock and transaction. Preview never writes. */
+  public async importBrokerBatch(
+    transaction: Prisma.TransactionClient,
+    scope: CashAccountScope,
+    entries: { reference: string; orderId?: string; event: CashEventInput }[],
+    preview: boolean,
+    confirmNegativeBalance = false
+  ) {
+    const state = await this.readState(transaction, scope);
+    if (!state)
+      throw new BadRequestException(
+        'Enable Cash Management for the destination account before importing a broker statement.'
+      );
+    if (
+      state.revision >= MAX_DATABASE_INTEGER ||
+      state.lastSequence + entries.length > MAX_DATABASE_INTEGER
+    )
+      throw new ConflictException('Cash revision or sequence limit reached.');
+    const account = await transaction.account.findFirst({
+      where: { id: scope.accountId, userId: scope.userId }
+    });
+    if (!account) throw new NotFoundException('Account not found');
+    this.checkCurrency(account, state);
+    await this.checkProjectionOwnership({
+      transaction,
+      scope,
+      openingDate: state.openingDate
+    });
+    const additions: CashEvent[] = [];
+    for (const [index, entry] of entries.entries()) {
+      if (
+        entry.event.type !== 'MOVEMENT' ||
+        (entry.event.fee && entry.event.fee !== '0')
+      )
+        throw new BadRequestException(
+          'Broker movements must contain their net amount and no extra fee.'
+        );
+      const normalized = this.normalizeEvent(entry.event);
+      const classification = this.normalizeEconomicClassification(
+        entry.event.economicClassification
+      );
+      this.assertClassificationEligibility(normalized.type, classification);
+      if (state.events.some((e) => e.importReference === entry.reference))
+        throw new ConflictException(
+          'The broker cash reference is already present.'
+        );
+      if (!preview && entry.orderId) {
+        const order = await transaction.order.findFirst({
+          where: { id: entry.orderId, ...scope },
+          include: { SymbolProfile: true }
+        });
+        if (!order)
+          throw new BadRequestException('The broker activity is missing.');
+        if (
+          order.date.toISOString().slice(0, 10) !== entry.event.date ||
+          !new Big(await this.orderAmount(order, state.currency))
+            .round(2)
+            .eq(normalized.value)
+        )
+          throw new BadRequestException(
+            'The broker activity does not match its cash movement.'
+          );
+      }
+      additions.push({
+        ...scope,
+        ...normalized,
+        id: randomUUID(),
+        value: new Prisma.Decimal(normalized.value),
+        fee: new Prisma.Decimal(0),
+        sequence: state.lastSequence + index + 1,
+        orderId: entry.orderId ?? null,
+        importReference: entry.reference,
+        economicClassification: classification,
+        transferId: null,
+        transferCounterpartyAccountId: null,
+        transferCounterpartyMode: null,
+        transferCounterpartyAmount: null,
+        transferCounterpartyCurrency: null,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+    }
+    const events = [...state.events, ...additions];
+    const calculation = this.calculateState({ ...state, events });
+    if (!preview && additions.length) {
+      this.checkNewDeficit(
+        state,
+        events.map((e) => this.toCalculatorEvent(e)),
+        confirmNegativeBalance
+      );
+      await this.checkProjectionOwnership({
+        transaction,
+        scope,
+        openingDate: state.openingDate
+      });
+      await transaction.cashEvent.createMany({ data: additions });
+      const next = {
+        ...state,
+        events,
+        lastSequence: state.lastSequence + additions.length,
+        revision: state.revision + 1
+      };
+      await this.writeState(transaction, next);
+      await this.writeProjection(transaction, next, calculation);
+    }
+    return {
+      finalBalance: calculation.balances.at(-1).value.toFixed(),
+      minimumBalance: calculation.minimumBalance.value.toFixed()
+    };
   }
 
   public async createEvent({
