@@ -6,6 +6,7 @@ import {
   CreatePlatformDto,
   CreateTagDto
 } from '@ghostfolio/common/dtos';
+import { ghostfolioBackupFormat } from '@ghostfolio/common/interfaces/broker-import.interface';
 
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import {
@@ -345,6 +346,8 @@ export class GfPortfolioRestoreDialogComponent {
         (data.accounts !== undefined && !Array.isArray(data.accounts))
       )
         throw new Error($localize`Choose a Ghostfolio Export Data JSON file.`);
+      if (ghostfolioBackupFormat(data) === 'UNKNOWN')
+        throw new Error($localize`Unsupported Ghostfolio backup format.`);
       this.backup.set(data);
       this.fileName.set(file.name);
       for (const account of data.accounts ?? [])

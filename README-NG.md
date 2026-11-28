@@ -24,6 +24,12 @@ Record tax amounts separately from fees on buy, sell, dividend, and interest act
 
 This is tax _recording_, not an automatic tax-rate or filing system. Current TWR and MWR percentage calculations do not explicitly account for the recorded Tax field; use ROI/ROAI when reviewing percentage returns net of recorded taxes. See [upstream PR #8252](https://github.com/ghostfolio/ghostfolio/pull/8252) and the [cash/tax integration notes](docs/ng-cash-activity-tax-integration.md).
 
+### Directa Broker Import
+
+Import a Directa movement CSV from the menu next to **Import Data** in Settings. Review instrument listings, fee and tax associations, duplicates and the cash reconciliation before confirming an atomic import into an account with Cash Management enabled. The main Import Data action continues to restore Ghostfolio and NG JSON backups.
+
+The first adapter supports EUR statements and requires an explicit choice to book cash on the operation date. Settlement dates remain available in the import provenance. Ambiguous costs, unsupported currencies and unverified instruments are blocked. See the [Directa import guide and limitations](docs/ng-directa-import.md).
+
 ### Profit and Loss Calendar
 
 ![Profit and Loss Calendar](apps/client/src/assets/images/ghostfolio-ng/profit-loss-calendar.webp)

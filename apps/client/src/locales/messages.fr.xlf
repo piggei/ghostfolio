@@ -12343,6 +12343,9 @@
         <source>Missing or inconsistent financial data can make the comparison unavailable. This long-only version does not support included negative cash exposures, short positions or liabilities. Portfolio Targets provides analysis only: it does not execute trades, automatically rebalance or provide investment recommendations.</source>
         <target state="needs-translation">Missing or inconsistent financial data can make the comparison unavailable. This long-only version does not support included negative cash exposures, short positions or liabilities. Portfolio Targets provides analysis only: it does not execute trades, automatically rebalance or provide investment recommendations.</target>
       </trans-unit>
+      <trans-unit id="brokerImportGhostfolio" datatype="html"><source>Import from Ghostfolio</source><target state="translated">Importer depuis Ghostfolio</target></trans-unit>
+      <trans-unit id="brokerImportDirecta" datatype="html"><source>Import from Directa</source><target state="translated">Importer depuis Directa</target></trans-unit>
+      <trans-unit id="brokerImportSourceMenu" datatype="html"><source>Import source</source><target state="translated">Source de l’importation</target></trans-unit>
 </body>
   </file>
 </xliff>

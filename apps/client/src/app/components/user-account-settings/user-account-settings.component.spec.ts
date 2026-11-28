@@ -23,7 +23,11 @@ import { GfUserAccountSettingsComponent } from './user-account-settings.componen
 
 jest.mock('@ionic/angular/standalone', () => ({ IonIcon: class {} }));
 jest.mock('ionicons', () => ({ addIcons: jest.fn() }));
-jest.mock('ionicons/icons', () => ({ eyeOffOutline: '', eyeOutline: '' }));
+jest.mock('ionicons/icons', () => ({
+  ellipsisVertical: '',
+  eyeOffOutline: '',
+  eyeOutline: ''
+}));
 jest.mock(
   '../portfolio-restore-dialog/portfolio-restore-dialog.component',
   () => ({ GfPortfolioRestoreDialogComponent: class {} })
@@ -256,5 +260,34 @@ describe('NG benchmark settings selector', () => {
     fixture.componentInstance['onReplaceData']();
 
     expect(dialogOpen).not.toHaveBeenCalled();
+  });
+  it('offers the source split menu only in NG and opens the Directa dialog', async () => {
+    const { fixture, dialogOpen } = await create(true);
+    const trigger = fixture.nativeElement.querySelector(
+      '[aria-label="Import source"]'
+    ) as HTMLButtonElement;
+    expect(trigger).not.toBeNull();
+    trigger.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const buttons = Array.from(
+      document.querySelectorAll('button[mat-menu-item]')
+    ) as HTMLButtonElement[];
+    expect(buttons.map((button) => button.textContent.trim())).toEqual([
+      'Import from Ghostfolio',
+      'Import from Directa'
+    ]);
+    buttons[1].click();
+    expect(dialogOpen).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ width: '64rem', disableClose: true })
+    );
+  });
+  it('retains the single original import action outside NG', async () => {
+    const { fixture } = await create(false);
+    expect(
+      fixture.nativeElement.querySelector('[aria-label="Import source"]')
+    ).toBeNull();
+    expect(actionButton(fixture, 'Import Data')).toBeDefined();
   });
 });

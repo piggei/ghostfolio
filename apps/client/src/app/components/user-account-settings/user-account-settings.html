@@ -391,14 +391,46 @@
             Export Data
           </button>
           @if (!hasImpersonationId && !user?.settings?.isRestrictedView) {
-            <button
-              color="primary"
-              i18n
-              mat-stroked-button
-              (click)="onImportData()"
+            <div
+              class="d-inline-flex"
+              [class.broker-import-split]="isGhostfolioNg"
             >
-              Import Data
-            </button>
+              <button
+                color="primary"
+                i18n
+                mat-stroked-button
+                (click)="onImportData()"
+              >
+                Import Data
+              </button>
+              @if (isGhostfolioNg) {
+                <button
+                  aria-label="Import source"
+                  color="primary"
+                  i18n-aria-label="@@brokerImportSourceMenu"
+                  mat-stroked-button
+                  [matMenuTriggerFor]="importSources"
+                >
+                  <ion-icon name="ellipsis-vertical" />
+                </button>
+                <mat-menu #importSources="matMenu">
+                  <button
+                    i18n="@@brokerImportGhostfolio"
+                    mat-menu-item
+                    (click)="onImportData()"
+                  >
+                    Import from Ghostfolio
+                  </button>
+                  <button
+                    i18n="@@brokerImportDirecta"
+                    mat-menu-item
+                    (click)="onImportBroker()"
+                  >
+                    Import from Directa
+                  </button>
+                </mat-menu>
+              }
+            </div>
             @if (hasPermissionToReplaceData) {
               <button
                 color="primary"

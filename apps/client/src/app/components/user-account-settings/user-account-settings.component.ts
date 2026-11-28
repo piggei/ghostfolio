@@ -43,6 +43,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import {
   MatSlideToggleChange,
@@ -53,12 +54,13 @@ import { RouterModule } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
 import { format, parseISO } from 'date-fns';
 import { addIcons } from 'ionicons';
-import { eyeOffOutline, eyeOutline } from 'ionicons/icons';
+import { ellipsisVertical, eyeOffOutline, eyeOutline } from 'ionicons/icons';
 import ms from 'ms';
 import { DeviceDetectorService } from 'ngx-device-detector';
 import { EMPTY, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
+import { GfBrokerImportDialogComponent } from '../broker-import-dialog/broker-import-dialog.component';
 import { GfPortfolioRestoreDialogComponent } from '../portfolio-restore-dialog/portfolio-restore-dialog.component';
 
 @Component({
@@ -71,6 +73,7 @@ import { GfPortfolioRestoreDialogComponent } from '../portfolio-restore-dialog/p
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatMenuModule,
     MatSelectModule,
     MatSlideToggleModule,
     ReactiveFormsModule,
@@ -259,7 +262,7 @@ export class GfUserAccountSettingsComponent implements OnInit {
         }
       });
 
-    addIcons({ eyeOffOutline, eyeOutline });
+    addIcons({ ellipsisVertical, eyeOffOutline, eyeOutline });
   }
 
   public ngOnInit() {
@@ -345,6 +348,20 @@ export class GfUserAccountSettingsComponent implements OnInit {
   }
 
   private readonly restoreDialog = inject(MatDialog);
+
+  protected onImportBroker() {
+    if (
+      !this.isGhostfolioNg ||
+      this.hasImpersonationId ||
+      this.user?.settings?.isRestrictedView
+    )
+      return;
+    this.restoreDialog.open(GfBrokerImportDialogComponent, {
+      width: '64rem',
+      maxWidth: '96vw',
+      disableClose: true
+    });
+  }
 
   protected onImportData() {
     this.openRestoreDialog('IMPORT');

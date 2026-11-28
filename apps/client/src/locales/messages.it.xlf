@@ -11830,6 +11830,31 @@
         <source>Missing or inconsistent financial data can make the comparison unavailable. This long-only version does not support included negative cash exposures, short positions or liabilities. Portfolio Targets provides analysis only: it does not execute trades, automatically rebalance or provide investment recommendations.</source>
         <target state="translated">Dati finanziari mancanti o incoerenti possono rendere il confronto non disponibile. Questa versione, dedicata alle posizioni lunghe, non supporta esposizioni di liquidità negative incluse, posizioni corte o passività. Gli obiettivi forniscono soltanto un'analisi: non eseguono operazioni, non ribilanciano automaticamente e non costituiscono raccomandazioni di investimento.</target>
       </trans-unit>
+      <trans-unit id="brokerImportGhostfolio" datatype="html"><source>Import from Ghostfolio</source><target state="translated">Importa da Ghostfolio</target></trans-unit>
+      <trans-unit id="brokerImportDirecta" datatype="html"><source>Import from Directa</source><target state="translated">Importa da Directa</target></trans-unit>
+      <trans-unit id="brokerImportSourceMenu" datatype="html"><source>Import source</source><target state="translated">Origine dell’importazione</target></trans-unit>
+      <trans-unit id="brokerImportInstructions" datatype="html"><source>Choose a UTF-8 Directa CSV and an existing account with Cash Management
+        enabled. The opening balance and account preferences will remain
+        unchanged.</source><target state="translated">Scegli un CSV Directa UTF-8 e un conto esistente con gestione liquidità attiva. Il saldo iniziale e le preferenze del conto rimangono invariati.</target></trans-unit>
+      <trans-unit id="brokerImportDatePolicy" datatype="html"><source>Book cash on the operation date. Keep settlement dates as source
+          information.</source><target state="translated">Registra la liquidità alla data operazione. Conserva le date valuta come informazioni di origine.</target></trans-unit>
+      <trans-unit id="brokerImportLimits" datatype="html"><source>Foreign-currency legs and unverified instruments are blocked.
+        Withholding without an order reference requires an explicit association.
+        Cash is never booked twice.</source><target state="translated">Le operazioni in divisa estera e gli strumenti non verificati sono bloccati. Le ritenute senza riferimento ordine richiedono un’associazione esplicita. La liquidità viene registrata una sola volta.</target></trans-unit>
+      <trans-unit id="brokerImportRows" datatype="html"><source>Rows read</source><target state="translated">Righe lette</target></trans-unit>
+      <trans-unit id="brokerImportListing" datatype="html"><source>Verified Yahoo listing</source><target state="translated">Quotazione Yahoo verificata</target></trans-unit>
+      <trans-unit id="brokerImportReconciliation" datatype="html"><source>Cash reconciliation</source><target state="translated">Quadratura della liquidità</target></trans-unit>
+      <trans-unit id="brokerImportSource" datatype="html"><source>Source</source><target state="translated">Origine</target></trans-unit>
+      <trans-unit id="brokerImportPlanned" datatype="html"><source>To import</source><target state="translated">Da importare</target></trans-unit>
+      <trans-unit id="brokerImportUnresolved" datatype="html"><source>Unresolved</source><target state="translated">Non riconciliato</target></trans-unit>
+      <trans-unit id="brokerImportMinimum" datatype="html"><source>Minimum balance</source><target state="translated">Saldo minimo</target></trans-unit>
+      <trans-unit id="brokerImportGross" datatype="html"><source>Gross</source><target state="translated">Lordo</target></trans-unit>
+      <trans-unit id="brokerImportNet" datatype="html"><source>Net cash</source><target state="translated">Liquidità netta</target></trans-unit>
+      <trans-unit id="brokerImportSourceRows" datatype="html"><source>Source rows and diagnostics</source><target state="translated">Righe originali e diagnostica</target></trans-unit>
+      <trans-unit id="brokerImportNegative" datatype="html"><source>Allow a negative cash balance after reviewing the preview.</source><target state="translated">Consenti un saldo negativo dopo aver esaminato l’anteprima.</target></trans-unit>
+      <trans-unit id="brokerImportConfirm" datatype="html"><source>I reviewed the destination, associations and cash
+            reconciliation.</source><target state="translated">Ho verificato il conto di destinazione, le associazioni e la quadratura della liquidità.</target></trans-unit>
+      <trans-unit id="brokerImportAssociations" datatype="html"><source>Cost associations</source><target state="translated">Associazioni dei costi</target></trans-unit>
 </body>
   </file>
 </xliff>
