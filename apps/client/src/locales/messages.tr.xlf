@@ -12765,6 +12765,229 @@
           <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="ibkrPreview_title" datatype="html">
+        <source>Import from Interactive Brokers</source>
+        <target state="translated">Interactive Brokers’dan içe aktar</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_notice" datatype="html">
+        <source>Experimental preview only. Nothing is saved. This report is not a complete account history.</source>
+        <target state="translated">Yalnızca deneysel önizleme. Hiçbir şey kaydedilmez. Bu rapor hesabın tam geçmişi değildir.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_file" datatype="html">
+        <source>Select an IBKR Activity Flex CSV</source>
+        <target state="translated">IBKR Activity Flex CSV seçin</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_invalidFile" datatype="html">
+        <source>Choose a UTF-8 Activity Flex CSV under 2 MB.</source>
+        <target state="translated">2 MB’tan küçük UTF-8 Activity Flex CSV seçin.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_profile" datatype="html">
+        <source>Profile compatibility</source>
+        <target state="translated">Profil uyumluluğu</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_accounts" datatype="html">
+        <source>Source accounts</source>
+        <target state="translated">Kaynak hesaplar</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_sections" datatype="html">
+        <source>Sections found</source>
+        <target state="translated">Bulunan bölümler</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_missing" datatype="html">
+        <source>Sections missing</source>
+        <target state="translated">Eksik bölümler</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_unknown" datatype="html">
+        <source>Unknown</source>
+        <target state="translated">Bilinmiyor</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_compatible" datatype="html">
+        <source>Compatible</source>
+        <target state="translated">Uyumlu</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_partial" datatype="html">
+        <source>Partial</source>
+        <target state="translated">Kısmi</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_incompatible" datatype="html">
+        <source>Incompatible</source>
+        <target state="translated">Uyumsuz</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_supported" datatype="html">
+        <source>Supported operation structure</source>
+        <target state="translated">Desteklenen işlem yapısı</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_unsupported" datatype="html">
+        <source>Unsupported</source>
+        <target state="translated">Desteklenmiyor</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_invalid" datatype="html">
+        <source>Invalid</source>
+        <target state="translated">Geçersiz</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_verified" datatype="html">
+        <source>Verified instrument</source>
+        <target state="translated">Doğrulanmış araç</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_multiple" datatype="html">
+        <source>Multiple verified listings</source>
+        <target state="translated">Birden fazla doğrulanmış kotasyon</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_insufficient" datatype="html">
+        <source>Insufficient identity evidence</source>
+        <target state="translated">Yetersiz kimlik kanıtı</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_quantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Miktar</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_price" datatype="html">
+        <source>Price</source>
+        <target state="translated">Fiyat</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_derived" datatype="html">
+        <source>Derived</source>
+        <target state="translated">Hesaplanan</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_accountCurrency" datatype="html">
+        <source>Account currency</source>
+        <target state="translated">Hesap para birimi</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_instrumentCurrency" datatype="html">
+        <source>Instrument currency</source>
+        <target state="translated">Araç para birimi</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_tradeCurrency" datatype="html">
+        <source>Trade currency</source>
+        <target state="translated">İşlem para birimi</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_commissionCurrency" datatype="html">
+        <source>Commission currency</source>
+        <target state="translated">Komisyon para birimi</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_cashCurrency" datatype="html">
+        <source>Cash movement currency</source>
+        <target state="translated">Nakit hareketi para birimi</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_STRUCTURE" datatype="html">
+        <source>Check CSV quoting, unique headers and the column count of the indicated rows.</source>
+        <target state="translated">CSV tırnaklarını, benzersiz başlıkları ve belirtilen satırların sütun sayısını kontrol edin.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CONFIGURATION" datatype="html">
+        <source>Use Activity Flex CSV with section codes and HEADER/DATA records, without trailer records.</source>
+        <target state="translated">Bölüm kodları ve HEADER/DATA kayıtları içeren, kapanış kayıtları olmayan Activity Flex CSV kullanın.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_IDENTITY" datatype="html">
+        <source>Include one source account, a transaction ID and an ISIN or Conid for every trade.</source>
+        <target state="translated">Her işlem için tek kaynak hesap, işlem kimliği ve ISIN veya Conid ekleyin.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_FIELDS" datatype="html">
+        <source>Add the indicated fields to the Flex Query and export the report again.</source>
+        <target state="translated">Belirtilen alanları Flex sorgusuna ekleyip raporu yeniden dışa aktarın.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_SECTIONS" datatype="html">
+        <source>Include the missing sections; their absence does not prove that no movements occurred.</source>
+        <target state="translated">Eksik bölümleri ekleyin; yoklukları hiç hareket olmadığını kanıtlamaz.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_COVERAGE" datatype="html">
+        <source>Cash and position coverage is unverified. No balances or movements are created.</source>
+        <target state="translated">Nakit ve pozisyon kapsamı doğrulanmamıştır. Bakiye veya hareket oluşturulmaz.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_DATE" datatype="html">
+        <source>Check the date and time fields. Use yyyyMMdd dates and yyyyMMdd;HHmmss timestamps.</source>
+        <target state="translated">Tarih ve saati kontrol edin. yyyyMMdd tarihleri ve yyyyMMdd;HHmmss zaman damgaları kullanın.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_NUMBER" datatype="html">
+        <source>Check numeric fields, signed quantities, positive prices and a multiplier of one.</source>
+        <target state="translated">Sayıları, işaretli miktarları, pozitif fiyatları ve bir değerindeki çarpanı kontrol edin.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CURRENCY" datatype="html">
+        <source>Check each currency separately. Cross-currency costs remain blocked; no conversion is inferred.</source>
+        <target state="translated">Her para birimini ayrı kontrol edin. Farklı para birimindeki maliyetler engellenir; dönüşüm tahmin edilmez.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_UNSUPPORTED" datatype="html">
+        <source>This section, asset class or activity is outside the ordinary equity/ETF preview scope.</source>
+        <target state="translated">Bu bölüm, varlık sınıfı veya faaliyet normal hisse/ETF önizlemesinin kapsamı dışındadır.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_LIFECYCLE" datatype="html">
+        <source>Book entries, exercises, assignments, expirations and corporate actions are not ordinary trades.</source>
+        <target state="translated">Muhasebe kayıtları, kullanımlar, atamalar, vadeler ve kurumsal işlemler normal alım satım değildir.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_POSITION" datatype="html">
+        <source>Only BUY to open a long position and SELL to close a long position are recognized.</source>
+        <target state="translated">Yalnızca uzun pozisyon açan BUY ve kapatan SELL tanınır.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_DUPLICATE_ID" datatype="html">
+        <source>A transaction ID occurs more than once. Reconcile executions instead of silently removing rows.</source>
+        <target state="translated">Bir işlem kimliği birden çok kez geçiyor. Satırları sessizce silmek yerine gerçekleşmeleri uzlaştırın.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_INSTRUMENT" datatype="html">
+        <source>No unique verified listing is selected. A ticker or Conid alone does not prove identity.</source>
+        <target state="translated">Tek bir doğrulanmış kotasyon seçilmemiştir. Sembol veya Conid tek başına kimliği kanıtlamaz.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_PROVIDER" datatype="html">
+        <source>Instrument evidence is temporarily unavailable. Refresh the preview later.</source>
+        <target state="translated">Araç kanıtları geçici olarak kullanılamıyor. Önizlemeyi daha sonra yenileyin.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_IDENTIFIER" datatype="html">
+        <source>Check the ISIN checksum and the numeric Conid. Neither identifier replaces the other.</source>
+        <target state="translated">ISIN kontrol basamağını ve sayısal Conid değerini kontrol edin. Biri diğerinin yerine geçmez.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_AMOUNTS" datatype="html">
+        <source>Check gross, net, commission and tax amounts. Refunds and inconsistent amounts require review.</source>
+        <target state="translated">Brüt, net, komisyon ve vergi tutarlarını kontrol edin. İadeler ve tutarsız tutarlar inceleme gerektirir.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_previous" datatype="html">
+        <source>Previous</source>
+        <target state="translated">Önceki</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_next" datatype="html">
+        <source>Next</source>
+        <target state="translated">Sonraki</target>
+      </trans-unit>
 </body>
   </file>
 </xliff>

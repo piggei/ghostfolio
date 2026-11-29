@@ -1,4 +1,7 @@
-import { BrokerImportInput } from '@ghostfolio/common/interfaces/broker-import.interface';
+import {
+  BrokerImportInput,
+  BrokerImportFormat
+} from '@ghostfolio/common/interfaces/broker-import.interface';
 
 import {
   IsArray,
@@ -20,7 +23,7 @@ export class BrokerImportDto implements BrokerImportInput {
   @MaxLength(128, { each: true })
   excluded?: string[];
 
-  @IsIn(['DIRECTA']) format: 'DIRECTA';
+  @IsIn(['DIRECTA', 'IBKR_ACTIVITY_FLEX']) format: BrokerImportFormat;
   @IsString() @MaxLength(128) accountId: string;
   @IsString() @MaxLength(2000000) csv: string;
   @IsObject() @IsOptional() symbols?: Record<string, string>;

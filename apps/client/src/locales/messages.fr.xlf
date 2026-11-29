@@ -12748,6 +12748,229 @@
           <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="ibkrPreview_title" datatype="html">
+        <source>Import from Interactive Brokers</source>
+        <target state="translated">Importer depuis Interactive Brokers</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_notice" datatype="html">
+        <source>Experimental preview only. Nothing is saved. This report is not a complete account history.</source>
+        <target state="translated">Aperçu expérimental uniquement. Rien n’est enregistré. Ce rapport ne constitue pas l’historique complet du compte.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_file" datatype="html">
+        <source>Select an IBKR Activity Flex CSV</source>
+        <target state="translated">Sélectionner un CSV IBKR Activity Flex</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_invalidFile" datatype="html">
+        <source>Choose a UTF-8 Activity Flex CSV under 2 MB.</source>
+        <target state="translated">Choisissez un CSV Activity Flex UTF-8 de moins de 2 Mo.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_profile" datatype="html">
+        <source>Profile compatibility</source>
+        <target state="translated">Compatibilité du profil</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_accounts" datatype="html">
+        <source>Source accounts</source>
+        <target state="translated">Comptes sources</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_sections" datatype="html">
+        <source>Sections found</source>
+        <target state="translated">Sections présentes</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_missing" datatype="html">
+        <source>Sections missing</source>
+        <target state="translated">Sections manquantes</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_unknown" datatype="html">
+        <source>Unknown</source>
+        <target state="translated">Inconnu</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_compatible" datatype="html">
+        <source>Compatible</source>
+        <target state="translated">Compatible</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_partial" datatype="html">
+        <source>Partial</source>
+        <target state="translated">Partiel</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_incompatible" datatype="html">
+        <source>Incompatible</source>
+        <target state="translated">Incompatible</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_supported" datatype="html">
+        <source>Supported operation structure</source>
+        <target state="translated">Structure d’opération prise en charge</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_unsupported" datatype="html">
+        <source>Unsupported</source>
+        <target state="translated">Non pris en charge</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_invalid" datatype="html">
+        <source>Invalid</source>
+        <target state="translated">Non valide</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_verified" datatype="html">
+        <source>Verified instrument</source>
+        <target state="translated">Instrument vérifié</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_multiple" datatype="html">
+        <source>Multiple verified listings</source>
+        <target state="translated">Plusieurs cotations vérifiées</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_insufficient" datatype="html">
+        <source>Insufficient identity evidence</source>
+        <target state="translated">Preuves d’identité insuffisantes</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_quantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Quantité</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_price" datatype="html">
+        <source>Price</source>
+        <target state="translated">Prix</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_derived" datatype="html">
+        <source>Derived</source>
+        <target state="translated">Calculé</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_accountCurrency" datatype="html">
+        <source>Account currency</source>
+        <target state="translated">Devise du compte</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_instrumentCurrency" datatype="html">
+        <source>Instrument currency</source>
+        <target state="translated">Devise de l’instrument</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_tradeCurrency" datatype="html">
+        <source>Trade currency</source>
+        <target state="translated">Devise de l’opération</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_commissionCurrency" datatype="html">
+        <source>Commission currency</source>
+        <target state="translated">Devise de la commission</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_cashCurrency" datatype="html">
+        <source>Cash movement currency</source>
+        <target state="translated">Devise du mouvement de liquidités</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_STRUCTURE" datatype="html">
+        <source>Check CSV quoting, unique headers and the column count of the indicated rows.</source>
+        <target state="translated">Vérifiez les guillemets CSV, l’unicité des en-têtes et le nombre de colonnes des lignes indiquées.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CONFIGURATION" datatype="html">
+        <source>Use Activity Flex CSV with section codes and HEADER/DATA records, without trailer records.</source>
+        <target state="translated">Utilisez un CSV Activity Flex avec codes de section et lignes HEADER/DATA, sans lignes de fin.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_IDENTITY" datatype="html">
+        <source>Include one source account, a transaction ID and an ISIN or Conid for every trade.</source>
+        <target state="translated">Incluez un seul compte source, un ID de transaction et un ISIN ou Conid pour chaque opération.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_FIELDS" datatype="html">
+        <source>Add the indicated fields to the Flex Query and export the report again.</source>
+        <target state="translated">Ajoutez les champs indiqués à la requête Flex et exportez à nouveau le rapport.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_SECTIONS" datatype="html">
+        <source>Include the missing sections; their absence does not prove that no movements occurred.</source>
+        <target state="translated">Incluez les sections manquantes ; leur absence ne prouve pas l’absence de mouvements.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_COVERAGE" datatype="html">
+        <source>Cash and position coverage is unverified. No balances or movements are created.</source>
+        <target state="translated">La couverture des liquidités et positions n’est pas vérifiée. Aucun solde ni mouvement n’est créé.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_DATE" datatype="html">
+        <source>Check the date and time fields. Use yyyyMMdd dates and yyyyMMdd;HHmmss timestamps.</source>
+        <target state="translated">Vérifiez dates et heures. Utilisez yyyyMMdd pour les dates et yyyyMMdd;HHmmss pour les horodatages.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_NUMBER" datatype="html">
+        <source>Check numeric fields, signed quantities, positive prices and a multiplier of one.</source>
+        <target state="translated">Vérifiez les nombres, quantités signées, prix positifs et multiplicateur égal à un.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CURRENCY" datatype="html">
+        <source>Check each currency separately. Cross-currency costs remain blocked; no conversion is inferred.</source>
+        <target state="translated">Vérifiez chaque devise séparément. Les frais dans une autre devise restent bloqués ; aucune conversion n’est déduite.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_UNSUPPORTED" datatype="html">
+        <source>This section, asset class or activity is outside the ordinary equity/ETF preview scope.</source>
+        <target state="translated">Cette section, classe d’actifs ou activité dépasse le périmètre des actions/ETF ordinaires.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_LIFECYCLE" datatype="html">
+        <source>Book entries, exercises, assignments, expirations and corporate actions are not ordinary trades.</source>
+        <target state="translated">Les écritures comptables, exercices, assignations, expirations et opérations sur titres ne sont pas des transactions ordinaires.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_POSITION" datatype="html">
+        <source>Only BUY to open a long position and SELL to close a long position are recognized.</source>
+        <target state="translated">Seuls BUY pour ouvrir une position longue et SELL pour la fermer sont reconnus.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_DUPLICATE_ID" datatype="html">
+        <source>A transaction ID occurs more than once. Reconcile executions instead of silently removing rows.</source>
+        <target state="translated">Un ID de transaction apparaît plusieurs fois. Rapprochez les exécutions sans supprimer silencieusement de lignes.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_INSTRUMENT" datatype="html">
+        <source>No unique verified listing is selected. A ticker or Conid alone does not prove identity.</source>
+        <target state="translated">Aucune cotation vérifiée unique n’est sélectionnée. Un symbole ou Conid seul ne prouve pas l’identité.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_PROVIDER" datatype="html">
+        <source>Instrument evidence is temporarily unavailable. Refresh the preview later.</source>
+        <target state="translated">Les preuves sur l’instrument sont temporairement indisponibles. Actualisez l’aperçu plus tard.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_IDENTIFIER" datatype="html">
+        <source>Check the ISIN checksum and the numeric Conid. Neither identifier replaces the other.</source>
+        <target state="translated">Vérifiez la clé de contrôle ISIN et le Conid numérique. Aucun ne remplace l’autre.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_AMOUNTS" datatype="html">
+        <source>Check gross, net, commission and tax amounts. Refunds and inconsistent amounts require review.</source>
+        <target state="translated">Vérifiez brut, net, commissions et taxes. Remboursements et montants incohérents nécessitent un examen.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_previous" datatype="html">
+        <source>Previous</source>
+        <target state="translated">Précédent</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_next" datatype="html">
+        <source>Next</source>
+        <target state="translated">Suivant</target>
+      </trans-unit>
 </body>
   </file>
 </xliff>

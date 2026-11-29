@@ -349,7 +349,9 @@ export class GfUserAccountSettingsComponent implements OnInit {
 
   private readonly restoreDialog = inject(MatDialog);
 
-  protected onImportBroker() {
+  protected onImportBroker(
+    format: 'DIRECTA' | 'IBKR_ACTIVITY_FLEX' = 'DIRECTA'
+  ) {
     if (
       !this.isGhostfolioNg ||
       this.hasImpersonationId ||
@@ -357,6 +359,7 @@ export class GfUserAccountSettingsComponent implements OnInit {
     )
       return;
     this.restoreDialog.open(GfBrokerImportDialogComponent, {
+      data: { format },
       width: '64rem',
       maxWidth: '96vw',
       disableClose: true

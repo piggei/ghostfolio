@@ -67,4 +67,12 @@ describe('Broker import authorization', () => {
       [input, 'owner', false]
     ]);
   });
+  it('accepts IBKR preview but rejects execution independently of the UI and service', () => {
+    const { controller, run } = fixture();
+    const ibkr = { ...input, format: 'IBKR_ACTIVITY_FLEX' } as BrokerImportDto;
+    controller.preview(ibkr);
+    expect(run.mock.calls).toEqual([[ibkr, 'owner', true]]);
+    expect(() => controller.import(ibkr)).toThrow('preview-only');
+    expect(run).toHaveBeenCalledTimes(1);
+  });
 });

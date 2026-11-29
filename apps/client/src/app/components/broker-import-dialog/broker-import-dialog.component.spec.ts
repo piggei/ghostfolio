@@ -8,7 +8,7 @@ import {
   HttpTestingController
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -268,5 +268,42 @@ describe('Directa preview dialog', () => {
         expect(unit).toMatch(/<target>[^<]+<\/target>/);
       }
     }
+  });
+  it('opens the IBKR branch without Directa confirmation controls and refuses programmatic commits', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [GfBrokerImportDialogComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideNoopAnimations(),
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: { format: 'IBKR_ACTIVITY_FLEX' }
+        },
+        { provide: MatDialogRef, useValue: { close } },
+        { provide: UserService, useValue: { get } },
+        {
+          provide: DataService,
+          useValue: {
+            fetchAccounts: () => {
+              throw Error('No account query allowed');
+            }
+          }
+        }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(GfBrokerImportDialogComponent);
+    fixture.detectChanges();
+    const instance = fixture.componentInstance;
+    instance.plan.set(plan());
+    instance.confirmed = true;
+    await instance.commit();
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('gf-ibkr-flex-preview')
+    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('mat-checkbox')).toBeNull();
+    TestBed.inject(HttpTestingController).expectNone('/api/v1/import/broker');
   });
 });

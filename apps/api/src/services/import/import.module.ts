@@ -18,6 +18,7 @@ import { Module } from '@nestjs/common';
 
 import { BrokerImportService } from './broker/broker-import.service';
 import { BrokerInstrumentResolver } from './broker/broker-instrument-resolver.service';
+import { IbkrFlexPreviewService } from './broker/ibkr-flex-preview.service';
 import { ImportService } from './import.service';
 import { PortfolioRestoreService } from './portfolio-restore.service';
 
@@ -44,7 +45,8 @@ import { PortfolioRestoreService } from './portfolio-restore.service';
     ImportService,
     PortfolioRestoreService,
     BrokerImportService,
-    BrokerInstrumentResolver
+    BrokerInstrumentResolver,
+    IbkrFlexPreviewService
   ]
 })
 export class ImportModule {}

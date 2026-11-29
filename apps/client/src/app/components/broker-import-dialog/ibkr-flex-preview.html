@@ -1,0 +1,158 @@
+<h2 mat-dialog-title>{{ text.title }}</h2>
+<mat-dialog-content>
+  <p role="note">{{ text.notice }}</p>
+  <p>IBKR · Activity Flex CSV · NG_IBKR_ACTIVITY_FLEX_V1</p>
+  <input
+    accept=".csv,text/csv"
+    type="file"
+    [attr.aria-label]="text.file"
+    [disabled]="busy()"
+    (change)="readFile($event)"
+  />
+  <button mat-stroked-button [disabled]="busy() || !csv" (click)="preview()">
+    {{ common.preview }}
+  </button>
+  @if (busy()) {
+    <p role="status">{{ common.checking }}</p>
+  }
+  @if (error()) {
+    <p class="text-danger" role="alert">{{ error() }}</p>
+  }
+  @if (report(); as result) {
+    <section aria-live="polite">
+      <h3>{{ common.summary }}</h3>
+      <dl>
+        <dt>{{ text.accounts }}</dt>
+        <dd>{{ result.sourceAccounts.join(', ') || text.unknown }}</dd>
+        <dt>{{ text.profile }}</dt>
+        <dd>{{ label(result.compatibility) }}</dd>
+        <dt>{{ text.accountCurrency }}</dt>
+        <dd>{{ result.accountCurrencies.join(', ') || text.unknown }}</dd>
+        <dt>{{ text.sections }}</dt>
+        <dd>
+          @for (section of result.sections; track section.code) {
+            <span>{{ section.code }} ({{ section.rows }}) </span>
+          }
+        </dd>
+        <dt>{{ text.missing }}</dt>
+        <dd>{{ result.missingSections.join(', ') || '—' }}</dd>
+      </dl>
+      <p>
+        {{ common.rows }}: {{ result.counts.parsed }} · {{ text.supported }}:
+        {{ result.counts.supported }} · {{ text.unsupported }}:
+        {{ result.counts.unsupported }} · {{ text.invalid }}:
+        {{ result.counts.invalid }}
+      </p>
+      <h3>{{ common.details }}</h3>
+      <ul>
+        @for (item of result.diagnostics; track $index) {
+          <li [class.text-danger]="item.severity === 'ERROR'">
+            {{ item.severity === 'ERROR' ? common.blocked : common.warnings }}:
+            {{ diagnostic(item.code) }} {{ item.section }}
+            {{ item.fields.join(', ') }}
+            @if (item.lines.length) {
+              <span>{{ common.rows }}: {{ item.lines.join(', ') }}</span>
+            }
+          </li>
+        }
+      </ul>
+      @if (pageCount() > 1) {
+        <div class="preview-action">
+          <button
+            mat-button
+            [disabled]="page() === 0"
+            (click)="page.set(page() - 1)"
+          >
+            {{ text.previous }}
+          </button>
+          <span>{{ page() + 1 }} / {{ pageCount() }}</span>
+          <button
+            mat-button
+            [disabled]="page() + 1 >= pageCount()"
+            (click)="page.set(page() + 1)"
+          >
+            {{ text.next }}
+          </button>
+        </div>
+      }
+      <div class="table-wrap">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th>{{ common.rows }}</th>
+              <th>{{ common.date }}</th>
+              <th>{{ common.name }}</th>
+              <th>{{ common.type }}</th>
+              <th>{{ common.status }}</th>
+              <th>{{ common.verification }}</th>
+              <th>{{ common.gross }}</th>
+              <th>{{ common.net }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (op of visibleOperations(); track op.line) {
+              <tr>
+                <td>{{ op.section }}:{{ op.line }}</td>
+                <td>{{ op.operationDate || text.unknown }}</td>
+                <td>{{ op.symbol || text.unknown }}</td>
+                <td>{{ label(op.kind) }}</td>
+                <td>{{ label(op.status) }}</td>
+                <td>{{ label(op.identity.status) }}</td>
+                <td>{{ amount(op.gross) }} {{ op.tradeCurrency }}</td>
+                <td>{{ amount(op.net) }} {{ op.tradeCurrency }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @for (op of visibleOperations(); track op.line) {
+        <details>
+          <summary>
+            {{ common.source }} {{ op.section }}:{{ op.line }} ·
+            {{ op.symbol || text.unknown }}
+          </summary>
+          <p>
+            ISIN: {{ op.isin || text.unknown }} · Conid:
+            {{ op.conid || text.unknown }} · CUSIP:
+            {{ op.cusip || text.unknown }}
+          </p>
+          <p>
+            {{ text.quantity }}: {{ op.quantity ?? text.unknown }} ·
+            {{ text.price }}: {{ op.price ?? text.unknown }} · {{ common.fee }}:
+            {{ op.commission ?? text.unknown }} · {{ common.tax }}:
+            {{ op.tax ?? text.unknown }}
+          </p>
+          <dl>
+            <dt>{{ text.accountCurrency }}</dt>
+            <dd>{{ op.accountCurrency || text.unknown }}</dd>
+            <dt>{{ text.instrumentCurrency }}</dt>
+            <dd>{{ op.instrumentCurrency || text.unknown }}</dd>
+            <dt>{{ text.tradeCurrency }}</dt>
+            <dd>{{ op.tradeCurrency || text.unknown }}</dd>
+            <dt>{{ text.commissionCurrency }}</dt>
+            <dd>{{ op.commissionCurrency || text.unknown }}</dd>
+            <dt>{{ text.cashCurrency }}</dt>
+            <dd>{{ op.cashCurrency || text.unknown }}</dd>
+          </dl>
+          @for (candidate of op.identity.candidates; track candidate.key) {
+            <p>
+              {{ candidate.symbol }} · {{ candidate.exchange }} ·
+              {{ candidate.currency }} · {{ candidate.sources.join(', ') }}
+            </p>
+          }
+          <dl>
+            @for (entry of entries(op.sourceValues); track entry[0]) {
+              <dt>{{ entry[0] }}</dt>
+              <dd>{{ entry[1] || text.unknown }}</dd>
+            }
+          </dl>
+        </details>
+      }
+    </section>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end"
+  ><button mat-button (click)="close()">
+    {{ common.cancel }}
+  </button></mat-dialog-actions
+>

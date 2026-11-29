@@ -376,7 +376,7 @@ export class BrokerInstrumentResolver {
     });
   }
   async resolve(
-    rows: BrokerSourceRow[],
+    rows: Pick<BrokerSourceRow, 'isin' | 'ticker' | 'currency'>[],
     userId: string,
     choices: Record<string, string> = {}
   ): Promise<BrokerInstrumentResolution[]> {

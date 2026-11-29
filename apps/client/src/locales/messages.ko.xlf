@@ -12768,6 +12768,229 @@
           <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="ibkrPreview_title" datatype="html">
+        <source>Import from Interactive Brokers</source>
+        <target state="translated">Interactive Brokers에서 가져오기</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_notice" datatype="html">
+        <source>Experimental preview only. Nothing is saved. This report is not a complete account history.</source>
+        <target state="translated">실험용 미리보기 전용입니다. 아무것도 저장되지 않습니다. 이 보고서는 계좌의 전체 이력이 아닙니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_file" datatype="html">
+        <source>Select an IBKR Activity Flex CSV</source>
+        <target state="translated">IBKR Activity Flex CSV 선택</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_invalidFile" datatype="html">
+        <source>Choose a UTF-8 Activity Flex CSV under 2 MB.</source>
+        <target state="translated">2 MB 미만의 UTF-8 Activity Flex CSV를 선택하세요.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_profile" datatype="html">
+        <source>Profile compatibility</source>
+        <target state="translated">프로필 호환성</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_accounts" datatype="html">
+        <source>Source accounts</source>
+        <target state="translated">원본 계좌</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_sections" datatype="html">
+        <source>Sections found</source>
+        <target state="translated">발견된 섹션</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_missing" datatype="html">
+        <source>Sections missing</source>
+        <target state="translated">누락된 섹션</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_unknown" datatype="html">
+        <source>Unknown</source>
+        <target state="translated">알 수 없음</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_compatible" datatype="html">
+        <source>Compatible</source>
+        <target state="translated">호환</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_partial" datatype="html">
+        <source>Partial</source>
+        <target state="translated">부분적</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_incompatible" datatype="html">
+        <source>Incompatible</source>
+        <target state="translated">호환 안 됨</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_supported" datatype="html">
+        <source>Supported operation structure</source>
+        <target state="translated">지원되는 거래 구조</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_unsupported" datatype="html">
+        <source>Unsupported</source>
+        <target state="translated">지원 안 됨</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_invalid" datatype="html">
+        <source>Invalid</source>
+        <target state="translated">유효하지 않음</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_verified" datatype="html">
+        <source>Verified instrument</source>
+        <target state="translated">검증된 상품</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_multiple" datatype="html">
+        <source>Multiple verified listings</source>
+        <target state="translated">여러 검증된 상장 후보</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_insufficient" datatype="html">
+        <source>Insufficient identity evidence</source>
+        <target state="translated">식별 근거 부족</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_quantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">수량</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_price" datatype="html">
+        <source>Price</source>
+        <target state="translated">가격</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_derived" datatype="html">
+        <source>Derived</source>
+        <target state="translated">계산값</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_accountCurrency" datatype="html">
+        <source>Account currency</source>
+        <target state="translated">계좌 통화</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_instrumentCurrency" datatype="html">
+        <source>Instrument currency</source>
+        <target state="translated">상품 통화</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_tradeCurrency" datatype="html">
+        <source>Trade currency</source>
+        <target state="translated">거래 통화</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_commissionCurrency" datatype="html">
+        <source>Commission currency</source>
+        <target state="translated">수수료 통화</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_cashCurrency" datatype="html">
+        <source>Cash movement currency</source>
+        <target state="translated">현금 이동 통화</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_STRUCTURE" datatype="html">
+        <source>Check CSV quoting, unique headers and the column count of the indicated rows.</source>
+        <target state="translated">CSV 따옴표, 고유한 헤더 및 해당 행의 열 개수를 확인하세요.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CONFIGURATION" datatype="html">
+        <source>Use Activity Flex CSV with section codes and HEADER/DATA records, without trailer records.</source>
+        <target state="translated">섹션 코드와 HEADER/DATA 레코드를 포함하고 종료 레코드가 없는 Activity Flex CSV를 사용하세요.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_IDENTITY" datatype="html">
+        <source>Include one source account, a transaction ID and an ISIN or Conid for every trade.</source>
+        <target state="translated">각 거래에 단일 원본 계좌, 거래 ID 및 ISIN 또는 Conid를 포함하세요.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_FIELDS" datatype="html">
+        <source>Add the indicated fields to the Flex Query and export the report again.</source>
+        <target state="translated">지정된 필드를 Flex 쿼리에 추가하고 보고서를 다시 내보내세요.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_SECTIONS" datatype="html">
+        <source>Include the missing sections; their absence does not prove that no movements occurred.</source>
+        <target state="translated">누락된 섹션을 포함하세요. 섹션이 없다고 거래가 없었다는 뜻은 아닙니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_COVERAGE" datatype="html">
+        <source>Cash and position coverage is unverified. No balances or movements are created.</source>
+        <target state="translated">현금과 포지션의 완전성은 검증되지 않았습니다. 잔액이나 내역은 생성되지 않습니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_DATE" datatype="html">
+        <source>Check the date and time fields. Use yyyyMMdd dates and yyyyMMdd;HHmmss timestamps.</source>
+        <target state="translated">날짜와 시간을 확인하세요. 날짜는 yyyyMMdd, 타임스탬프는 yyyyMMdd;HHmmss를 사용하세요.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_NUMBER" datatype="html">
+        <source>Check numeric fields, signed quantities, positive prices and a multiplier of one.</source>
+        <target state="translated">숫자, 부호 있는 수량, 양수 가격 및 1인 승수를 확인하세요.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CURRENCY" datatype="html">
+        <source>Check each currency separately. Cross-currency costs remain blocked; no conversion is inferred.</source>
+        <target state="translated">각 통화를 별도로 확인하세요. 다른 통화의 비용은 차단되며 환산은 추정하지 않습니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_UNSUPPORTED" datatype="html">
+        <source>This section, asset class or activity is outside the ordinary equity/ETF preview scope.</source>
+        <target state="translated">이 섹션, 자산 유형 또는 활동은 일반 주식/ETF 미리보기 범위를 벗어납니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_LIFECYCLE" datatype="html">
+        <source>Book entries, exercises, assignments, expirations and corporate actions are not ordinary trades.</source>
+        <target state="translated">장부 항목, 행사, 배정, 만기 및 기업 행위는 일반 매매가 아닙니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_POSITION" datatype="html">
+        <source>Only BUY to open a long position and SELL to close a long position are recognized.</source>
+        <target state="translated">롱 포지션을 여는 BUY와 닫는 SELL만 인식합니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_DUPLICATE_ID" datatype="html">
+        <source>A transaction ID occurs more than once. Reconcile executions instead of silently removing rows.</source>
+        <target state="translated">거래 ID가 여러 번 나타납니다. 행을 알림 없이 삭제하지 말고 체결을 대사하세요.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_INSTRUMENT" datatype="html">
+        <source>No unique verified listing is selected. A ticker or Conid alone does not prove identity.</source>
+        <target state="translated">단일 검증 상장 종목이 선택되지 않았습니다. 티커나 Conid만으로는 동일성을 입증할 수 없습니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_PROVIDER" datatype="html">
+        <source>Instrument evidence is temporarily unavailable. Refresh the preview later.</source>
+        <target state="translated">상품 근거 정보를 일시적으로 사용할 수 없습니다. 나중에 미리보기를 새로 고치세요.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_IDENTIFIER" datatype="html">
+        <source>Check the ISIN checksum and the numeric Conid. Neither identifier replaces the other.</source>
+        <target state="translated">ISIN 검사 숫자와 숫자형 Conid를 확인하세요. 어느 것도 다른 것을 대체하지 않습니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_AMOUNTS" datatype="html">
+        <source>Check gross, net, commission and tax amounts. Refunds and inconsistent amounts require review.</source>
+        <target state="translated">총액, 순액, 수수료 및 세금을 확인하세요. 환불과 일치하지 않는 금액은 검토가 필요합니다.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_previous" datatype="html">
+        <source>Previous</source>
+        <target state="translated">이전</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_next" datatype="html">
+        <source>Next</source>
+        <target state="translated">다음</target>
+      </trans-unit>
 </body>
   </file>
 </xliff>

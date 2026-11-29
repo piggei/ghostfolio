@@ -10,6 +10,7 @@ import type { RequestWithUser } from '@ghostfolio/common/types';
 
 import {
   Body,
+  BadRequestException,
   Controller,
   ForbiddenException,
   Inject,
@@ -60,6 +61,8 @@ export class BrokerImportController {
       throw new ForbiddenException(
         'Broker import requires your own unrestricted NG profile.'
       );
+    if (!preview && input.format === 'IBKR_ACTIVITY_FLEX')
+      throw new BadRequestException('IBKR is preview-only.');
     return this.service.run(input, this.request.user.id, preview);
   }
 }

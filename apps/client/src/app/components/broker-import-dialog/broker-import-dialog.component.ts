@@ -20,17 +20,23 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogModule,
+  MatDialogRef
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { firstValueFrom } from 'rxjs';
 
 import { BROKER_IMPORT_TEXT } from './broker-import.messages';
+import { GfIbkrFlexPreviewComponent } from './ibkr-flex-preview.component';
 
 @Component({
   selector: 'gf-broker-import-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    GfIbkrFlexPreviewComponent,
     FormsModule,
     MatButtonModule,
     MatCheckboxModule,
@@ -43,6 +49,9 @@ import { BROKER_IMPORT_TEXT } from './broker-import.messages';
 })
 export class GfBrokerImportDialogComponent {
   readonly text = BROKER_IMPORT_TEXT;
+  readonly ibkr =
+    inject(MAT_DIALOG_DATA, { optional: true })?.format ===
+    'IBKR_ACTIVITY_FLEX';
   readonly accounts = signal<
     { id: string; name: string | null; currency: string | null }[]
   >([]);
@@ -75,6 +84,7 @@ export class GfBrokerImportDialogComponent {
     });
   }
   async ngOnInit() {
+    if (this.ibkr) return;
     try {
       this.accounts.set(
         (
@@ -163,6 +173,7 @@ export class GfBrokerImportDialogComponent {
     }
   }
   async commit() {
+    if (this.ibkr) return;
     const plan = this.plan();
     if (
       this.busy() ||

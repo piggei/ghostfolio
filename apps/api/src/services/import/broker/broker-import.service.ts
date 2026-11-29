@@ -27,6 +27,7 @@ import { BrokerAdapter } from './broker-adapter';
 import { BrokerInstrumentResolver } from './broker-instrument-resolver.service';
 import { automaticallyMatchesCost, compatibleCost } from './cost-association';
 import { DirectaAdapter } from './directa.adapter';
+import { IbkrFlexPreviewService } from './ibkr-flex-preview.service';
 
 export const brokerHash = (value: unknown) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -97,13 +98,20 @@ export class BrokerImportService {
     private readonly cash: CashManagementService,
     private readonly instruments: BrokerInstrumentResolver,
     private readonly emitter: EventEmitter2,
-    @Optional() private readonly gathering?: DataGatheringService
+    @Optional() private readonly gathering?: DataGatheringService,
+    @Optional() private readonly ibkrPreview?: IbkrFlexPreviewService
   ) {}
   async run(
     input: BrokerImportInput,
     userId: string,
     preview: boolean
   ): Promise<BrokerImportPreview> {
+    if (input.format === 'IBKR_ACTIVITY_FLEX') {
+      if (!preview) throw new BadRequestException('IBKR is preview-only.');
+      if (!this.ibkrPreview)
+        throw new BadRequestException('IBKR preview unavailable.');
+      return this.ibkrPreview.preview(input, userId);
+    }
     if (input.format !== 'DIRECTA')
       throw new BadRequestException('Unsupported broker format.');
     const adapter = this.adapters.find((a) => a.format === input.format);

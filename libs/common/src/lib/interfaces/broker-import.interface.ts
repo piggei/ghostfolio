@@ -1,3 +1,7 @@
+import { BrokerReportPreview } from './broker-report.interface';
+
+export type BrokerImportFormat = 'DIRECTA' | 'IBKR_ACTIVITY_FLEX';
+
 export interface BrokerSourceRow {
   line: number;
   protocol: string;
@@ -26,7 +30,7 @@ export interface BrokerSourceRow {
   currency: string;
 }
 export interface BrokerImportInput {
-  format: 'DIRECTA';
+  format: BrokerImportFormat;
   accountId: string;
   csv: string;
   symbols?: Record<string, string>;
@@ -37,7 +41,8 @@ export interface BrokerImportInput {
   excluded?: string[];
 }
 export interface BrokerImportPreview {
-  format: 'DIRECTA';
+  report?: BrokerReportPreview;
+  format: BrokerImportFormat;
   digest: string;
   restored?: boolean;
   rowsRead: number;
