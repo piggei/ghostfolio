@@ -10,6 +10,8 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { TextDecoder } from 'node:util';
 import { of, throwError } from 'rxjs';
 
@@ -100,6 +102,12 @@ describe('Directa preview dialog', () => {
     await component.commit();
     http.expectNone('/api/v1/import/broker');
   });
+  it('requires separate consent for a previewed negative balance before writing', async () => {
+    component.plan.set({ ...plan(), minimumBalance: '-2.37' });
+    component.confirmed = true;
+    await component.commit();
+    http.expectNone('/api/v1/import/broker');
+  });
   it('invalidates the digest and confirmation whenever choices change', () => {
     component.plan.set(plan());
     component.confirmed = true;
@@ -130,5 +138,135 @@ describe('Directa preview dialog', () => {
     expect(component.plan()).toBeNull();
     expect(component.symbols).toEqual({});
     expect(component.error()).not.toBe('');
+  });
+  it('filters source diagnostics and exposes only verified market alternatives', () => {
+    const preview = plan();
+    preview.rows = [
+      {
+        line: 1,
+        status: 'ERROR',
+        kind: 'BUY',
+        diagnosticCode: 'INSTRUMENT_CHOICE'
+      },
+      { line: 2, status: 'NEW', kind: 'DEPOSIT' }
+    ] as never;
+    preview.instruments = [
+      {
+        isin: 'XX0000000002',
+        name: 'Synthetic shares',
+        status: 'CONFIRMATION_REQUIRED',
+        reason: 'MULTIPLE_LISTINGS',
+        affectedOperations: 1,
+        candidates: [
+          {
+            key: 'YAHOO:SYN.MI',
+            isin: 'XX0000000002',
+            symbol: 'SYN.MI',
+            dataSource: 'YAHOO',
+            name: 'Synthetic shares',
+            exchange: 'Borsa Italiana',
+            currency: 'EUR',
+            sources: ['Synthetic source']
+          }
+        ]
+      }
+    ];
+    component.plan.set(preview);
+    component.statusFilter = 'ERROR';
+    expect(component.filteredRows().map((row) => row.line)).toEqual([1]);
+    component.typeFilter = 'DEPOSIT';
+    expect(component.filteredRows()).toEqual([]);
+    component.statusFilter = 'ALL';
+    expect(component.filteredRows().map((row) => row.line)).toEqual([2]);
+    expect(component.rowMessage(preview.rows[0])).toBe(
+      component.text.INSTRUMENT_CHOICE
+    );
+    expect(component.resolutionStatus('CONFIRMATION_REQUIRED')).toBe(
+      component.text.choose
+    );
+  });
+  it('groups automatic costs separately and invalidates confirmation and overdraft consent after exclusions', () => {
+    const preview = plan();
+    preview.costAssociations = [
+      {
+        sourceId: 'T',
+        line: 3,
+        kind: 'TAX',
+        status: 'AUTOMATIC',
+        targetId: 'P1',
+        candidates: []
+      },
+      {
+        sourceId: 'F',
+        line: 4,
+        kind: 'FEE',
+        status: 'UNRESOLVED',
+        candidates: []
+      }
+    ];
+    component.plan.set(preview);
+    expect(component.matchedCosts().map((item) => item.sourceId)).toEqual([
+      'T'
+    ]);
+    expect(component.pendingCosts().map((item) => item.sourceId)).toEqual([
+      'F'
+    ]);
+    component.confirmed = true;
+    component.confirmNegativeBalance = true;
+    component.csv = '';
+    component.includeOperation('P1', false);
+    expect(component.excluded).toEqual(['P1']);
+    expect(component.plan().digest).toBe('');
+    expect(component.confirmed).toBe(false);
+    expect(component.confirmNegativeBalance).toBe(false);
+  });
+  it('does not display English API exception messages', async () => {
+    const pending = component.loadPreview();
+    http
+      .expectOne('/api/v1/import/broker/preview')
+      .flush(
+        { message: 'PRIVATE RAW ENGLISH ERROR' },
+        { status: 400, statusText: 'Bad Request' }
+      );
+    await pending;
+    expect(component.error()).toBe(component.text.loadError);
+    expect(component.error()).not.toContain('PRIVATE');
+  });
+  it('has every new message translated in every supported locale', () => {
+    const sources = readFileSync(
+      join(__dirname, 'broker-import.messages.ts'),
+      'utf8'
+    );
+    const ids = [...sources.matchAll(/@@(broker2_\w+):/g)].map(
+      (match) => match[1]
+    );
+    expect(ids).toHaveLength(76);
+    for (const lang of [
+      'ca',
+      'de',
+      'es',
+      'fr',
+      'it',
+      'ja',
+      'ko',
+      'nl',
+      'pl',
+      'pt',
+      'tr',
+      'uk',
+      'zh'
+    ]) {
+      const xlf = readFileSync(
+        join(__dirname, '../../../locales', `messages.${lang}.xlf`),
+        'utf8'
+      );
+      for (const id of ids) {
+        const unit = new RegExp(
+          `<trans-unit id="${id}"[\\s\\S]*?</trans-unit>`
+        ).exec(xlf)?.[0];
+        expect(unit).toBeDefined();
+        expect(unit).toMatch(/<target>[^<]+<\/target>/);
+      }
+    }
   });
 });

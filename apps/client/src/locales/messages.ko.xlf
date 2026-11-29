@@ -12366,6 +12366,310 @@
       <trans-unit id="brokerImportGhostfolio" datatype="html"><source>Import from Ghostfolio</source><target state="translated">Ghostfolio에서 가져오기</target></trans-unit>
       <trans-unit id="brokerImportDirecta" datatype="html"><source>Import from Directa</source><target state="translated">Directa에서 가져오기</target></trans-unit>
       <trans-unit id="brokerImportSourceMenu" datatype="html"><source>Import source</source><target state="translated">가져오기 원본</target></trans-unit>
+      <trans-unit id="broker2_instructions" datatype="html">
+        <source>Choose the CSV and a destination account with Cash Management enabled.</source>
+        <target>CSV와 현금 관리가 활성화된 대상 계좌를 선택하세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_datePolicy" datatype="html">
+        <source>Book cash on the operation date and retain settlement dates in the source details.</source>
+        <target>거래일에 현금을 기록하고 결제일은 원본 세부 정보에 보관합니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_summary" datatype="html">
+        <source>Import summary</source>
+        <target>가져오기 요약</target>
+      </trans-unit>
+      <trans-unit id="broker2_instruments" datatype="html">
+        <source>Instruments</source>
+        <target>금융 상품</target>
+      </trans-unit>
+      <trans-unit id="broker2_costs" datatype="html">
+        <source>Tax and commission matching</source>
+        <target>세금 및 수수료 연결</target>
+      </trans-unit>
+      <trans-unit id="broker2_cash" datatype="html">
+        <source>Cash reconciliation</source>
+        <target>현금 대사</target>
+      </trans-unit>
+      <trans-unit id="broker2_details" datatype="html">
+        <source>Source rows and diagnostics</source>
+        <target>원본 행 및 진단</target>
+      </trans-unit>
+      <trans-unit id="broker2_rows" datatype="html">
+        <source>Source rows</source>
+        <target>원본 행</target>
+      </trans-unit>
+      <trans-unit id="broker2_recognized" datatype="html">
+        <source>Recognized</source>
+        <target>인식됨</target>
+      </trans-unit>
+      <trans-unit id="broker2_ready" datatype="html">
+        <source>Ready to import</source>
+        <target>가져오기 가능</target>
+      </trans-unit>
+      <trans-unit id="broker2_existing" datatype="html">
+        <source>Already present</source>
+        <target>Already present</target>
+      </trans-unit>
+      <trans-unit id="broker2_blocked" datatype="html">
+        <source>Blocked</source>
+        <target>차단됨</target>
+      </trans-unit>
+      <trans-unit id="broker2_excluded" datatype="html">
+        <source>Excluded</source>
+        <target>제외됨</target>
+      </trans-unit>
+      <trans-unit id="broker2_warnings" datatype="html">
+        <source>Warnings</source>
+        <target>경고</target>
+      </trans-unit>
+      <trans-unit id="broker2_name" datatype="html">
+        <source>Instrument</source>
+        <target>금융 상품</target>
+      </trans-unit>
+      <trans-unit id="broker2_listing" datatype="html">
+        <source>Listing</source>
+        <target>상장 종목</target>
+      </trans-unit>
+      <trans-unit id="broker2_market" datatype="html">
+        <source>Market</source>
+        <target>시장</target>
+      </trans-unit>
+      <trans-unit id="broker2_currency" datatype="html">
+        <source>Currency</source>
+        <target>통화</target>
+      </trans-unit>
+      <trans-unit id="broker2_verification" datatype="html">
+        <source>Verification</source>
+        <target>검증</target>
+      </trans-unit>
+      <trans-unit id="broker2_affected" datatype="html">
+        <source>Affected operations</source>
+        <target>관련 거래</target>
+      </trans-unit>
+      <trans-unit id="broker2_action" datatype="html">
+        <source>Action</source>
+        <target>작업</target>
+      </trans-unit>
+      <trans-unit id="broker2_automatic" datatype="html">
+        <source>Automatic</source>
+        <target>자동</target>
+      </trans-unit>
+      <trans-unit id="broker2_confirmed" datatype="html">
+        <source>Resolved with confirmation</source>
+        <target>확인 후 해결</target>
+      </trans-unit>
+      <trans-unit id="broker2_choose" datatype="html">
+        <source>Needs confirmation</source>
+        <target>확인 필요</target>
+      </trans-unit>
+      <trans-unit id="broker2_unresolved" datatype="html">
+        <source>Unresolvable</source>
+        <target>해결 불가</target>
+      </trans-unit>
+      <trans-unit id="broker2_new" datatype="html">
+        <source>New</source>
+        <target>New</target>
+      </trans-unit>
+      <trans-unit id="broker2_source" datatype="html">
+        <source>Source</source>
+        <target>원본</target>
+      </trans-unit>
+      <trans-unit id="broker2_planned" datatype="html">
+        <source>To import</source>
+        <target>가져올 항목</target>
+      </trans-unit>
+      <trans-unit id="broker2_difference" datatype="html">
+        <source>Unreconciled</source>
+        <target>미대사 금액</target>
+      </trans-unit>
+      <trans-unit id="broker2_balance" datatype="html">
+        <source>Expected cash balance</source>
+        <target>Expected cash balance</target>
+      </trans-unit>
+      <trans-unit id="broker2_minimum" datatype="html">
+        <source>Minimum balance</source>
+        <target>최소 잔액</target>
+      </trans-unit>
+      <trans-unit id="broker2_date" datatype="html">
+        <source>Date</source>
+        <target>날짜</target>
+      </trans-unit>
+      <trans-unit id="broker2_type" datatype="html">
+        <source>Type</source>
+        <target>유형</target>
+      </trans-unit>
+      <trans-unit id="broker2_gross" datatype="html">
+        <source>Gross</source>
+        <target>총액</target>
+      </trans-unit>
+      <trans-unit id="broker2_fee" datatype="html">
+        <source>Fee</source>
+        <target>수수료</target>
+      </trans-unit>
+      <trans-unit id="broker2_tax" datatype="html">
+        <source>Tax</source>
+        <target>Tax</target>
+      </trans-unit>
+      <trans-unit id="broker2_net" datatype="html">
+        <source>Net cash</source>
+        <target>순현금</target>
+      </trans-unit>
+      <trans-unit id="broker2_include" datatype="html">
+        <source>Include</source>
+        <target>포함</target>
+      </trans-unit>
+      <trans-unit id="broker2_all" datatype="html">
+        <source>All</source>
+        <target>전체</target>
+      </trans-unit>
+      <trans-unit id="broker2_status" datatype="html">
+        <source>Status</source>
+        <target>상태</target>
+      </trans-unit>
+      <trans-unit id="broker2_preview" datatype="html">
+        <source>Refresh preview</source>
+        <target>미리보기 새로 고침</target>
+      </trans-unit>
+      <trans-unit id="broker2_checking" datatype="html">
+        <source>Verifying listings and reconciling cash…</source>
+        <target>상장 종목 검증 및 현금 대사 중…</target>
+      </trans-unit>
+      <trans-unit id="broker2_cancel" datatype="html">
+        <source>Cancel</source>
+        <target>취소</target>
+      </trans-unit>
+      <trans-unit id="broker2_import" datatype="html">
+        <source>Import Data</source>
+        <target>데이터 가져오기</target>
+      </trans-unit>
+      <trans-unit id="broker2_confirm" datatype="html">
+        <source>I reviewed the account, verified choices and cash reconciliation.</source>
+        <target>계좌, 확인한 선택 사항 및 현금 대사를 검토했습니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_negative" datatype="html">
+        <source>Allow the negative balance shown in this preview.</source>
+        <target>이 미리보기에 표시된 마이너스 잔액을 허용합니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_file" datatype="html">
+        <source>Select a Directa CSV</source>
+        <target>Directa CSV 선택</target>
+      </trans-unit>
+      <trans-unit id="broker2_destination" datatype="html">
+        <source>Destination account</source>
+        <target>Destination account</target>
+      </trans-unit>
+      <trans-unit id="broker2_buy" datatype="html">
+        <source>Buy</source>
+        <target>구입하다</target>
+      </trans-unit>
+      <trans-unit id="broker2_sell" datatype="html">
+        <source>Sell</source>
+        <target>팔다</target>
+      </trans-unit>
+      <trans-unit id="broker2_dividend" datatype="html">
+        <source>Dividend</source>
+        <target>배당금</target>
+      </trans-unit>
+      <trans-unit id="broker2_deposit" datatype="html">
+        <source>Deposit</source>
+        <target>보증금</target>
+      </trans-unit>
+      <trans-unit id="broker2_withdrawal" datatype="html">
+        <source>Withdrawal</source>
+        <target>Withdrawal</target>
+      </trans-unit>
+      <trans-unit id="broker2_expense" datatype="html">
+        <source>Expense</source>
+        <target>비용</target>
+      </trans-unit>
+      <trans-unit id="broker2_CASH_REQUIRED" datatype="html">
+        <source>Enable Cash Management for the selected account, then refresh the preview.</source>
+        <target>선택한 계좌의 현금 관리를 활성화한 후 미리보기를 새로 고치세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_DATE_POLICY" datatype="html">
+        <source>Accept the operation-date policy before importing.</source>
+        <target>가져오기 전에 거래일 기준 기록에 동의하세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_CURRENCY" datatype="html">
+        <source>This source currency or monetary leg is unsupported.</source>
+        <target>이 원본 통화 또는 자금 이동은 지원되지 않습니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INVALID_SOURCE" datatype="html">
+        <source>Check the source value, sign, date or identity in these rows.</source>
+        <target>이 행의 금액, 부호, 날짜 또는 식별자를 확인하세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_COST_ASSOCIATION" datatype="html">
+        <source>Choose a compatible activity for this cost. A date alone is not sufficient.</source>
+        <target>이 비용에 적합한 거래를 선택하세요. 날짜만으로는 충분하지 않습니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_CHANGED_IMPORT" datatype="html">
+        <source>Previously imported data changed. Reconcile the existing records.</source>
+        <target>이전에 가져온 데이터가 변경되었습니다. 기존 기록을 대사하세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_EXISTING_RECORD" datatype="html">
+        <source>A similar or previously imported record needs manual review.</source>
+        <target>유사하거나 이미 가져온 기록을 수동으로 검토해야 합니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_UNRESOLVED" datatype="html">
+        <source>No reliable listing match was found for this ISIN. It remains blocked.</source>
+        <target>이 ISIN에 대한 신뢰할 수 있는 상장 정보를 찾지 못했습니다. 차단 상태가 유지됩니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_CHOICE" datatype="html">
+        <source>Choose one of the verified listings below.</source>
+        <target>아래에서 검증된 상장 종목을 선택하세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>A data source is unavailable. Retry, or choose a listing already verified.</source>
+        <target>데이터 소스를 사용할 수 없습니다. 다시 시도하거나 이미 검증된 상장 종목을 선택하세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_PROFILE_CONFLICT" datatype="html">
+        <source>The saved instrument conflicts with verified listing data.</source>
+        <target>저장된 상품이 검증된 상장 정보와 일치하지 않습니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_HISTORY_CONFLICT" datatype="html">
+        <source>Review the account opening and existing cash history before importing this period.</source>
+        <target>이 기간을 가져오기 전에 계좌 개설 및 기존 현금 이력을 검토하세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_RECONCILIATION" datatype="html">
+        <source>Blocked source rows still contribute to the unreconciled amount.</source>
+        <target>차단된 원본 행은 여전히 미대사 금액에 포함됩니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_SOURCE_DATES" datatype="html">
+        <source>Cash uses operation dates. Settlement dates remain in the source details.</source>
+        <target>현금에는 거래일을 사용합니다. 결제일은 원본 세부 정보에 보관합니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_SOURCE_ORDER" datatype="html">
+        <source>The statement is replayed chronologically; intraday execution times are unavailable.</source>
+        <target>명세서는 시간순으로 처리되며 당일 체결 시간은 제공되지 않습니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_DIVIDEND_QUANTITY" datatype="html">
+        <source>Dividends use one income unit because the source has no share quantity.</source>
+        <target>원본에 주식 수량이 없어 배당에는 수익 단위 1을 사용합니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_VALUATION_CURRENCY" datatype="html">
+        <source>The chosen listing has another currency. Activity amounts retain the source currency.</source>
+        <target>선택한 상장 종목의 통화가 다릅니다. 거래 금액은 원본 통화를 유지합니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_EXCLUSIONS" datatype="html">
+        <source>Excluded operations and their associated costs will not be imported.</source>
+        <target>제외한 거래와 관련 비용은 가져오지 않습니다.</target>
+      </trans-unit>
+      <trans-unit id="broker2_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 Directa CSV under 2 MB.</source>
+        <target>2 MB 미만의 유효한 UTF-8 Directa CSV를 선택하세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_loadError" datatype="html">
+        <source>Unable to load the preview. Check the file and try again.</source>
+        <target>미리보기를 불러올 수 없습니다. 파일을 확인하고 다시 시도하세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_previewAgain" datatype="html">
+        <source>The choices or destination changed. Refresh the preview.</source>
+        <target>선택 사항 또는 대상 계좌가 변경되었습니다. 미리보기를 새로 고치세요.</target>
+      </trans-unit>
+      <trans-unit id="broker2_permission" datatype="html">
+        <source>Import from your own unrestricted profile with account and activity permissions.</source>
+        <target>계좌와 거래 권한이 있는 본인의 제한되지 않은 프로필에서 가져오세요.</target>
+      </trans-unit>
 </body>
   </file>
 </xliff>

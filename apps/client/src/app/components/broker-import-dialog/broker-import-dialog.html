@@ -1,0 +1,416 @@
+<h2 i18n="@@brokerImportDirecta" mat-dialog-title>Import from Directa</h2>
+<mat-dialog-content>
+  <p>{{ text.instructions }}</p>
+  <div class="source-controls">
+    <input
+      accept=".csv,text/csv"
+      type="file"
+      [attr.aria-label]="text.file"
+      [disabled]="busy()"
+      (change)="readFile($event)"
+    />
+    <mat-form-field appearance="outline"
+      ><mat-label>{{ text.destination }}</mat-label
+      ><mat-select
+        [disabled]="busy()"
+        [ngModel]="accountId"
+        (ngModelChange)="accountId = $event; choicesChanged()"
+      >
+        @for (account of accounts(); track account.id) {
+          <mat-option [value]="account.id"
+            >{{ account.name || account.id }} ·
+            {{ account.currency }}</mat-option
+          >
+        }
+      </mat-select></mat-form-field
+    >
+  </div>
+  <mat-checkbox
+    [disabled]="busy()"
+    [ngModel]="useOperationDate"
+    (ngModelChange)="useOperationDate = $event; choicesChanged()"
+    >{{ text.datePolicy }}</mat-checkbox
+  >
+  <div class="preview-action">
+    <button
+      mat-stroked-button
+      [disabled]="busy() || !csv || !accountId"
+      (click)="loadPreview()"
+    >
+      {{ text.preview }}
+    </button>
+    @if (busy()) {
+      <span role="status">{{ text.checking }}</span>
+    }
+  </div>
+  @if (error()) {
+    <p class="text-danger" role="alert">{{ error() }}</p>
+  }
+  @if (plan(); as preview) {
+    <section aria-live="polite">
+      <h3>{{ text.summary }}</h3>
+      <div class="summary-grid">
+        <div>
+          {{ text.rows }}<strong>{{ preview.rowsRead }}</strong>
+        </div>
+        <div>
+          {{ text.recognized
+          }}<strong>{{
+            preview.summary?.recognized ?? preview.rowsRead
+          }}</strong>
+        </div>
+        <div>
+          {{ text.ready }}<strong>{{ importableCount() }}</strong>
+        </div>
+        <div>
+          {{ text.existing }}<strong>{{ preview.duplicates }}</strong>
+        </div>
+        <div>
+          {{ text.blocked }}<strong>{{ preview.summary?.blocked ?? 0 }}</strong>
+        </div>
+        <div>
+          {{ text.excluded
+          }}<strong>{{ preview.summary?.excluded ?? 0 }}</strong>
+        </div>
+      </div>
+      @for (item of preview.diagnostics ?? []; track $index) {
+        <p
+          [class.text-body-secondary]="item.severity === 'WARNING'"
+          [class.text-danger]="item.severity === 'ERROR'"
+        >
+          {{ diagnostic(item.code) }}
+          @if (item.isin) {
+            <strong>{{ item.isin }}</strong>
+          }
+          @if (item.lines?.length) {
+            <span> · {{ text.rows }}: {{ item.lines?.join(', ') }}</span>
+          }
+        </p>
+      }
+    </section>
+    <section>
+      <h3>{{ text.instruments }}</h3>
+      <p>
+        {{ text.automatic }}: {{ preview.summary?.automatic ?? 0 }} ·
+        {{ text.confirmed }}: {{ preview.summary?.confirmed ?? 0 }} ·
+        {{ text.choose }}: {{ preview.summary?.needsConfirmation ?? 0 }} ·
+        {{ text.unresolved }}: {{ preview.summary?.unresolvable ?? 0 }}
+      </p>
+      @for (instrument of preview.instruments; track instrument.isin) {
+        <article class="instrument-card">
+          <div>
+            <strong>{{ instrument.name || instrument.isin }}</strong>
+            <div class="small">
+              ISIN {{ instrument.isin }} · {{ text.affected }}:
+              {{ instrument.affectedOperations }}
+            </div>
+            <p>{{ resolutionStatus(instrument.status) }}</p>
+          </div>
+          @if (
+            instrument.reason === 'PROVIDER_UNAVAILABLE' &&
+            instrument.candidates.length
+          ) {
+            <p class="text-body-secondary">{{ text.PROVIDER_UNAVAILABLE }}</p>
+          }
+          @if (instrument.candidates.length) {
+            <mat-form-field appearance="outline"
+              ><mat-label>{{ text.listing }}</mat-label
+              ><mat-select
+                [disabled]="busy()"
+                [ngModel]="
+                  symbols[instrument.isin] || instrument.selected || ''
+                "
+                (ngModelChange)="
+                  symbols[instrument.isin] = $event; choicesChanged()
+                "
+              >
+                @for (candidate of instrument.candidates; track candidate.key) {
+                  <mat-option [value]="candidate.key"
+                    >{{ candidate.symbol }} · {{ candidate.exchange }} ·
+                    {{ candidate.currency }}</mat-option
+                  >
+                }
+              </mat-select></mat-form-field
+            >
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{{ text.listing }}</th>
+                    <th>{{ text.market }}</th>
+                    <th>{{ text.currency }}</th>
+                    <th>{{ text.verification }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (
+                    candidate of instrument.candidates;
+                    track candidate.key
+                  ) {
+                    <tr>
+                      <td>{{ candidate.symbol }}</td>
+                      <td>{{ candidate.exchange }}</td>
+                      <td>{{ candidate.currency }}</td>
+                      <td>{{ candidate.sources.join(' · ') }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="text-danger">
+              {{
+                instrument.reason === 'PROVIDER_UNAVAILABLE'
+                  ? text.PROVIDER_UNAVAILABLE
+                  : instrument.reason === 'PROFILE_CONFLICT'
+                    ? text.PROFILE_CONFLICT
+                    : text.INSTRUMENT_UNRESOLVED
+              }}
+            </p>
+          }
+        </article>
+      }
+    </section>
+    <section>
+      <h3>{{ text.costs }}</h3>
+      @for (cost of pendingCosts(); track cost.sourceId) {
+        <div class="cost-choice">
+          <p>
+            {{ text.rows }} {{ cost.line }} ·
+            {{ resolutionStatus(cost.status) }}
+          </p>
+          @if (cost.candidates.length) {
+            <mat-form-field appearance="outline"
+              ><mat-label>{{ text.action }}</mat-label
+              ><mat-select
+                [disabled]="busy()"
+                [ngModel]="links[cost.sourceId] || ''"
+                (ngModelChange)="
+                  links[cost.sourceId] = $event; choicesChanged()
+                "
+              >
+                @for (candidate of cost.candidates; track candidate.id) {
+                  <mat-option [value]="candidate.id"
+                    >{{ text.rows }} {{ candidate.line }} ·
+                    {{ operationType(candidate.kind) }} · {{ candidate.date }} ·
+                    {{ candidate.isin }} · {{ candidate.gross }}</mat-option
+                  >
+                }
+              </mat-select></mat-form-field
+            >
+          } @else {
+            <p class="text-danger">{{ text.COST_ASSOCIATION }}</p>
+          }
+        </div>
+      }
+      <details>
+        <summary>{{ text.verification }} · {{ matchedCosts().length }}</summary>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ text.rows }}</th>
+                <th>{{ text.verification }}</th>
+                <th>{{ text.type }}</th>
+                <th>{{ text.date }}</th>
+                <th>ISIN</th>
+                <th>{{ text.gross }}</th>
+                <th>{{ text.tax }}</th>
+                <th>{{ text.net }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cost of matchedCosts(); track cost.sourceId) {
+                <tr>
+                  <td>
+                    {{ cost.line }} → {{ costTarget(cost)?.lines?.join(', ') }}
+                  </td>
+                  <td>{{ resolutionStatus(cost.status) }}</td>
+                  <td>{{ operationType(cost.kind) }}</td>
+                  <td>{{ costTarget(cost)?.date }}</td>
+                  <td>{{ costTarget(cost)?.isin }}</td>
+                  <td>{{ costTarget(cost)?.gross }}</td>
+                  <td>{{ costTarget(cost)?.tax }}</td>
+                  <td>{{ costTarget(cost)?.net }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section>
+      <h3>{{ text.cash }}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>{{ text.currency }}</th>
+              <th>{{ text.source }}</th>
+              <th>{{ text.planned }}</th>
+              <th>{{ text.existing }}</th>
+              <th>{{ text.excluded }}</th>
+              <th>{{ text.difference }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (total of preview.reconciliation; track total.currency) {
+              <tr>
+                <td>{{ total.currency }}</td>
+                <td>{{ total.source }}</td>
+                <td>{{ total.imported }}</td>
+                <td>{{ total.duplicates }}</td>
+                <td>{{ total.excluded ?? '0' }}</td>
+                <td>{{ total.unresolved }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (preview.finalBalance !== undefined) {
+        <p>
+          {{ text.balance }}: <strong>{{ preview.finalBalance }}</strong> ·
+          {{ text.minimum }}: {{ preview.minimumBalance }}
+        </p>
+      }
+      <details>
+        <summary>{{ text.ready }} · {{ preview.operations.length }}</summary>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ text.include }}</th>
+                <th>{{ text.rows }}</th>
+                <th>{{ text.date }}</th>
+                <th>{{ text.type }}</th>
+                <th>ISIN</th>
+                <th>{{ text.gross }}</th>
+                <th>{{ text.fee }}</th>
+                <th>{{ text.tax }}</th>
+                <th>{{ text.net }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (op of preview.operations; track op.id) {
+                <tr>
+                  <td>
+                    <mat-checkbox
+                      [attr.aria-label]="
+                        text.include + ' ' + op.lines.join(', ')
+                      "
+                      [disabled]="busy()"
+                      [ngModel]="!excluded.includes(op.id)"
+                      (ngModelChange)="includeOperation(op.id, $event)"
+                    />
+                  </td>
+                  <td>{{ op.lines.join(', ') }}</td>
+                  <td>{{ op.date }}</td>
+                  <td>{{ operationType(op.kind) }}</td>
+                  <td>{{ op.isin }}</td>
+                  <td>{{ op.gross }}</td>
+                  <td>{{ op.fee }}</td>
+                  <td>{{ op.tax }}</td>
+                  <td>{{ op.net }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section>
+      <details>
+        <summary>{{ text.details }}</summary>
+        <div class="filter-controls">
+          <mat-form-field appearance="outline"
+            ><mat-label>{{ text.status }}</mat-label
+            ><mat-select [(ngModel)]="statusFilter"
+              ><mat-option value="ALL">{{ text.all }}</mat-option>
+              @for (
+                status of ['NEW', 'DUPLICATE', 'ERROR', 'EXCLUDED'];
+                track status
+              ) {
+                <mat-option [value]="status">{{
+                  rowStatus(status)
+                }}</mat-option>
+              }
+            </mat-select></mat-form-field
+          ><mat-form-field appearance="outline"
+            ><mat-label>{{ text.type }}</mat-label
+            ><mat-select [(ngModel)]="typeFilter"
+              ><mat-option value="ALL">{{ text.all }}</mat-option>
+              @for (type of types(); track type) {
+                <mat-option [value]="type">{{
+                  operationType(type)
+                }}</mat-option>
+              }
+            </mat-select></mat-form-field
+          >
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ text.rows }}</th>
+                <th>{{ text.date }}</th>
+                <th>{{ text.type }}</th>
+                <th>ISIN</th>
+                <th>{{ text.net }}</th>
+                <th>{{ text.status }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of filteredRows(); track row.line) {
+                <tr>
+                  <td>{{ row.line }}</td>
+                  <td>{{ row.operationDate }} / {{ row.valueDate }}</td>
+                  <td>{{ row.sourceType }}</td>
+                  <td>{{ row.isin }}</td>
+                  <td>{{ row.amount }} {{ row.currency }}</td>
+                  <td>{{ rowStatus(row.status) }} {{ rowMessage(row) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end"
+  ><div class="confirmation-controls">
+    @if (plan()) {
+      @if (requiresNegative()) {
+        <mat-checkbox
+          [disabled]="busy()"
+          [ngModel]="confirmNegativeBalance"
+          (ngModelChange)="
+            confirmNegativeBalance = $event; choicesChanged(true)
+          "
+          >{{ text.negative }}</mat-checkbox
+        >
+      }
+      <mat-checkbox
+        [disabled]="busy() || !plan()?.digest || !!plan()?.errors?.length"
+        [(ngModel)]="confirmed"
+        >{{ text.confirm }}</mat-checkbox
+      >
+    }
+  </div>
+  <button mat-button [disabled]="committing()" (click)="close()">
+    {{ text.cancel }}</button><button
+    color="primary"
+    mat-flat-button
+    [disabled]="
+      busy() ||
+      !confirmed ||
+      !plan()?.digest ||
+      !!plan()?.errors?.length ||
+      !importableCount() ||
+      (requiresNegative() && !confirmNegativeBalance)
+    "
+    (click)="commit()"
+  >
+    {{ text.import }}
+  </button></mat-dialog-actions
+>

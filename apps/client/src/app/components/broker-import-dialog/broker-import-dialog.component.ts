@@ -2,7 +2,9 @@ import { UserService } from '@ghostfolio/client/services/user/user.service';
 import {
   BrokerImportInput,
   BrokerImportPreview,
-  BrokerSourceRow
+  BrokerSourceRow,
+  BrokerCostAssociation,
+  BrokerDiagnosticCode
 } from '@ghostfolio/common/interfaces/broker-import.interface';
 import { DataService } from '@ghostfolio/ui/services';
 
@@ -10,17 +12,20 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   inject,
   signal
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { firstValueFrom } from 'rxjs';
+
+import { BROKER_IMPORT_TEXT } from './broker-import.messages';
 
 @Component({
   selector: 'gf-broker-import-dialog',
@@ -31,373 +36,97 @@ import { firstValueFrom } from 'rxjs';
     MatCheckboxModule,
     MatDialogModule,
     MatFormFieldModule,
-    MatInputModule,
     MatSelectModule
   ],
-  styles: [
-    `
-      table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 48rem;
-      }
-      td,
-      th {
-        padding: 0.5rem;
-        text-align: left;
-        border-bottom: 1px solid #8886;
-      }
-      .scroll {
-        overflow: auto;
-        max-height: 28rem;
-      }
-      mat-form-field {
-        width: 100%;
-      }
-    `
-  ],
-  template: `
-    <h2 i18n="@@brokerImportDirecta" mat-dialog-title>Import from Directa</h2>
-    <mat-dialog-content>
-      <p i18n="@@brokerImportInstructions">
-        Choose a UTF-8 Directa CSV and an existing account with Cash Management
-        enabled. The opening balance and account preferences will remain
-        unchanged.
-      </p>
-      <input
-        accept=".csv,text/csv"
-        aria-label="Directa CSV"
-        type="file"
-        [disabled]="busy()"
-        (change)="readFile($event)"
-      />
-      <mat-form-field appearance="outline" class="mt-3"
-        ><mat-label i18n>Destination account</mat-label>
-        <mat-select
-          [disabled]="busy()"
-          [ngModel]="accountId"
-          (ngModelChange)="accountId = $event; invalidate()"
-        >
-          @for (account of accounts(); track account.id) {
-            <mat-option [value]="account.id"
-              >{{ account.name }} · {{ account.currency }}</mat-option
-            >
-          }
-        </mat-select>
-      </mat-form-field>
-      <mat-checkbox
-        [disabled]="busy()"
-        [ngModel]="useOperationDate"
-        (ngModelChange)="useOperationDate = $event; invalidate()"
-        ><span i18n="@@brokerImportDatePolicy"
-          >Book cash on the operation date. Keep settlement dates as source
-          information.</span
-        ></mat-checkbox
-      >
-      <p class="small" i18n="@@brokerImportLimits">
-        Foreign-currency legs and unverified instruments are blocked.
-        Withholding without an order reference requires an explicit association.
-        Cash is never booked twice.
-      </p>
-      <button
-        i18n
-        mat-stroked-button
-        [disabled]="busy() || !csv || !accountId"
-        (click)="loadPreview()"
-      >
-        Preview import
-      </button>
-      @if (error()) {
-        <p class="text-danger" role="alert">{{ error() }}</p>
-      }
-      @if (plan(); as preview) {
-        <p>
-          <span i18n="@@brokerImportRows">Rows read</span>:
-          {{ preview.rowsRead }} · <span i18n>Already present:</span>
-          {{ preview.duplicates }}
-        </p>
-        <p>
-          @for (count of counts(); track count[0]) {
-            {{ count[0] }}: {{ count[1] }} ·
-          }
-        </p>
-        @for (instrument of preview.instruments; track instrument.isin) {
-          <mat-form-field appearance="outline"
-            ><mat-label
-              >{{ instrument.isin }} ·
-              <span i18n="@@brokerImportListing"
-                >Verified Yahoo listing</span
-              ></mat-label
-            >
-            <input
-              matInput
-              [disabled]="busy()"
-              [ngModel]="
-                symbols[instrument.isin] ||
-                (instrument.candidates.length === 1
-                  ? instrument.candidates[0].symbol
-                  : '')
-              "
-              (ngModelChange)="symbols[instrument.isin] = $event; invalidate()"
-            />
-            <mat-hint>
-              @for (
-                candidate of instrument.candidates;
-                track candidate.symbol
-              ) {
-                {{ candidate.symbol }} · {{ candidate.name }}
-              }
-            </mat-hint>
-          </mat-form-field>
-        }
-        <details class="mt-3" [open]="hasUnresolvedCosts()">
-          <summary i18n="@@brokerImportAssociations">Cost associations</summary>
-          @for (row of preview.rows; track row.line) {
-            @if (row.status !== 'DUPLICATE' && isLinkedCost(row)) {
-              <mat-form-field appearance="outline"
-                ><mat-label
-                  >{{ row.line }} · {{ row.sourceType }} · {{ row.amount }}
-                  {{ row.currency }}</mat-label
-                >
-                <mat-select
-                  [disabled]="busy()"
-                  [ngModel]="links[row.protocol] || linkedOperation(row.line)"
-                  (ngModelChange)="links[row.protocol] = $event; invalidate()"
-                >
-                  @for (op of candidatesFor(row); track op.id) {
-                    @if (op.isin) {
-                      <mat-option [value]="op.id"
-                        >{{ op.lines.join(', ') }} · {{ op.kind }} ·
-                        {{ op.date }} · {{ op.symbol || op.isin }} ·
-                        {{ op.gross }}</mat-option
-                      >
-                    }
-                  }
-                </mat-select>
-              </mat-form-field>
-            }
-          }
-        </details>
-        @for (warning of preview.warnings; track warning) {
-          <p class="text-body-secondary">{{ warning }}</p>
-        }
-        @for (message of preview.errors; track $index) {
-          <p class="text-danger">{{ message }}</p>
-        }
-        <h3 i18n="@@brokerImportReconciliation">Cash reconciliation</h3>
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th i18n>Currency</th>
-                <th i18n="@@brokerImportSource">Source</th>
-                <th i18n="@@brokerImportPlanned">To import</th>
-                <th i18n>Already present:</th>
-                <th i18n="@@brokerImportUnresolved">Unresolved</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (total of preview.reconciliation; track total.currency) {
-                <tr>
-                  <td>{{ total.currency }}</td>
-                  <td>{{ total.source }}</td>
-                  <td>{{ total.imported }}</td>
-                  <td>{{ total.duplicates }}</td>
-                  <td>{{ total.unresolved }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        @if (preview.finalBalance !== undefined) {
-          <p>
-            <span i18n>Expected cash balance:</span>
-            {{ preview.finalBalance }} ·
-            <span i18n="@@brokerImportMinimum">Minimum balance</span>:
-            {{ preview.minimumBalance }}
-          </p>
-        }
-        <div class="scroll mt-3">
-          <table>
-            <thead>
-              <tr>
-                <th i18n="@@brokerImportRows">Rows read</th>
-                <th i18n>Date</th>
-                <th i18n>Type</th>
-                <th>ISIN</th>
-                <th i18n="@@brokerImportGross">Gross</th>
-                <th i18n>Fee</th>
-                <th i18n>Tax</th>
-                <th i18n="@@brokerImportNet">Net cash</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (op of preview.operations; track op.id) {
-                <tr>
-                  <td>{{ op.lines.join(', ') }}</td>
-                  <td>{{ op.date }}</td>
-                  <td>{{ op.kind }}</td>
-                  <td>{{ op.isin }}</td>
-                  <td>{{ op.gross }}</td>
-                  <td>{{ op.fee }}</td>
-                  <td>{{ op.tax }}</td>
-                  <td>{{ op.net }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        <details class="mt-3">
-          <summary i18n="@@brokerImportSourceRows">
-            Source rows and diagnostics
-          </summary>
-          <div class="scroll">
-            <table>
-              <tbody>
-                @for (row of preview.rows; track row.line) {
-                  <tr>
-                    <td>{{ row.line }}</td>
-                    <td>{{ row.operationDate }} / {{ row.valueDate }}</td>
-                    <td>{{ row.sourceType }}</td>
-                    <td>{{ row.amount }} {{ row.currency }}</td>
-                    <td>{{ row.status }} {{ row.message }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </details>
-        <mat-checkbox
-          class="mt-3"
-          [disabled]="busy()"
-          [ngModel]="confirmNegativeBalance"
-          (ngModelChange)="confirmNegativeBalance = $event; invalidate()"
-          ><span i18n="@@brokerImportNegative"
-            >Allow a negative cash balance after reviewing the preview.</span
-          ></mat-checkbox
-        >
-        <mat-checkbox
-          class="d-block"
-          [disabled]="busy()"
-          [ngModel]="confirmed"
-          (ngModelChange)="confirmed = $event"
-          ><span i18n="@@brokerImportConfirm"
-            >I reviewed the destination, associations and cash
-            reconciliation.</span
-          ></mat-checkbox
-        >
-      }
-    </mat-dialog-content>
-    <mat-dialog-actions align="end"
-      ><button i18n mat-button [disabled]="busy()" (click)="close()">
-        Cancel</button
-      ><button
-        color="primary"
-        i18n
-        mat-flat-button
-        [disabled]="
-          busy() ||
-          !confirmed ||
-          !plan()?.digest ||
-          !!plan()?.errors?.length ||
-          !plan()?.operations?.length
-        "
-        (click)="commit()"
-      >
-        Import Data
-      </button></mat-dialog-actions
-    >
-  `
+  templateUrl: './broker-import-dialog.html',
+  styleUrls: ['./broker-import-dialog.scss']
 })
 export class GfBrokerImportDialogComponent {
+  readonly text = BROKER_IMPORT_TEXT;
   readonly accounts = signal<
     { id: string; name: string | null; currency: string | null }[]
   >([]);
   readonly plan = signal<BrokerImportPreview | null>(null);
   readonly busy = signal(false);
+  readonly committing = signal(false);
   readonly error = signal('');
+  readonly fileName = signal('');
   accountId = '';
   csv = '';
   symbols: Record<string, string> = {};
   links: Record<string, string> = {};
+  excluded: string[] = [];
   useOperationDate = false;
   confirmNegativeBalance = false;
   confirmed = false;
+  statusFilter = 'ALL';
+  typeFilter = 'ALL';
   private readonly http = inject(HttpClient);
   private readonly data = inject(DataService);
   private readonly user = inject(UserService);
+  private readonly destroy = inject(DestroyRef);
   private readonly dialog = inject(MatDialogRef<GfBrokerImportDialogComponent>);
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private alive = true;
+  constructor() {
+    this.destroy.onDestroy(() => {
+      this.alive = false;
+      clearTimeout(this.timer);
+    });
+  }
   async ngOnInit() {
     try {
       this.accounts.set(
-        (await firstValueFrom(this.data.fetchAccounts())).accounts
+        (
+          await firstValueFrom(
+            this.data.fetchAccounts().pipe(takeUntilDestroyed(this.destroy))
+          )
+        ).accounts
       );
     } catch {
-      this.error.set($localize`Unable to load accounts.`);
+      if (this.alive) this.error.set(this.text.loadError);
     }
-  }
-  isLinkedCost(row: BrokerSourceRow) {
-    return (
-      row.kind === 'FEE' || (row.kind === 'TAX' && row.attachment !== 'NONE')
-    );
-  }
-  hasUnresolvedCosts() {
-    return (
-      this.plan()?.rows.some(
-        (row) => row.status === 'ERROR' && this.isLinkedCost(row)
-      ) ?? false
-    );
-  }
-  linkedOperation(line: number) {
-    return (
-      this.plan()?.operations.find((op) => op.lines.includes(line))?.id ?? ''
-    );
-  }
-  candidatesFor(row: BrokerSourceRow) {
-    return (
-      this.plan()?.operations.filter(
-        (op) =>
-          op.date === row.operationDate &&
-          (!row.isin || op.isin === row.isin) &&
-          (row.attachment === 'DIVIDEND'
-            ? op.kind === 'DIVIDEND'
-            : row.attachment === 'SALE'
-              ? op.kind === 'SELL'
-              : ['BUY', 'SELL'].includes(op.kind))
-      ) ?? []
-    );
-  }
-  counts() {
-    return Object.entries(this.plan()?.counts ?? {});
   }
   invalidate() {
     this.confirmed = false;
-    this.plan.update((p) => (p ? { ...p, digest: '' } : null));
+    this.plan.update((plan) => (plan ? { ...plan, digest: '' } : null));
+  }
+  choicesChanged(preserveNegative = false) {
+    this.invalidate();
+    if (!preserveNegative) this.confirmNegativeBalance = false;
+    clearTimeout(this.timer);
+    if (this.csv && this.accountId)
+      this.timer = setTimeout(() => void this.loadPreview(), 250);
   }
   close() {
-    this.dialog.close();
+    if (!this.committing()) this.dialog.close();
   }
   async readFile(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
+    clearTimeout(this.timer);
     this.csv = '';
     this.plan.set(null);
     this.symbols = {};
     this.links = {};
+    this.excluded = [];
     this.confirmed = false;
+    this.confirmNegativeBalance = false;
     this.error.set('');
     this.busy.set(true);
     try {
       if (file.size > 2_000_000 || !file.name.toLowerCase().endsWith('.csv'))
-        throw new Error($localize`Choose a CSV under 2 MB.`);
+        throw Error();
       this.csv = new TextDecoder('utf-8', { fatal: true }).decode(
         await file.arrayBuffer()
       );
+      this.fileName.set(file.name);
     } catch {
-      this.error.set($localize`Choose a valid UTF-8 Directa CSV under 2 MB.`);
+      this.error.set(this.text.invalidFile);
     } finally {
       this.busy.set(false);
     }
+    if (this.csv && this.accountId) this.choicesChanged();
   }
   private payload(): BrokerImportInput {
     return {
@@ -406,29 +135,31 @@ export class GfBrokerImportDialogComponent {
       csv: this.csv,
       symbols: this.symbols,
       links: this.links,
+      excluded: this.excluded,
       useOperationDate: this.useOperationDate,
       confirmNegativeBalance: this.confirmNegativeBalance
     };
   }
   async loadPreview() {
-    if (this.busy()) return;
+    if (this.busy() || !this.csv || !this.accountId) return;
+    clearTimeout(this.timer);
     this.busy.set(true);
     this.error.set('');
-    this.confirmed = false;
-    this.plan.set(null);
+    this.invalidate();
     try {
-      this.plan.set(
-        await firstValueFrom(
-          this.http.post<BrokerImportPreview>(
+      const response = await firstValueFrom(
+        this.http
+          .post<BrokerImportPreview>(
             '/api/v1/import/broker/preview',
             this.payload()
           )
-        )
+          .pipe(takeUntilDestroyed(this.destroy))
       );
+      if (this.alive) this.plan.set(response);
     } catch (error) {
-      this.showError(error);
+      if (this.alive) this.showError(error);
     } finally {
-      this.busy.set(false);
+      if (this.alive) this.busy.set(false);
     }
   }
   async commit() {
@@ -438,10 +169,13 @@ export class GfBrokerImportDialogComponent {
       !this.confirmed ||
       !plan?.digest ||
       plan.errors.length ||
-      !plan.operations.length
+      !this.importableCount() ||
+      (this.requiresNegative() && !this.confirmNegativeBalance)
     )
       return;
+    clearTimeout(this.timer);
     this.busy.set(true);
+    this.committing.set(true);
     this.error.set('');
     try {
       await firstValueFrom(
@@ -456,18 +190,100 @@ export class GfBrokerImportDialogComponent {
       this.invalidate();
       this.showError(error);
     } finally {
+      this.committing.set(false);
       this.busy.set(false);
     }
   }
   private showError(error: unknown) {
-    const value =
-      error instanceof HttpErrorResponse ? error.error?.message : undefined;
     this.error.set(
-      Array.isArray(value)
-        ? value.join(' · ')
-        : typeof value === 'string'
-          ? value
-          : $localize`Unable to import the statement. Preview it again.`
+      error instanceof HttpErrorResponse && error.status === 409
+        ? this.text.previewAgain
+        : error instanceof HttpErrorResponse && error.status === 403
+          ? this.text.permission
+          : this.text.loadError
     );
+  }
+  importableCount() {
+    return (
+      this.plan()?.summary?.importable ??
+      this.plan()?.operations.filter(
+        (op) => op.status !== 'BLOCKED' && op.status !== 'EXCLUDED'
+      ).length ??
+      0
+    );
+  }
+  requiresNegative() {
+    return Number(this.plan()?.minimumBalance ?? 0) < 0;
+  }
+  diagnostic(code: BrokerDiagnosticCode) {
+    return this.text[code];
+  }
+  resolutionStatus(status: string) {
+    return status === 'AUTOMATIC'
+      ? this.text.automatic
+      : status === 'CONFIRMED'
+        ? this.text.confirmed
+        : status === 'CONFIRMATION_REQUIRED'
+          ? this.text.choose
+          : this.text.unresolved;
+  }
+  rowStatus(status: string) {
+    return status === 'NEW'
+      ? this.text.new
+      : status === 'DUPLICATE'
+        ? this.text.existing
+        : status === 'EXCLUDED'
+          ? this.text.excluded
+          : this.text.blocked;
+  }
+  operationType(kind: string) {
+    return (
+      (
+        {
+          BUY: this.text.buy,
+          SELL: this.text.sell,
+          DIVIDEND: this.text.dividend,
+          FEE: this.text.fee,
+          TAX: this.text.tax,
+          DEPOSIT: this.text.deposit,
+          WITHDRAWAL: this.text.withdrawal,
+          EXPENSE: this.text.expense
+        } as Record<string, string>
+      )[kind] ?? this.text.blocked
+    );
+  }
+  filteredRows() {
+    return (
+      this.plan()?.rows.filter(
+        (row) =>
+          (this.statusFilter === 'ALL' || row.status === this.statusFilter) &&
+          (this.typeFilter === 'ALL' || row.kind === this.typeFilter)
+      ) ?? []
+    );
+  }
+  types() {
+    return Object.keys(this.plan()?.counts ?? {});
+  }
+  pendingCosts() {
+    return (
+      this.plan()?.costAssociations?.filter((cost) => !cost.targetId) ?? []
+    );
+  }
+  matchedCosts() {
+    return (
+      this.plan()?.costAssociations?.filter((cost) => !!cost.targetId) ?? []
+    );
+  }
+  costTarget(cost: BrokerCostAssociation) {
+    return this.plan()?.operations.find((op) => op.id === cost.targetId);
+  }
+  includeOperation(id: string, include: boolean) {
+    this.excluded = include
+      ? this.excluded.filter((value) => value !== id)
+      : [...new Set([...this.excluded, id])];
+    this.choicesChanged();
+  }
+  rowMessage(row: BrokerSourceRow & { diagnosticCode?: BrokerDiagnosticCode }) {
+    return row.diagnosticCode ? this.diagnostic(row.diagnosticCode) : '';
   }
 }
