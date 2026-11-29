@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import {
+  brokerImportReleaseNotes,
   changelogSections,
   generateReleaseCompose,
   homeAssistantReleaseNotes,
@@ -489,5 +490,42 @@ test('release introduction uses the official Ghostfolio-NG description', () => {
     source.includes(
       'along with a small set of documented integration-specific patches.'
     )
+  );
+});
+
+test('Directa release highlight documents supported scope and proposed upstream status', () => {
+  const markdown = brokerImportReleaseNotes('example/ghostfolio');
+
+  assert.match(markdown, /^## Broker Import — Directa Support\n\n/);
+  assert.match(markdown, /supported Directa Movimenti CSV export/);
+  assert.match(
+    markdown,
+    /automatic fee and withholding-tax association when unambiguous/
+  );
+  assert.match(markdown, /Cash Management already enabled/);
+  assert.match(markdown, /operation date requires consent/);
+  assert.match(markdown, /persistent duplicate protection/);
+  assert.match(markdown, /explicit confirmation and are saved atomically/);
+  assert.match(
+    markdown,
+    /Unverifiable instruments and unresolved associations remain blocked/
+  );
+  assert.match(
+    markdown,
+    /Excel uploads and arbitrary historical export layouts are not supported/
+  );
+  assert.match(
+    markdown,
+    /https:\/\/github.com\/example\/ghostfolio\/blob\/integration\/ghostfolio-all-pr\/docs\/ng-directa-import.md/
+  );
+  assert.match(markdown, /Proposed upstream in PR #8491/);
+  assert.match(
+    markdown,
+    /https:\/\/github.com\/ghostfolio\/ghostfolio\/pull\/8491/
+  );
+  assert.match(markdown, /reduced accounting scope/);
+  assert.doesNotMatch(
+    markdown,
+    /Merged upstream|Officially supported by Ghostfolio|Available in upstream Ghostfolio/
   );
 });

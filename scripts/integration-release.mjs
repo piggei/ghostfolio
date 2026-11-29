@@ -155,6 +155,31 @@ function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
 }
 
+export function brokerImportReleaseNotes(repository) {
+  return (
+    `## Broker Import — Directa Support\n\n` +
+    `Ghostfolio-NG now supports importing transaction history from the supported ` +
+    `Directa Movimenti CSV export. The extensible broker-import framework ` +
+    `provides verified instrument matching, automatic fee and withholding-tax ` +
+    `association when unambiguous, Cash Management integration, a guided preview ` +
+    `with cash reconciliation and persistent duplicate protection. Imports ` +
+    `require explicit confirmation and are saved atomically.\n\n` +
+    `This first adapter requires an EUR source and account with Cash Management ` +
+    `already enabled. Booking cash on the operation date requires consent; ` +
+    `settlement dates are retained in provenance. Unverifiable instruments and ` +
+    `unresolved associations remain blocked. Excel uploads and arbitrary ` +
+    `historical export layouts are not supported.\n\n` +
+    `Read **About → Ghostfolio-NG → Broker Import** in the application or the ` +
+    `[Directa guide](https://github.com/${repository}/blob/` +
+    `integration/ghostfolio-all-pr/docs/ng-directa-import.md).\n\n` +
+    `**[Proposed upstream in PR #8491]` +
+    `(https://github.com/ghostfolio/ghostfolio/pull/8491)**: ` +
+    `an upstream-compatible version has a reduced accounting scope and does ` +
+    `not include NG's advanced Cash Management and tax integration. ` +
+    `The proposal does not imply official support or acceptance by Ghostfolio.\n\n`
+  );
+}
+
 export function homeAssistantReleaseNotes() {
   return (
     `## Home Assistant Add-on\n\n` +
@@ -282,6 +307,7 @@ export function generateRelease() {
     `For an overview of the additional features, screenshots and usage ` +
     `instructions, see the [Ghostfolio-NG documentation]` +
     `(https://github.com/${repository}/blob/integration/ghostfolio-all-pr/README-NG.md).\n\n` +
+    brokerImportReleaseNotes(repository) +
     `## Release information\n\n` +
     `- Source commit: [${sha.slice(0, 9)}](https://github.com/${repository}/commit/${sha})\n` +
     `- Docker image: \`${image}:${tag}\`\n` +
