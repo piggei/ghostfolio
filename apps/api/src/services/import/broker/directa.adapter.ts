@@ -62,6 +62,21 @@ const kinds: Record<string, BrokerSourceRow['kind']> = {
 };
 export class DirectaAdapter implements BrokerAdapter {
   readonly format = 'DIRECTA' as const;
+  incomeGroup(row: BrokerSourceRow): string | undefined {
+    if (
+      ['Incasso dividendi italia', 'Ritenuta dividendi italia'].includes(
+        row.sourceType
+      )
+    )
+      return 'DOMESTIC_DIVIDEND';
+    if (
+      ['Incasso dividendi esteri', 'Ritenuta dividendi esteri'].includes(
+        row.sourceType
+      )
+    )
+      return 'FOREIGN_DIVIDEND';
+    return undefined;
+  }
   recognizes(csv: string) {
     return (
       csv.includes('Data operazione;Data valuta;Tipo operazione;') ||
@@ -189,6 +204,20 @@ export class DirectaAdapter implements BrokerAdapter {
       throw new BadRequestException(
         'Multiple executions share an order reference and component role. Their identities are ambiguous; automatic import is blocked.'
       );
-    return { sourceAccount: account[0].toUpperCase(), rows };
+    const ascending = rows.every(
+      (row, index) =>
+        !index || rows[index - 1].operationDate <= row.operationDate
+    );
+    const descending = rows.every(
+      (row, index) =>
+        !index || rows[index - 1].operationDate >= row.operationDate
+    );
+    const ordering =
+      ascending && !descending
+        ? ('ASCENDING' as const)
+        : descending && !ascending
+          ? ('DESCENDING' as const)
+          : ('UNSPECIFIED' as const);
+    return { sourceAccount: account[0].toUpperCase(), rows, ordering };
   }
 }

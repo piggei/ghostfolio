@@ -1,12 +1,12 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
-import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
-import { IsinResolverService } from '@ghostfolio/api/services/data-provider/isin-resolver/isin-resolver.service';
-import { JustEtfProvider } from '@ghostfolio/api/services/data-provider/isin-resolver/providers/justetf/justetf.provider';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { DATA_GATHERING_QUEUE_PRIORITY_HIGH } from '@ghostfolio/common/config';
 import {
+  BrokerDiagnostic,
+  BrokerResolutionStatus,
+  BrokerDiagnosticCode,
   BrokerImportInput,
   BrokerImportPreview,
   BrokerSourceRow
@@ -24,6 +24,8 @@ import { Big } from 'big.js';
 import { createHash } from 'node:crypto';
 
 import { BrokerAdapter } from './broker-adapter';
+import { BrokerInstrumentResolver } from './broker-instrument-resolver.service';
+import { automaticallyMatchesCost, compatibleCost } from './cost-association';
 import { DirectaAdapter } from './directa.adapter';
 
 export const brokerHash = (value: unknown) =>
@@ -75,7 +77,8 @@ export function brokerOutputFingerprint(
 type Profile = Pick<
   SymbolProfile,
   'id' | 'symbol' | 'dataSource' | 'currency' | 'isin' | 'name'
->;
+> &
+  Partial<Pick<SymbolProfile, 'assetClass' | 'assetSubClass'>>;
 interface Operation {
   primary: BrokerSourceRow;
   rows: BrokerSourceRow[];
@@ -89,11 +92,10 @@ interface Operation {
 @Injectable()
 export class BrokerImportService {
   private readonly adapters: BrokerAdapter[] = [new DirectaAdapter()];
-  private readonly resolver = new IsinResolverService();
   constructor(
     private readonly prisma: PrismaService,
     private readonly cash: CashManagementService,
-    private readonly providers: DataProviderService,
+    private readonly instruments: BrokerInstrumentResolver,
     private readonly emitter: EventEmitter2,
     @Optional() private readonly gathering?: DataGatheringService
   ) {}
@@ -116,47 +118,37 @@ export class BrokerImportService {
           ))
       )
         throw new BadRequestException('Invalid broker choices.');
-    // Network verification runs before taking financial locks. No SymbolProfile is created in preview.
-    const verified = new Map<string, Profile>();
-    for (const [isin, symbol] of Object.entries(input.symbols ?? {})) {
-      if (!parsed.rows.some((row) => row.isin === isin))
-        throw new BadRequestException('Unknown ISIN choice.');
-      const existing = await this.prisma.symbolProfile.findFirst({
-        where: { isin, symbol, OR: [{ userId: null }, { userId }] }
-      });
-      if (existing) continue;
-      if (!this.resolver.resolveExisting({ dataSource: 'YAHOO', symbol, isin }))
-        continue;
-      const check = await new JustEtfProvider().verifyListing({
-        candidate: { isin },
-        request: { dataSource: 'YAHOO', symbol }
-      });
-      if (
-        check.status !== 'VERIFIED' ||
-        !this.resolver.resolveVerifiedListings({
-          symbol,
-          listings: [check.listing]
-        })
+    if (
+      input.excluded &&
+      (!Array.isArray(input.excluded) ||
+        input.excluded.length > 5000 ||
+        input.excluded.some(
+          (value) => typeof value !== 'string' || value.length > 128
+        ))
+    )
+      throw new BadRequestException('Invalid exclusions.');
+    const sourceKey = (row: BrokerSourceRow) =>
+      brokerHash([input.format, parsed.sourceAccount, row.protocol]);
+    const previousRecords = await this.prisma.brokerImportRecord.findMany({
+      where: { accountId: input.accountId, userId }
+    });
+    const primaryRows = parsed.rows.filter(
+      (row) =>
+        ['BUY', 'SELL', 'DIVIDEND'].includes(row.kind) &&
+        !previousRecords.some((record) => record.key === sourceKey(row)) &&
+        !input.excluded?.includes(row.protocol)
+    );
+    if (
+      Object.keys(input.symbols ?? {}).some(
+        (isin) => !parsed.rows.some((row) => row.isin === isin)
       )
-        continue;
-      try {
-        const profiles = await this.providers.getAssetProfiles([
-          { dataSource: 'YAHOO', symbol }
-        ]);
-        const quote = Object.values(profiles)[0];
-        if (quote?.currency)
-          verified.set(isin, {
-            id: '',
-            symbol,
-            dataSource: 'YAHOO',
-            isin,
-            currency: quote.currency,
-            name: quote.name ?? symbol
-          });
-      } catch {
-        /* A provider failure remains unresolved and blocks import. */
-      }
-    }
+    )
+      throw new BadRequestException('Unknown ISIN choice.');
+    const resolutions = await this.instruments.resolve(
+      primaryRows,
+      userId,
+      input.symbols ?? {}
+    );
     const result = await this.cash.runInAccounts(
       { accountIds: [input.accountId], userId },
       async (tx, accounts) => {
@@ -177,11 +169,30 @@ export class BrokerImportService {
         });
         const profiles = await tx.symbolProfile.findMany({
           where: {
-            isin: {
-              in: [
-                ...new Set(parsed.rows.map((row) => row.isin).filter(Boolean))
-              ]
-            },
+            AND: [
+              {
+                OR: [
+                  {
+                    isin: {
+                      in: [
+                        ...new Set(
+                          parsed.rows.map((row) => row.isin).filter(Boolean)
+                        )
+                      ]
+                    }
+                  },
+                  {
+                    id: {
+                      in: resolutions.flatMap((item) =>
+                        item.candidates.flatMap((candidate) =>
+                          candidate.id ? [candidate.id] : []
+                        )
+                      )
+                    }
+                  }
+                ]
+              }
+            ],
             OR: [{ userId: null }, { userId }]
           },
           orderBy: { id: 'asc' }
@@ -199,7 +210,9 @@ export class BrokerImportService {
           duplicates: 0,
           operations: [],
           rows: [],
-          instruments: [],
+          instruments: resolutions,
+          costAssociations: [],
+          diagnostics: [],
           reconciliation: [],
           errors: [],
           warnings: []
@@ -356,26 +369,55 @@ export class BrokerImportService {
           if (!new Big(row.amount).lt(0)) {
             fail(
               row,
-              'A cost must be a debit. Corrections require manual review.'
+              'A cost correction or refund needs manual reconciliation.'
             );
             continue;
           }
-          const explicit = input.links?.[row.protocol];
-          const matches = operations.filter(
-            (o) =>
-              ['BUY', 'SELL', 'DIVIDEND'].includes(o.primary.kind) &&
-              (explicit
-                ? o.primary.protocol === explicit
-                : row.orderReference &&
-                  o.primary.orderReference === row.orderReference) &&
-              (!row.isin || o.primary.isin === row.isin) &&
-              o.primary.currency === row.currency &&
-              (row.kind !== 'FEE' || o.primary.kind !== 'DIVIDEND') &&
-              (row.attachment !== 'DIVIDEND' ||
-                o.primary.kind === 'DIVIDEND') &&
-              (row.attachment !== 'SALE' || o.primary.kind === 'SELL')
+          const candidates = operations.filter((op) =>
+            compatibleCost(row, op.primary, adapter)
           );
+          const automatic = candidates.filter((op) =>
+            automaticallyMatchesCost(row, op.primary, adapter)
+          );
+          const explicit = input.links?.[row.protocol];
+          const matches = explicit
+            ? candidates.filter((op) => op.primary.protocol === explicit)
+            : automatic;
+          const association = {
+            sourceId: row.protocol,
+            line: row.line,
+            kind: row.kind as 'FEE' | 'TAX',
+            status: 'UNRESOLVED' as BrokerResolutionStatus,
+            targetId: undefined as string | undefined,
+            candidates: candidates.map((op) => ({
+              id: op.primary.protocol,
+              line: op.primary.line,
+              isin: op.primary.isin,
+              kind: op.primary.kind,
+              date: op.primary.operationDate,
+              gross: op.primary.amount
+            }))
+          };
+          plan.costAssociations.push(association);
           if (matches.length !== 1) {
+            association.status = candidates.length
+              ? 'CONFIRMATION_REQUIRED'
+              : 'UNRESOLVED';
+            if (
+              row.attachment === 'DIVIDEND' &&
+              orders.some(
+                (order) =>
+                  order.type === 'DIVIDEND' &&
+                  order.SymbolProfile.isin === row.isin &&
+                  order.date.toISOString().slice(0, 10) === row.operationDate
+              )
+            ) {
+              fail(
+                row,
+                'A previously imported dividend needs reconciliation before adding withholding. Existing financial data are not overwritten.'
+              );
+              continue;
+            }
             fail(
               row,
               'Select one compatible activity for this cost. Matching dates alone are insufficient; costs for a previously imported activity cannot be added automatically.'
@@ -383,13 +425,8 @@ export class BrokerImportService {
             continue;
           }
           const op = matches[0];
-          if (row.operationDate !== op.primary.operationDate) {
-            fail(
-              row,
-              'A cost on a different operation date cannot be attached without changing cash history.'
-            );
-            continue;
-          }
+          association.status = explicit ? 'CONFIRMED' : 'AUTOMATIC';
+          association.targetId = op.primary.protocol;
           op.rows.push(row);
           op[row.kind === 'FEE' ? 'fee' : 'tax'] = op[
             row.kind === 'FEE' ? 'fee' : 'tax'
@@ -397,101 +434,112 @@ export class BrokerImportService {
           op.net = op.net.plus(row.amount);
           handled.add(row);
         }
+        for (const op of operations.filter(
+          (op) => op.primary.kind === 'DIVIDEND'
+        ))
+          if (op.tax.gt(op.primary.amount))
+            for (const row of op.rows.filter((row) => row.kind === 'TAX'))
+              fail(
+                row,
+                'The combined withholding exceeds the gross dividend. Review the source correction.'
+              );
         for (const [protocol] of Object.entries(input.links ?? {}))
           if (!newRows.some((row) => row.protocol === protocol)) {
             if (!parsed.rows.some((row) => row.protocol === protocol))
               plan.errors.push('Unknown cost association.');
           }
-        for (const isin of [
-          ...new Set(
-            operations
-              .filter((o) =>
-                ['BUY', 'SELL', 'DIVIDEND'].includes(o.primary.kind)
-              )
-              .map((o) => o.primary.isin)
+        const excluded = new Set(input.excluded ?? []);
+        if (
+          [...excluded].some(
+            (id) => !operations.some((op) => op.primary.protocol === id)
           )
-        ]) {
-          const candidates = profiles.filter(
-            (p) => p.isin === isin && p.dataSource !== 'MANUAL'
+        )
+          plan.errors.push('Unknown excluded operation.');
+        for (const op of operations.filter((op) =>
+          ['BUY', 'SELL', 'DIVIDEND'].includes(op.primary.kind)
+        )) {
+          if (excluded.has(op.primary.protocol)) continue;
+          const resolution = resolutions.find(
+            (item) => item.isin === op.primary.isin
           );
-          plan.instruments.push({
-            isin,
-            candidates: candidates.map((p) => ({
-              symbol: p.symbol,
-              name: p.name ?? p.symbol
-            }))
-          });
-          const selected = input.symbols?.[isin];
-          const possible = selected
-            ? candidates.filter((p) => p.symbol === selected)
-            : candidates;
-          const chosen =
-            possible.length === 1 ? possible[0] : verified.get(isin);
+          const chosen = resolution?.candidates.find(
+            (candidate) => candidate.key === resolution.selected
+          );
           if (
-            !isin ||
-            !this.resolver.resolveExisting({
-              dataSource: 'YAHOO',
-              symbol: chosen?.symbol ?? '',
-              isin
-            }) ||
-            !chosen
+            !chosen ||
+            !['AUTOMATIC', 'CONFIRMED'].includes(resolution.status)
           )
-            plan.errors.push(
-              'Choose a verified listing for each ISIN. New ETF listings require an exact listing verification; unsupported or ambiguous instruments remain blocked.'
+            continue;
+          const current = profiles.find(
+            (profile) =>
+              profile.dataSource === chosen.dataSource &&
+              profile.symbol === chosen.symbol
+          );
+          if (
+            chosen.id &&
+            (current?.id !== chosen.id ||
+              (current.isin && current.isin !== chosen.isin) ||
+              current.currency !== chosen.currency)
+          ) {
+            fail(
+              op.primary,
+              'The stored instrument conflicts with its verified listing.'
             );
-          for (const op of operations.filter(
-            (o) =>
-              o.primary.isin === isin &&
-              ['BUY', 'SELL', 'DIVIDEND'].includes(o.primary.kind)
-          )) {
-            op.profile = chosen;
-            if (chosen && chosen.currency !== account.currency)
-              fail(
-                op.primary,
-                'The instrument currency differs from the cash currency. No exchange rate is invented.'
-              );
-            if (chosen) {
-              const quantity =
-                op.primary.kind === 'DIVIDEND'
-                  ? new Big(1)
-                  : new Big(op.primary.quantity);
-              const price = new Big(op.primary.amount)
-                .abs()
-                .div(quantity)
-                .toNumber();
-              if (
-                !Number.isFinite(price) ||
-                !new Big(price)
-                  .mul(quantity.toNumber())
-                  .round(2)
-                  .eq(new Big(op.primary.amount).abs())
-              )
-                fail(
-                  op.primary,
-                  'The trade cannot be represented at cent precision by the activity model.'
-                );
-              const legacy = orders.filter(
-                (o) =>
-                  !records.some((record) => record.orderId === o.id) &&
-                  o.symbolProfileId === chosen.id &&
-                  o.type === op.primary.kind &&
-                  o.date.toISOString().slice(0, 10) ===
-                    op.primary.operationDate &&
-                  o.quantity === quantity.toNumber() &&
-                  new Big(o.unitPrice)
-                    .mul(o.quantity)
-                    .minus(new Big(op.primary.amount).abs())
-                    .abs()
-                    .lt('0.005')
-              );
-              if (legacy.length)
-                fail(
-                  op.primary,
-                  'A similar activity already exists without this broker protocol. Review it manually; it will not be duplicated or silently adopted.'
-                );
-            }
+            continue;
           }
+          op.profile = {
+            id: chosen.id ?? '',
+            symbol: chosen.symbol,
+            dataSource: chosen.dataSource,
+            currency: chosen.currency,
+            isin: chosen.isin,
+            name: chosen.name,
+            assetClass: chosen.assetClass,
+            assetSubClass: chosen.assetSubClass
+          };
+          const quantity =
+              op.primary.kind === 'DIVIDEND'
+                ? new Big(1)
+                : new Big(op.primary.quantity),
+            price = new Big(op.primary.amount).abs().div(quantity).toNumber();
+          if (
+            !Number.isFinite(price) ||
+            !new Big(price)
+              .mul(quantity.toNumber())
+              .round(2)
+              .eq(new Big(op.primary.amount).abs())
+          )
+            fail(
+              op.primary,
+              'The trade cannot be represented at cent precision by the activity model.'
+            );
+          if (
+            current &&
+            orders.some(
+              (order) =>
+                !records.some((record) => record.orderId === order.id) &&
+                order.symbolProfileId === current.id &&
+                order.type === op.primary.kind &&
+                order.date.toISOString().slice(0, 10) ===
+                  op.primary.operationDate &&
+                order.quantity === quantity.toNumber() &&
+                new Big(order.unitPrice)
+                  .mul(order.quantity)
+                  .minus(new Big(op.primary.amount).abs())
+                  .abs()
+                  .lt('0.005')
+            )
+          )
+            fail(
+              op.primary,
+              'A similar activity already exists without this broker protocol. Review it manually; it will not be duplicated or silently adopted.'
+            );
         }
+        for (const resolution of resolutions)
+          if (!resolution.selected)
+            plan.errors.push(
+              `Instrument ${resolution.isin}: ${resolution.reason}`
+            );
         for (const op of operations.filter(
           (item) => !['BUY', 'SELL', 'DIVIDEND'].includes(item.primary.kind)
         )) {
@@ -520,45 +568,114 @@ export class BrokerImportService {
         operations.sort(
           (a, b) =>
             a.primary.operationDate.localeCompare(b.primary.operationDate) ||
-            a.primary.line - b.primary.line
+            (parsed.ordering === 'DESCENDING'
+              ? b.primary.line - a.primary.line
+              : a.primary.line - b.primary.line)
         );
-        plan.operations = operations.map((o) => ({
-          id: o.primary.protocol,
-          lines: o.rows.map((r) => r.line),
-          date: o.primary.operationDate,
-          valueDates: o.rows.map((r) => r.valueDate),
-          kind: o.primary.kind,
-          isin: o.primary.isin,
-          symbol: o.profile?.symbol,
-          quantity: o.primary.kind === 'DIVIDEND' ? '1' : o.primary.quantity,
-          gross: o.primary.amount,
-          fee: o.fee.toFixed(),
-          tax: (o.primary.kind === 'TAX'
-            ? o.tax.plus(new Big(o.primary.amount).abs())
-            : o.tax
+        const unresolvedTargets = new Set(
+          plan.costAssociations
+            .filter((item) => !item.targetId)
+            .flatMap((item) => item.candidates.map((candidate) => candidate.id))
+        );
+        const status = (
+          op: Operation
+        ): 'IMPORTABLE' | 'BLOCKED' | 'EXCLUDED' =>
+          excluded.has(op.primary.protocol)
+            ? 'EXCLUDED'
+            : unresolvedTargets.has(op.primary.protocol) ||
+                op.rows.some(
+                  (row) =>
+                    plan.rows.find((item) => item.line === row.line)?.status ===
+                    'ERROR'
+                ) ||
+                (['BUY', 'SELL', 'DIVIDEND'].includes(op.primary.kind) &&
+                  !op.profile)
+              ? 'BLOCKED'
+              : 'IMPORTABLE';
+        for (const op of operations.filter((op) => status(op) === 'EXCLUDED'))
+          for (const row of op.rows) {
+            const item = plan.rows.find((item) => item.line === row.line);
+            item.status = 'EXCLUDED';
+            delete item.message;
+          }
+        for (const op of operations.filter((op) => status(op) === 'BLOCKED'))
+          for (const row of op.rows) {
+            const item = plan.rows.find((item) => item.line === row.line);
+            if (item.status === 'NEW') {
+              item.status = 'ERROR';
+              const resolution = resolutions.find(
+                (candidate) => candidate.isin === op.primary.isin
+              );
+              item.diagnosticCode =
+                !op.profile &&
+                ['BUY', 'SELL', 'DIVIDEND'].includes(op.primary.kind)
+                  ? resolution?.status === 'CONFIRMATION_REQUIRED'
+                    ? 'INSTRUMENT_CHOICE'
+                    : resolution?.reason === 'PROVIDER_UNAVAILABLE'
+                      ? 'PROVIDER_UNAVAILABLE'
+                      : 'INSTRUMENT_UNRESOLVED'
+                  : 'COST_ASSOCIATION';
+            }
+          }
+        plan.errors = plan.errors.filter((message) => {
+          const line = /^Row (\d+):/.exec(message);
+          return (
+            !line ||
+            plan.rows.find((row) => row.line === Number(line[1]))?.status !==
+              'EXCLUDED'
+          );
+        });
+        plan.operations = operations.map((op) => ({
+          id: op.primary.protocol,
+          lines: op.rows.map((row) => row.line),
+          date: op.primary.operationDate,
+          valueDates: op.rows.map((row) => row.valueDate),
+          kind: op.primary.kind,
+          status: status(op),
+          isin: op.primary.isin,
+          symbol: op.profile?.symbol,
+          quantity: op.primary.kind === 'DIVIDEND' ? '1' : op.primary.quantity,
+          gross: op.primary.amount,
+          fee: op.fee.toFixed(),
+          tax: (op.primary.kind === 'TAX'
+            ? op.tax.plus(new Big(op.primary.amount).abs())
+            : op.tax
           ).toFixed(),
-          net: o.net.toFixed()
+          net: op.net.toFixed()
         }));
         for (const currency of [
           ...new Set(parsed.rows.map((row) => row.currency))
         ]) {
-          const sum = (rows: BrokerSourceRow[]) =>
-            rows
-              .filter((row) => row.currency === currency)
-              .reduce((n, row) => n.plus(row.amount), new Big(0));
-          const source = sum(parsed.rows),
-            imported = operations
-              .filter((o) => o.primary.currency === currency)
-              .reduce((n, o) => n.plus(o.net), new Big(0)),
-            duplicates = sum(
-              plan.rows.filter((row) => row.status === 'DUPLICATE')
-            );
-          const unresolved = source.minus(imported).minus(duplicates);
+          const source = parsed.rows
+            .filter((row) => row.currency === currency)
+            .reduce((sum, row) => sum.plus(row.amount), new Big(0));
+          const imported = operations
+            .filter(
+              (op) =>
+                op.primary.currency === currency && status(op) === 'IMPORTABLE'
+            )
+            .reduce((sum, op) => sum.plus(op.net), new Big(0));
+          const duplicate = plan.rows
+            .filter(
+              (row) => row.currency === currency && row.status === 'DUPLICATE'
+            )
+            .reduce((sum, row) => sum.plus(row.amount), new Big(0));
+          const excludedAmount = operations
+            .filter(
+              (op) =>
+                op.primary.currency === currency && status(op) === 'EXCLUDED'
+            )
+            .reduce((sum, op) => sum.plus(op.net), new Big(0));
+          const unresolved = source
+            .minus(imported)
+            .minus(duplicate)
+            .minus(excludedAmount);
           plan.reconciliation.push({
             currency,
             source: source.toFixed(),
             imported: imported.toFixed(),
-            duplicates: duplicates.toFixed(),
+            duplicates: duplicate.toFixed(),
+            excluded: excludedAmount.toFixed(),
             unresolved: unresolved.toFixed()
           });
           if (!unresolved.eq(0))
@@ -566,8 +683,11 @@ export class BrokerImportService {
               'Source cash does not reconcile with imported and duplicate rows.'
             );
         }
+        const importable = operations.filter(
+          (op) => status(op) === 'IMPORTABLE'
+        );
         const entries = () =>
-          operations.map((o) => ({
+          importable.map((o) => ({
             reference: o.reference,
             orderId: o.orderId,
             event: {
@@ -604,9 +724,130 @@ export class BrokerImportService {
           records,
           orders,
           profiles,
-          verified: [...verified],
+          resolutions: resolutions.map((item) => ({
+            isin: item.isin,
+            status: item.status,
+            selected: item.selected,
+            candidates: item.candidates.map((candidate) => ({
+              key: candidate.key,
+              currency: candidate.currency,
+              exchange: candidate.exchange,
+              isin: candidate.isin
+            }))
+          })),
           operations: plan.operations
         });
+        const category = (message: string): BrokerDiagnosticCode =>
+          message.includes('Enable Cash Management')
+            ? 'CASH_REQUIRED'
+            : message.includes('Explicitly accept')
+              ? 'DATE_POLICY'
+              : /currency|foreign-currency/i.test(message)
+                ? 'CURRENCY'
+                : /compatible activity|withholding|cost on/i.test(message)
+                  ? 'COST_ASSOCIATION'
+                  : /deleted or changed|different content|different identity format/i.test(
+                        message
+                      )
+                    ? 'CHANGED_IMPORT'
+                    : /similar|previously imported/i.test(message)
+                      ? 'EXISTING_RECORD'
+                      : /cash falls outside|cash history/i.test(message)
+                        ? 'HISTORY_CONFLICT'
+                        : /does not reconcile/i.test(message)
+                          ? 'RECONCILIATION'
+                          : /stored instrument/i.test(message)
+                            ? 'PROFILE_CONFLICT'
+                            : 'INVALID_SOURCE';
+        const groups = new Map<string, BrokerDiagnostic>();
+        const add = (
+          code: BrokerDiagnosticCode,
+          severity: 'ERROR' | 'WARNING',
+          line?: number,
+          isin?: string
+        ) => {
+          const key = code + ':' + (isin ?? '');
+          const entry = groups.get(key) ?? {
+            code,
+            severity,
+            lines: [],
+            ...(isin ? { isin } : {})
+          };
+          if (line && !entry.lines.includes(line)) entry.lines.push(line);
+          groups.set(key, entry);
+        };
+        for (const row of plan.rows.filter((row) => row.status === 'ERROR')) {
+          row.diagnosticCode ??= category(row.message ?? '');
+          add(
+            row.diagnosticCode,
+            'ERROR',
+            row.line,
+            [
+              'INSTRUMENT_UNRESOLVED',
+              'INSTRUMENT_CHOICE',
+              'PROVIDER_UNAVAILABLE',
+              'PROFILE_CONFLICT'
+            ].includes(row.diagnosticCode)
+              ? row.isin
+              : undefined
+          );
+        }
+        for (const error of plan.errors.filter(
+          (message) => !/^Row |^Instrument /.test(message)
+        ))
+          add(category(error), 'ERROR');
+        for (const resolution of resolutions)
+          if (!resolution.selected)
+            add(
+              resolution.status === 'CONFIRMATION_REQUIRED'
+                ? 'INSTRUMENT_CHOICE'
+                : resolution.reason === 'PROVIDER_UNAVAILABLE'
+                  ? 'PROVIDER_UNAVAILABLE'
+                  : resolution.reason === 'PROFILE_CONFLICT'
+                    ? 'PROFILE_CONFLICT'
+                    : 'INSTRUMENT_UNRESOLVED',
+              'ERROR',
+              undefined,
+              resolution.isin
+            );
+        if (parsed.rows.some((row) => row.operationDate !== row.valueDate))
+          add('SOURCE_DATES', 'WARNING');
+        if (parsed.ordering === 'DESCENDING') add('SOURCE_ORDER', 'WARNING');
+        if (operations.some((op) => op.primary.kind === 'DIVIDEND'))
+          add('DIVIDEND_QUANTITY', 'WARNING');
+        if (
+          importable.some(
+            (op) => op.profile && op.profile.currency !== account.currency
+          )
+        )
+          add('VALUATION_CURRENCY', 'WARNING');
+        if (excluded.size) add('EXCLUSIONS', 'WARNING');
+        plan.diagnostics = [...groups.values()];
+        plan.summary = {
+          recognized: plan.rows.filter((row) => row.kind !== 'UNSUPPORTED')
+            .length,
+          importable: importable.length,
+          blocked:
+            operations.filter((op) => status(op) === 'BLOCKED').length +
+            plan.rows.filter(
+              (row) =>
+                row.status === 'ERROR' &&
+                !operations.some((op) =>
+                  op.rows.some((source) => source.line === row.line)
+                )
+            ).length,
+          excluded: excluded.size,
+          automatic: resolutions.filter((item) => item.status === 'AUTOMATIC')
+            .length,
+          confirmed: resolutions.filter((item) => item.status === 'CONFIRMED')
+            .length,
+          needsConfirmation: resolutions.filter(
+            (item) => item.status === 'CONFIRMATION_REQUIRED'
+          ).length,
+          unresolvable: resolutions.filter(
+            (item) => item.status === 'UNRESOLVED'
+          ).length
+        };
         if (preview) return plan;
         if (input.digest !== plan.digest)
           throw new ConflictException(
@@ -616,9 +857,17 @@ export class BrokerImportService {
           throw new BadRequestException(
             'The broker preview contains unresolved errors.'
           );
-        for (const op of operations)
+        for (const op of importable)
           if (op.profile) {
             let profileId = op.profile.id;
+            if (
+              profileId &&
+              !profiles.find((profile) => profile.id === profileId)?.isin
+            )
+              await tx.symbolProfile.update({
+                where: { id: profileId },
+                data: { isin: op.profile.isin }
+              });
             if (!profileId) {
               const p = await tx.symbolProfile.upsert({
                 where: {
@@ -632,12 +881,19 @@ export class BrokerImportService {
                   symbol: op.profile.symbol,
                   isin: op.profile.isin,
                   currency: op.profile.currency,
-                  name: op.profile.name
+                  name: op.profile.name,
+                  assetClass: op.profile.assetClass,
+                  assetSubClass: op.profile.assetSubClass
                 },
                 update: {}
               });
+              if (!p.isin && p.currency === op.profile.currency)
+                await tx.symbolProfile.update({
+                  where: { id: p.id },
+                  data: { isin: op.profile.isin }
+                });
               if (
-                p.isin !== op.profile.isin ||
+                (p.isin && p.isin !== op.profile.isin) ||
                 p.currency !== op.profile.currency
               )
                 throw new ConflictException('The instrument identity changed.');
@@ -677,7 +933,7 @@ export class BrokerImportService {
             input.confirmNegativeBalance
           )
         );
-        for (const op of operations) {
+        for (const op of importable) {
           const order = op.orderId
             ? await tx.order.findUnique({
                 where: { id: op.orderId },
@@ -721,7 +977,15 @@ export class BrokerImportService {
       );
     if (!preview && this.gathering) {
       const items = result.operations
-        .filter((op) => verified.has(op.isin))
+        .filter((op) =>
+          resolutions.some(
+            (item) =>
+              item.isin === op.isin &&
+              item.candidates.some(
+                (candidate) => candidate.key === item.selected && !candidate.id
+              )
+          )
+        )
         .map((op) => ({ dataSource: 'YAHOO' as const, symbol: op.symbol }));
       if (items.length)
         void this.gathering

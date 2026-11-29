@@ -34,6 +34,7 @@ export interface BrokerImportInput {
   useOperationDate: boolean;
   confirmNegativeBalance?: boolean;
   digest?: string;
+  excluded?: string[];
 }
 export interface BrokerImportPreview {
   format: 'DIRECTA';
@@ -48,6 +49,7 @@ export interface BrokerImportPreview {
     date: string;
     valueDates: string[];
     kind: string;
+    status?: 'IMPORTABLE' | 'BLOCKED' | 'EXCLUDED';
     isin: string;
     symbol?: string;
     quantity: string;
@@ -57,19 +59,30 @@ export interface BrokerImportPreview {
     net: string;
   }[];
   rows: (BrokerSourceRow & {
-    status: 'NEW' | 'DUPLICATE' | 'ERROR';
+    status: 'NEW' | 'DUPLICATE' | 'ERROR' | 'EXCLUDED';
+    diagnosticCode?: BrokerDiagnosticCode;
     message?: string;
   })[];
-  instruments: {
-    isin: string;
-    candidates: { symbol: string; name: string }[];
-  }[];
+  instruments: BrokerInstrumentResolution[];
+  costAssociations?: BrokerCostAssociation[];
+  diagnostics?: BrokerDiagnostic[];
+  summary?: {
+    recognized: number;
+    importable: number;
+    blocked: number;
+    excluded: number;
+    automatic: number;
+    confirmed: number;
+    needsConfirmation: number;
+    unresolvable: number;
+  };
   reconciliation: {
     currency: string;
     source: string;
     imported: string;
     duplicates: string;
     unresolved: string;
+    excluded?: string;
   }[];
   errors: string[];
   warnings: string[];
@@ -129,4 +142,76 @@ export function ghostfolioBackupFormat(
   )
     return 'LEGACY_NG';
   return 'GHOSTFOLIO';
+}
+
+export type BrokerResolutionStatus =
+  'AUTOMATIC' | 'CONFIRMATION_REQUIRED' | 'CONFIRMED' | 'UNRESOLVED';
+export type BrokerDiagnosticCode =
+  | 'CASH_REQUIRED'
+  | 'DATE_POLICY'
+  | 'CURRENCY'
+  | 'INVALID_SOURCE'
+  | 'COST_ASSOCIATION'
+  | 'CHANGED_IMPORT'
+  | 'EXISTING_RECORD'
+  | 'INSTRUMENT_UNRESOLVED'
+  | 'INSTRUMENT_CHOICE'
+  | 'PROVIDER_UNAVAILABLE'
+  | 'PROFILE_CONFLICT'
+  | 'HISTORY_CONFLICT'
+  | 'RECONCILIATION'
+  | 'SOURCE_DATES'
+  | 'SOURCE_ORDER'
+  | 'DIVIDEND_QUANTITY'
+  | 'VALUATION_CURRENCY'
+  | 'EXCLUSIONS';
+export interface BrokerDiagnostic {
+  code: BrokerDiagnosticCode;
+  severity: 'ERROR' | 'WARNING';
+  lines?: number[];
+  isin?: string;
+}
+export interface BrokerListingCandidate {
+  key: string;
+  id?: string;
+  isin: string;
+  symbol: string;
+  dataSource: 'YAHOO';
+  name: string;
+  exchange: string;
+  currency: string;
+  sources: string[];
+  assetClass?: import('@ghostfolio/prisma/enums').AssetClass | null;
+  assetSubClass?: import('@ghostfolio/prisma/enums').AssetSubClass | null;
+}
+export interface BrokerInstrumentResolution {
+  isin: string;
+  name: string;
+  status: BrokerResolutionStatus;
+  reason:
+    | 'UNIQUE'
+    | 'MULTIPLE_LISTINGS'
+    | 'MARKET_CONFIRMATION'
+    | 'NO_EVIDENCE'
+    | 'PROVIDER_UNAVAILABLE'
+    | 'INVALID_ISIN'
+    | 'PROFILE_CONFLICT';
+  affectedOperations: number;
+  candidates: BrokerListingCandidate[];
+  selected?: string;
+}
+export interface BrokerCostAssociation {
+  sourceId: string;
+  line: number;
+  kind: 'FEE' | 'TAX';
+  status: BrokerResolutionStatus;
+  targetId?: string;
+  candidates: {
+    id: string;
+    line: number;
+    isin: string;
+    kind: string;
+    date: string;
+    gross: string;
+  }[];
 }

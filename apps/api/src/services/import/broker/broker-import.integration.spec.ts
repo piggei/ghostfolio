@@ -1,8 +1,10 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
 import { ExportService } from '@ghostfolio/api/app/endpoints/export/export.service';
-import { JustEtfProvider } from '@ghostfolio/api/services/data-provider/isin-resolver/providers/justetf/justetf.provider';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
-import { BrokerImportInput } from '@ghostfolio/common/interfaces/broker-import.interface';
+import {
+  BrokerImportInput,
+  BrokerSourceRow
+} from '@ghostfolio/common/interfaces/broker-import.interface';
 
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,6 +16,10 @@ import { join } from 'node:path';
 import { PortfolioRestoreDto } from '../portfolio-restore.dto';
 import { PortfolioRestoreService } from '../portfolio-restore.service';
 import { BrokerImportService } from './broker-import.service';
+
+jest.mock('@ghostfolio/api/services/fetch/fetch.service', () => ({
+  FetchService: class FetchService {}
+}));
 
 const csv = readFileSync(join(__dirname, '__fixtures__/directa.csv'), 'utf8');
 const ISIN = 'XX0000000002';
@@ -40,7 +46,36 @@ describeDb('Directa import with PostgreSQL', () => {
     service = new BrokerImportService(
       prisma,
       cash,
-      { getAssetProfiles: jest.fn() } as never,
+      {
+        resolve: async (
+          rows: BrokerSourceRow[],
+          _userId: string,
+          choices: Record<string, string>
+        ) =>
+          [...new Set(rows.map((row) => row.isin))].map((isin) => {
+            const valid = choices[isin] === symbol;
+            const candidate = {
+              key: 'YAHOO:' + symbol,
+              id: profiles.at(-1),
+              isin,
+              symbol,
+              dataSource: 'YAHOO',
+              name: 'Synthetic asset',
+              exchange: 'Synthetic market',
+              currency: 'EUR',
+              sources: ['Synthetic verified source']
+            };
+            return {
+              isin,
+              name: candidate.name,
+              status: valid ? 'CONFIRMED' : 'UNRESOLVED',
+              reason: valid ? 'UNIQUE' : 'NO_EVIDENCE',
+              affectedOperations: rows.length,
+              candidates: valid ? [candidate] : [],
+              ...(valid ? { selected: candidate.key } : {})
+            };
+          })
+      } as never,
       emitter
     );
   });
@@ -127,6 +162,7 @@ describeDb('Directa import with PostgreSQL', () => {
         source: '931.2',
         imported: '931.2',
         duplicates: '0',
+        excluded: '0',
         unresolved: '0'
       }
     ]);
@@ -152,6 +188,129 @@ describeDb('Directa import with PostgreSQL', () => {
           record.details.valueDate === '2026-01-05'
       )
     ).toBe(true);
+  });
+  it('automatically associates reference-free withholding, but blocks ambiguous dividends until a compatible choice', async () => {
+    const automatic = await service.run(input({ links: {} }), userId, true);
+    expect(automatic.errors).toEqual([]);
+    expect(
+      automatic.costAssociations.find((item) => item.sourceId === 'T001').status
+    ).toBe('AUTOMATIC');
+    const income = csv
+      .split('\n')
+      .find((line) => line.includes(';I001;'))
+      .replace(';I001;', ';I002;');
+    const ambiguous = input({ csv: csv + '\n' + income, links: {} });
+    const pending = await service.run(ambiguous, userId, true);
+    expect(pending.errors.length).toBeGreaterThan(0);
+    expect(
+      pending.costAssociations.find((item) => item.sourceId === 'T001')
+    ).toMatchObject({
+      status: 'CONFIRMATION_REQUIRED',
+      candidates: expect.arrayContaining([
+        expect.objectContaining({ id: 'I001' }),
+        expect.objectContaining({ id: 'I002' })
+      ])
+    });
+    expect(
+      (
+        await service.run(
+          { ...ambiguous, links: { T001: 'I002' } },
+          userId,
+          true
+        )
+      ).errors
+    ).toEqual([]);
+    expect(
+      (
+        await service.run(
+          { ...ambiguous, links: { T001: 'B001' } },
+          userId,
+          true
+        )
+      ).errors.length
+    ).toBeGreaterThan(0);
+  });
+  it('rejects incompatible or excessive withholding and deduplicates an identical withholding row', async () => {
+    const tax = csv.split('\n').find((line) => line.includes(';T001;'));
+    for (const changed of [
+      tax.replace('03-01-2026;03-01-2026', '03-01-2026;04-01-2026'),
+      tax.replace(';-2,60;', ';2,60;')
+    ])
+      expect(
+        (
+          await service.run(
+            input({ csv: csv.replace(tax, changed), links: {} }),
+            userId,
+            true
+          )
+        ).errors.length
+      ).toBeGreaterThan(0);
+    const excessive = tax
+      .replace(';T001;', ';T004;')
+      .replace(';-2,60;', ';-8;');
+    const pending = await service.run(
+      input({ csv: csv + '\n' + excessive, links: {} }),
+      userId,
+      true
+    );
+    expect(pending.errors.join(' ')).toContain('combined withholding exceeds');
+    const repeated = await service.run(
+      input({ csv: csv + '\n' + tax, links: {} }),
+      userId,
+      true
+    );
+    expect(repeated.errors).toEqual([]);
+    expect(repeated.duplicates).toBe(1);
+    expect(
+      repeated.operations.find((op) => op.kind === 'DIVIDEND')
+    ).toMatchObject({ gross: '10', tax: '2.6', net: '7.4' });
+  });
+  it('excludes a complete operation together with costs and recalculates reconciliation', async () => {
+    const plan = await service.run(input({ excluded: ['B001'] }), userId, true);
+    expect(plan.errors).toEqual([]);
+    expect(plan.operations.find((op) => op.id === 'B001').status).toBe(
+      'EXCLUDED'
+    );
+    expect(
+      plan.rows
+        .filter((row) => row.status === 'EXCLUDED')
+        .map((row) => row.protocol)
+        .sort()
+    ).toEqual(['B001', 'F001']);
+    expect(plan.reconciliation[0]).toMatchObject({
+      source: '931.2',
+      excluded: '-102',
+      imported: '1033.2',
+      unresolved: '0'
+    });
+    await service.run(
+      { ...input({ excluded: ['B001'] }), digest: plan.digest },
+      userId,
+      false
+    );
+    expect(await prisma.order.count({ where: { userId, type: 'BUY' } })).toBe(
+      0
+    );
+    expect(await prisma.brokerImportRecord.count({ where: { userId } })).toBe(
+      8
+    );
+  });
+  it('does not overwrite an imported dividend when withholding arrives in a later file', async () => {
+    const without = csv
+      .split('\n')
+      .filter((line) => !line.includes(';T001;'))
+      .join('\n');
+    await commit(input({ csv: without, links: {} }));
+    const before = await counts();
+    const order = await prisma.order.findFirst({
+      where: { userId, type: 'DIVIDEND' }
+    });
+    const plan = await service.run(input(), userId, true);
+    expect(plan.errors.join(' ')).toContain('previously imported dividend');
+    expect(await counts()).toEqual(before);
+    expect(await prisma.order.findUnique({ where: { id: order.id } })).toEqual(
+      order
+    );
   });
   it('deduplicates identical files, overlapping subsets and repeated rows without losing genuine distinct trades', async () => {
     const repeated = csv.split('\n').find((line) => line.includes(';D001;'));
@@ -183,7 +342,7 @@ describeDb('Directa import with PostgreSQL', () => {
   });
   it('blocks corrections, ambiguous costs, unsupported FX and unresolved listings', async () => {
     for (const data of [
-      input({ links: {} }),
+      input({ symbols: { [ISIN]: 'UNVERIFIED.MI' } }),
       input({
         csv: csv
           .replace(';-100;', ';-100,01;')
@@ -207,29 +366,16 @@ describeDb('Directa import with PostgreSQL', () => {
     ).toBeGreaterThan(0);
   });
   it('does not create a profile for a new unverified listing', async () => {
-    const verify = jest
-      .spyOn(JustEtfProvider.prototype, 'verifyListing')
-      .mockResolvedValue({ status: 'NOT_MATCHED' });
-    try {
-      const before = await prisma.symbolProfile.count({
-        where: { symbol: 'UNVERIFIED.MI', dataSource: 'YAHOO' }
-      });
-      const plan = await service.run(
-        input({ symbols: { [ISIN]: 'UNVERIFIED.MI' } }),
-        userId,
-        true
-      );
-      expect(plan.errors.length).toBeGreaterThan(0);
-      expect(verify).toHaveBeenCalled();
-      expect(
-        await prisma.symbolProfile.count({
-          where: { symbol: 'UNVERIFIED.MI', dataSource: 'YAHOO' }
-        })
-      ).toBe(before);
-    } finally {
-      verify.mockRestore();
-    }
+    const before = await prisma.symbolProfile.count();
+    const plan = await service.run(
+      input({ symbols: { [ISIN]: 'UNVERIFIED.MI' } }),
+      userId,
+      true
+    );
+    expect(plan.errors.length).toBeGreaterThan(0);
+    expect(await prisma.symbolProfile.count()).toBe(before);
   });
+
   it('blocks edited or deleted outputs and a newly arriving cost for an old activity', async () => {
     await commit();
     const order = await prisma.order.findFirst({

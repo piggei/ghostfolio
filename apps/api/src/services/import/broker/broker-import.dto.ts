@@ -1,6 +1,8 @@
 import { BrokerImportInput } from '@ghostfolio/common/interfaces/broker-import.interface';
 
 import {
+  IsArray,
+  ArrayMaxSize,
   IsBoolean,
   IsIn,
   IsObject,
@@ -11,6 +13,13 @@ import {
 } from 'class-validator';
 
 export class BrokerImportDto implements BrokerImportInput {
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(5000)
+  @IsString({ each: true })
+  @MaxLength(128, { each: true })
+  excluded?: string[];
+
   @IsIn(['DIRECTA']) format: 'DIRECTA';
   @IsString() @MaxLength(128) accountId: string;
   @IsString() @MaxLength(2000000) csv: string;

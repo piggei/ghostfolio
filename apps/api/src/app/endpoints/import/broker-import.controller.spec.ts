@@ -3,6 +3,11 @@ import { permissions } from '@ghostfolio/common/permissions';
 
 import { BrokerImportController } from './broker-import.controller';
 
+jest.mock(
+  '@ghostfolio/api/services/import/broker/broker-import.service',
+  () => ({ BrokerImportService: class BrokerImportService {} })
+);
+
 describe('Broker import authorization', () => {
   const input = {
     format: 'DIRECTA',
