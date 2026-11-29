@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generation": 106,
+  "generation": 107,
   "baseline_version": "3.97.0",
   "current_release": "integration-3.100.0-38",
   "releases": [
@@ -641,7 +641,13 @@
       },
       "addon_version": "3.101.0",
       "state": "reserved",
-      "qualified": {},
+      "qualified": {
+        "amd64": {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:9f4bfa1ed5aeb4c08fb925db4f1027861e114105c82b5cee6d95b2ef65739b01"
+        }
+      },
       "published": {}
     }
   ]
