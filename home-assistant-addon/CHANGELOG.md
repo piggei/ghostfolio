@@ -1,5 +1,39 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.101.0
+
+### Official Ghostfolio updates
+
+#### [Ghostfolio 3.101.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.101.0)
+
+##### Changed
+
+- Improved the language localization for Chinese (`zh`)
+- Upgraded `dotenv` from version `18.0.9` to `18.0.10`
+- Upgraded `ng-extract-i18n-merge` from version `3.4.0` to `3.5.0`
+- Upgraded `prettier` from version `3.9.10` to `3.10.1`
+- Upgraded `prisma` from version `7.10.0` to `7.10.1`
+- Upgraded `yahoo-finance2` from version `4.0.5` to `4.0.6`
+
+##### Fixed
+
+- Fixed the duplicate data point of today in the chart of the holding detail dialog
+- Fixed the case-insensitive sorting in the platform management of the admin control panel
+- Fixed the case-insensitive sorting in the tag management of the admin control panel
+- Fixed the missing localization of the range label in the paginator
+- Fixed the requests of the twitter bot service with dummy credentials
+
+### Integration-specific changes
+
+- docs(distribution): announce Directa broker import in release notes (73d64a509)
+- docs(ng): document Directa broker import in About and README (3b602ab12)
+- test(ng): qualify Directa phase two with the complete export (d5ccf57f7)
+- feat(ng): guide Directa review with localized verified choices (997974584)
+- feat(ng): resolve Directa listings and reconcile dividend withholding (50e18bf06)
+- feat(ng): add Directa import preview and source menu (898712676)
+- feat(ng): add atomic Directa broker import (3766d6ed5)
+- chore(ng): merge upstream Ghostfolio 3.101.0 (ce3699f40)
+
 ## 3.100.8
 
 ### Integration-specific changes
