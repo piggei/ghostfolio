@@ -544,7 +544,18 @@ export function qualifyFlexReport(
       )
     ) {
       capability.status = 'INVALID';
-      capability.missingFields.push('accountid / tradeid or transactionid');
+      if (
+        tradeRows.some(
+          (row) => !row.values.accountid && report.sourceAccounts.length !== 1
+        )
+      )
+        capability.missingFields.push('AccountID');
+      if (
+        tradeRows.some(
+          (row) => !row.values.transactionid && !row.values.tradeid
+        )
+      )
+        capability.missingFields.push('TradeID / TransactionID');
     }
   }
   const malformed = report.diagnostics.some(

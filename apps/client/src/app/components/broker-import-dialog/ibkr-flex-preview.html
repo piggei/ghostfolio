@@ -43,6 +43,72 @@
         {{ result.counts.unsupported }} · {{ text.invalid }}:
         {{ result.counts.invalid }}
       </p>
+      <h3>{{ text.capabilities }}</h3>
+      <ul>
+        @for (capability of result.capabilities; track capability.name) {
+          <li>
+            {{ label(capability.name) }}: {{ label(capability.status) }}
+            {{ capability.missingFields.join(', ') }}
+          </li>
+        }
+      </ul>
+      <h3>{{ text.CASH_RECONCILIATION }}</h3>
+      <ul>
+        @for (link of result.cashLinks; track link.operationLine) {
+          <li>
+            {{ common.rows }}: {{ link.operationLine }} →
+            {{ link.counterpartLines.join(', ') || '—' }} ·
+            {{ label(link.status) }} · {{ link.difference ?? text.unknown }}
+            {{ link.currency }}
+          </li>
+        }
+        @for (balance of result.cashBalances; track balance.line) {
+          <li>
+            CRTT:{{ balance.line }} · {{ balance.currency }} ·
+            {{ balance.fromDate }} – {{ balance.toDate }} ·
+            {{ balance.startingCash ?? text.unknown }} +
+            {{ balance.ledgerAmount ?? text.unknown }} →
+            {{ balance.endingCash ?? text.unknown }} ·
+            {{ label(balance.status) }}
+          </li>
+        }
+      </ul>
+      <h3>{{ text.evidence }}</h3>
+      @if (evidencePageCount() > 1) {
+        <button
+          mat-button
+          [disabled]="evidencePage() === 0"
+          (click)="evidencePage.set(evidencePage() - 1)"
+        >
+          {{ text.previous }}
+        </button>
+        <span>{{ evidencePage() + 1 }} / {{ evidencePageCount() }}</span>
+        <button
+          mat-button
+          [disabled]="evidencePage() + 1 >= evidencePageCount()"
+          (click)="evidencePage.set(evidencePage() + 1)"
+        >
+          {{ text.next }}
+        </button>
+      }
+      @for (row of visibleEvidence(); track row.line) {
+        <details>
+          <summary>
+            {{ row.section }}:{{ row.line }} · {{ label(row.role) }} ·
+            {{ row.currency }} {{ row.amount ?? '—' }}
+          </summary>
+          <p>
+            {{ common.rows }}: {{ row.relatedOperationLine ?? '—' }} →
+            {{ row.relatedEvidenceLine ?? '—' }}
+          </p>
+          <dl>
+            @for (entry of entries(row.sourceValues); track entry[0]) {
+              <dt>{{ entry[0] }}</dt>
+              <dd>{{ entry[1] || text.unknown }}</dd>
+            }
+          </dl>
+        </details>
+      }
       <h3>{{ common.details }}</h3>
       <ul>
         @for (item of result.diagnostics; track $index) {
@@ -131,6 +197,8 @@
             <dd>{{ op.tradeCurrency || text.unknown }}</dd>
             <dt>{{ text.commissionCurrency }}</dt>
             <dd>{{ op.commissionCurrency || text.unknown }}</dd>
+            <dt>{{ text.taxCurrency }}</dt>
+            <dd>{{ op.taxCurrency || text.unknown }}</dd>
             <dt>{{ text.cashCurrency }}</dt>
             <dd>{{ op.cashCurrency || text.unknown }}</dd>
           </dl>

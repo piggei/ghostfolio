@@ -33,6 +33,7 @@ export class GfIbkrFlexPreviewComponent {
   readonly report = signal<BrokerReportPreview | null>(null);
   readonly busy = signal(false);
   readonly page = signal(0);
+  readonly evidencePage = signal(0);
   readonly error = signal('');
   csv = '';
   private readonly http = inject(HttpClient);
@@ -73,6 +74,7 @@ export class GfIbkrFlexPreviewComponent {
     if (!this.csv || this.busy()) return;
     const generation = ++this.generation;
     this.page.set(0);
+    this.evidencePage.set(0);
     this.report.set(null);
     this.busy.set(true);
     this.error.set('');
@@ -99,6 +101,12 @@ export class GfIbkrFlexPreviewComponent {
     return (
       (
         {
+          ...this.text,
+          UNKNOWN: this.text.unknown,
+          MISSING: this.text.COUNTERPART_MISSING,
+          AMBIGUOUS: this.text.COUNTERPART_AMBIGUOUS,
+          CURRENCY_CONFLICT: this.text.CURRENCY,
+          AMOUNT_DIFFERENCE: this.text.CASH_DIFFERENCE,
           COMPATIBLE: this.text.compatible,
           PARTIAL: this.text.partial,
           INCOMPATIBLE: this.text.incompatible,
@@ -115,7 +123,11 @@ export class GfIbkrFlexPreviewComponent {
     );
   }
   diagnostic(code: string) {
-    return (this.text as Record<string, string>)[code] ?? this.text.unknown;
+    return (
+      (this.text as Record<string, string>)[
+        code === 'MISSING_IDENTITY' ? 'MISSING_FIELDS' : code
+      ] ?? this.text.unknown
+    );
   }
   amount(amount: BrokerReportAmount) {
     return `${amount.value ?? this.text.unknown} (${amount.origin === 'SOURCE' ? this.common.source : amount.origin === 'DERIVED' ? this.text.derived : this.text.unknown})`;
@@ -130,6 +142,17 @@ export class GfIbkrFlexPreviewComponent {
         (this.page() + 1) * 100
       ) ?? []
     );
+  }
+  visibleEvidence() {
+    return (
+      this.report()?.evidence?.slice(
+        this.evidencePage() * 100,
+        (this.evidencePage() + 1) * 100
+      ) ?? []
+    );
+  }
+  evidencePageCount() {
+    return Math.max(1, Math.ceil((this.report()?.evidence?.length ?? 0) / 100));
   }
   pageCount() {
     return Math.max(

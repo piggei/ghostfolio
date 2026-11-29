@@ -1,6 +1,6 @@
 import { BrokerImportInput } from '@ghostfolio/common/interfaces/broker-import.interface';
 
-import { ibkrCsv } from './__fixtures__/ibkr-flex.synthetic';
+import { ibkrCsv, ibkrProfile } from './__fixtures__/ibkr-flex.synthetic';
 import { BrokerImportService } from './broker-import.service';
 import { IbkrFlexPreviewService } from './ibkr-flex-preview.service';
 
@@ -68,6 +68,47 @@ describe('IBKR preview identity and write isolation', () => {
     );
     expect(denied).not.toHaveBeenCalled();
     expect(JSON.stringify(before)).toBe(copy);
+  });
+  it('prefers in-report ISIN/listing evidence and accessible catalog before discovery', async () => {
+    const local = jest.fn(async () => resolution());
+    const resolve = jest.fn();
+    const report = (
+      await new IbkrFlexPreviewService({
+        resolve,
+        resolveFlexIdentity: local
+      } as never).preview({ ...input(), csv: ibkrProfile() }, 'owner')
+    ).report;
+    expect(local).toHaveBeenCalledWith(
+      {
+        isin: candidate.isin,
+        ticker: 'AAPL',
+        currency: 'USD',
+        exchange: 'NASDAQ'
+      },
+      'owner'
+    );
+    expect(resolve).not.toHaveBeenCalled();
+    expect(report.operations[0].identity.status).toBe('VERIFIED');
+  });
+  it('caps external identity groups while retaining all source operations', async () => {
+    const csv = Array.from({ length: 27 }, (_, i) =>
+      ibkrCsv({ Symbol: 'SYNTHETIC-' + i, TransactionID: 'ID-' + i })
+        .split('\n')
+        .slice(2, 4)
+        .join('\n')
+    ).join('\n');
+    const resolve = jest.fn(async () => []);
+    const report = (
+      await new IbkrFlexPreviewService({ resolve } as never).preview(
+        { ...input(), csv },
+        'owner'
+      )
+    ).report;
+    expect(report.operations).toHaveLength(27);
+    expect(resolve).toHaveBeenCalledTimes(25);
+    expect(report.diagnostics.some((d) => d.code === 'IDENTITY_LIMIT')).toBe(
+      true
+    );
   });
   it('blocks execution in the service before parsing, discovery or any financial read/write', async () => {
     const { service, resolve, denied } = fixture();

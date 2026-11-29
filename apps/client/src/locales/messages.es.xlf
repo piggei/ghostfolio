@@ -12972,6 +12972,82 @@
         <source>Next</source>
         <target state="translated">Siguiente</target>
       </trans-unit>
+      <trans-unit id="ibkrPreview_capabilities" datatype="html">
+        <source>Report capabilities</source>
+        <target state="translated">Capacidades del informe</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_TRADES" datatype="html">
+        <source>Trades</source>
+        <target state="translated">Operaciones de negociación</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_INSTRUMENT_IDENTITY" datatype="html">
+        <source>Instrument identity</source>
+        <target state="translated">Identidad del instrumento</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_TRANSACTIONS" datatype="html">
+        <source>Cash transactions</source>
+        <target state="translated">Movimientos de efectivo</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_RECONCILIATION" datatype="html">
+        <source>Cash reconciliation</source>
+        <target state="translated">Conciliación de efectivo</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CORPORATE_ACTIONS" datatype="html">
+        <source>Corporate actions</source>
+        <target state="translated">Acciones corporativas</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_AVAILABLE" datatype="html">
+        <source>Available</source>
+        <target state="translated">Disponible</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_UNAVAILABLE" datatype="html">
+        <source>Unavailable</source>
+        <target state="translated">No disponible</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_evidence" datatype="html">
+        <source>Source evidence</source>
+        <target state="translated">Evidencias del documento</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_EFFECT" datatype="html">
+        <source>Cash effect</source>
+        <target state="translated">Efecto en el efectivo</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_RECONCILIATION_EVIDENCE" datatype="html">
+        <source>Reconciliation evidence</source>
+        <target state="translated">Evidencia de conciliación</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_INFORMATIONAL" datatype="html">
+        <source>Informational record</source>
+        <target state="translated">Registro informativo</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MATCHED" datatype="html">
+        <source>Matched</source>
+        <target state="translated">Coincidente</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_taxCurrency" datatype="html">
+        <source>Tax currency</source>
+        <target state="translated">Divisa de los impuestos</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_COUNTERPART_MISSING" datatype="html">
+        <source>No proven cash counterpart.</source>
+        <target state="translated">No hay contrapartida de efectivo demostrada.</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_COUNTERPART_AMBIGUOUS" datatype="html">
+        <source>Multiple cash counterparts require review.</source>
+        <target state="translated">Se deben revisar varias contrapartidas de efectivo.</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_DIFFERENCE" datatype="html">
+        <source>Cash amounts do not reconcile.</source>
+        <target state="translated">Los importes de efectivo no cuadran.</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_DATES" datatype="html">
+        <source>Trade and cash dates differ.</source>
+        <target state="translated">Las fechas de negociación y de efectivo difieren.</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_IDENTITY_LIMIT" datatype="html">
+        <source>Instrument lookup limit reached.</source>
+        <target state="translated">Se alcanzó el límite de búsqueda de instrumentos.</target>
+      </trans-unit>
 </body>
   </file>
 </xliff>

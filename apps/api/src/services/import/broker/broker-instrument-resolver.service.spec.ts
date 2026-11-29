@@ -245,3 +245,39 @@ describe('Broker instrument identity and listing proof', () => {
     ).toBe(true);
   });
 });
+
+describe('IBKR report/catalog identity shortcut', () => {
+  it('requires source ISIN, listing and matching quote without published discovery', async () => {
+    const { resolver, prisma, quote, fetch, search } = setup();
+    prisma.symbolProfile.findMany.mockResolvedValue([
+      {
+        id: 'synthetic-profile',
+        symbol: 'SYN.MI',
+        isin: ISIN,
+        currency: 'EUR',
+        dataSource: 'YAHOO'
+      }
+    ] as never);
+    const result = await resolver.resolveFlexIdentity(
+      { isin: ISIN, ticker: 'SYN', currency: 'EUR', exchange: 'MIL' },
+      'owner'
+    );
+    expect(result.status).toBe('AUTOMATIC');
+    expect(result.candidates[0].id).toBe('synthetic-profile');
+    expect(quote).toHaveBeenCalledTimes(1);
+    expect(fetch).not.toHaveBeenCalled();
+    expect(search).not.toHaveBeenCalled();
+  });
+  it('does not verify a catalog ticker with an incompatible source market', async () => {
+    const { resolver, prisma } = setup();
+    prisma.symbolProfile.findMany.mockResolvedValue([
+      { symbol: 'SYN.MI', isin: ISIN, currency: 'EUR' }
+    ] as never);
+    expect(
+      await resolver.resolveFlexIdentity(
+        { isin: ISIN, ticker: 'SYN', currency: 'EUR', exchange: 'NYSE' },
+        'owner'
+      )
+    ).toBeNull();
+  });
+});

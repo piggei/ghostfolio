@@ -12480,6 +12480,82 @@
         <source>Next</source>
         <target state="translated">Successivo</target>
       </trans-unit>
+      <trans-unit id="ibkrPreview_capabilities" datatype="html">
+        <source>Report capabilities</source>
+        <target state="translated">Capacità del report</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_TRADES" datatype="html">
+        <source>Trades</source>
+        <target state="translated">Operazioni di trading</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_INSTRUMENT_IDENTITY" datatype="html">
+        <source>Instrument identity</source>
+        <target state="translated">Identità dello strumento</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_TRANSACTIONS" datatype="html">
+        <source>Cash transactions</source>
+        <target state="translated">Movimenti di cassa</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_RECONCILIATION" datatype="html">
+        <source>Cash reconciliation</source>
+        <target state="translated">Riconciliazione di cassa</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CORPORATE_ACTIONS" datatype="html">
+        <source>Corporate actions</source>
+        <target state="translated">Operazioni societarie</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_AVAILABLE" datatype="html">
+        <source>Available</source>
+        <target state="translated">Disponibile</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_UNAVAILABLE" datatype="html">
+        <source>Unavailable</source>
+        <target state="translated">Non disponibile</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_evidence" datatype="html">
+        <source>Source evidence</source>
+        <target state="translated">Evidenze del documento</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_EFFECT" datatype="html">
+        <source>Cash effect</source>
+        <target state="translated">Effetto sulla cassa</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_RECONCILIATION_EVIDENCE" datatype="html">
+        <source>Reconciliation evidence</source>
+        <target state="translated">Evidenza di riconciliazione</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_INFORMATIONAL" datatype="html">
+        <source>Informational record</source>
+        <target state="translated">Riga informativa</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MATCHED" datatype="html">
+        <source>Matched</source>
+        <target state="translated">Corrispondente</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_taxCurrency" datatype="html">
+        <source>Tax currency</source>
+        <target state="translated">Valuta delle imposte</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_COUNTERPART_MISSING" datatype="html">
+        <source>No proven cash counterpart.</source>
+        <target state="translated">Nessuna contropartita di cassa dimostrata.</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_COUNTERPART_AMBIGUOUS" datatype="html">
+        <source>Multiple cash counterparts require review.</source>
+        <target state="translated">Più contropartite di cassa richiedono verifica.</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_DIFFERENCE" datatype="html">
+        <source>Cash amounts do not reconcile.</source>
+        <target state="translated">Gli importi di cassa non coincidono.</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CASH_DATES" datatype="html">
+        <source>Trade and cash dates differ.</source>
+        <target state="translated">Le date del trade e della cassa differiscono.</target>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_IDENTITY_LIMIT" datatype="html">
+        <source>Instrument lookup limit reached.</source>
+        <target state="translated">Raggiunto il limite di ricerca degli strumenti.</target>
+      </trans-unit>
 </body>
   </file>
 </xliff>

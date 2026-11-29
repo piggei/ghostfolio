@@ -13,7 +13,7 @@ class IbkrPreviewLocalizationTest(unittest.TestCase):
     def test_complete_valid_catalogs_and_preserved_placeholders(self):
         source_file = ROOT / "apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts"
         messages = dict(re.findall(r"\$localize`:\@\@(ibkrPreview_[^:]+):(.*?)`", source_file.read_text(), re.S))
-        self.assertEqual(len(messages), 45)
+        self.assertEqual(len(messages), 64)
         locales = json.loads((ROOT / "apps/client/project.json").read_text())["i18n"]["locales"]
         files = {"en": "apps/client/src/locales/messages.xlf"}
         files.update({key: value["translation"] for key, value in locales.items()})

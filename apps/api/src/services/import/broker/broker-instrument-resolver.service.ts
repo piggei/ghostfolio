@@ -12,6 +12,8 @@ import {
 
 import { Injectable, Optional } from '@nestjs/common';
 
+import { brokerMarket } from './ibkr-flex-fields';
+
 interface PublishedListing {
   symbol: string;
   exchange: string;
@@ -374,6 +376,66 @@ export class BrokerInstrumentResolver {
           : [];
       });
     });
+  }
+  /** IBKR-only shortcut: report ISIN/listing + accessible catalog + provider quote.
+   * A catalog ticker or Conid alone never establishes identity. No writes. */
+  async resolveFlexIdentity(
+    row: { isin: string; ticker: string; currency: string; exchange: string },
+    userId: string
+  ): Promise<BrokerInstrumentResolution | null> {
+    if (
+      !row.exchange ||
+      !this.validator.resolveExisting({
+        dataSource: 'YAHOO',
+        symbol: '',
+        isin: row.isin
+      })
+    )
+      return null;
+    const profiles = await this.prisma.symbolProfile.findMany({
+      where: {
+        isin: row.isin,
+        dataSource: 'YAHOO',
+        OR: [{ userId: null }, { userId }]
+      },
+      take: 25
+    });
+    if (profiles.length >= 25) return null;
+    const candidates: BrokerInstrumentResolution['candidates'] = [];
+    for (const profile of profiles) {
+      const bare = profile.symbol.replace(/\.[^.]+$/, '');
+      if (bare !== row.ticker || profile.currency !== row.currency) continue;
+      const quote = await this.quote(profile.symbol);
+      if (
+        quote?.currency !== row.currency ||
+        brokerMarket(quote.exchange) !== brokerMarket(row.exchange)
+      )
+        continue;
+      candidates.push({
+        key: 'YAHOO:' + quote.symbol,
+        id: profile.id,
+        isin: row.isin,
+        symbol: quote.symbol,
+        dataSource: 'YAHOO',
+        name: quote.name,
+        exchange: quote.exchange,
+        currency: quote.currency,
+        sources: ['IBKR Activity Flex', 'Ghostfolio', 'Yahoo Finance'],
+        assetClass: quote.assetClass,
+        assetSubClass: quote.assetSubClass
+      });
+    }
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => a.key.localeCompare(b.key));
+    return {
+      isin: row.isin,
+      name: candidates[0].name,
+      affectedOperations: 1,
+      status: candidates.length === 1 ? 'AUTOMATIC' : 'CONFIRMATION_REQUIRED',
+      reason: 'UNIQUE',
+      candidates,
+      ...(candidates.length === 1 ? { selected: candidates[0].key } : {})
+    };
   }
   async resolve(
     rows: Pick<BrokerSourceRow, 'isin' | 'ticker' | 'currency'>[],

@@ -7,27 +7,8 @@ import { BrokerReportDiagnosticCode } from '@ghostfolio/common/interfaces/broker
 import { Injectable } from '@nestjs/common';
 
 import { BrokerInstrumentResolver } from './broker-instrument-resolver.service';
+import { brokerMarket as market } from './ibkr-flex-fields';
 import { IbkrFlexAdapter } from './ibkr-flex.adapter';
-
-const market = (value: string) => {
-  const key = value.toUpperCase();
-  return (
-    (
-      {
-        NASDAQ: 'XNAS',
-        NMS: 'XNAS',
-        NGM: 'XNAS',
-        NCM: 'XNAS',
-        NYSE: 'XNYS',
-        NYQ: 'XNYS',
-        ARCA: 'ARCX',
-        PCX: 'ARCX',
-        MIL: 'XMIL',
-        'BORSA ITALIANA': 'XMIL'
-      } as Record<string, string>
-    )[key] ?? key
-  );
-};
 
 /** No Prisma writer, cash service, alias store, gathering queue or account service.
  * The existing resolver only reads profiles and fetches public listing evidence.
@@ -54,19 +35,63 @@ export class IbkrFlexPreviewService {
         lines: [...new Set(lines)]
       });
     };
+    // Bound identity groups, retaining every operation even when discovery is capped.
+    const groups = [
+      ...new Map(
+        eligible.map((op) => [
+          [op.isin, op.exchange, op.symbol, op.tradeCurrency].join('|'),
+          op
+        ])
+      ).values()
+    ];
+    const limited = groups.slice(0, 25);
+    issue(
+      'IDENTITY_LIMIT',
+      eligible
+        .filter(
+          (op) =>
+            !limited.some(
+              (group) =>
+                group.isin === op.isin &&
+                group.exchange === op.exchange &&
+                group.symbol === op.symbol &&
+                group.tradeCurrency === op.tradeCurrency
+            )
+        )
+        .map((op) => op.line)
+    );
     try {
-      const resolutions = eligible.length
-        ? await this.instruments.resolve(
-            eligible.map((op) => ({
-              isin: op.isin,
-              ticker: op.symbol || '',
-              currency: op.tradeCurrency || ''
-            })),
-            userId
-          )
-        : [];
+      const resolutions = new Map<
+        string,
+        Awaited<ReturnType<BrokerInstrumentResolver['resolve']>>[number]
+      >();
+      for (const op of limited) {
+        const key = [op.isin, op.exchange, op.symbol, op.tradeCurrency].join(
+          '|'
+        );
+        try {
+          const row = {
+            isin: op.isin,
+            ticker: op.symbol || '',
+            currency: op.tradeCurrency || ''
+          };
+          const local = this.instruments.resolveFlexIdentity
+            ? await this.instruments.resolveFlexIdentity(
+                { ...row, exchange: op.exchange || '' },
+                userId
+              )
+            : null;
+          const resolution =
+            local ?? (await this.instruments.resolve([row], userId))[0];
+          if (resolution) resolutions.set(key, resolution);
+        } catch {
+          op.diagnosticCodes.push('PROVIDER');
+        }
+      }
       for (const op of eligible) {
-        const resolution = resolutions.find((entry) => entry.isin === op.isin);
+        const resolution = resolutions.get(
+          [op.isin, op.exchange, op.symbol, op.tradeCurrency].join('|')
+        );
         op.identity.candidates = resolution?.candidates ?? [];
         if (resolution?.reason === 'PROVIDER_UNAVAILABLE') {
           op.diagnosticCodes.push('PROVIDER');
@@ -92,6 +117,20 @@ export class IbkrFlexPreviewService {
     } catch {
       for (const op of eligible) op.diagnosticCodes.push('PROVIDER');
     }
+    const identity = report.capabilities?.find(
+      (item) => item.name === 'INSTRUMENT_IDENTITY'
+    );
+    if (
+      identity &&
+      identity.status !== 'INVALID' &&
+      eligible.some((op) => op.identity.status !== 'VERIFIED')
+    )
+      identity.status = 'PARTIAL';
+    if (
+      report.compatibility === 'COMPATIBLE' &&
+      identity?.status !== 'AVAILABLE'
+    )
+      report.compatibility = 'PARTIAL';
     const unresolved = report.operations.filter(
       (op) => op.kind !== 'UNSUPPORTED' && op.identity.status !== 'VERIFIED'
     );

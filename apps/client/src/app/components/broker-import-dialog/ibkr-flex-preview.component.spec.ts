@@ -83,6 +83,85 @@ describe('IBKR preview-only interface', () => {
     http.expectNone('/api/v1/import/broker');
     http.expectNone((request) => request.url.includes('account'));
   });
+  it('shows capability limits and evidence roles without any import action', () => {
+    const fixture = TestBed.createComponent(GfIbkrFlexPreviewComponent);
+    fixture.componentInstance.report.set({
+      ...report(),
+      capabilities: [
+        {
+          name: 'TRADES',
+          status: 'AVAILABLE',
+          sections: ['TRNT'],
+          missingFields: [],
+          lines: [4]
+        },
+        {
+          name: 'CASH_RECONCILIATION',
+          status: 'UNAVAILABLE',
+          sections: [],
+          missingFields: [],
+          lines: []
+        }
+      ],
+      evidence: [
+        {
+          section: 'STFU',
+          line: 10,
+          role: 'RECONCILIATION_EVIDENCE',
+          sourceAccount: 'SYNTHETIC',
+          transactionId: 'ID',
+          tradeId: null,
+          currency: 'EUR',
+          amount: '5',
+          balance: '10',
+          date: '2026-01-05',
+          settlementDate: null,
+          activityCode: 'DEP',
+          relatedOperationLine: null,
+          sourceValues: { Description: '<script>unsafe</script>' }
+        }
+      ]
+    });
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.textContent).toContain('Trades: Available');
+    expect(page.textContent).toContain('Cash reconciliation: Unavailable');
+    expect(page.textContent).toContain('Reconciliation evidence');
+    expect(page.querySelector('script')).toBeNull();
+    expect(page.querySelectorAll('button')).toHaveLength(2);
+  });
+  it('paginates cash evidence without hiding access to later source rows', () => {
+    const fixture = TestBed.createComponent(GfIbkrFlexPreviewComponent);
+    fixture.componentInstance.report.set({
+      ...report(),
+      evidence: Array.from({ length: 101 }, (_, index) => ({
+        section: 'STFU',
+        line: index + 10,
+        role: 'RECONCILIATION_EVIDENCE',
+        sourceAccount: 'SYNTHETIC',
+        transactionId: 'ID-' + index,
+        tradeId: null,
+        currency: 'USD',
+        amount: '1',
+        balance: null,
+        date: '2026-01-05',
+        settlementDate: null,
+        activityCode: 'DEP',
+        relatedOperationLine: null,
+        sourceValues: { Description: 'Evidence-' + index }
+      }))
+    });
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelectorAll('details')).toHaveLength(100);
+    expect(page.textContent).not.toContain('Evidence-100');
+    Array.from(page.querySelectorAll('button'))
+      .find((button) => button.textContent.trim() === 'Next')
+      .click();
+    fixture.detectChanges();
+    expect(page.querySelectorAll('details')).toHaveLength(1);
+    expect(page.textContent).toContain('Evidence-100');
+  });
   it('keeps incompatible reports and grouped blocking diagnostics inspectable', () => {
     const fixture = TestBed.createComponent(GfIbkrFlexPreviewComponent);
     fixture.componentInstance.report.set({
