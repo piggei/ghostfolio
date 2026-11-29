@@ -252,6 +252,19 @@ separate **Integrated Pull Requests** and **Local Patches** sections.
 Integration-specific changes are listed separately from the Git
 commit history. Official Ghostfolio release notes remain unchanged.
 
+When integrating a contribution with an upstream PR, add its number,
+display title and category to `pullRequests`. The generator groups categories
+in first-appearance order and preserves entry order within each category;
+it does not discover PRs from feature introductions or Git history. A PR
+reference in an introduction alone does not register the contribution.
+
+This inventory describes NG integration, not upstream acceptance. The official
+Ghostfolio updates come from the versioned upstream changelog/release notes,
+while integration-specific changes come from the integration commit history.
+An upstream-compatible proposal may have a smaller scope than the NG feature;
+its entry does not reclassify NG-only extensions or local patches as accepted
+upstream code.
+
 When adding a local patch, update its provenance manifest or
 documentation and the persistent inventory. The `localPatches`
 field remains optional for compatibility with older manifests.

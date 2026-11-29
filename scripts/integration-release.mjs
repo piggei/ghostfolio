@@ -315,8 +315,8 @@ export function generateRelease() {
     `- Immutable commit tag: \`${image}:sha-${sha}\`\n` +
     `- Supported architectures: Linux AMD64 and ARM64\n\n` +
     `## Integrated Pull Requests\n\n` +
-    `The following contributions are maintained in the integration branch ` +
-    `while undergoing independent upstream review. Inclusion does not imply ` +
+    `The following contributions were proposed to the upstream project and ` +
+    `are maintained in the integration branch. Inclusion does not imply ` +
     `acceptance or merger into the official Ghostfolio project.\n\n` +
     `${integratedPrs}\n\n` +
     `## Local Patches\n\n` +

@@ -1,6 +1,18 @@
+import { marked } from 'marked';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import {
   brokerImportReleaseNotes,
@@ -528,4 +540,138 @@ test('Directa release highlight documents supported scope and proposed upstream 
     markdown,
     /Merged upstream|Officially supported by Ghostfolio|Available in upstream Ghostfolio/
   );
+});
+
+const releaseFixture = (name) =>
+  readFileSync(
+    new URL(`./fixtures/integration-release/${name}.md`, import.meta.url),
+    'utf8'
+  );
+
+test('current NG inventory preserves categorized PRs, local patches and the Directa introduction', () => {
+  const manifest = JSON.parse(
+    readFileSync('docker/integrated-prs.json', 'utf8')
+  );
+  const integrated = integratedPullRequestsMarkdown(manifest);
+  const local = localPatchesMarkdown(manifest);
+
+  assert.equal(integrated + '\n', releaseFixture('integrated-prs'));
+  assert.equal(local + '\n', releaseFixture('local-patches'));
+  assert.equal(
+    brokerImportReleaseNotes('piggei/ghostfolio').trimEnd() + '\n',
+    releaseFixture('broker-introduction')
+  );
+  assert.equal(
+    manifest.pullRequests.filter(({ number }) => number === 8491).length,
+    1
+  );
+  assert.equal(manifest.pullRequests.length, 13);
+  assert.equal(manifest.localPatches.length, 4);
+  assert.doesNotMatch(local, /#8491/);
+
+  // Check the rendered Markdown hierarchy, not just a mention anywhere in the notes.
+  const html = marked.parse(integrated);
+  assert.match(
+    html,
+    /<h3>Broker Import<\/h3>\n<ul>\n<li><a href="https:\/\/github.com\/ghostfolio\/ghostfolio\/pull\/8491">#8491 — Add extensible broker CSV import with Directa support<\/a><\/li>\n<\/ul>/
+  );
+  assert.equal(
+    (
+      html.match(
+        /href="https:\/\/github.com\/ghostfolio\/ghostfolio\/pull\/8491"/g
+      ) || []
+    ).length,
+    1
+  );
+  assert.doesNotMatch(integrated, /\\n/);
+});
+
+test('full local release generation keeps the Directa introduction and categorized entry deterministic', (t) => {
+  const root = dirname(dirname(fileURLToPath(import.meta.url)));
+  const workdir = mkdtempSync(join(tmpdir(), 'ng-release-notes-'));
+  t.after(() => rmSync(workdir, { recursive: true, force: true }));
+
+  // Use current branch inputs in an isolated repository. Matching baseline and
+  // current versions deliberately avoid requesting official release notes online.
+  for (const filename of [
+    'package.json',
+    'CHANGELOG.md',
+    '.env.example',
+    'docker/integrated-prs.json',
+    'docker/docker-compose.yml'
+  ]) {
+    const destination = join(workdir, filename);
+    mkdirSync(dirname(destination), { recursive: true });
+    cpSync(join(root, filename), destination);
+  }
+  const git = (...args) =>
+    execFileSync('git', args, { cwd: workdir, encoding: 'utf8' }).trim();
+  git('init', '--quiet');
+  git('add', 'package.json');
+  git(
+    '-c',
+    'user.name=Release fixture',
+    '-c',
+    'user.email=fixture@example.invalid',
+    'commit',
+    '--quiet',
+    '-m',
+    'Fixture baseline'
+  );
+  git('tag', 'integration-fixture-baseline');
+  const sha = git('rev-parse', 'HEAD');
+  const env = {
+    ...process.env,
+    IMAGE: 'ghcr.io/piggei/ghostfolio',
+    TAG: 'integration-fixture-preview',
+    GITHUB_REPOSITORY: 'piggei/ghostfolio',
+    GITHUB_SHA: sha
+  };
+  const generate = () => {
+    execFileSync(
+      process.execPath,
+      [join(root, 'scripts/integration-release.mjs')],
+      { cwd: workdir, env, stdio: 'pipe' }
+    );
+    return ['notes.md', 'docker-compose.yml', 'ghostfolio.env.example'].map(
+      (filename) =>
+        readFileSync(join(workdir, 'release-assets', filename), 'utf8')
+    );
+  };
+  const first = generate();
+  assert.deepEqual(generate(), first);
+  const [notes] = first;
+  const integrated = notes
+    .split('## Integrated Pull Requests\n\n')[1]
+    .split('\n\n## Local Patches')[0];
+  const local = notes
+    .split('## Local Patches\n\n')[1]
+    .split('\n\n## Installation')[0];
+  assert.ok(integrated.endsWith(releaseFixture('integrated-prs').trimEnd()));
+  assert.ok(local.endsWith(releaseFixture('local-patches').trimEnd()));
+  assert.ok(notes.includes(releaseFixture('broker-introduction')));
+  assert.ok(
+    notes.indexOf('## Broker Import — Directa Support') <
+      notes.indexOf('## Integrated Pull Requests')
+  );
+  assert.equal((integrated.match(/^- \[#8491 —/gm) || []).length, 1);
+  assert.match(integrated, /Inclusion does not imply acceptance or merger/);
+  assert.doesNotMatch(local, /#8491|### Broker Import/);
+  assert.match(
+    notes,
+    /## Official Ghostfolio updates\n\nNo new official Ghostfolio release/
+  );
+  assert.doesNotMatch(
+    notes
+      .split('## Official Ghostfolio updates')[1]
+      .split('## Integration-specific changes')[0],
+    /#8491/
+  );
+  assert.equal((notes.match(/^```/gm) || []).length % 2, 0);
+  assert.match(marked.parse(notes), /<h2>Integrated Pull Requests<\/h2>/);
+
+  // Explicit opt-in exports the exact tested description for local inspection.
+  if (process.env.NG_RELEASE_NOTES_PREVIEW) {
+    writeFileSync(process.env.NG_RELEASE_NOTES_PREVIEW, notes);
+  }
 });

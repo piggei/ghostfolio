@@ -1,0 +1,12 @@
+### Portfolio calculations
+
+- **Preserve FX context in cached portfolio snapshots** (local patch: `fx-cache-context`) — source: `fix/portfolio-cached-fx-context`; [provenance](https://github.com/piggei/ghostfolio/blob/c9bd747985fcedbbf7a0ac01110510ac9a973746/docker/patches/fx-cache-context.json)
+
+### Cash Management
+
+- **Integrate activity taxes into Unified Cash Ledger movements** (local patch: `cash-activity-tax-integration`) — Correctly accounts for taxes and fees exactly once, handles tax-only edits, and preserves tax data during JSON portfolio restoration. Applies to the Ghostfolio-NG integration of upstream PRs [#8252](https://github.com/ghostfolio/ghostfolio/pull/8252) and [#8305](https://github.com/ghostfolio/ghostfolio/pull/8305). [Integration commit](https://github.com/piggei/ghostfolio/commit/0cfcd69fb0c7a3251ab71aa4dcac9ff322314cd1); [Documentation](https://github.com/piggei/ghostfolio/blob/0cfcd69fb0c7a3251ab71aa4dcac9ff322314cd1/docs/ng-cash-activity-tax-integration.md)
+
+### Portfolio features
+
+- **Replace existing portfolio data from a JSON backup** (local patch: `portfolio-data-replacement`) — Adds transactional portfolio replacement with deletion preview, explicit confirmation, rollback on failure, preservation of personal settings and historical manual asset data, and a user guide localized in 13 languages. Developed independently in Ghostfolio-NG [PR #10](https://github.com/piggei/ghostfolio/pull/10). [Integration commit](https://github.com/piggei/ghostfolio/commit/758a28bfba4b811ad1a0589ad0705b2fbe1b9338); [Documentation](https://github.com/piggei/ghostfolio/blob/f25fa72828c90a6dcd58f41ef981d6fdcf308d01/docs/ng-portfolio-data-replacement.md)
+- **Enhance ETF country and sector composition from issuer data** (local patch: `etf-composition-data-enhancers`) — Adds issuer-specific ETF composition enhancers for selected iShares, Vanguard, and Xtrackers funds, with country and sector normalization, coverage validation, and preservation of unclassified exposures. The shared normalizer is proposed separately in upstream PR #8469. [Integration commit](https://github.com/piggei/ghostfolio/commit/b6ebe398b164fdb4a34743e9129c966dd7fdd23a); [Documentation](https://github.com/piggei/ghostfolio/blob/0fa814791d7f4619fa4a69325850ba380e4dd937/docs/ng-etf-composition-integration.md)

@@ -59,6 +59,11 @@
       "number": 8469,
       "title": "Add reusable ETF composition normalizer",
       "category": "Portfolio features"
+    },
+    {
+      "number": 8491,
+      "title": "Add extensible broker CSV import with Directa support",
+      "category": "Broker Import"
     }
   ],
   "localPatches": [
