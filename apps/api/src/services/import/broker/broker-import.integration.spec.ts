@@ -15,7 +15,10 @@ import { join } from 'node:path';
 
 import { PortfolioRestoreDto } from '../portfolio-restore.dto';
 import { PortfolioRestoreService } from '../portfolio-restore.service';
+import { ibkrCsv } from './__fixtures__/ibkr-flex.synthetic';
 import { BrokerImportService } from './broker-import.service';
+import { BrokerInstrumentResolver } from './broker-instrument-resolver.service';
+import { IbkrFlexPreviewService } from './ibkr-flex-preview.service';
 
 jest.mock('@ghostfolio/api/services/fetch/fetch.service', () => ({
   FetchService: class FetchService {}
@@ -135,6 +138,71 @@ describeDb('Directa import with PostgreSQL', () => {
       prisma.accountBalance.count({ where: { userId } })
     ]);
   }
+  it('keeps IBKR preview and rejected execution completely read-only with a real profile catalog', async () => {
+    const isin = 'US0378331005';
+    const before = async () => ({
+      counts: await counts(),
+      accounts: await prisma.account.findMany({ where: { userId } }),
+      settings: await prisma.user.findUnique({ where: { id: userId } }),
+      state: await prisma.accountCashState.findUnique({
+        where: { accountId_userId: { accountId, userId } }
+      }),
+      profiles: await prisma.symbolProfile.findMany({ orderBy: { id: 'asc' } })
+    });
+    const snapshot = await before();
+    const resolver = new BrokerInstrumentResolver(
+      prisma,
+      {
+        getDataProvider: () => ({
+          search: async () => ({ items: [] }),
+          getListingQuote: async ({ symbol: listing }) =>
+            listing === 'SYN.MI'
+              ? {
+                  symbol: listing,
+                  currency: 'EUR',
+                  exchange: 'MIL',
+                  name: 'Synthetic evidence'
+                }
+              : undefined
+        })
+      } as never,
+      {
+        fetch: async (url: string) =>
+          new Response(
+            url.includes('borsaitaliana')
+              ? `<table><tr><td>Isin Code</td><td>${isin}</td></tr><tr><td>Alphanumeric Code</td><td>SYN</td></tr><tr><td>Market/Segment</td><td>Euronext Milan</td></tr></table>`
+              : url.includes('openfigi')
+                ? '[{}]'
+                : '',
+            { status: 200 }
+          )
+      } as never
+    );
+    const ibkr = new BrokerImportService(
+      prisma,
+      cash,
+      resolver,
+      emitter,
+      undefined,
+      new IbkrFlexPreviewService(resolver)
+    );
+    const data = input({
+      format: 'IBKR_ACTIVITY_FLEX',
+      csv: ibkrCsv({
+        Symbol: 'SYN',
+        ListingExchange: 'MIL',
+        CurrencyPrimary: 'EUR',
+        IBCommissionCurrency: 'EUR'
+      }),
+      symbols: {},
+      links: {}
+    });
+    const result = await ibkr.run(data, userId, true);
+    expect(result.report.operations[0].identity.status).toBe('VERIFIED');
+    await expect(ibkr.run(data, userId, false)).rejects.toThrow('preview-only');
+    expect(await before()).toEqual(snapshot);
+  });
+
   it('previews without writes, associates costs once, preserves settlement provenance and reconciles all source cash', async () => {
     const before = await counts();
     const stateBefore = await prisma.accountCashState.findUnique({
