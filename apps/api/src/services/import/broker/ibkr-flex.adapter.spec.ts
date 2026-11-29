@@ -54,6 +54,18 @@ describe('IBKR Activity Flex read-only report parser', () => {
       )
     ).toMatchObject({ kind: 'SELL', status: 'SUPPORTED', quantity: '2' });
   });
+  it('accepts the official Account ID spelling and the separately documented legacy alias', () => {
+    for (const csv of [
+      ibkrCsv(),
+      ibkrCsv().replace('"ClientAccountID"', '"AccountID"')
+    ]) {
+      expect(trade(csv).sourceAccount).toBe('SYNTHETIC-ACCOUNT');
+      expect(
+        parser.parse(csv).capabilities.find((cap) => cap.name === 'TRADES')
+          .status
+      ).toBe('AVAILABLE');
+    }
+  });
   it('maps columns by header, both marker orders, BOM and quoted embedded newlines', () => {
     const report = parser.parse(
       '\uFEFF' +

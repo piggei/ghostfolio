@@ -1,7 +1,8 @@
 import { Big } from 'big.js';
 
 /** Official UI labels are spelling-normalized, not guessed economic aliases.
- * ClientAccountID/CurrencyPrimary also occur in the observed public Flex CSV.
+ * CurrencyPrimary is observed in public Flex. ClientAccountID is a retained
+ * compatibility alias observed only in public Trades; Flex serialization is unverified.
  * STFU is an observed code; instrument metadata is identified by an explicit
  * distinguishing schema because its code is absent from the official code table. */
 export const flexField = (name: string) => {

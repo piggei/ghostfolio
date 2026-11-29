@@ -1,4 +1,76 @@
-# IBKR Activity Flex Phase 1 — Validation report
+# IBKR Activity Flex Phase 1.5 — qualification report
+
+Date: 29 November 2026. Baseline: `eecac611c`, branch `integration/ghostfolio-all-pr`, initially clean. Work is limited to profile/parser, read-only preview, fixtures, localization and documentation. No push, publication, upstream PR modification, importer persistence, schema/migration or Directa accounting changes.
+
+## Audit outcome and reproducible profile
+
+The [Profile v1 inventory](ng-ibkr-flex-profile-v1.md) records the official labels and code table separately from observed CSV spellings and synthetic assumptions. The [configuration guide](ng-ibkr-flex-import.md) gives Client Portal navigation, exact required/optional selections, formatting, period/download/upload and warning interpretation. Official links are attached per section, including Account Information, Trades, Financial Instrument Information, Cash Transactions, Statement of Funds, Cash Report, Corporate Actions and option lifecycle awareness.
+
+The earlier profile conflated mandatory trade data with optional costs, settlement, metadata and cash coverage. It also omitted documented Trade ID and treated changed repeated schemas as malformed. This phase scopes requirements by capability, accepts Trade ID or the separately observed native TransactionID, preserves absent cost/tax as unknown, and handles reordered/repeated headers per row. Execution venue is no longer a listing fallback.
+
+Important evidence gaps remain explicit: STFU is observed, not certified by the consulted code table; financial-instrument and option section codes are unverified. The metadata detector uses a distinguishing schema, with synthetic META only in fixtures. ClientAccountID and IBOrderID are observed only in the separate Trades CSV, so their Activity Flex serialization is not certified; the legacy account alias is retained and tested separately from AccountID. The current official Trades table does not list the Flex-observed TransactionID or combined DateTime column; the latter is not advertised as a verified portal selection. Account base currency is called Currency, not an invented BaseCurrency field. Trade Confirmation aliases are not copied into Activity Flex.
+
+## Capability acceptance results
+
+| Capability          | Synthetic extended profile                                                                   | Trade-only fixture                                   | Public Flex                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
+| TRADES              | Available                                                                                    | Available                                            | Invalid: no account identity, unsupported BookTrade lifecycle |
+| INSTRUMENT_IDENTITY | Available source evidence; API verification separately tested with provider/catalog evidence | Available source ISIN/listing; API must still verify | Unavailable: no ordinary supported instrument                 |
+| CASH_TRANSACTIONS   | Available source data                                                                        | Unavailable                                          | Unavailable                                                   |
+| CASH_RECONCILIATION | Available arithmetic and explicit relationships                                              | Unavailable                                          | Partial: no explicit balances or proven trade counterparts    |
+| CORPORATE_ACTIONS   | Available detection; accounting unsupported                                                  | Unavailable                                          | Available detection; accounting unsupported                   |
+
+All remain accountingCoverage=UNVERIFIED. The extended fixture's corporate action remains an unsupported financial activity, so the overall preview is Partial even when all capability checks are Available. Header-only sections are Partial, never evidence of zero activity. Structural corruption invalidates capabilities; missing unrelated sections never invalidates the useful trade-only preview.
+
+## Normalization and reconciliation evidence
+
+Financial activity, cash effect, reconciliation evidence and informational records are separate. CTRN/STFU/CRTT are not extra financial operations. Unique account-scoped Trade ID links are tested; amounts/dates/native TransactionID coincidences never establish identity. Multiple fills/candidates and duplicate ledger IDs remain ambiguous. CTRN and STFU are compared, not added. Cash with no proven ledger counterpart keeps readiness Partial.
+
+Cash arithmetic uses explicit same-account/currency FromDate/ToDate, starting and ending controls, and STFU amounts only. No inferred opening zero, base-currency conversion, duplicate row deletion or unverified intraday rolling balance. Tests cover missing/ambiguous counterparts, currency conflicts, settlement differences, cash discrepancies, malformed values and metadata conflicts. Separate trade/instrument/account/commission/tax/cash/balance currencies are retained. Source net values are observations; mixed-currency costs never generate a converted net.
+
+Identity prefers exact Conid/ISIN within-file joins followed by source ISIN/listing + accessible catalog + provider listing quote, before published discovery. Tests prove that shortcut does not call search/published providers, and that incompatible markets never verify. Lookup groups are capped at 25, sequentially. Remaining operations stay visible. Existing Directa resolution behavior is preserved. Persistent Conid aliases remain a documented Phase 2 design, without a database implementation.
+
+## Executed checks
+
+| Check                                                                 | Result                                                                                                                          |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Relevant API, parser, preview, controller and Directa/resolver suites | 7 API suites, 106 passed; 17 PostgreSQL tests passed separately (123 total across 8 suites)                                     |
+| Angular preview and Directa dialog                                    | 2 suites, 19 tests passed, including paged cash-evidence inspection                                                             |
+| Disposable PostgreSQL integration                                     | 17 passed, zero skipped; IBKR full-profile preview/rejected execution purity and existing Directa regression                    |
+| TypeScript API/client                                                 | Both application projects passed; API repeated after final parser review                                                        |
+| Localized catalogs                                                    | 14 valid catalogs; 64 IBKR IDs, including 19 additions translated in all 13 target languages                                    |
+| English/Italian builds                                                | English and Italian development builds passed, one worker                                                                       |
+| Lint                                                                  | Initial run found one optional-chain style error; corrected; affected api/client/common/ui passed, final commit checks enforced |
+| Formatting/diff/hooks                                                 | Formatting and diff passed; normal pre-commit hooks required on all three commits                                               |
+
+Tests run sequentially with Node 22.23.5, 3 GB Node heap and one Angular build worker. PostgreSQL 16 uses only the task-owned `ng-ibkr-phase15-pg` container, loopback 55449, database `cash_test_ibkr_phase15`. Existing development PostgreSQL/Redis and application databases are untouched. Schema push applies the unchanged repository schema only to this empty scratch database. The integration test snapshots activities, cash, balances, account/settings/state, profiles and provenance, including the extended profile. No new financial rows appear after preview or blocked execution. The task-owned database/container is removed after qualification. Vendor Nx/Jest and Sass deprecations remain baseline warnings; the Italian build also reports the pre-existing missing translation for Unsupported Ghostfolio backup format. No failing or skipped selected tests remain. Full repository CI is outside this targeted qualification.
+
+Commands from the historical record below remain applicable; replace the scratch database name with `cash_test_ibkr_phase15`. Unit and integration suites use `--runInBand`, affected lint uses `--parallel=1`, builds use `NG_BUILD_MAX_WORKERS=1`. Hooks run normally and are never bypassed.
+
+## Actual public-export regression
+
+External CC0 checkout `wrench7/broker-export-formats` at `39660291dd9677c8638a13b728281995489e84c5`, read from `/tmp/ng-broker-export-formats-analysis`. No CSV or personal history is copied into this repository.
+
+| File       | SHA-256                                                          | Current result                                                                                                                      |
+| ---------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| flex.csv   | 1256be47aae2a50a1f0767a6d01ee3757ff2ea750874ad111a95ec66ae5c4ebc | Recognized, Incompatible; 3 financial rows: 0 supported, 1 unsupported corporate event, 2 invalid trades; STFU is separate evidence |
+| trades.csv | 8211f3fc3f1acc6b9cc329aff5164eb13bd00048a1ec8943cfe6abcdf9f21283 | Not Activity Flex; Incompatible; no normalized financial rows                                                                       |
+
+The tool `scripts/qualify-ibkr-preview.ts` now asserts the pinned hashes, recognition, incompatibility, zero supported trades and separate STFU evidence. It prints capabilities/cash links as well. These exports do not qualify a positive full profile. The positive configured fixture, typed/observed aliases, multi-instrument/currency cases and invalid variants are synthetic and privacy-safe.
+
+## Limitations, evidence still needed and Phase 2 verdict
+
+**NOT READY for financial persistence.** Preview behavior and its safety boundary are qualified by automated tests. Exact full-profile CSV serialization and real-world reconciliation are not qualified by a complete configured portal export. This distinction is deliberate; synthetic passing tests are not a substitute for actual evidence.
+
+Need anonymized exports with complete query settings/period: documented TradeID, actual security-section code/columns, account/base and multiple source currencies, split executions and order grouping, cash/ledger TradeID relationships, per-currency total vs security/commodity controls, dividends/withholding/interest, FX pairs, transfers, cancellations/corrections and overlapping reexports. Need a positive ordinary buy/sell sample with source commissions/taxes/net and settlement; the current public BookTrade/options sample cannot supply that proof.
+
+Phase 2 additionally needs explicit approval, a source-account/currency-subaccount policy, settlement vs trade-date accounting, FX-leg linking with historical source rates, coverage checkpoints and explainable cash reconciliation, durable ID namespaces and correction/reimport/restore semantics. Separate accounts per currency alone do not preserve source identity, neutral transfers, portfolio performance or deduplication. Do not remove the preview guards as a shortcut.
+
+## Historical record
+
+The following Phase 1 results describe its earlier implementation, counts and stricter profile. They are retained as history; the Phase 1.5 rules and results above take precedence.
+
+# Historical Phase 1 validation (superseded profile rules)
 
 Baseline: integration/ghostfolio-all-pr at 604d05a4c346e97c156cd9976961e3166a9410a0. Validation date: 2026-11-29. Local development only; no push, upstream PR change or release publication.
 

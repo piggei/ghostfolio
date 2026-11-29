@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { PortfolioRestoreDto } from '../portfolio-restore.dto';
 import { PortfolioRestoreService } from '../portfolio-restore.service';
-import { ibkrCsv } from './__fixtures__/ibkr-flex.synthetic';
+import { ibkrCsv, ibkrProfile } from './__fixtures__/ibkr-flex.synthetic';
 import { BrokerImportService } from './broker-import.service';
 import { BrokerInstrumentResolver } from './broker-instrument-resolver.service';
 import { IbkrFlexPreviewService } from './ibkr-flex-preview.service';
@@ -200,6 +200,12 @@ describeDb('Directa import with PostgreSQL', () => {
     const result = await ibkr.run(data, userId, true);
     expect(result.report.operations[0].identity.status).toBe('VERIFIED');
     await expect(ibkr.run(data, userId, false)).rejects.toThrow('preview-only');
+    const full = await ibkr.run({ ...data, csv: ibkrProfile() }, userId, true);
+    expect(full.report.cashLinks[0].status).toBe('MATCHED');
+    expect(full.report.cashBalances[0].difference).toBe('0');
+    await expect(
+      ibkr.run({ ...data, csv: ibkrProfile() }, userId, false)
+    ).rejects.toThrow('preview-only');
     expect(await before()).toEqual(snapshot);
   });
 
