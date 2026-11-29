@@ -49,3 +49,49 @@ export function ibkrCsv(
     options.extra || ''
   ].join('\n');
 }
+
+/** Profile v1 positive: official labels, observed HEADER-first serialization.
+ * META is a synthetic code, detected only by the financial-instrument schema;
+ * it is not claimed to be an officially verified IBKR section code. */
+export function ibkrProfile() {
+  return ibkrCsv(
+    { TradeID: 'SYNTHETIC-LINK-1' },
+    {
+      omit: ['ISIN', 'ListingExchange'],
+      extra: [
+        'HEADER,META,AssetClass,Symbol,Conid,ListingExchange,ISIN,FIGI',
+        'DATA,META,STK,AAPL,10001,NASDAQ,US0378331005,SYNTHETIC-FIGI',
+        'HEADER,CTRN,AccountID,Currency,DateTime,Amount,Type,TradeID',
+        'DATA,CTRN,SYNTHETIC-ACCOUNT,USD,20260105;103000,-21,Synthetic cash type,SYNTHETIC-LINK-1',
+        'HEADER,STFU,AccountID,Currency,Date,SettleDate,ActivityCode,Amount,TransactionID,TradeID,Balance',
+        'DATA,STFU,SYNTHETIC-ACCOUNT,USD,20260105,20260106,BUY,-21,SYNTHETIC-LEDGER-ID,SYNTHETIC-LINK-1,79',
+        'HEADER,CRTT,AccountID,Currency,StartingCash,EndingCash,FromDate,ToDate',
+        'DATA,CRTT,SYNTHETIC-ACCOUNT,USD,100,79,20260101,20260131',
+        'HEADER,CORP,AccountID,Type,Conid,DateTime,Quantity',
+        'DATA,CORP,SYNTHETIC-ACCOUNT,FS,10002,20260105;120000,1'
+      ].join('\n')
+    }
+  );
+}
+export function ibkrTradeOnly() {
+  return ibkrCsv(
+    {},
+    {
+      omit: [
+        'IBCommission',
+        'IBCommissionCurrency',
+        'Taxes',
+        'NetCash',
+        'SettleDateTarget'
+      ]
+    }
+  )
+    .split('\n')
+    .filter(
+      (line) =>
+        !line.includes(',ACCT,') &&
+        !line.includes(',STFU,') &&
+        !line.includes(',CRTT,')
+    )
+    .join('\n');
+}

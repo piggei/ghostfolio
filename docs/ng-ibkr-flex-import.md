@@ -1,113 +1,68 @@
-# IBKR Activity Flex CSV — Experimental read-only preview
+# IBKR Activity Flex — Ghostfolio-NG Profile v1
 
-## Scope and safety boundary
+Phase 1.5, verified 29 November 2026. **Preview only: nothing is saved.** The controller and service independently reject execution. No destination account, cash management, symbol-profile creation, aliases or historical FX conversion is enabled. `accountingCoverage=UNVERIFIED` remains true even when all five capabilities are available.
 
-Phase 1 lets an NG user open Settings → Import Data → the three-dot source menu → **Import from Interactive Brokers**, upload a CSV and inspect it. The main Ghostfolio import action and Directa workflow are preserved.
+## Create and download the query
 
-**Nothing is imported.** The IBKR dialog has no confirmation checkbox or import button. Both the controller and BrokerImportService reject IBKR execution requests independently. No destination account is required or created, Cash Management is not opened, and no activities, symbol profiles, balances, cash events, provenance or aliases are written. No schema or migration changes are included.
+1. Open Client Portal → **Performance & Reports → Flex Queries**. The documented alternative navigation is **Reporting → Flex Queries**. Use **+** in Activity Flex Query, rather than Trade Confirmation Flex Query.
+2. Name the saved query, for example `Ghostfolio NG Activity Flex v1`. Select one source account, with no consolidation of multiple accounts.
+3. Open **Trades**, select execution detail, and select the ten required trade columns in the inventory below, Account ID, Trade ID, and the recommended identity/cost columns. Avoid order/symbol summaries, closed lots and wash-sale rows. Some accounts expose Transaction ID; it is supported separately, not treated as an alias for Trade ID.
+4. For the extended profile, add **Account Information**, **Financial Instrument Information**, **Cash Transactions**, **Statement of Funds**, **Cash Report** and **Corporate Actions** with the fields below. Select per-currency detail; a converted base-currency summary cannot replace source-currency cash. Empty or absent sections do not establish absence of activity.
+5. Select **CSV**, **Include Column Headers** and **Include Section Code and Line Descriptor**. Disable **Include Head and Trailer Records** for this NG profile. Choose dates `yyyyMMdd`, time `HHmmss`, separator `;`. NG also accepts hyphenated dates and colon times, preserving supplied timezone text without converting dates.
+6. Choose a date range that covers the executions and their cash settlement. Record the query settings and period alongside the downloaded file. Use identical periods for cash controls; include From Date and To Date in Cash Report.
+7. Continue/Create, save/OK, then use the saved query's run arrow, select the period and run it. Download the CSV. Do not use a generic Trades CSV or an Excel conversion. IBKR labels/menu placement may vary; the documented alternatives above are navigation alternatives, not inferred field aliases.
+8. In NG open **Settings → Import Data → source menu → Import from Interactive Brokers**. Upload the UTF-8 CSV under 2 MB. Review each capability, source row, currency and warning. Refresh reruns the preview. There is no import action.
 
-The feature is experimental. A structurally compatible profile is not proof of complete account history, supported positions, verified instrument identity, cash reconciliation or readiness for persistence. Every report has accountingCoverage=UNVERIFIED and mode=PREVIEW_ONLY; the legacy commit digest is empty.
+Creation procedure: [Client Portal Activity Flex](https://www.ibkrguides.com/clientportal/performanceandstatements/activityflex.htm), [official CSV download FAQ](https://www.interactivebrokers.com/support/faq/content/58445893), [run a saved query](https://www.ibkrguides.com/complianceportal/runaflexquery.htm).
 
-## NG_IBKR_ACTIVITY_FLEX_V1 profile
+## Evidence levels and exact inventory
 
-Use an **Activity Flex Query**, CSV output, column headers and section codes/line descriptors. Select only execution-level trades, not order summaries, symbol summaries, closed lots or wash sales. Export one source account. Use period and date settings appropriate to the report, with yyyyMMdd dates and yyyyMMdd;HHmmss timestamps. Date-only yyyy-MM-dd is also accepted. Timestamp timezone is not inferred or converted.
+The [field inventory](ng-ibkr-flex-profile-v1.md) lists UI labels, CSV spellings, evidence level, section codes, types, meaning, requirement, normalized targets, rules and primary sources. **D** means the UI field/code is documented; **O** means a spelling/code is observed in the pinned public CSV; **P** means the expected normalized spelling is supported and tested synthetically but still needs a complete Client Portal export to confirm serialization. D does not imply an actual CSV spelling was observed.
 
-Disable optional head/trailer records for this profile. CSV records may prefix fields as HEADER,TRNT / DATA,TRNT, or TRNT,HEADER / TRNT,DATA. Column order is mapped by names, not positions. Quoting, embedded commas/newlines and UTF-8 BOM are supported. Input must be UTF-8, below 2 MB, with at most 5,100 nonempty structural/data records, 256 columns per row and 1,000 characters per cell. Values remain strings; numeric fields accept signed decimal notation with a decimal point, no exponent or thousands separator, up to 12 decimal places and absolute value below 1e20.
+Only `ClientAccountID → AccountID` and `CurrencyPrimary → Currency` are explicit observed aliases. Other field matching removes punctuation/spaces and case. Duplicate canonical columns, including both members of an alias pair, are rejected. No `Price → TradePrice`, `Commission → IBCommission`, or `OrderID → IBOrderID` aliases are imported from the different Trade Confirmation report family.
 
-A generic Trades CSV without section markers is incompatible, including the public trades.csv sample. No conversion or guessed currency is applied to make it acceptable.
+Verified code table: ACCT (account), TRNT (trade-date transactions), CTRN (cash transactions), CRTT (trade-date cash report), CORP (corporate actions). TRNS and CRTS are settlement-date variants, outside this profile; they are never silently treated as TRNT/CRTT. STFU is observed in the public sample, but absent from the consulted official code table. Instrument metadata has no verified code in that table: NG recognizes its distinguishing field signature rather than inventing FINI/FINS. The synthetic META code is a test device, not an official code. Options section identifiers likewise remain unverified; unknown sections remain inspectable.
 
-### Sections and fields
+## Capability matrix
 
-| Section | Required profile fields                                                                                                                                                                                                                      | Treatment                                                                   |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| TRNT    | AssetClass, Symbol, TransactionID, CurrencyPrimary or Currency, TradeDate, TransactionType, Quantity, TradePrice, IBCommission, IBCommissionCurrency, Buy/Sell, Open/CloseIndicator, Notes/Codes, LevelOfDetail, Multiplier, Proceeds, Taxes | Execution normalization; at least one trade row required                    |
-| ACCT    | AccountID or ClientAccountID, Currency                                                                                                                                                                                                       | Source identity/base-account currency; controls, never financial movements  |
-| STFU    | Currency, Date, ActivityCode, Amount, TransactionID                                                                                                                                                                                          | Cash evidence remains unsupported for accounting; never added to trade cash |
-| CRTT    | Currency, StartingCash, EndingCash                                                                                                                                                                                                           | Profile/control presence only; no balance certification or opening entry    |
+| Capability          | Available                                                                                                                                      | Partial / unavailable / invalid                                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TRADES              | Ordinary execution fields, account and native Trade ID or Transaction ID; supported numeric/date/currency values                               | Missing section unavailable; empty or incomplete section partial; unsafe supported row invalid; options/short/lifecycle rows partial                                   |
+| INSTRUMENT_IDENTITY | Source ISIN with valid checksum and listing, optionally joined through exact Conid/ISIN metadata; API additionally requires a verified listing | Missing listing/ISIN partial; conflicting identifiers invalid; no ordinary trades unavailable                                                                          |
+| CASH_TRANSACTIONS   | CTRN date/time, currency, amount and source Type                                                                                               | Missing section unavailable; empty/missing fields partial; malformed amount/date/currency invalid; source Type is retained, not certified as an NG accounting category |
+| CASH_RECONCILIATION | Unique explicit Trade ID links, currency-compatible amounts, explicit same-period opening/closing balances, per-currency ledger arithmetic     | No ledger unavailable; missing IDs/controls/counterparts partial; duplicate/ambiguous counterparts, differing currencies or unexplained amounts invalid                |
+| CORPORATE_ACTIONS   | CORP Type, Conid, Date/Time and Quantity detection fields                                                                                      | Missing section unavailable; missing fields or empty section partial; malformed structure invalid; availability does not mean accounting support                       |
 
-Each trade must have an account ID, directly or unambiguously supplied by ACCT, and at least one instrument identifier, Conid or ISIN. Multiple source accounts are incompatible. Source account is not an NG destination account. Normalized spelling removes spaces, punctuation and case for matching fields; ClientAccountID aliases AccountID and CurrencyPrimary aliases Currency. Providing both aliases in one header is ambiguous and rejected, not silently prioritized.
+Overall **Partial** remains useful. Missing cash or metadata never invalidates an otherwise useful trade-only preview. **Incompatible** means unreliable structure/configuration or ambiguous source account identity. Invalid individual capabilities remain visible. Available means the stated evidence check passed, not complete history or persistence readiness. Even with all capabilities available, unsupported financial activities keep the report partial.
 
-Additional useful fields: ISIN, Conid, CUSIP, Description, ListingExchange or Exchange, IBOrderID, SubCategory, DateTime, SettleDate and/or SettleDateTarget, NetCash. An actual settlement date is distinguished from a target date. Missing dates remain null; operation date is never substituted for settlement date. NetCash can be preserved from source or derived only from known compatible components.
+## Parsing and financial boundaries
 
-ACCT, STFU and CRTT are expected for the compatible profile; a TRNT-only report can remain inspectable but partial if its identity is sufficient. Missing fields and unknown sections are listed with source rows. ACCT/CRTT records are controls, not operations; CORP, CTRN, TRFR and unknown data sections remain visible as unsupported operations. STFU is a code observed in the public sample, associated with Statement of Funds by its fields; it is not assumed universal across every IBKR export configuration.
+Papa Parse handles CSV quoting, commas/newlines and BOM, while NG checks HEADER/DATA relationships and physical line references. Both marker orders are accepted. Repeated headers may reorder fields or change optional columns; each DATA row uses its immediately preceding schema. Limits: 5,100 nonempty records, 256 columns and 1,000 characters per cell. Numeric strings use decimal points, no grouping or exponent, at most 12 decimal places, absolute value below 1e20. Invalid rows generate grouped diagnostics; source values are preserved.
 
-### Compatibility classifications
+Ordinary scope: STK/ETF, ExchTrade, EXECUTION, BUY/O with positive quantity, SELL/C with negative quantity. Optional multiplier, when supplied, must be one; quantity × price derives ordinary equity/ETF principal. Optional SubCategory must be ordinary stock/ETF. Lifecycle flags, BookTrade, corrections, shorts, options, FX, transfers and corporate actions never become ordinary trades through sign alone.
 
-- **Compatible:** profile sections/fields and mandatory identity are present, with no detected structural, value or out-of-scope issues. Even a header-only cash section does not prove no cash movements occurred; coverage stays unverified.
-- **Partial:** reliably parsed, but missing coverage sections/fields, containing unsupported operations, or requiring correction of value/currency/date fields. It remains inspectable.
-- **Incompatible:** malformed quoting, data without a header, ambiguous/duplicate headers, changed schema within a section, unsupported structural records, missing TRNT, missing mandatory identity, multiple accounts, or repeated transaction IDs. Parsed reliable rows may still be inspected, but are never executable.
+Commission, tax and settlement fields are optional for limited trade preview. Missing is unknown, never zero. Gross/net retain SOURCE/DERIVED/UNKNOWN origin. Net is derived only from all known compatible signed components. Different or missing commission currency is retained and warned; no mixed-currency net is derived. Source NetCash remains an observation. Taxes use the transaction currency documented for the trade cash components; their currency remains unknown if the tax value is missing. Execution exchange and listing exchange remain distinct.
 
-A missing column is not a zero. Repeated diagnostics are grouped by code, severity, section and fields, with physical source line numbers. Malformed quoted CSV is not normalized into apparently reliable activities. Unknown sections are not silently dropped.
+## Identity evidence and bounded discovery
 
-## Normalized operations and financial limits
+Financial-instrument rows are recognized by AssetClass, Symbol, Conid, ListingExchange and at least one of ISIN/SecurityID/FIGI/CUSIP, excluding trade/activity schemas. Join only by exact Conid or existing ISIN, never ticker. Validate ISIN and reject inconsistent ISIN, listing, asset class, FIGI or CUSIP. The originating section and physical line remain attached to the trade. Conid is a within-file join key, not a Ghostfolio listing proof; FIGI/CUSIP are preserved, not silently converted.
 
-The generic report model is in libs/common/src/lib/interfaces/broker-report.interface.ts. It preserves broker/format/profile, source section/line, account, transaction/order IDs, instrument identifiers/type, symbol/exchange, source values, dates, signed and absolute quantity, price, commission/tax, five distinct currency roles, validation/identity status and diagnostic codes. Gross and net each carry SOURCE, DERIVED or UNKNOWN origin. No persistent alias mapping is created; preview line numbers are not durable economic IDs.
+Before external discovery, the preview tries source ISIN/listing + an accessible catalog profile with matching ticker/currency + provider quote confirming symbol/market/currency. That route makes no published-listing search. Otherwise the established read-only resolver supplies independent evidence. At most 25 distinct ISIN/listing/symbol/currency groups are looked up sequentially; further rows remain visible with a lookup-limit warning. Existing provider calls use bounded candidate counts and eight-second request timeouts. No profiles or aliases are created. Multiple valid listings stay separate and unselected. Missing evidence and provider failures leave identity insufficient.
 
-Recognized ordinary shapes:
+Future persistent aliases need a broker namespace, Conid, evidence/version, asset identity, provider symbol, listing MIC and currency, owner/access policy, validity dates, audit trail and conflict/revocation process. Account scope and instrument scope must be distinguished. This phase creates none.
 
-- Equity/ETF with AssetClass STK or ETF, multiplier 1, TransactionType ExchTrade and LevelOfDetail EXECUTION.
-- BUY with Open/CloseIndicator O and positive source quantity: long opening.
-- SELL with indicator C and negative source quantity: long closing. This source classification does not independently establish opening holdings or complete position history.
-- Optional SubCategory must be ETF, COMMON, STOCK or COMMONSTOCK. Other subcategories remain unsupported.
-- Notes may be empty or P/O/C/FP. Lifecycle/correction flags and unknown notes are not treated as ordinary execution flags.
+## Read-only cash analysis
 
-IBCommission and Taxes are preserved as signed source components, expected debit-or-zero for this subset. Gross can be derived as -signedQuantity × price only for multiplier 1. Known same-currency components can derive net = gross + commission + tax. Source gross and net are checked against these equations; inconsistent amounts or refunds require review. No fee is deducted twice. A derived amount remains visibly marked; it is not rewritten as a source amount.
+TRNT is financial activity. CTRN is a cash-effect representation, STFU ledger evidence, CRTT balance control; account/security rows are informational. Cash/control rows are not extra BUY/SELL operations. They remain expandable in the preview.
 
-Unsupported: options, BookTrade, exercises, assignments, expirations, short openings, buy-to-cover, crossing C;O, corporate actions, security transfers, FX, cash movements and unrecognized activity. They never become ordinary BUY/SELL merely due to quantity sign. Unsupported source values remain available for inspection. No cash totals across sections are summed, since TRNT and STFU can describe the same economic event.
+Only a unique account-scoped **Trade ID** can link TRNT/CTRN/STFU. Native Transaction IDs belong to their own section namespace. Equal dates/amounts, order IDs or identically named native IDs do not prove event identity. Duplicate ledger IDs and multiple linked fills stay ambiguous; no records are silently deleted. Cash records without explicit provable ledger links keep reconciliation partial. Dividends, withholding, interest and transfers are source types/evidence, not independently booked transactions.
 
-## Currency behavior
+Per-currency arithmetic compares CRTT starting + STFU amounts = ending over explicit From/To dates. Never add CTRN, TRNT and STFU representations together. Missing opening cash is not zero. Multiple balance rows/segments for one currency are ambiguous; base-currency summaries are not source-currency proof. STFU Balance is retained as source evidence, not certified as a rolling intraday balance because ordering is unverified. Differences, missing counterparts, currency conflicts and operation/settlement dates are diagnosed. Arithmetic agreement does not prove ledger completeness or historical coverage.
 
-Account/base currency comes only from account information. Trade and commission currencies come from their own fields. Cash currency is retained for cash records. Instrument/listing currency remains unknown unless a verified listing is selected. None of these is automatically substituted for another.
+Account, listing, trade, commission, tax, cash and balance currencies stay separate. No historical or current FX conversion is performed. Separate NG accounts per currency may be a Phase 2 UI option, but cannot solve FX-leg pairing, internal-transfer classification, source-account continuity, performance neutrality, settlement cutoffs or durable deduplication. Phase 2 requires a source-account-to-currency-subaccount model, explicit linked FX legs and historical source rates, balance coverage checkpoints, namespace-aware native IDs, corrections/reimports/restore rules and financial acceptance tests.
 
-EUR and USD are both parsed; other three-letter currency codes are preserved without asserting accounting support. No current/historical FX requests are made by the IBKR preview and no conversion is performed. Different commission currency is retained and flagged; no mixed-currency net amount is derived. Source NetCash, if present, remains a source observation needing review, not proof of a cross-currency settlement.
+## Qualification and next gate
 
-Phase 2 should begin with explicitly chosen, already existing NG accounts per currency. That architecture, historical cash booking and multi-account FX require separate approval and are not implemented here.
+See [validation report](ng-ibkr-flex-validation.md), synthetic fixtures and the external-sample qualification command there. Synthetic positive tests establish software behavior for the declared profile; they do not establish that every current portal configuration emits those exact CSV names/codes. The pinned public Flex is incomplete and stays incompatible. Need anonymized full configured exports, complete cash/metadata sections, multiple currencies and instruments, dividends/withholding, FX pairs, overlapping periods, cancellations and split fills.
 
-## Preliminary instrument verification
-
-IbkrFlexPreviewService calls the existing BrokerInstrumentResolver only for structurally supported operations with an ISIN. That resolver reads the existing catalog and public listing evidence; it does not write profiles or enqueue gathering. Its input was narrowed to generic ISIN/ticker/currency hints without changing Directa resolution behavior.
-
-- **Verified:** a unique independently verified listing, automatically resolved by the existing resolver, matches the source ISIN, trade currency and source market when supplied. General market-code equivalents are normalized; no portfolio-specific mapping exists.
-- **Multiple verified listings:** independent candidates exist, but no automatic choice is made.
-- **Insufficient evidence:** Conid/ticker alone, missing/invalid ISIN, conflicting market/currency, missing evidence or provider failure. Conid is not converted into ISIN.
-- **Unsupported instrument:** operation is outside the ordinary subset; no identity discovery is attempted for it.
-
-Candidates are shown with market, currency and evidence sources. There is no persistent manual mapping or alias selection in Phase 1. Later Conid associations should be namespace/account/source-version aware, backed by verified security/listing evidence and audited aliases; never persist a ticker-only assertion as identity. Do not infer transaction-ID equivalence across Trades and Flex without overlapping reports.
-
-## User interface
-
-The dialog displays a permanent preview-only/incomplete-history notice, IBKR/Activity Flex identification, source accounts, profile compatibility, present/missing sections, operation counts and grouped diagnostics. Operations show kind, validation status, identity status, gross/net and amount origins. Expand a row to inspect source fields, signed quantities, cost components, identifiers and the separately reported currencies. Large previews show 100 operations per page.
-
-All new text uses stable Angular i18n IDs with English sources and translations in all 13 configured non-English languages. Column names, broker/provider names, identifiers and verbatim source values remain source data, not untranslated diagnostic prose. No server English error strings are rendered as IBKR diagnostics.
-
-## Fixtures, tests and public sample qualification
-
-apps/api/src/services/import/broker/**fixtures**/ibkr-flex.synthetic.ts contains synthetic trades/account/transaction/order IDs. The HEADER/DATA layout follows the CC0 public example; no account/history from the sample is copied. API/parser tests cover positive Equity/ETF cases, partial/incompatible files, column reordering, quoted newlines, missing fields/identity/currency, duplicate execution IDs, preserved currencies, unsupported lifecycles, instrument discovery and persistence rejection. UI tests cover preview-only controls, direct API payloads, inspectable incompatible reports and escaped source text.
-
-The PostgreSQL test in broker-import.integration.spec.ts uses a disposable cash_test_ database to compare activities, cash events, balances, account settings/state, profiles and provenance before/after IBKR preview and rejected execution. The real resolver reads the temporary catalog with synthetic independent public evidence. Existing Directa integration tests also run on that isolated database, not on production/development data.
-
-The structural qualification tool reads an external checkout, never copies CSV into the repository:
-
-```sh
-TS_NODE_PROJECT=tsconfig.base.json TS_NODE_COMPILER_OPTIONS='{"module":"Node16","moduleResolution":"Node16"}' node -r ts-node/register/transpile-only scripts/qualify-ibkr-preview.ts /tmp/ng-broker-export-formats-analysis
-```
-
-Public reference: wrench7/broker-export-formats at 39660291dd9677c8638a13b728281995489e84c5. The supplied Flex has STFU/TRNT/CORP and no account: it is recognized but incompatible, with zero supported ordinary trades. The supplied Trades is not recognized as Activity Flex and remains incompatible. These are structural/negative qualification samples, not positive accounting acceptance fixtures.
-
-## Known gaps and Phase 2 gate
-
-No financial persistence, dedup store, manual alias mapping, account creation, balance reconciliation, history completeness certification, options, short/margin or corporate-action accounting. Header presence alone never verifies an account balance. DateTime timezone is preserved only as supplied text; this profile does not reconstruct missing timezone or intraday account cash order. Exports containing BOF/EOF or other trailer records need a later profile extension or reconfiguration; diagnostics explain the restriction.
-
-Need additional anonymized complete Flex exports: ordinary buy/sell with currency/commission currency, structured security identity and market, account information, source IDs, exact cash/net, actual/target settlement and balances. Need paired overlapping Trades/Flex reports, multiple fills, cancellations/corrections and query variants before claiming durable dedup. Dividends/withholding, interest, transfers and both FX legs require separate accounting design and samples.
-
-Phase 2 requires explicit approval after reviewing this preview, plus native-ID namespace/alias and restore strategy, a per-currency account model, historical settlement policy, cash reconciliation and tests on complete exports. Do not enable persistence by merely removing the preview-only guards.
-
-## Official sources and audit
-
-The supported profile is deliberately narrower than IBKR's configurable reporting capabilities. Consulted 29 November 2026:
-
-- [IBKR Trades Flex fields and detail levels](https://www.ibkrguides.com/reportingreference/reportguide/tradesfq.htm).
-- [IBKR CSV, section codes and delivery/general configuration](https://www.ibkrguides.com/reportingreference/reportguide/delivery%20configuration%20and%20general%20configuration.htm).
-- [IBKR instrument information and identifiers](https://www.ibkrguides.com/reportingreference/reportguide/financialinstrumentinformationfq.htm).
-- [Public CC0 structural samples](https://github.com/wrench7/broker-export-formats/tree/39660291dd9677c8638a13b728281995489e84c5).
-- [NG comparative analysis](ng-broker-import-ibkr-tastytrade-analysis.md), retained as the preimplementation accounting audit.
+**Phase 2 financial persistence is not ready and needs explicit approval.** No database/schema/workflow/Directa accounting changes are part of this phase.

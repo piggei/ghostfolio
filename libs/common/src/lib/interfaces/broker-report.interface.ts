@@ -17,7 +17,12 @@ export type BrokerReportDiagnosticCode =
   | 'INSTRUMENT'
   | 'PROVIDER'
   | 'IDENTIFIER'
-  | 'AMOUNTS';
+  | 'AMOUNTS'
+  | 'COUNTERPART_MISSING'
+  | 'COUNTERPART_AMBIGUOUS'
+  | 'CASH_DIFFERENCE'
+  | 'CASH_DATES'
+  | 'IDENTITY_LIMIT';
 
 export interface BrokerReportDiagnostic {
   code: BrokerReportDiagnosticCode;
@@ -40,6 +45,11 @@ export interface BrokerReportOperation {
   line: number;
   sourceAccount: string | null;
   transactionId: string | null;
+  tradeId?: string | null;
+  figi?: string | null;
+  executionExchange?: string | null;
+  taxCurrency?: string | null;
+  instrumentEvidence?: { section: string; line: number }[];
   orderId: string | null;
   instrumentType: string | null;
   isin: string | null;
@@ -86,6 +96,10 @@ export interface BrokerReportPreview {
   sourceAccounts: string[];
   accountCurrencies: string[];
   sections: { code: string; fields: string[]; rows: number }[];
+  capabilities?: BrokerReportCapability[];
+  evidence?: BrokerReportEvidence[];
+  cashLinks?: BrokerReportCashLink[];
+  cashBalances?: BrokerReportCashBalance[];
   missingSections: string[];
   operations: BrokerReportOperation[];
   diagnostics: BrokerReportDiagnostic[];
@@ -95,4 +109,64 @@ export interface BrokerReportPreview {
     unsupported: number;
     invalid: number;
   };
+}
+
+export type BrokerCapabilityName =
+  | 'TRADES'
+  | 'INSTRUMENT_IDENTITY'
+  | 'CASH_TRANSACTIONS'
+  | 'CASH_RECONCILIATION'
+  | 'CORPORATE_ACTIONS';
+export type BrokerCapabilityStatus =
+  'AVAILABLE' | 'PARTIAL' | 'UNAVAILABLE' | 'INVALID';
+export interface BrokerReportCapability {
+  name: BrokerCapabilityName;
+  status: BrokerCapabilityStatus;
+  sections: string[];
+  missingFields: string[];
+  lines: number[];
+}
+export interface BrokerReportEvidence {
+  section: string;
+  line: number;
+  role: 'CASH_EFFECT' | 'RECONCILIATION_EVIDENCE' | 'INFORMATIONAL';
+  sourceAccount: string | null;
+  transactionId: string | null;
+  tradeId: string | null;
+  currency: string | null;
+  amount: string | null;
+  balance: string | null;
+  date: string | null;
+  settlementDate: string | null;
+  activityCode: string | null;
+  relatedOperationLine: number | null;
+  relatedEvidenceLine?: number | null;
+  sourceValues: Record<string, string>;
+}
+export interface BrokerReportCashLink {
+  operationLine: number;
+  counterpartLines: number[];
+  status:
+    | 'MATCHED'
+    | 'MISSING'
+    | 'AMBIGUOUS'
+    | 'CURRENCY_CONFLICT'
+    | 'AMOUNT_DIFFERENCE'
+    | 'UNKNOWN';
+  currency: string | null;
+  activityNet: string | null;
+  cashNet: string | null;
+  difference: string | null;
+}
+export interface BrokerReportCashBalance {
+  sourceAccount: string | null;
+  currency: string | null;
+  line: number;
+  fromDate: string | null;
+  toDate: string | null;
+  startingCash: string | null;
+  endingCash: string | null;
+  ledgerAmount: string | null;
+  difference: string | null;
+  status: 'MATCHED' | 'UNKNOWN' | 'AMOUNT_DIFFERENCE' | 'AMBIGUOUS';
 }

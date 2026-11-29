@@ -10,38 +10,29 @@ import { isISIN } from 'class-validator';
 import { parse } from 'papaparse';
 
 import { BrokerReportAdapter } from './broker-adapter';
+import { qualifyFlexReport } from './ibkr-flex-analysis';
+import {
+  flexField as canonical,
+  flexDay as day,
+  flexDecimal as decimal,
+  flexTimestampDay,
+  instrumentSchema,
+  FlexRecord
+} from './ibkr-flex-fields';
 
-const canonical = (name: string) => {
-  const key = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  return (
-    (
-      { clientaccountid: 'accountid', currencyprimary: 'currency' } as Record<
-        string,
-        string
-      >
-    )[key] ?? key
-  );
-};
 export const IBKR_TRADE_FIELDS = [
   'AssetClass',
   'Symbol',
-  'TransactionID',
-  'CurrencyPrimary',
+  'Currency',
   'TradeDate',
   'TransactionType',
   'Quantity',
   'TradePrice',
-  'IBCommission',
-  'IBCommissionCurrency',
   'Buy/Sell',
   'Open/CloseIndicator',
-  'Notes/Codes',
-  'LevelOfDetail',
-  'Multiplier',
-  'Proceeds',
-  'Taxes'
+  'LevelOfDetail'
 ];
-export const IBKR_COVERAGE_SECTIONS = ['ACCT', 'STFU', 'CRTT'];
+export const IBKR_COVERAGE_SECTIONS = ['ACCT', 'STFU', 'CRTT', 'CTRN', 'CORP'];
 const knownSections = new Set([
   'ACCT',
   'TRNT',
@@ -55,24 +46,6 @@ const unknownAmount = (): BrokerReportAmount => ({
   value: null,
   origin: 'UNKNOWN'
 });
-const day = (value: string): string | null => {
-  const match = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec(value);
-  if (!match) return null;
-  const iso = `${match[1]}-${match[2]}-${match[3]}`;
-  const date = new Date(iso + 'T00:00:00Z');
-  return Number.isFinite(date.getTime()) &&
-    date.toISOString().slice(0, 10) === iso &&
-    iso >= '1900-01-01'
-    ? iso
-    : null;
-};
-const decimal = (value: string): string | null => {
-  if (!/^-?\d+(?:\.\d+)?$/.test(value) || value.length > 60) return null;
-  const number = new Big(value);
-  return number.abs().lt('1e20') && number.eq(number.round(12, Big.roundDown))
-    ? number.toFixed()
-    : null;
-};
 
 export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview> {
   readonly format = 'IBKR_ACTIVITY_FLEX' as const;
@@ -96,6 +69,7 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
       diagnostics: [],
       counts: { parsed: 0, supported: 0, unsupported: 0, invalid: 0 }
     };
+    const pending: FlexRecord[] = [];
     const add = (
       code: BrokerReportDiagnosticCode,
       severity: 'ERROR' | 'WARNING',
@@ -137,7 +111,7 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
       csv.includes('\uFFFD')
     ) {
       add('CONFIGURATION', 'ERROR');
-      return report;
+      return qualifyFlexReport(report, pending);
     }
     const text = csv.replace(/^\uFEFF/, '');
     const records: { cells: string[]; line: number }[] = [];
@@ -165,7 +139,7 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
           });
       }
     });
-    if (invalidCsv) return report;
+    if (invalidCsv) return qualifyFlexReport(report, pending);
     if (
       !records.length ||
       records.length > 5100 ||
@@ -175,15 +149,9 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
       )
     ) {
       add('CONFIGURATION', 'ERROR');
-      return report;
+      return qualifyFlexReport(report, pending);
     }
     const schemas = new Map<string, { raw: string[]; keys: string[] }>();
-    const pending: {
-      section: string;
-      line: number;
-      values: Record<string, string>;
-      raw: Record<string, string>;
-    }[] = [];
     for (const record of records) {
       const fields = record.cells.slice(2);
       let [descriptor, section] = record.cells;
@@ -201,17 +169,20 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
         if (
           !fields.length ||
           keys.some((key) => !key) ||
-          new Set(keys).size !== keys.length ||
-          (schemas.has(section) &&
-            JSON.stringify(schemas.get(section).keys) !== JSON.stringify(keys))
+          new Set(keys).size !== keys.length
         ) {
           add('STRUCTURE', 'ERROR', record.line, section);
           continue;
         }
         schemas.set(section, { raw: fields, keys });
+        const existing = report.sections.find(
+          (entry) => entry.code === section
+        );
+        if (existing)
+          existing.fields = [...new Set([...existing.fields, ...fields])];
         if (!report.sections.some((entry) => entry.code === section))
           report.sections.push({ code: section, fields, rows: 0 });
-        if (!knownSections.has(section))
+        if (!knownSections.has(section) && !instrumentSchema(keys))
           add('UNSUPPORTED', 'WARNING', record.line, section);
         continue;
       }
@@ -230,16 +201,6 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
         raw: Object.fromEntries(schema.raw.map((key, i) => [key, fields[i]]))
       });
     }
-    for (const [section, fields] of Object.entries({
-      ACCT: ['accountid', 'currency'],
-      STFU: ['currency', 'date', 'activitycode', 'amount', 'transactionid'],
-      CRTT: ['currency', 'startingcash', 'endingcash']
-    })) {
-      const schema = schemas.get(section);
-      const missing = fields.filter((field) => !schema?.keys.includes(field));
-      if (schema && missing.length)
-        add('MISSING_FIELDS', 'WARNING', undefined, section, missing);
-    }
     const tradeSchema = schemas.get('TRNT');
     if (!tradeSchema) {
       add('MISSING_SECTIONS', 'ERROR', undefined, 'TRNT');
@@ -250,11 +211,6 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
       );
       if (missing.length)
         add('MISSING_FIELDS', 'WARNING', undefined, 'TRNT', missing);
-      if (
-        !tradeSchema.keys.includes('transactionid') ||
-        !tradeSchema.keys.some((key) => ['conid', 'isin'].includes(key))
-      )
-        add('MISSING_IDENTITY', 'ERROR', undefined, 'TRNT');
     }
     report.missingSections = ['TRNT', ...IBKR_COVERAGE_SECTIONS].filter(
       (code) => !schemas.has(code)
@@ -287,7 +243,11 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
     for (const record of pending) {
       const { values: v, section } = record;
       // Account and cash-balance records are controls, never financial activities.
-      if (['ACCT', 'CRTT'].includes(section)) continue;
+      if (
+        ['ACCT', 'CRTT', 'STFU', 'CTRN'].includes(section) ||
+        instrumentSchema(Object.keys(v))
+      )
+        continue;
       const op: BrokerReportOperation = {
         broker: 'IBKR',
         sourceFormat: this.format,
@@ -296,14 +256,18 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
         sourceAccount:
           v.accountid || (accountIds.length === 1 ? accountIds[0] : null),
         transactionId: v.transactionid || null,
+        tradeId: v.tradeid || null,
+        figi: v.figi || null,
+        executionExchange: v.exchange || null,
+        taxCurrency: null,
         orderId: v.iborderid || null,
         instrumentType: v.assetclass || null,
-        isin: v.isin || null,
+        isin: v.isin || (v.securityidtype === 'ISIN' ? v.securityid : null),
         conid: v.conid || null,
         cusip: v.cusip || null,
         symbol: v.symbol || null,
         description: v.description || null,
-        exchange: v.listingexchange || v.exchange || null,
+        exchange: v.listingexchange || null,
         accountCurrency,
         instrumentCurrency: null,
         tradeCurrency: section === 'TRNT' ? v.currency || null : null,
@@ -345,7 +309,7 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
       if (section !== 'TRNT') {
         if (
           (v.date && !day(v.date)) ||
-          (v.datetime && !day(v.datetime.slice(0, 8)))
+          (v.datetime && !flexTimestampDay(v.datetime))
         )
           issue('DATE', 'WARNING');
         if (
@@ -356,7 +320,8 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
         if (v.currency && !/^[A-Z]{3}$/.test(v.currency))
           issue('CURRENCY', 'WARNING');
 
-        op.operationDate = day(v.date || v.datetime?.slice(0, 8) || '');
+        op.operationDate =
+          day(v.date || '') || flexTimestampDay(v.datetime || '');
         op.signedQuantity = v.quantity ? decimal(v.quantity) : null;
         op.quantity =
           op.signedQuantity === null
@@ -369,6 +334,7 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
       }
       op.identity.status = 'INSUFFICIENT';
       op.status = 'SUPPORTED';
+      if (!op.symbol) issue('MISSING_FIELDS', 'ERROR', ['Symbol']);
       const readNumber = (field: string, required = true) => {
         if (!v[field]) {
           if (required) issue('MISSING_FIELDS', 'ERROR', [field]);
@@ -396,14 +362,8 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
           ? 'ACTUAL'
           : 'TARGET'
         : null;
-      if (!op.settlementDate)
-        issue('MISSING_FIELDS', 'WARNING', ['SettleDateTarget']);
-      if (
-        v.datetime &&
-        !/^\d{8};(?:[01]\d|2[0-3])[0-5]\d[0-5]\d$/.test(v.datetime)
-      )
-        issue('DATE', 'ERROR', ['DateTime']);
-      if (v.datetime && day(v.datetime.slice(0, 8)) !== op.operationDate)
+
+      if (v.datetime && flexTimestampDay(v.datetime) !== op.operationDate)
         issue('DATE', 'ERROR', ['DateTime']);
       op.signedQuantity = readNumber('quantity');
       op.quantity =
@@ -411,39 +371,43 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
           ? null
           : new Big(op.signedQuantity).abs().toFixed();
       op.price = readNumber('tradeprice');
-      op.commission = readNumber('ibcommission');
-      op.tax = readNumber('taxes');
-      const multiplier = readNumber('multiplier');
+      op.commission = readNumber('ibcommission', false);
+      op.tax = readNumber('taxes', false);
+      op.taxCurrency = op.tax === null ? null : op.tradeCurrency;
+      const multiplier = readNumber('multiplier', false);
       const proceeds = readNumber('proceeds', false),
         net = readNumber('netcash', false);
       if (proceeds !== null) op.gross = { value: proceeds, origin: 'SOURCE' };
       else if (
         op.signedQuantity !== null &&
         op.price !== null &&
-        multiplier !== null &&
-        new Big(multiplier).eq(1)
+        (multiplier === null || new Big(multiplier).eq(1))
       )
         op.gross = {
           value: new Big(op.signedQuantity).mul(op.price).neg().toFixed(),
           origin: 'DERIVED'
         };
       if (net !== null) op.net = { value: net, origin: 'SOURCE' };
-      if (
-        !op.tradeCurrency ||
-        !/^[A-Z]{3}$/.test(op.tradeCurrency) ||
-        !op.commissionCurrency ||
-        !/^[A-Z]{3}$/.test(op.commissionCurrency)
-      )
+      if (!op.tradeCurrency || !/^[A-Z]{3}$/.test(op.tradeCurrency))
         issue('CURRENCY');
-      if (!op.transactionId || !op.sourceAccount || (!op.conid && !op.isin))
+      if (
+        op.commission !== null &&
+        (!op.commissionCurrency || !/^[A-Z]{3}$/.test(op.commissionCurrency))
+      )
+        issue('CURRENCY', 'WARNING');
+      if ((!op.transactionId && !op.tradeId) || !op.sourceAccount)
         issue('MISSING_IDENTITY');
       if (
         (op.isin && !isISIN(op.isin)) ||
         (op.conid && !/^[1-9]\d{0,19}$/.test(op.conid))
       )
         issue('IDENTIFIER');
-      if (op.transactionId && op.sourceAccount) {
-        const key = JSON.stringify([op.sourceAccount, op.transactionId]);
+      if ((op.transactionId || op.tradeId) && op.sourceAccount) {
+        const key = JSON.stringify([
+          op.sourceAccount,
+          op.transactionId ? 'TRANSACTION_ID' : 'TRADE_ID',
+          op.transactionId || op.tradeId
+        ]);
         const previous = seen.get(key);
         if (previous) {
           issue('DUPLICATE_ID');
@@ -506,7 +470,7 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
       const sameCurrency =
         !!op.tradeCurrency && op.tradeCurrency === op.commissionCurrency;
       if (op.commissionCurrency && op.tradeCurrency && !sameCurrency)
-        issue('CURRENCY');
+        issue('CURRENCY', 'WARNING');
       if (
         op.gross.value !== null &&
         op.signedQuantity !== null &&
@@ -541,6 +505,6 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
         .length,
       invalid: report.operations.filter((op) => op.status === 'INVALID').length
     };
-    return report;
+    return qualifyFlexReport(report, pending);
   }
 }

@@ -9,7 +9,7 @@ describe('IBKR Activity Flex read-only report parser', () => {
   it('recognizes the configured multi-section profile without claiming accounting completeness', () => {
     expect(parser.recognizes(ibkrCsv())).toBe(true);
     const report = parser.parse(ibkrCsv());
-    expect(report.compatibility).toBe('COMPATIBLE');
+    expect(report.compatibility).toBe('PARTIAL');
     expect(report.accountingCoverage).toBe('UNVERIFIED');
     expect(report.mode).toBe('PREVIEW_ONLY');
     expect(report.counts).toEqual({
@@ -61,7 +61,7 @@ describe('IBKR Activity Flex read-only report parser', () => {
           .replace('HEADER,ACCT', 'ACCT,HEADER')
           .replace('DATA,ACCT', 'ACCT,DATA')
     );
-    expect(report.compatibility).toBe('COMPATIBLE');
+    expect(report.compatibility).toBe('PARTIAL');
     expect(report.operations[0].sourceValues.Description).toBe(
       'Quoted, first\nsecond'
     );
@@ -84,7 +84,7 @@ describe('IBKR Activity Flex read-only report parser', () => {
       )[0]
     );
     expect(report.compatibility).toBe('PARTIAL');
-    expect(report.missingSections).toEqual(['STFU', 'CRTT']);
+    expect(report.missingSections).toEqual(['STFU', 'CRTT', 'CTRN', 'CORP']);
     expect(report.operations[0]).toMatchObject({
       settlementDate: null,
       gross: { value: '-20', origin: 'DERIVED' },
@@ -130,7 +130,7 @@ describe('IBKR Activity Flex read-only report parser', () => {
         }
       )
     );
-    expect(report.counts.unsupported).toBe(3);
+    expect(report.counts.unsupported).toBe(2);
     expect(
       report.operations
         .filter((op) => op.section !== 'TRNT')
@@ -143,7 +143,6 @@ describe('IBKR Activity Flex read-only report parser', () => {
     [{ Quantity: 'bad' }, 'NUMBER'],
     [{ TradePrice: '-1' }, 'NUMBER'],
     [{ CurrencyPrimary: '' }, 'CURRENCY'],
-    [{ IBCommissionCurrency: 'EUR' }, 'CURRENCY'],
     [{ NetCash: '-99' }, 'AMOUNTS'],
     [{ ISIN: 'US0000000000' }, 'IDENTIFIER'],
     [{ Conid: 'invalid' }, 'IDENTIFIER']
@@ -164,13 +163,16 @@ describe('IBKR Activity Flex read-only report parser', () => {
   });
   it('rejects absent identity and duplicate IDs without eliminating distinct fills', () => {
     expect(
-      parser.parse(ibkrCsv({}, { omit: ['ClientAccountID', 'TransactionID'] }))
-        .compatibility
-    ).toBe('INCOMPATIBLE');
+      parser
+        .parse(ibkrCsv({}, { omit: ['ClientAccountID', 'TransactionID'] }))
+        .capabilities.find((cap) => cap.name === 'TRADES').status
+    ).toBe('INVALID');
     const csv = ibkrCsv();
     const row = csv.split('\n')[3];
     const duplicate = parser.parse(csv + '\n' + row);
-    expect(duplicate.compatibility).toBe('INCOMPATIBLE');
+    expect(
+      duplicate.capabilities.find((cap) => cap.name === 'TRADES').status
+    ).toBe('INVALID');
     expect(duplicate.counts.invalid).toBe(2);
     const distinct = parser.parse(
       csv + '\n' + row.replace('SYNTHETIC-TRADE-1', 'SYNTHETIC-TRADE-2')
@@ -220,11 +222,16 @@ describe('IBKR Activity Flex read-only report parser', () => {
         { extra: 'DATA,STFU,BAD-CURRENCY,20260231,DIV,bad,SYNTHETIC-CASH' }
       )
     );
-    const op = report.operations.at(-1);
-    expect(op.kind).toBe('UNSUPPORTED');
-    expect(op.diagnosticCodes).toEqual(
-      expect.arrayContaining(['DATE', 'NUMBER', 'CURRENCY', 'UNSUPPORTED'])
+    expect(report.operations).toHaveLength(1);
+    expect(
+      report.evidence.find((row) => row.section === 'STFU').sourceValues.Amount
+    ).toBe('bad');
+    expect(report.diagnostics.map((item) => item.code)).toEqual(
+      expect.arrayContaining(['DATE', 'NUMBER', 'CURRENCY'])
     );
-    expect(op.sourceValues.Amount).toBe('bad');
+    expect(
+      report.capabilities.find((cap) => cap.name === 'CASH_RECONCILIATION')
+        .status
+    ).toBe('INVALID');
   });
 });
