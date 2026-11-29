@@ -12667,6 +12667,104 @@
         <source>Import from your own unrestricted profile with account and activity permissions.</source>
         <target>Importa des del teu perfil sense restriccions amb permisos de comptes i operacions.</target>
       </trans-unit>
+      <trans-unit id="ngGuideBrokerTitle" datatype="html">
+        <source>Broker Import</source>
+        <target state="translated">Importació de corredors</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerOverview" datatype="html">
+        <source>The extensible broker import framework starts with Directa CSV. Each adapter reads a broker format; a shared preview verifies instruments, costs, duplicates and cash before import.</source>
+        <target state="translated">El sistema extensible d’importació de corredors comença amb el CSV de Directa. Cada adaptador llegeix un format del corredor; una vista prèvia compartida verifica instruments, costos, duplicats i efectiu abans d’importar.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerStart" datatype="html">
+        <source>In Settings, open the three-dot menu next to Import Data and choose Import from Directa. The main Import Data button continues to import Ghostfolio backups.</source>
+        <target state="translated">A Configuració, obriu el menú de tres punts al costat d’Importa dades i trieu Importa des de Directa. El botó principal Importa dades continua important les còpies de seguretat de Ghostfolio.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerFormat" datatype="html">
+        <source>Upload a Directa Movimenti UTF-8 CSV with semicolon separators and twelve columns. Excel uploads and other statement layouts are not supported. The source and destination account must use EUR, without a foreign-currency cash leg.</source>
+        <target state="translated">Carregueu un CSV Movimenti de Directa en UTF-8, amb separadors de punt i coma i dotze columnes. No s’admeten fitxers Excel ni altres estructures d’extracte. L’origen i el compte de destinació han d’utilitzar EUR, sense component d’efectiu en moneda estrangera.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerSupported" datatype="html">
+        <source>Supported movements include purchases, sales, dividends, associated fees and withholding taxes, supported standalone taxes and charges, deposits and withdrawals. Unsupported or ambiguous rows remain blocked.</source>
+        <target state="translated">Els moviments admesos inclouen compres, vendes, dividends, comissions i retencions associades, impostos i càrrecs independents admesos, ingressos i retirades. Les files no admeses o ambigües queden bloquejades.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerResolution" datatype="html">
+        <source>A unique verified instrument listing is resolved automatically. When several valid listings exist, choose and confirm one. Missing reliable identification remains unresolved and blocks the affected operation; no ticker is guessed.</source>
+        <target state="translated">Una cotització verificada única es resol automàticament. Si hi ha diverses cotitzacions vàlides, trieu-ne una i confirmeu-la. La manca d’identificació fiable queda sense resoldre i bloqueja l’operació afectada; no s’endevina cap símbol.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerPreview" datatype="html">
+        <source>Review the preview: instruments, operations, fees, taxes, cash movements, duplicates, blocking issues and cash reconciliation. Excluding an operation also excludes its associated costs. Nothing is saved until your final confirmation.</source>
+        <target state="translated">Reviseu la vista prèvia: instruments, operacions, comissions, impostos, moviments d’efectiu, duplicats, problemes bloquejants i conciliació de l’efectiu. Excloure una operació també n’exclou els costos associats. No es desa res fins a la confirmació final.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerCash" datatype="html">
+        <source>Enable Cash Management on the destination account before starting. The importer never creates an opening balance or changes account preferences. Compare the preview with your statement; reconciliation does not prove that earlier history is complete.</source>
+        <target state="translated">Activeu la gestió de la liquiditat al compte de destinació abans de començar. L’importador mai no crea un saldo inicial ni canvia les preferències del compte. Compareu la vista prèvia amb l’extracte; la conciliació no demostra que l’historial anterior sigui complet.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerDates" datatype="html">
+        <source>Explicitly accept booking cash on the operation date. Settlement dates remain in the import provenance. If the projected balance becomes negative, review the warning and give separate consent before continuing.</source>
+        <target state="translated">Accepteu explícitament comptabilitzar l’efectiu en la data de l’operació. Les dates de liquidació es conserven a la procedència de la importació. Si el saldo previst esdevé negatiu, reviseu l’avís i doneu un consentiment separat abans de continuar.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerReimport" datatype="html">
+        <source>Persistent source references and provenance detect identical and overlapping imports. Modified records, ambiguous matches and later costs for previously imported operations require manual reconciliation. Existing records are not silently overwritten.</source>
+        <target state="translated">Les referències persistents a l’origen i la procedència detecten importacions idèntiques i superposades. Els registres modificats, les coincidències ambigües i els costos posteriors d’operacions ja importades requereixen conciliació manual. Els registres existents no se sobreescriuen sense avís.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerAtomic" datatype="html">
+        <source>The confirmed batch saves activities, cash movements and import references together, or saves none of them. NG backups preserve import provenance so duplicate detection can continue after restoration.</source>
+        <target state="translated">El lot confirmat desa conjuntament activitats, moviments d’efectiu i referències d’importació, o no desa res. Les còpies de seguretat NG conserven la procedència per continuar detectant duplicats després de restaurar-les.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerLimits" datatype="html">
+        <source>Directa is the first adapter, not universal broker coverage. Qualification covers the supported Movimenti export, not every historical format. Other currencies, unverifiable instruments and unresolved associations remain blocked.</source>
+        <target state="translated">Directa és el primer adaptador, no una cobertura universal de corredors. La validació cobreix l’exportació Movimenti admesa, no tots els formats històrics. Altres monedes, instruments no verificables i associacions sense resoldre queden bloquejats.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerUpstream" datatype="html">
+        <source>NG includes Cash Management integration, detailed provenance and cash reconciliation. The upstream proposal has a reduced accounting scope; its publication does not mean official Ghostfolio support or acceptance.</source>
+        <target state="translated">NG inclou integració amb la gestió de la liquiditat, procedència detallada i conciliació de l’efectiu. La proposta al projecte original té un abast comptable reduït; publicar-la no significa suport oficial ni acceptació de Ghostfolio.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerProposal" datatype="html">
+        <source>Proposed upstream in PR #8491</source>
+        <target state="translated">Proposat al projecte original a la PR #8491</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
 </body>
   </file>
 </xliff>

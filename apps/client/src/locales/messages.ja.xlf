@@ -12670,6 +12670,104 @@
         <source>Import from your own unrestricted profile with account and activity permissions.</source>
         <target>口座と取引の権限がある、ご自身の制限されていないプロフィールからインポートしてください。</target>
       </trans-unit>
+      <trans-unit id="ngGuideBrokerTitle" datatype="html">
+        <source>Broker Import</source>
+        <target state="translated">証券会社からのインポート</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerOverview" datatype="html">
+        <source>The extensible broker import framework starts with Directa CSV. Each adapter reads a broker format; a shared preview verifies instruments, costs, duplicates and cash before import.</source>
+        <target state="translated">拡張可能な証券会社インポート機能は、Directa CSVから対応を開始しています。各アダプターが証券会社の形式を読み取り、共通のプレビューで銘柄、費用、重複、現金をインポート前に確認します。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerStart" datatype="html">
+        <source>In Settings, open the three-dot menu next to Import Data and choose Import from Directa. The main Import Data button continues to import Ghostfolio backups.</source>
+        <target state="translated">設定で「データをインポート」の横にある三点メニューを開き、「Directaからインポート」を選択します。メインの「データをインポート」ボタンは引き続きGhostfolioのバックアップを読み込みます。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerFormat" datatype="html">
+        <source>Upload a Directa Movimenti UTF-8 CSV with semicolon separators and twelve columns. Excel uploads and other statement layouts are not supported. The source and destination account must use EUR, without a foreign-currency cash leg.</source>
+        <target state="translated">UTF-8、セミコロン区切り、12列のDirecta Movimenti CSVをアップロードしてください。Excelファイルやその他の明細形式には対応していません。元データとインポート先口座の通貨はEURで、外貨の現金取引を含まないことが必要です。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerSupported" datatype="html">
+        <source>Supported movements include purchases, sales, dividends, associated fees and withholding taxes, supported standalone taxes and charges, deposits and withdrawals. Unsupported or ambiguous rows remain blocked.</source>
+        <target state="translated">対応する取引には、購入、売却、配当、関連手数料と源泉徴収税、対応する独立した税金と諸費用、入金、出金が含まれます。未対応または曖昧な行はブロックされたままです。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerResolution" datatype="html">
+        <source>A unique verified instrument listing is resolved automatically. When several valid listings exist, choose and confirm one. Missing reliable identification remains unresolved and blocks the affected operation; no ticker is guessed.</source>
+        <target state="translated">確認済みの上場銘柄が一意に定まる場合は自動で解決されます。有効な上場候補が複数ある場合は、1つを選んで確認してください。信頼できる識別情報がない場合は未解決となり、対象の取引はブロックされます。ティッカーを推測することはありません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerPreview" datatype="html">
+        <source>Review the preview: instruments, operations, fees, taxes, cash movements, duplicates, blocking issues and cash reconciliation. Excluding an operation also excludes its associated costs. Nothing is saved until your final confirmation.</source>
+        <target state="translated">プレビューで銘柄、取引、手数料、税金、現金の動き、重複、ブロック要因、現金照合を確認してください。取引を除外すると関連費用も除外されます。最終確認までは何も保存されません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerCash" datatype="html">
+        <source>Enable Cash Management on the destination account before starting. The importer never creates an opening balance or changes account preferences. Compare the preview with your statement; reconciliation does not prove that earlier history is complete.</source>
+        <target state="translated">開始前にインポート先口座の現金管理を有効にしてください。インポーターが開始残高を作成したり口座設定を変更したりすることはありません。プレビューを明細と比較してください。照合の一致は、それ以前の履歴が完全であることを証明しません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerDates" datatype="html">
+        <source>Explicitly accept booking cash on the operation date. Settlement dates remain in the import provenance. If the projected balance becomes negative, review the warning and give separate consent before continuing.</source>
+        <target state="translated">現金を取引日に計上することへの明示的な同意が必要です。受渡日はインポートの出所情報に保持されます。予測残高がマイナスになる場合は警告を確認し、続行前に別途同意してください。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerReimport" datatype="html">
+        <source>Persistent source references and provenance detect identical and overlapping imports. Modified records, ambiguous matches and later costs for previously imported operations require manual reconciliation. Existing records are not silently overwritten.</source>
+        <target state="translated">永続的な元データ参照と出所情報により、同一または重複範囲のインポートを検出します。変更された記録、曖昧な照合、インポート済み取引への後日の費用は手動照合が必要です。既存の記録を通知なく上書きすることはありません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerAtomic" datatype="html">
+        <source>The confirmed batch saves activities, cash movements and import references together, or saves none of them. NG backups preserve import provenance so duplicate detection can continue after restoration.</source>
+        <target state="translated">確認されたバッチは、アクティビティ、現金の動き、インポート参照をすべてまとめて保存するか、何も保存しません。NGバックアップは出所情報を保持するため、復元後も重複を検出できます。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerLimits" datatype="html">
+        <source>Directa is the first adapter, not universal broker coverage. Qualification covers the supported Movimenti export, not every historical format. Other currencies, unverifiable instruments and unresolved associations remain blocked.</source>
+        <target state="translated">Directaは最初のアダプターであり、すべての証券会社に対応するものではありません。検証対象は対応するMovimentiエクスポートであり、過去のすべての形式ではありません。他の通貨、確認できない銘柄、未解決の関連付けはブロックされたままです。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerUpstream" datatype="html">
+        <source>NG includes Cash Management integration, detailed provenance and cash reconciliation. The upstream proposal has a reduced accounting scope; its publication does not mean official Ghostfolio support or acceptance.</source>
+        <target state="translated">NGには現金管理との統合、詳細な出所情報、現金照合が含まれます。本家への提案は会計機能の範囲が限定されています。提案の公開はGhostfolioによる公式サポートや採用を意味しません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerProposal" datatype="html">
+        <source>Proposed upstream in PR #8491</source>
+        <target state="translated">PR #8491で本家に提案中</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
 </body>
   </file>
 </xliff>

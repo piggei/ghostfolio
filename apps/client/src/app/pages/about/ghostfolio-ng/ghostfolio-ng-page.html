@@ -33,6 +33,15 @@
       </li>
       <li>
         <a
+          fragment="broker-import"
+          i18n="@@ngGuideBrokerTitle"
+          [routerLink]="[]"
+          (click)="scrollToFragment('broker-import')"
+          >Broker Import</a
+        >
+      </li>
+      <li>
+        <a
           fragment="tax-management"
           i18n="@@ngGuideTax"
           [routerLink]="[]"
@@ -95,6 +104,21 @@
     tabindex="-1"
   >
     <gf-ng-guide-cash /><a
+      class="small"
+      fragment="chapters"
+      i18n="@@ngGuideBackToIndex"
+      [routerLink]="[]"
+      (click)="scrollToFragment('chapters')"
+      >Back to chapters</a
+    >
+  </section>
+  <section
+    aria-labelledby="broker-heading"
+    class="mb-5"
+    id="broker-import"
+    tabindex="-1"
+  >
+    <gf-ng-guide-broker /><a
       class="small"
       fragment="chapters"
       i18n="@@ngGuideBackToIndex"

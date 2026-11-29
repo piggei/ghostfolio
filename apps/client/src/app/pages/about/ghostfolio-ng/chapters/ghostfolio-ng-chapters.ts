@@ -53,3 +53,10 @@ export class GfNgGuideImprovementsComponent {}
   templateUrl: './targets.chapter.html'
 })
 export class GfNgGuideTargetsComponent {}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'gf-ng-guide-broker',
+  templateUrl: './broker.chapter.html'
+})
+export class GfNgGuideBrokerComponent {}

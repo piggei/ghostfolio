@@ -26,9 +26,13 @@ This is tax _recording_, not an automatic tax-rate or filing system. Current TWR
 
 ### Directa Broker Import
 
-Import a Directa movement CSV from the menu next to **Import Data** in Settings. Review instrument listings, fee and tax associations, duplicates and the cash reconciliation before confirming an atomic import into an account with Cash Management enabled. The main Import Data action continues to restore Ghostfolio and NG JSON backups.
+The extensible **Broker Import** framework starts with the Directa adapter. In Settings, open the three-dot menu next to **Import Data** and select **Import from Directa**; the main button continues to import Ghostfolio and NG backups.
 
-The first adapter supports EUR statements and requires an explicit choice to book cash on the operation date. Settlement dates remain available in the import provenance. Ambiguous costs, unsupported currencies and unverified instruments are blocked. See the [Directa import guide and limitations](docs/ng-directa-import.md).
+Upload the supported Directa Movimenti UTF-8, semicolon-separated, twelve-column CSV for an EUR account. A guided preview resolves unique verified instrument listings automatically and asks you to select among valid alternatives. Unverifiable instruments and ambiguous operations remain blocked. Review purchases, sales, dividends, fees, withholding taxes, supported standalone charges, cash movements, duplicates and reconciliation before explicitly confirming an atomic import.
+
+**Cash Management must already be enabled.** NG does not create an opening balance or change account preferences. Booking cash on the operation date requires explicit acceptance; settlement dates remain in provenance. Persistent source references detect identical and overlapping reimports. Modified records and later costs for previously imported operations require manual reconciliation. Excel uploads, other currencies and arbitrary historical export layouts are not supported.
+
+Read **About → Ghostfolio-NG → Broker Import** in the application, or the [Directa import guide and limitations](docs/ng-directa-import.md) and [qualification report](docs/ng-directa-phase2-validation.md). **[Proposed upstream in PR #8491](https://github.com/ghostfolio/ghostfolio/pull/8491)** with a reduced accounting scope: NG additionally integrates Cash Management, detailed provenance and cash reconciliation. The proposal does not imply acceptance or official upstream support.
 
 ### Profit and Loss Calendar
 

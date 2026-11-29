@@ -260,3 +260,13 @@ Production client compilation, TypeScript, project-aware ESLint, formatting,
 full-catalog XML/ID checks and Git whitespace checks are recorded in the delivery
 report. No browser/device execution, PostgreSQL integration run or remote CI is
 implied by static/DOM tests.
+
+## Broker Import documentation (2026-11-29)
+
+The `broker-import` chapter follows Cash Management in the guide. It documents the Directa menu, qualified CSV, supported movements, verified listing choices, preview, explicit accounting consent, persistent duplicate detection and limitations. It contains no portfolio data or screenshots.
+
+Behavior references: `docs/ng-directa-import.md`, `docs/ng-directa-validation.md`, `docs/ng-directa-phase2-validation.md` and `docs/ng-directa-phase2-audit.md`. Financial qualification remains documented separately; this documentation change does not rerun or extend it.
+
+The upstream proposal is linked as **Proposed upstream in PR #8491**, with a reduced accounting scope compared with NG. No claim of upstream acceptance is made.
+
+Coverage: the guide component tests exercise chapter order, fragment navigation, route gating and the external PR link; `python3 scripts/test-ng-broker-guide.py` checks the chapter messages against English and all 13 configured translation catalogs, including XML validity, unique IDs, source text, translated targets and placeholders.

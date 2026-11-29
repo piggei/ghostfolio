@@ -7,6 +7,7 @@ import {
 import { RouterLink } from '@angular/router';
 
 import {
+  GfNgGuideBrokerComponent,
   GfNgGuideCalendarComponent,
   GfNgGuideCashComponent,
   GfNgGuideImprovementsComponent,
@@ -22,6 +23,7 @@ import {
     RouterLink,
     GfNgGuideTeamComponent,
     GfNgGuideCashComponent,
+    GfNgGuideBrokerComponent,
     GfNgGuideTaxComponent,
     GfNgGuideCalendarComponent,
     GfNgGuideReturnsComponent,

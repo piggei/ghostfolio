@@ -39,6 +39,7 @@ const guideRoute = routes[0].children.find(
 const chapterIds = [
   'team',
   'cash-management',
+  'broker-import',
   'tax-management',
   'pnl-calendar',
   'portfolio-targets',
@@ -112,7 +113,7 @@ describe('Ghostfolio-NG guide', () => {
     }
   );
 
-  it('renders all seven complete chapters in the required order', async () => {
+  it('renders all eight complete chapters in the required order', async () => {
     const { page } = await renderGuide();
     const sections = Array.from(page.querySelectorAll('section'));
     expect(sections.map(({ id }) => id)).toEqual(chapterIds);
@@ -136,7 +137,7 @@ describe('Ghostfolio-NG guide', () => {
       page.querySelectorAll<HTMLAnchorElement>('a[fragment]')
     );
 
-    expect(links).toHaveLength(14);
+    expect(links).toHaveLength(16);
 
     for (const link of links) {
       expect(link.pathname).toBe('/about/ghostfolio-ng');
@@ -190,7 +191,7 @@ describe('Ghostfolio-NG guide', () => {
     expect(image.alt).toContain('PJ on his shirt');
     expect(image.alt).toContain('AI assistants');
     expect(page.textContent).toContain('not human contributors');
-    expect(page.querySelectorAll('.chapter-index a')).toHaveLength(7);
+    expect(page.querySelectorAll('.chapter-index a')).toHaveLength(8);
   });
 
   it('contains only the verified external attribution links with safe new-tab attributes', async () => {
@@ -200,7 +201,8 @@ describe('Ghostfolio-NG guide', () => {
     );
     expect(links.map((link) => link.href)).toEqual([
       'https://github.com/ghostfolio/ghostfolio',
-      'https://github.com/piggei/ghostfolio'
+      'https://github.com/piggei/ghostfolio',
+      'https://github.com/ghostfolio/ghostfolio/pull/8491'
     ]);
     for (const link of links) expect(link.rel).toContain('noopener');
   });
@@ -224,6 +226,35 @@ describe('Ghostfolio-NG guide', () => {
       'Changing Tax to 20 updates the same linked movement to 80 EUR'
     );
     expect(page.textContent).toContain('annualized MWR');
+  });
+
+  it('documents the Directa path, explicit choices and unresolved cases', async () => {
+    const { page } = await renderGuide();
+    const chapter = page
+      .querySelector('#broker-import')
+      .textContent.replace(/\s+/g, ' ');
+    for (const text of [
+      'three-dot menu next to Import Data',
+      'UTF-8 CSV with semicolon separators and twelve columns',
+      'unique verified instrument listing',
+      'choose and confirm one',
+      'remains unresolved and blocks',
+      'Nothing is saved until your final confirmation',
+      'never creates an opening balance',
+      'booking cash on the operation date',
+      'require manual reconciliation',
+      'or saves none of them',
+      'reduced accounting scope',
+      'Proposed upstream in PR #8491'
+    ])
+      expect(chapter).toContain(text);
+    const target = page.querySelector<HTMLElement>('#broker-import');
+    target.scrollIntoView = jest.fn();
+    page
+      .querySelector<HTMLAnchorElement>('nav a[fragment="broker-import"]')
+      .click();
+    await Promise.resolve();
+    expect(target.scrollIntoView).toHaveBeenCalled();
   });
 
   it('leaves the original distribution tab inventory unchanged', () => {
