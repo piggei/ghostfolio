@@ -10,3 +10,10 @@ export interface BrokerAdapter {
     ordering?: 'ASCENDING' | 'DESCENDING' | 'UNSPECIFIED';
   };
 }
+
+/** Read-only report adapters need not satisfy the legacy cash-row contract. */
+export interface BrokerReportAdapter<TReport> {
+  readonly format: string;
+  recognizes(csv: string): boolean;
+  parse(csv: string): TReport;
+}
