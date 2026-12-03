@@ -1,4 +1,3 @@
-import { marked } from 'marked';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
@@ -569,16 +568,22 @@ test('current NG inventory preserves categorized PRs, local patches and the Dire
   assert.equal(manifest.localPatches.length, 4);
   assert.doesNotMatch(local, /#8491/);
 
-  // Check the rendered Markdown hierarchy, not just a mention anywhere in the notes.
-  const html = marked.parse(integrated);
-  assert.match(
-    html,
-    /<h3>Broker Import<\/h3>\n<ul>\n<li><a href="https:\/\/github.com\/ghostfolio\/ghostfolio\/pull\/8491">#8491 — Add extensible broker CSV import with Directa support<\/a><\/li>\n<\/ul>/
+  // Check the Markdown hierarchy without external dependencies.
+  const brokerSection = integrated.split(/^### Broker Import$/m);
+
+  assert.equal(brokerSection.length, 2);
+
+  const brokerBody = brokerSection[1].split(/^#{1,3} /m)[0].trim();
+
+  assert.equal(
+    brokerBody,
+    '- [#8491 — Add extensible broker CSV import with Directa support](https://github.com/ghostfolio/ghostfolio/pull/8491)'
   );
+
   assert.equal(
     (
-      html.match(
-        /href="https:\/\/github.com\/ghostfolio\/ghostfolio\/pull\/8491"/g
+      integrated.match(
+        /https:\/\/github\.com\/ghostfolio\/ghostfolio\/pull\/8491\b/g
       ) || []
     ).length,
     1
@@ -668,7 +673,7 @@ test('full local release generation keeps the Directa introduction and categoriz
     /#8491/
   );
   assert.equal((notes.match(/^```/gm) || []).length % 2, 0);
-  assert.match(marked.parse(notes), /<h2>Integrated Pull Requests<\/h2>/);
+  assert.match(notes, /^## Integrated Pull Requests$/m);
 
   // Explicit opt-in exports the exact tested description for local inspection.
   if (process.env.NG_RELEASE_NOTES_PREVIEW) {
