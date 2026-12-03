@@ -4,6 +4,7 @@ import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
 import { permissions } from '@ghostfolio/common/permissions';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
+import { GfCurrencySelectorComponent } from '@ghostfolio/ui/currency-selector';
 import { NotificationService } from '@ghostfolio/ui/notifications';
 import { DataService } from '@ghostfolio/ui/services';
 import { GfValueComponent } from '@ghostfolio/ui/value';
@@ -24,6 +25,7 @@ import { GfUserAccountSettingsComponent } from './user-account-settings.componen
 jest.mock('@ionic/angular/standalone', () => ({ IonIcon: class {} }));
 jest.mock('ionicons', () => ({ addIcons: jest.fn() }));
 jest.mock('ionicons/icons', () => ({
+  arrowForwardOutline: '',
   ellipsisVertical: '',
   eyeOffOutline: '',
   eyeOutline: ''
@@ -91,6 +93,9 @@ describe('NG benchmark settings selector', () => {
     })
       .overrideComponent(GfUserAccountSettingsComponent, {
         remove: { imports: [IonIcon, GfValueComponent] }
+      })
+      .overrideComponent(GfCurrencySelectorComponent, {
+        remove: { imports: [IonIcon] }
       })
       .compileComponents();
     const dialogOpen = jest
@@ -275,12 +280,17 @@ describe('NG benchmark settings selector', () => {
     ) as HTMLButtonElement[];
     expect(buttons.map((button) => button.textContent.trim())).toEqual([
       'Import from Ghostfolio',
-      'Import from Directa'
+      'Import from Directa',
+      'Import from Interactive Brokers'
     ]);
     buttons[1].click();
     expect(dialogOpen).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ width: '64rem', disableClose: true })
+      expect.objectContaining({
+        data: { format: 'DIRECTA' },
+        width: '64rem',
+        disableClose: true
+      })
     );
   });
   it('retains the single original import action outside NG', async () => {

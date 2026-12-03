@@ -5,6 +5,7 @@ import { ConfigurationService } from '@ghostfolio/api/services/configuration/con
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
+import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import { DATE_FORMAT, parseDate, resetHours } from '@ghostfolio/common/helper';
 import {
   AssetProfileIdentifier,
@@ -53,9 +54,9 @@ export class BenchmarksService {
     withExcludedAccounts?: boolean;
   } & AssetProfileIdentifier): Promise<BenchmarkMarketDataDetailsResponse> {
     const marketData: { date: string; value: number }[] = [];
-    const userCurrency = userSettings.baseCurrency;
+    const userCurrency = userSettings.baseCurrency ?? DEFAULT_CURRENCY;
 
-    const { chart } = await this.portfolioService.getPerformance({
+    const { chart = [] } = await this.portfolioService.getPerformance({
       dateRange,
       filters,
       userId,
@@ -97,6 +98,11 @@ export class BenchmarksService {
           (comparisonMode === 'ACTIVITY_MATCHED_ROI' ? 'ROI' : 'ROAI')
       });
     }
+    const chartDates = chart.flatMap(({ date }) => {
+      const parsedDate = parseDate(date);
+
+      return parsedDate ? [resetHours(parsedDate)] : [];
+    });
 
     const [currentSymbolItem, marketDataItems] = await Promise.all([
       this.symbolService.get({
@@ -113,9 +119,7 @@ export class BenchmarksService {
           dataSource,
           symbol,
           date: {
-            in: chart.map(({ date }) => {
-              return resetHours(parseDate(date));
-            })
+            in: chartDates
           }
         }
       })
@@ -129,11 +133,11 @@ export class BenchmarksService {
       return { marketData };
     }
 
-    if (chart.length === 0) {
+    const [baselineDate] = chartDates;
+
+    if (!baselineDate) {
       return { marketData };
     }
-
-    const baselineDate = resetHours(parseDate(chart[0].date));
 
     // The market data of the benchmark can start after the baseline date.
     // In this case, the first market data item is the start and there is no
@@ -221,10 +225,13 @@ export class BenchmarksService {
       });
     }
 
-    const includesEndDate = isSameDay(
-      parseDate(marketData.at(-1).date),
-      endDate
-    );
+    const lastMarketDataItem = marketData.at(-1);
+    const lastMarketDataDate = lastMarketDataItem
+      ? parseDate(lastMarketDataItem.date)
+      : undefined;
+    const includesEndDate = lastMarketDataDate
+      ? isSameDay(lastMarketDataDate, endDate)
+      : false;
 
     if (currentSymbolItem?.marketPrice && !includesEndDate) {
       const exchangeRate =

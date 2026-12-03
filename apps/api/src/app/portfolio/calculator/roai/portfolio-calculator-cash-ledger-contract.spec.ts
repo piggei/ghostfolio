@@ -19,7 +19,7 @@ import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfo
 import { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';
-import { parseDate } from '@ghostfolio/common/helper';
+import { parseDate, resetHours } from '@ghostfolio/common/helper';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
 import { DataSource } from '@prisma/client';
@@ -393,7 +393,8 @@ describe('PortfolioCalculator', () => {
             dataGatheringItems
               .filter((x) => x.symbol === 'CASHCONTRACT')
               .map(({ symbol, dataSource }) => ({
-                date,
+                // Persisted market data is stamped at UTC midnight.
+                date: resetHours(date),
                 symbol,
                 dataSource,
                 marketPrice: date < parseDate('2024-01-04') ? 100 : 220

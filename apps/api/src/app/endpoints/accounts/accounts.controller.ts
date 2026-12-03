@@ -12,6 +12,7 @@ import { TransformDataSourceInRequestInterceptor } from '@ghostfolio/api/interce
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { ApiService } from '@ghostfolio/api/services/api/api.service';
+import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import {
   CreateAccountBalanceDto,
   CreateAccountDto,
@@ -105,7 +106,7 @@ export class AccountsController {
       { activities: true }
     );
 
-    if (!account || account?.activities.length > 0) {
+    if (!account?.activities || account.activities.length > 0) {
       throw new HttpException(
         getReasonPhrase(StatusCodes.FORBIDDEN),
         StatusCodes.FORBIDDEN
@@ -206,7 +207,7 @@ export class AccountsController {
     return this.accountBalanceService.getAccountBalances({
       userId,
       filters: [{ id, type: 'ACCOUNT' }],
-      userCurrency: userSettings.baseCurrency
+      userCurrency: userSettings.baseCurrency ?? DEFAULT_CURRENCY
     });
   }
 
@@ -218,12 +219,9 @@ export class AccountsController {
     @Body() data: CreateAccountDto,
     @Impersonation() { userId }: ImpersonationContext
   ): Promise<AccountModel> {
-    const { balance, tags: tagIds, ...accountData } = data;
+    const { balance, platformId, tags: tagIds, ...accountData } = data;
 
-    if (accountData.platformId) {
-      const platformId = accountData.platformId;
-      delete accountData.platformId;
-
+    if (platformId) {
       return this.accountService.createAccount({
         balance,
         tagIds,
@@ -235,8 +233,6 @@ export class AccountsController {
         }
       });
     } else {
-      delete accountData.platformId;
-
       return this.accountService.createAccount({
         balance,
         tagIds,
@@ -301,7 +297,7 @@ export class AccountsController {
       balance,
       ...confirmation
     }: TransferBalanceDto,
-    @Impersonation() { userId }: ImpersonationContext
+    @Impersonation() { userId, userSettings }: ImpersonationContext
   ) {
     const accountsOfUser = await this.accountService.getAccounts(userId);
 
@@ -344,18 +340,21 @@ export class AccountsController {
       });
     }
 
+    const currency =
+      accountFrom.currency ?? userSettings.baseCurrency ?? DEFAULT_CURRENCY;
+
     await this.accountService.updateAccountBalance({
+      currency,
       userId,
       accountId: accountFrom.id,
-      amount: -balance,
-      currency: accountFrom.currency
+      amount: -balance
     });
 
     await this.accountService.updateAccountBalance({
+      currency,
       userId,
       accountId: accountTo.id,
-      amount: balance,
-      currency: accountFrom.currency
+      amount: balance
     });
   }
 
@@ -382,12 +381,9 @@ export class AccountsController {
       );
     }
 
-    const { balance, tags: tagIds, ...accountData } = data;
+    const { balance, platformId, tags: tagIds, ...accountData } = data;
 
-    if (accountData.platformId) {
-      const platformId = accountData.platformId;
-      delete accountData.platformId;
-
+    if (platformId) {
       return this.accountService.updateAccount({
         balance,
         tagIds,
@@ -405,9 +401,6 @@ export class AccountsController {
         }
       });
     } else {
-      // platformId is null, remove it
-      delete accountData.platformId;
-
       return this.accountService.updateAccount({
         balance,
         tagIds,
