@@ -266,9 +266,9 @@ Ghostfolio application version.
 
 <!-- release-current:start -->
 
-Current add-on version: **3.101.0**.
-Ghostfolio NG: `integration-3.101.0-39`.
-Source image: `ghcr.io/piggei/ghostfolio-ng@sha256:afa744786676cbfd565b2e992983d31b43abb1e96f79ddd37a22b32b332401c8`.
+Current add-on version: **3.102.0**.
+Ghostfolio NG: `integration-3.102.0-41`.
+Source image: `ghcr.io/piggei/ghostfolio-ng@sha256:3f1b3436cac169fdf885656b92785544d4697cc205d21d6816f0e18d9f983c41`.
 <!-- release-current:end -->
 
 ## Updates

@@ -1,5 +1,52 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.102.0
+
+### Official Ghostfolio updates
+
+#### [Ghostfolio 3.102.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.102.0)
+
+##### Added
+
+- Added a _Manage Asset Profile_ button for administrators to the benchmark detail dialog
+- Added a _Manage Currencies_ option for administrators to the base currency selector in the user settings of the user account page
+- Added the token endpoint of OAuth 2.1 to the server of the Model Context Protocol (MCP) (experimental)
+
+##### Changed
+
+- Extended the coupon system to support the duration extension of the current subscription offer
+- Pinned the _Node.js_ version in `.nvmrc` and reused it in the _Build code_ _GitHub Action_
+- Upgraded `@ionic/angular` from version `8.8.12` to `8.8.19`
+- Upgraded `ionicons` from version `8.0.13` to `8.1.0`
+
+##### Fixed
+
+- Fixed the date shift of the market data in the portfolio calculation in time zones behind UTC
+- Fixed the date shift of the historical market data in the asset profile dialog and the holding detail dialog for users in a time zone behind UTC
+- Fixed the dates of manually entered historical market data in time zones other than UTC
+- Fixed the missing labels of the docker image
+
+##### Special Thanks
+
+- @CoderVJain
+- @jfjauvin
+- @Manavagg2003
+- @piggei
+
+### Integration-specific changes
+
+- fix(distribution): make release tests dependency-free (3c3abed21)
+- docs(ng): document account preferences and experimental IBKR preview (9b2c84152)
+- feat(accounts): configure cash preferences in account dialogs (176f890c9)
+- chore(ng): merge upstream Ghostfolio 3.102.0 (8ec59e092)
+- test(import): qualify IBKR Flex profile and read-only reconciliation (40e2798ef)
+- feat(import): expose IBKR capabilities and source identity evidence (08f7e5105)
+- fix(import): align IBKR Flex profile with official specifications (5402b0562)
+- test(import): qualify IBKR Flex preview and safety (eecac611c)
+- feat(ng): add read-only IBKR import preview (ab5cab0ad)
+- feat(import): add IBKR Flex profile validation and parser (7f17d1428)
+- fix(distribution): include Directa upstream PR in release notes (604d05a4c)
+
 ## 3.101.0
 
 ### Official Ghostfolio updates
