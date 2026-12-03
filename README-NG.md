@@ -12,7 +12,7 @@ This document describes the integrated Ghostfolio-NG feature set, rather than ch
 
 ![Cash Management journal and balances](apps/client/src/assets/images/ghostfolio-ng/cash-management.webp)
 
-Track deposits, withdrawals, reconciliations, and cash transfers alongside investment activities. Account-level preferences control cash balance updates and whether cash is included in portfolio analyses. Cash transactions support a dedicated CSV preview, import, and export workflow. Portfolio JSON restoration is also supported.
+Track deposits, withdrawals, reconciliations, and cash transfers alongside investment activities. Account-level preferences control cash balance updates and whether cash is included in portfolio analyses. These preferences can be configured directly when creating or editing accounts. Cash transactions support a dedicated CSV preview, import, and export workflow. Portfolio JSON restoration is also supported.
 
 Cash movements and investment performance are distinct: moving money into an account does not itself create an investment gain. See [upstream PR #8305](https://github.com/ghostfolio/ghostfolio/pull/8305).
 
@@ -122,6 +122,8 @@ These pull requests are included in Ghostfolio-NG's integration inventory. **Inc
 | [#8315](https://github.com/ghostfolio/ghostfolio/pull/8315) | Allow renaming fee activities                               |
 | [#8366](https://github.com/ghostfolio/ghostfolio/pull/8366) | Handle background snapshot refresh rejection                |
 | [#8458](https://github.com/ghostfolio/ghostfolio/pull/8458) | Add portfolio allocation targets and drift analysis         |
+| [#8469](https://github.com/ghostfolio/ghostfolio/pull/8469) | Add reusable ETF composition normalizer                     |
+| [#8491](https://github.com/ghostfolio/ghostfolio/pull/8491) | Add extensible broker CSV import with Directa support       |
 
 Local integration corrections are tracked separately in [docker/integrated-prs.json](docker/integrated-prs.json); they are not represented as upstream PRs.
 

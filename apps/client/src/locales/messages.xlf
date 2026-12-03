@@ -10431,7 +10431,7 @@
         <source>For a new account, enter the first deposit on its actual date. For an older account, review the existing balances and reconcile to a known balance on a known date. Opening the view alone does not activate a historical account’s cash ledger; saving a movement or preference does. Existing balance snapshots are retained as dated reconciliations when management starts.</source>
       </trans-unit>
       <trans-unit id="ngGuideCashPreferences" datatype="html">
-        <source>Review the two independent preferences: Update Cash Balance by default for new activities, and Consider this account’s cash in analyses and allocations. Check Update Cash Balance on each financial activity; changing the default is not a replay of every past activity.</source>
+        <source>Review the two independent preferences: Update Cash Balance by default for new activities, and Consider this account’s cash in analyses and allocations. Check Update Cash Balance on each financial activity; changing the default is not a replay of every past activity. These preferences can also be configured directly when creating or editing accounts.</source>
       </trans-unit>
       <trans-unit id="ngGuideCashMovements" datatype="html">
         <source>Deposits, withdrawals and reconciliation</source>

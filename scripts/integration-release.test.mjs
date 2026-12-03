@@ -675,3 +675,22 @@ test('full local release generation keeps the Directa introduction and categoriz
     writeFileSync(process.env.NG_RELEASE_NOTES_PREVIEW, notes);
   }
 });
+
+test('NG release highlights document account preferences and experimental IBKR', async () => {
+  const { ngAdditionalReleaseNotes } =
+    await import('./integration-release.mjs');
+  const markdown = ngAdditionalReleaseNotes('piggei/ghostfolio');
+
+  assert.match(markdown, /## Account Management Improvements/);
+  assert.match(markdown, /creating or editing accounts/);
+  assert.match(markdown, /## Interactive Brokers — Experimental Preview/);
+  assert.match(markdown, /Activity Flex CSV/);
+  assert.match(markdown, /read-only preview/);
+  assert.match(
+    markdown,
+    /financial transactions cannot yet be imported or persisted/
+  );
+  assert.match(markdown, /Real-world report qualification is still pending/);
+  assert.match(markdown, /ng-ibkr-flex-import\.md/);
+  assert.match(markdown, /ghostfolio\/ghostfolio\/discussions\/6004/);
+});

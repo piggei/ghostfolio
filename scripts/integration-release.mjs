@@ -230,6 +230,26 @@ export function retagReleaseCompose(template, sourceImage, targetImage) {
   return template.replace(sourceImage, targetImage);
 }
 
+export function ngAdditionalReleaseNotes(repository) {
+  return (
+    `## Account Management Improvements\n\n` +
+    `Cash Management preferences can now be configured directly when ` +
+    `creating or editing accounts.\n\n` +
+    `## Interactive Brokers — Experimental Preview\n\n` +
+    `Ghostfolio-NG introduces a read-only preview for Interactive Brokers ` +
+    `Activity Flex CSV reports. It includes multi-section parsing, ` +
+    `instrument and listing verification, multi-currency recognition, ` +
+    `capability validation and cash reconciliation analysis.\n\n` +
+    `**Preview only:** financial transactions cannot yet be imported or ` +
+    `persisted. Real-world report qualification is still pending.\n\n` +
+    `See the [IBKR Flex configuration guide]` +
+    `(https://github.com/${repository}/blob/integration/ghostfolio-all-pr/docs/ng-ibkr-flex-import.md) ` +
+    `and the [broker import discussion]` +
+    `(https://github.com/ghostfolio/ghostfolio/discussions/6004) ` +
+    `for configuration instructions, feedback and sample contributions.\n\n`
+  );
+}
+
 export function generateRelease() {
   const {
     IMAGE: image,
@@ -308,6 +328,7 @@ export function generateRelease() {
     `instructions, see the [Ghostfolio-NG documentation]` +
     `(https://github.com/${repository}/blob/integration/ghostfolio-all-pr/README-NG.md).\n\n` +
     brokerImportReleaseNotes(repository) +
+    ngAdditionalReleaseNotes(repository) +
     `## Release information\n\n` +
     `- Source commit: [${sha.slice(0, 9)}](https://github.com/${repository}/commit/${sha})\n` +
     `- Docker image: \`${image}:${tag}\`\n` +

@@ -11666,8 +11666,8 @@
         <target state="translated">对于新账户，请按实际日期录入首笔存款。对于已有账户，请检查现有余额，并在余额已知的日期进行核对。仅打开页面不会启用历史账户的现金分类账；保存一笔交易或一项设置才会启用。开始管理时，已有余额快照将保留为带日期的余额核对记录。</target>
       </trans-unit>
       <trans-unit id="ngGuideCashPreferences" datatype="html">
-        <source>Review the two independent preferences: Update Cash Balance by default for new activities, and Consider this account’s cash in analyses and allocations. Check Update Cash Balance on each financial activity; changing the default is not a replay of every past activity.</source>
-        <target state="translated">检查两项独立设置：“新活动默认更新现金余额”和“在分析及资产配置中计入此账户现金”。请逐笔确认金融活动中的“更新现金余额”选项；更改默认值不会重新处理所有历史活动。</target>
+        <source>Review the two independent preferences: Update Cash Balance by default for new activities, and Consider this account’s cash in analyses and allocations. Check Update Cash Balance on each financial activity; changing the default is not a replay of every past activity. These preferences can also be configured directly when creating or editing accounts.</source>
+        <target state="translated">检查两项独立设置：“新活动默认更新现金余额”和“在分析及资产配置中计入此账户现金”。请逐笔确认金融活动中的“更新现金余额”选项；更改默认值不会重新处理所有历史活动。 也可以在创建或编辑账户时直接配置这些偏好设置。</target>
       </trans-unit>
       <trans-unit id="ngGuideCashMovementStep" datatype="html">
         <source>In Cash Balances, select the date and operation, enter the amount and any note, and choose Insert. The account determines the currency. Deposits and withdrawals require positive amounts; the application subtracts withdrawals automatically. Future dates are not accepted.</source>

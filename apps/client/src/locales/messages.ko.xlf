@@ -11666,8 +11666,8 @@
         <target state="translated">새 계좌에는 첫 입금을 실제 날짜로 입력합니다. 오래된 계좌는 기존 잔액을 확인하고 잔액을 알고 있는 날짜에 맞춰 조정합니다. 화면을 열기만 해서는 과거 계좌의 현금 원장이 활성화되지 않으며, 거래나 설정을 저장하면 활성화됩니다. 관리를 시작할 때 기존 잔액 스냅샷은 날짜가 지정된 잔액 조정으로 보존됩니다.</target>
       </trans-unit>
       <trans-unit id="ngGuideCashPreferences" datatype="html">
-        <source>Review the two independent preferences: Update Cash Balance by default for new activities, and Consider this account’s cash in analyses and allocations. Check Update Cash Balance on each financial activity; changing the default is not a replay of every past activity.</source>
-        <target state="translated">서로 독립적인 두 설정을 확인하세요. 새 활동의 기본 현금 잔액 업데이트와 분석 및 자산 배분에 이 계좌의 현금을 포함하는 설정입니다. 각 금융 활동에서 현금 잔액 업데이트를 확인하세요. 기본값을 변경해도 모든 과거 활동이 다시 처리되지는 않습니다.</target>
+        <source>Review the two independent preferences: Update Cash Balance by default for new activities, and Consider this account’s cash in analyses and allocations. Check Update Cash Balance on each financial activity; changing the default is not a replay of every past activity. These preferences can also be configured directly when creating or editing accounts.</source>
+        <target state="translated">서로 독립적인 두 설정을 확인하세요. 새 활동의 기본 현금 잔액 업데이트와 분석 및 자산 배분에 이 계좌의 현금을 포함하는 설정입니다. 각 금융 활동에서 현금 잔액 업데이트를 확인하세요. 기본값을 변경해도 모든 과거 활동이 다시 처리되지는 않습니다. 이러한 설정은 계정을 생성하거나 편집할 때도 직접 구성할 수 있습니다.</target>
       </trans-unit>
       <trans-unit id="ngGuideCashMovementStep" datatype="html">
         <source>In Cash Balances, select the date and operation, enter the amount and any note, and choose Insert. The account determines the currency. Deposits and withdrawals require positive amounts; the application subtracts withdrawals automatically. Future dates are not accepted.</source>

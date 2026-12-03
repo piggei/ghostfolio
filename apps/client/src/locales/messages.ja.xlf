@@ -11666,8 +11666,8 @@
         <target state="translated">新しい口座では、最初の入金を実際の日付で入力します。以前から使用している口座では既存の残高を確認し、残高が判明している日付で照合します。画面を開くだけでは過去の口座の現金台帳は有効にならず、取引または設定を保存すると有効になります。管理を開始した時点で、既存の残高スナップショットは日付付きの残高照合として保持されます。</target>
       </trans-unit>
       <trans-unit id="ngGuideCashPreferences" datatype="html">
-        <source>Review the two independent preferences: Update Cash Balance by default for new activities, and Consider this account’s cash in analyses and allocations. Check Update Cash Balance on each financial activity; changing the default is not a replay of every past activity.</source>
-        <target state="translated">独立した二つの設定を確認してください。「新しい取引で現金残高を既定で更新する」と「この口座の現金を分析と資産配分に含める」です。各金融取引で「現金残高を更新」を確認してください。既定値を変更しても過去の全取引が再処理されるわけではありません。</target>
+        <source>Review the two independent preferences: Update Cash Balance by default for new activities, and Consider this account’s cash in analyses and allocations. Check Update Cash Balance on each financial activity; changing the default is not a replay of every past activity. These preferences can also be configured directly when creating or editing accounts.</source>
+        <target state="translated">独立した二つの設定を確認してください。「新しい取引で現金残高を既定で更新する」と「この口座の現金を分析と資産配分に含める」です。各金融取引で「現金残高を更新」を確認してください。既定値を変更しても過去の全取引が再処理されるわけではありません。 これらの設定は、口座の作成時や編集時にも直接変更できます。</target>
       </trans-unit>
       <trans-unit id="ngGuideCashMovementStep" datatype="html">
         <source>In Cash Balances, select the date and operation, enter the amount and any note, and choose Insert. The account determines the currency. Deposits and withdrawals require positive amounts; the application subtracts withdrawals automatically. Future dates are not accepted.</source>
