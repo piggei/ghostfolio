@@ -1526,40 +1526,52 @@ export class CashManagementService {
     const result = await this.inAccountTransaction(
       scope,
       async (transaction, account) => {
-        const state = await this.requireState({
-          transaction,
-          scope,
-          account,
-          expectedRevision: scope.expectedRevision
-        });
-        await transaction.accountCashState.update({
-          where: {
-            accountId_userId: {
-              accountId: scope.accountId,
-              userId: scope.userId
-            }
-          },
-          data: {
-            defaultUpdateCash: scope.defaultUpdateCash,
-            includeCashInPortfolio: scope.includeCashInPortfolio,
-            revision: state.revision + 1
-          }
-        });
-        return this.toApiSnapshot(
-          {
-            ...state,
-            defaultUpdateCash:
-              scope.defaultUpdateCash ?? state.defaultUpdateCash,
-            includeCashInPortfolio:
-              scope.includeCashInPortfolio ?? state.includeCashInPortfolio,
-            revision: state.revision + 1
-          },
-          this.calculateState(state)
-        );
+        return this.updatePreferencesInTransaction(transaction, account, scope);
       }
     );
     this.publishChange(scope.userId);
     return result;
+  }
+
+  /** The caller holds the account lock, or has just created the row in this transaction. */
+  public async updatePreferencesInTransaction(
+    transaction: Prisma.TransactionClient,
+    account: Pick<Account, 'currency'>,
+    scope: CashAccountScope & {
+      expectedRevision: number;
+      defaultUpdateCash?: boolean;
+      includeCashInPortfolio?: boolean;
+    }
+  ): Promise<CashManagementSnapshot> {
+    const state = await this.requireState({
+      transaction,
+      scope,
+      account,
+      expectedRevision: scope.expectedRevision
+    });
+    await transaction.accountCashState.update({
+      where: {
+        accountId_userId: {
+          accountId: scope.accountId,
+          userId: scope.userId
+        }
+      },
+      data: {
+        defaultUpdateCash: scope.defaultUpdateCash,
+        includeCashInPortfolio: scope.includeCashInPortfolio,
+        revision: state.revision + 1
+      }
+    });
+    return this.toApiSnapshot(
+      {
+        ...state,
+        defaultUpdateCash: scope.defaultUpdateCash ?? state.defaultUpdateCash,
+        includeCashInPortfolio:
+          scope.includeCashInPortfolio ?? state.includeCashInPortfolio,
+        revision: state.revision + 1
+      },
+      this.calculateState(state)
+    );
   }
 
   /** Used by every legacy balance writer, under the same account lock as opening. */

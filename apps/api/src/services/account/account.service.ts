@@ -8,6 +8,7 @@ import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
+import type { AccountCashPreferencesDto } from '@ghostfolio/common/dtos/account-cash-preferences.dto';
 import {
   DATE_FORMAT,
   getStartOfUtcDateOfTomorrow,
@@ -16,7 +17,11 @@ import {
 import { Filter } from '@ghostfolio/common/interfaces';
 import { AccountWithBalance } from '@ghostfolio/common/types';
 
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   Account,
@@ -52,6 +57,7 @@ export class AccountService {
         cashState: {
           select: {
             defaultUpdateCash: true,
+            revision: true,
             openingDate: true,
             includeCashInPortfolio: true
           }
@@ -77,6 +83,7 @@ export class AccountService {
       cashManagement: cashState
         ? {
             defaultUpdateCash: cashState.defaultUpdateCash,
+            revision: cashState.revision,
             includeCashInPortfolio: cashState.includeCashInPortfolio,
             openingDate: cashState.openingDate.toISOString().slice(0, 10)
           }
@@ -123,6 +130,7 @@ export class AccountService {
     include.cashState = {
       select: {
         defaultUpdateCash: true,
+        revision: true,
         openingDate: true,
         includeCashInPortfolio: true
       }
@@ -177,6 +185,7 @@ export class AccountService {
         cashManagement: account.cashState
           ? {
               defaultUpdateCash: account.cashState.defaultUpdateCash,
+              revision: account.cashState.revision,
               includeCashInPortfolio: account.cashState.includeCashInPortfolio,
               openingDate: account.cashState.openingDate
                 .toISOString()
@@ -213,11 +222,13 @@ export class AccountService {
 
   public async createAccount({
     balance,
+    cashPreferences,
     data,
     tagIds,
     userId
   }: {
     balance?: number;
+    cashPreferences?: AccountCashPreferencesDto;
     data: Prisma.AccountCreateInput;
     tagIds?: string[];
     userId: string;
@@ -226,28 +237,60 @@ export class AccountService {
       await this.tagService.validateTagIdsWithoutDraftTag({ tagIds, userId });
     }
 
-    const account = await this.prismaService.account.create({
-      data: {
-        ...data,
-        tags: tagIds
-          ? {
-              create: tagIds.map((tagId) => {
-                return {
-                  tag: { connect: { id: tagId } }
-                };
-              })
-            }
-          : undefined
-      }
-    });
-
-    if (!isNil(balance)) {
-      await this.accountBalanceService.createOrUpdateAccountBalance({
-        balance,
-        userId,
-        accountId: account.id,
-        date: format(new Date(), DATE_FORMAT)
+    const create = (transaction: Pick<Prisma.TransactionClient, 'account'>) =>
+      transaction.account.create({
+        data: {
+          ...data,
+          tags: tagIds
+            ? {
+                create: tagIds.map((tagId) => {
+                  return {
+                    tag: { connect: { id: tagId } }
+                  };
+                })
+              }
+            : undefined
+        }
       });
+
+    let account: Account;
+    if (this.hasCashPreferenceChanges(cashPreferences)) {
+      if (!this.cashManagementService)
+        throw new BadRequestException('Cash Management is unavailable');
+      account = await this.prismaService.$transaction(async (transaction) => {
+        const created = await create(transaction);
+        if (!isNil(balance)) {
+          await transaction.accountBalance.create({
+            data: {
+              accountId: created.id,
+              userId,
+              value: balance,
+              date: new Date(`${format(new Date(), DATE_FORMAT)}T00:00:00.000Z`)
+            }
+          });
+        }
+        await this.cashManagementService.updatePreferencesInTransaction(
+          transaction,
+          created,
+          {
+            ...cashPreferences,
+            accountId: created.id,
+            userId
+          }
+        );
+        return created;
+      });
+    } else {
+      account = await create(this.prismaService);
+
+      if (!isNil(balance)) {
+        await this.accountBalanceService.createOrUpdateAccountBalance({
+          balance,
+          userId,
+          accountId: account.id,
+          date: format(new Date(), DATE_FORMAT)
+        });
+      }
     }
 
     this.eventEmitter.emit(
@@ -381,12 +424,14 @@ export class AccountService {
 
   public async updateAccount({
     balance,
+    cashPreferences,
     data,
     tagIds,
     userId,
     where
   }: {
     balance?: number;
+    cashPreferences?: AccountCashPreferencesDto;
     data: Prisma.AccountUpdateInput;
     tagIds?: string[];
     userId: string;
@@ -396,6 +441,12 @@ export class AccountService {
       await this.tagService.validateTagIdsWithoutDraftTag({ tagIds, userId });
     }
 
+    if (
+      this.hasCashPreferenceChanges(cashPreferences) &&
+      !this.cashManagementService
+    ) {
+      throw new BadRequestException('Cash Management is unavailable');
+    }
     const write = async (transaction: Prisma.TransactionClient) => {
       const id = where.id_userId?.id;
       const state = this.cashManagementService
@@ -450,6 +501,17 @@ export class AccountService {
           create: { accountId: account.id, userId, date, value: balance },
           update: { value: balance }
         });
+      }
+      if (this.hasCashPreferenceChanges(cashPreferences)) {
+        await this.cashManagementService.updatePreferencesInTransaction(
+          transaction,
+          account,
+          {
+            ...cashPreferences,
+            accountId: account.id,
+            userId
+          }
+        );
       }
       return account;
     };
@@ -512,5 +574,14 @@ export class AccountService {
         date: date.toISOString()
       });
     }
+  }
+  private hasCashPreferenceChanges(
+    preferences?: AccountCashPreferencesDto
+  ): boolean {
+    return (
+      preferences != null &&
+      (preferences.defaultUpdateCash !== undefined ||
+        preferences.includeCashInPortfolio !== undefined)
+    );
   }
 }

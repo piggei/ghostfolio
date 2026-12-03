@@ -1,4 +1,5 @@
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
+import { scopes } from '@ghostfolio/common/scopes';
 
 import 'reflect-metadata';
 
@@ -89,4 +90,66 @@ describe('Account transfers across the NG/upstream integration boundary', () => 
       ]);
     }
   );
+});
+
+describe('Account preference request routing', () => {
+  function fixture() {
+    const createAccount = jest.fn().mockResolvedValue({ id: 'new-account' });
+    const updateAccount = jest.fn().mockResolvedValue({ id: 'account' });
+    const controller = new AccountsController(
+      null,
+      {
+        createAccount,
+        updateAccount,
+        account: async () => ({ id: 'account', platformId: null })
+      } as never,
+      null,
+      null
+    );
+    const body = {
+      name: 'Synthetic account',
+      currency: 'USD',
+      platformId: null,
+      cashPreferences: { expectedRevision: 0, defaultUpdateCash: false }
+    };
+    return { controller, createAccount, updateAccount, body };
+  }
+  it('passes preferences separately from Prisma account data on creation and editing', async () => {
+    const { controller, createAccount, updateAccount, body } = fixture();
+    const context = {
+      userId: 'owner',
+      scopes: [scopes.portfolioReadValues]
+    } as never;
+    await controller.createAccount(body, context);
+    await controller.update({ ...body, id: 'account' }, context, 'account');
+    for (const mock of [createAccount, updateAccount]) {
+      expect(mock.mock.calls[0][0].cashPreferences).toEqual(
+        body.cashPreferences
+      );
+      expect(mock.mock.calls[0][0].data.cashPreferences).toBeUndefined();
+      expect(mock.mock.calls[0][0].userId).toBe('owner');
+    }
+  });
+  it('preserves the cash endpoint read-values scope requirement', async () => {
+    const { controller, createAccount, updateAccount, body } = fixture();
+    const context = { userId: 'owner', scopes: [] } as never;
+    await expect(controller.createAccount(body, context)).rejects.toMatchObject(
+      { status: 403 }
+    );
+    await expect(
+      controller.update({ ...body, id: 'account' }, context, 'account')
+    ).rejects.toMatchObject({ status: 403 });
+    expect(createAccount).not.toHaveBeenCalled();
+    expect(updateAccount).not.toHaveBeenCalled();
+  });
+  it('keeps metadata-only requests available without a read-values scope', async () => {
+    const { controller, createAccount, body } = fixture();
+    const metadata = { ...body };
+    delete metadata.cashPreferences;
+    await controller.createAccount(metadata, {
+      userId: 'owner',
+      scopes: []
+    } as never);
+    expect(createAccount).toHaveBeenCalledTimes(1);
+  });
 });

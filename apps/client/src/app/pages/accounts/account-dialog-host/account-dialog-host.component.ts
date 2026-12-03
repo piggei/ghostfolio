@@ -148,13 +148,22 @@ export class GfAccountDialogHostComponent implements OnDestroy, OnInit {
               return;
             }
 
-            const { balance, comment, currency, id, name, platformId, tags } =
-              account;
+            const {
+              balance,
+              cashManagement,
+              comment,
+              currency,
+              id,
+              name,
+              platformId,
+              tags
+            } = account;
 
             this.openCreateOrUpdateAccountDialog({
               user,
               account: {
                 balance,
+                cashManagement,
                 comment,
                 currency,
                 id,

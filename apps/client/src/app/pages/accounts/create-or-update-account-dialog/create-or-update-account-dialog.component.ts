@@ -7,6 +7,7 @@ import {
 import { CreateAccountDto, UpdateAccountDto } from '@ghostfolio/common/dtos';
 import { getStringOrNull } from '@ghostfolio/common/helper';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
+import { hasScope, scopes } from '@ghostfolio/common/scopes';
 import { validateObjectForForm } from '@ghostfolio/common/utils';
 import type { Platform, Tag } from '@ghostfolio/prisma/browser';
 import { GfCurrencySelectorComponent } from '@ghostfolio/ui/currency-selector';
@@ -33,6 +34,7 @@ import {
 } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import {
   MAT_DIALOG_DATA,
   MatDialogModule,
@@ -55,6 +57,7 @@ import { CreateOrUpdateAccountDialogParams } from './interfaces/interfaces';
     GfTagsSelectorComponent,
     MatAutocompleteModule,
     MatButtonModule,
+    MatCheckboxModule,
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
@@ -69,6 +72,7 @@ export class GfCreateOrUpdateAccountDialogComponent {
 
   protected accountForm: FormGroup;
   protected currencies: string[] = [];
+  protected canConfigureCash = false;
   protected filteredPlatforms: Observable<Platform[]> | undefined;
   protected hasPermissionToCreateOwnTag: boolean;
   protected platforms: Platform[] = [];
@@ -86,6 +90,15 @@ export class GfCreateOrUpdateAccountDialogComponent {
   );
   private readonly userService = inject(UserService);
 
+  private get initialCashPreferences() {
+    return {
+      defaultUpdateCash:
+        this.data.account.cashManagement?.defaultUpdateCash ?? false,
+      includeCashInPortfolio:
+        this.data.account.cashManagement?.includeCashInPortfolio ?? true
+    };
+  }
+
   protected get selectedPlatform() {
     const platform = this.accountForm.get('platformId')?.value;
 
@@ -94,6 +107,10 @@ export class GfCreateOrUpdateAccountDialogComponent {
 
   public ngOnInit() {
     const { currencies } = this.dataService.fetchInfo();
+    this.canConfigureCash =
+      !this.impersonationStorageService.getId() &&
+      !this.data.user?.settings?.isRestrictedView &&
+      hasScope(this.data.user?.scopes, scopes.portfolioReadValues);
     this.currencies = currencies;
 
     // A tag created during an impersonation belongs to the authenticated user,
@@ -119,6 +136,10 @@ export class GfCreateOrUpdateAccountDialogComponent {
     this.accountForm = this.formBuilder.group({
       accountId: [{ disabled: true, value: this.data.account.id }],
       comment: [this.data.account.comment],
+      defaultUpdateCash: [this.initialCashPreferences.defaultUpdateCash],
+      includeCashInPortfolio: [
+        this.initialCashPreferences.includeCashInPortfolio
+      ],
       currency: [this.data.account.currency, Validators.required],
       name: [this.data.account.name, Validators.required],
       platformId: [null, this.autocompleteObjectValidator()],
@@ -232,6 +253,24 @@ export class GfCreateOrUpdateAccountDialogComponent {
           return id;
         })
     };
+
+    if (this.canConfigureCash) {
+      const changed = Object.entries(this.initialCashPreferences)
+        .filter(
+          ([field, original]) =>
+            this.accountForm.get(field)?.dirty &&
+            this.accountForm.get(field)?.value !== original
+        )
+        .map(([field]) => field);
+      if (changed.length) {
+        account.cashPreferences = {
+          expectedRevision: this.data.account.cashManagement?.revision ?? 0,
+          ...Object.fromEntries(
+            changed.map((field) => [field, this.accountForm.get(field)?.value])
+          )
+        };
+      }
+    }
 
     try {
       if (this.data.account.id) {

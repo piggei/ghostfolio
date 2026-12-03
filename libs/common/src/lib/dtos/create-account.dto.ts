@@ -1,19 +1,29 @@
 import { COMMENT_MAXIMUM_LENGTH } from '@ghostfolio/common/config';
 import { IsCurrencyCode } from '@ghostfolio/common/validators/is-currency-code';
 
-import { Transform, TransformFnParams } from 'class-transformer';
+import { Transform, TransformFnParams, Type } from 'class-transformer';
 import {
   ArrayUnique,
   IsArray,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   MaxLength,
-  ValidateIf
+  ValidateIf,
+  ValidateNested
 } from 'class-validator';
 import { isString } from 'lodash-es';
 
+import { AccountCashPreferencesDto } from './account-cash-preferences.dto';
+
 export class CreateAccountDto {
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => AccountCashPreferencesDto)
+  cashPreferences?: AccountCashPreferencesDto;
+
   /**
    * The initial balance, stored as the account balance of today.
    * Optional because callers may instead supply the full history via `balances`.

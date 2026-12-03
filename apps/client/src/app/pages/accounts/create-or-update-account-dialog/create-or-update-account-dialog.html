@@ -29,6 +29,17 @@
         />
       </mat-form-field>
     </div>
+    @if (canConfigureCash) {
+      <div class="d-flex flex-column mb-3">
+        <mat-checkbox formControlName="defaultUpdateCash" i18n
+          >Update Cash Balance by default for new activities</mat-checkbox
+        >
+        <mat-checkbox formControlName="includeCashInPortfolio" i18n
+          >Consider this account's cash in analyses and
+          allocations</mat-checkbox
+        >
+      </div>
+    }
     <div [class.d-none]="platforms.length < 1">
       <mat-form-field appearance="outline" class="w-100">
         <mat-label i18n>Platform</mat-label>

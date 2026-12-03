@@ -26,7 +26,7 @@ import {
   AccountsResponse
 } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
-import { scopes } from '@ghostfolio/common/scopes';
+import { hasScope, scopes } from '@ghostfolio/common/scopes';
 import type { ImpersonationContext } from '@ghostfolio/common/types';
 
 import {
@@ -217,13 +217,29 @@ export class AccountsController {
   @UseInterceptors(RedactValuesInResponseInterceptor)
   public async createAccount(
     @Body() data: CreateAccountDto,
-    @Impersonation() { userId }: ImpersonationContext
+    @Impersonation() { userId, scopes: grantedScopes }: ImpersonationContext
   ): Promise<AccountModel> {
-    const { balance, platformId, tags: tagIds, ...accountData } = data;
+    if (
+      data.cashPreferences &&
+      !hasScope(grantedScopes, scopes.portfolioReadValues)
+    ) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.FORBIDDEN),
+        StatusCodes.FORBIDDEN
+      );
+    }
+    const {
+      balance,
+      cashPreferences,
+      platformId,
+      tags: tagIds,
+      ...accountData
+    } = data;
 
     if (platformId) {
       return this.accountService.createAccount({
         balance,
+        cashPreferences,
         tagIds,
         userId,
         data: {
@@ -235,6 +251,7 @@ export class AccountsController {
     } else {
       return this.accountService.createAccount({
         balance,
+        cashPreferences,
         tagIds,
         userId,
         data: {
@@ -364,7 +381,7 @@ export class AccountsController {
   @UseInterceptors(RedactValuesInResponseInterceptor)
   public async update(
     @Body() data: UpdateAccountDto,
-    @Impersonation() { userId }: ImpersonationContext,
+    @Impersonation() { userId, scopes: grantedScopes }: ImpersonationContext,
     @Param('id') id: string
   ) {
     const originalAccount = await this.accountService.account({
@@ -381,11 +398,27 @@ export class AccountsController {
       );
     }
 
-    const { balance, platformId, tags: tagIds, ...accountData } = data;
+    if (
+      data.cashPreferences &&
+      !hasScope(grantedScopes, scopes.portfolioReadValues)
+    ) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.FORBIDDEN),
+        StatusCodes.FORBIDDEN
+      );
+    }
+    const {
+      balance,
+      cashPreferences,
+      platformId,
+      tags: tagIds,
+      ...accountData
+    } = data;
 
     if (platformId) {
       return this.accountService.updateAccount({
         balance,
+        cashPreferences,
         tagIds,
         userId,
         data: {
@@ -403,6 +436,7 @@ export class AccountsController {
     } else {
       return this.accountService.updateAccount({
         balance,
+        cashPreferences,
         tagIds,
         userId,
         data: {
