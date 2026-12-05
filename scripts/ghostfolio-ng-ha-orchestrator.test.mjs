@@ -1104,7 +1104,7 @@ for (const index of [0, 1]) {
       ...existing.identity,
       addon_source_revision: HA_REVISION
     };
-    assert.equal(HA_REVISION, 'd78d0e7939c4e7b70eeda9b628244e9f5c47656c');
+    assert.equal(HA_REVISION, 'fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189');
     assert.throws(
       () => disposition(registry, selected, contract),
       /Conflicting HA release identity/
