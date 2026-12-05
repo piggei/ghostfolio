@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "integration_tag": "integration-3.103.0-42",
+    "source_commit": "076f63a4ad43fbe1600d903963fd93defaecb32d",
+    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:bc5200b7d890713c0588f5b87f6bd632e2858dccfa1ff6de314d156433439e9f",
+    "ghostfolio_version": "3.103.0",
+    "addon_source_revision": "fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189"
+  },
+  "sections": [
+    "## Official Ghostfolio updates\n\n### [Ghostfolio 3.103.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.103.0)\n\n- Added an empty state to the benchmark detail dialog\n- Added `oauthRefreshTokenHash` to the `Access` database schema\n\n#### Changed\n\n- Moved the refresh tokens of OAuth 2.1 in the server of the Model Context Protocol (MCP) from _Redis_ to the database (experimental)\n- Improved the language localization for French (`fr`)\n- Upgraded the _Docker_ actions in the _Docker image CD_ _GitHub Action_\n- Upgraded `bootstrap` from version `5.3.8` to `5.3.9`\n- Upgraded `bull-board` from version `9.10.4` to `9.14.0`\n- Upgraded `chart.js` from version `4.6.1` to `4.6.2`\n\n#### Fixed\n\n- Fixed the missing error state in the benchmark detail dialog\n- Fixed the keyboard selection of the _Manage Benchmarks_ option in the benchmark comparator on the analysis page\n- Fixed the swapped percentages in the static portfolio analysis rule: _Fees_ (Fee Ratio)\n- Fixed the missing historical market data of watchlist items before the date of the first activity\n- Fixed the missing mapping for Congo in the country weightings of the _Financial Modeling Prep_ service\n- Fixed an internal server error in the authentication with _OpenID Connect_ (`OIDC`) if it is disabled (experimental)\n\n#### Special Thanks\n\n- @Catsuri33\n- @dtslvr\n- @KenTandrian",
+    "## Integration-specific changes\n\n- feat(distribution): add native NG deployment progress (076f63a4a)\n- chore(distribution): update NG Docker actions (95f80a75c)\n- fix(i18n): translate unsupported backup format message (6432879d1)\n- fix(import): use type-only imports in broker DTO (e641edcb4)\n- fix(tooling): use bundled dotenv CLI for npm scripts (af748ea92)\n- chore(ng): merge upstream Ghostfolio 3.103.0 (734d08bbb)"
+  ]
+}
