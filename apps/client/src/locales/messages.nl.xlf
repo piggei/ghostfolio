@@ -10791,6 +10791,10 @@
           <context context-type="linenumber">263</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8180815937797258234" datatype="html">
+        <source>Unsupported Ghostfolio backup format.</source>
+        <target state="translated">Niet-ondersteunde Ghostfolio-back-upindeling.</target>
+      </trans-unit>
 <trans-unit id="7848756452109947727" datatype="html">
         <source>Linked activity</source>
         <target state="new">Linked activity</target>

@@ -10252,6 +10252,10 @@
         <source>Choose a Ghostfolio Export Data JSON file.</source>
         <target state="translated">Scegli un file JSON creato con Esporta dati di Ghostfolio.</target>
       </trans-unit>
+      <trans-unit id="8180815937797258234" datatype="html">
+        <source>Unsupported Ghostfolio backup format.</source>
+        <target state="translated">Formato di backup di Ghostfolio non supportato.</target>
+      </trans-unit>
       <trans-unit id="7848756452109947727" datatype="html">
         <source>Linked activity</source>
         <target state="translated">Attività collegata</target>
