@@ -1,4 +1,4 @@
-import {
+import type {
   BrokerImportInput,
   BrokerImportFormat
 } from '@ghostfolio/common/interfaces/broker-import.interface';
