@@ -235,7 +235,11 @@ export function canMergeAssetProfile({
 
 export function canOpenHoldingDetail({
   assetProfile
-}: Pick<PortfolioPosition, 'assetProfile'>): boolean {
+}: {
+  assetProfile?: Partial<
+    Pick<PortfolioPosition['assetProfile'], 'assetSubClass'>
+  >;
+}): boolean {
   return assetProfile?.assetSubClass !== AssetSubClass.CASH;
 }
 
@@ -485,8 +489,9 @@ export function getHoldingName({
   symbol
 }: Pick<
   PortfolioPosition['assetProfile'],
-  'assetSubClass' | 'assetSubClassLabel' | 'name' | 'symbol'
->) {
+  'assetSubClassLabel' | 'name' | 'symbol'
+> &
+  Partial<Pick<PortfolioPosition['assetProfile'], 'assetSubClass'>>) {
   if (isCashPosition({ assetSubClass }) && assetSubClassLabel) {
     return `${assetSubClassLabel} (${symbol})`;
   }
