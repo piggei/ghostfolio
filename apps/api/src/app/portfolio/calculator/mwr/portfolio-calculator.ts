@@ -40,6 +40,7 @@ export class MwrPortfolioCalculator extends PortfolioCalculator {
 
     if (!parsedDate) {
       parsedDate = parseDate(date);
+      if (!parsedDate) throw new Error(`Invalid accounting date: ${date}`);
       this.parsedDates.set(date, parsedDate);
     }
 

@@ -9,7 +9,8 @@ import { Big } from 'big.js';
 import { uniqBy } from 'lodash-es';
 
 export function projectDailyHoldings(
-  activities: readonly PortfolioCalculatorActivity[]
+  activities: readonly PortfolioCalculatorActivity[],
+  baseCurrency?: string
 ): HoldingBalancesAtDate[] {
   const holdingBalancesByDate: HoldingBalancesAtDate[] = [];
 
@@ -17,8 +18,8 @@ export function projectDailyHoldings(
     [assetProfileIdentifier: string]: HoldingBalance;
   } = {};
 
-  let lastDate: string = null;
-  let latestHoldingBalances: HoldingBalancesAtDate = null;
+  let lastDate: string | null = null;
+  let latestHoldingBalances: HoldingBalancesAtDate | null = null;
 
   for (const {
     assetProfile,
@@ -35,7 +36,8 @@ export function projectDailyHoldings(
     let holdingBalance: HoldingBalance;
 
     const assetSubClass = assetProfile.assetSubClass;
-    const currency = assetProfile.currency;
+    const currency = assetProfile.currency ?? baseCurrency;
+    if (!currency) throw new Error('A holding currency is required');
     const dataSource = assetProfile.dataSource;
     const factor = getFactor(type);
     const skipErrors = !!assetProfile.userId;
@@ -116,7 +118,7 @@ export function projectDailyHoldings(
         tax: previousHoldingBalance.tax.plus(tax),
         taxInBaseCurrency:
           previousHoldingBalance.taxInBaseCurrency.plus(taxInBaseCurrency),
-        tags: previousHoldingBalance.tags.concat(tags)
+        tags: (previousHoldingBalance.tags ?? []).concat(tags ?? [])
       };
     } else {
       holdingBalance = {

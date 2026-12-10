@@ -144,8 +144,8 @@ export class TwrPortfolioCalculator extends PortfolioCalculator {
     let cumulativeReturnWithCurrencyEffect = new Big(1);
     let cumulativeReturnWithoutDividendsWithCurrencyEffect = new Big(1);
 
-    let previousValue: Big;
-    let previousValueWithCurrencyEffect: Big;
+    let previousValue = new Big(0);
+    let previousValueWithCurrencyEffect = new Big(0);
 
     for (const [index, historicalDataItem] of historicalDataItems.entries()) {
       const currentValue = new Big(historicalDataItem.value ?? 0);

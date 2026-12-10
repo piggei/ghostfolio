@@ -65,7 +65,7 @@ export function evaluateNgBenchmarkSeries({
     if (dates[next] && dates[next] < point.date)
       throw new Error(`Missing benchmark point: ${dates[next]}`);
     const requested = dates[next] === point.date;
-    if (point.date < dates[0] || point.date > dates.at(-1)) {
+    if (point.date < dates[0] || point.date > dates.at(-1)!) {
       if (!point.displayOnly) previous = point;
       continue;
     }

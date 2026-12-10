@@ -100,7 +100,13 @@ export class PortfolioRestoreService {
           throw new BadRequestException(
             'This restore supports up to 200 accounts and 10,000 activities.'
           );
-        const sources = backup.accounts ?? [];
+        const sources = (backup.accounts ?? []).map((account) => {
+          if (!account.id)
+            throw new BadRequestException(
+              'Every exported account must have a distinct source ID.'
+            );
+          return { ...account, id: account.id };
+        });
         const ids = sources.map((a) => a.id);
         if (ids.some((id) => !id) || new Set(ids).size !== ids.length)
           throw new BadRequestException(
@@ -286,7 +292,7 @@ export class PortfolioRestoreService {
               halves.push({
                 accountId: account.id,
                 selected: selected.has(account.id),
-                currency: account.cashManagement.currency,
+                currency: account.cashManagement!.currency,
                 event
               });
               transfers.set(event.transferId, halves);
@@ -589,13 +595,13 @@ export class PortfolioRestoreService {
           const accountResolution = accountPlan.find(
             (p) => p.sourceId === a.id
           );
-          if (accountResolution.targetId) {
+          if (accountResolution?.targetId) {
             accounts.set(a.id, accountResolution.targetId);
             continue;
           }
           const tagIds = (a.tags ?? [])
             .map((id) => tags.get(id))
-            .filter(Boolean);
+            .filter((id): id is string => !!id);
           if (
             a.isExcluded &&
             (await tx.tag.findFirst({
@@ -609,7 +615,9 @@ export class PortfolioRestoreService {
               name: a.name,
               currency: a.currency,
               comment: a.comment,
-              platformId: platforms.get(a.platformId),
+              platformId: a.platformId
+                ? platforms.get(a.platformId)
+                : undefined,
               tags: { create: [...new Set(tagIds)].map((tagId) => ({ tagId })) }
             }
           });
@@ -621,7 +629,7 @@ export class PortfolioRestoreService {
               ? (a.balances ?? []).filter(
                   (b) =>
                     new Date(b.date).getTime() <
-                    new Date(a.cashManagement.openingBalance.date).getTime()
+                    new Date(a.cashManagement!.openingBalance.date).getTime()
                 )
               : (a.balances ??
                 (a.balance !== undefined
@@ -761,7 +769,7 @@ export class PortfolioRestoreService {
               }
             }
             await this.cash.restoreInTransaction(
-              { accountId: accounts.get(a.id), userId },
+              { accountId: accounts.get(a.id!)!, userId },
               snapshot,
               orderIds,
               tx,
@@ -770,7 +778,7 @@ export class PortfolioRestoreService {
           }
         for (const source of included)
           for (const record of source.brokerImports ?? []) {
-            const scope = { accountId: accounts.get(source.id), userId };
+            const scope = { accountId: accounts.get(source.id!)!, userId };
             const data = {
               ...scope,
               key: record.key,
@@ -809,7 +817,7 @@ export class PortfolioRestoreService {
             next.baseCurrency = imported.currency;
           if (
             ['ROAI', 'TWR', 'MWR', 'ROI'].includes(
-              imported.performanceCalculationType
+              imported.performanceCalculationType ?? ''
             )
           )
             next.performanceCalculationType =
@@ -849,7 +857,7 @@ export class PortfolioRestoreService {
                 a.dataSource !== 'MANUAL'
             )
             .map((a) => ({
-              dataSource: a.dataSource,
+              dataSource: a.dataSource!,
               symbol: a.symbol,
               date: new Date(a.date)
             }))

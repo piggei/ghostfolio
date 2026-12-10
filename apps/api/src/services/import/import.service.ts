@@ -252,7 +252,7 @@ export class ImportService {
       'DATA_SOURCES_GHOSTFOLIO_DATA_PROVIDER'
     );
     if (
-      accountsWithBalancesDto.some((account) => account.brokerImports?.length)
+      accountsWithBalancesDto?.some((account) => account.brokerImports?.length)
     )
       throw new ImportValidationError(
         'Use full JSON restore to preserve broker provenance and cash history.'

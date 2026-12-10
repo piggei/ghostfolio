@@ -90,8 +90,8 @@ export function parseXtrackersHoldings(
     throw new Error('Empty Xtrackers holdings');
   }
 
-  const countries = [];
-  const sectors = [];
+  const countries: { name: string; weight: number }[] = [];
+  const sectors: { name: string; weight: number }[] = [];
   const assetClassKey = columns.get(REQUIRED_COLUMNS.assetClass);
   let positiveCash = new Big(0);
   let negativeCash = new Big(0);

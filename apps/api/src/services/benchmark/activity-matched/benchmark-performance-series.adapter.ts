@@ -58,7 +58,7 @@ export function composeBenchmarkPerformanceSeries({
           `Unavailable benchmark return: ${method} ${observation.date} ${observation.status}`
         );
       }
-      const value = observation.returnFraction.mul(100).toNumber();
+      const value = observation.returnFraction!.mul(100).toNumber();
       if (!Number.isFinite(value))
         throw new Error(`Invalid benchmark return: ${observation.date}`);
       return { date: observation.date, value };
@@ -153,7 +153,7 @@ export function composeBenchmarkPerformanceSeries({
     }
 
     if (isRequested && observation) {
-      const value = observation.returnFraction.mul(100).toNumber();
+      const value = observation.returnFraction!.mul(100).toNumber();
       if (!Number.isFinite(value)) {
         throw new Error(`Invalid benchmark return: ${point.date}`);
       }

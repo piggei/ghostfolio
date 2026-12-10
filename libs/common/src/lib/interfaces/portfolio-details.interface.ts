@@ -10,8 +10,8 @@ export interface PortfolioDetails {
       balance: number;
       cashValueInBaseCurrency?: number;
       cashValueInPercentage?: number;
-      currency: string;
-      name: string;
+      currency?: string | null;
+      name?: string | null;
       /** Only set if the activities are filtered by a single holding */
       quantity?: number;
       valueInBaseCurrency: number;
@@ -39,8 +39,8 @@ export interface PortfolioDetails {
       balance: number;
       cashValueInBaseCurrency?: number;
       cashValueInPercentage?: number;
-      currency: string;
-      name: string;
+      currency?: string | null;
+      name?: string | null;
       valueInBaseCurrency: number;
       valueInPercentage?: number;
     };

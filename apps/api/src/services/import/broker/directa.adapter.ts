@@ -185,7 +185,7 @@ export class DirectaAdapter implements BrokerAdapter {
         orderIdentity: hasOrder
           ? createHash('sha256')
               .update(
-                JSON.stringify([account[0].toUpperCase(), reference, role])
+                JSON.stringify([account[0]!.toUpperCase(), reference, role])
               )
               .digest('hex')
           : '',
@@ -218,6 +218,6 @@ export class DirectaAdapter implements BrokerAdapter {
         : descending && !ascending
           ? ('DESCENDING' as const)
           : ('UNSPECIFIED' as const);
-    return { sourceAccount: account[0].toUpperCase(), rows, ordering };
+    return { sourceAccount: account[0]!.toUpperCase(), rows, ordering };
   }
 }

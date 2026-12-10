@@ -191,7 +191,7 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
         add('STRUCTURE', 'ERROR', record.line, section);
         continue;
       }
-      report.sections.find((entry) => entry.code === section).rows++;
+      report.sections.find((entry) => entry.code === section)!.rows++;
       pending.push({
         section,
         line: record.line,

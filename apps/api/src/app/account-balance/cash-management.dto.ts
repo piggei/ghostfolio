@@ -58,7 +58,7 @@ export class CashEventDto {
     validator: {
       validate: (value: unknown, args) =>
         value == null ||
-        ((args.object as CashEventDto).type === 'MOVEMENT' &&
+        ((args?.object as CashEventDto | undefined)?.type === 'MOVEMENT' &&
           CASH_MOVEMENT_CLASSIFICATIONS.includes(
             value as CashMovementClassification
           )),

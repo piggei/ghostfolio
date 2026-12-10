@@ -324,7 +324,12 @@ export class IncrementalFinancialEvaluator {
   private weightedThrough(currentDay: number): { weighted: Big; days: number } {
     let weighted = this.weighted;
     let days = this.days;
-    if (this.method === 'ROAI' && this.previous.costBasis.gt(0)) {
+    if (
+      this.method === 'ROAI' &&
+      this.previous &&
+      this.previousDay !== undefined &&
+      this.previous.costBasis.gt(0)
+    ) {
       const duration = currentDay - this.previousDay;
       weighted = weighted.plus(
         this.previous.costBasis.plus(this.openingGain).mul(duration)

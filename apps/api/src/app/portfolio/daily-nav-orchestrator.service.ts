@@ -186,7 +186,7 @@ export class DailyNavOrchestratorService {
             }
           );
 
-          currencies.add(assetProfile.currency);
+          if (assetProfile.currency) currencies.add(assetProfile.currency);
         }
 
         for (const account of cash.accounts) {

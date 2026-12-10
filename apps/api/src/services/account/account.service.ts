@@ -269,7 +269,7 @@ export class AccountService {
             }
           });
         }
-        await this.cashManagementService.updatePreferencesInTransaction(
+        await this.cashManagementService!.updatePreferencesInTransaction(
           transaction,
           created,
           {
@@ -449,6 +449,7 @@ export class AccountService {
     }
     const write = async (transaction: Prisma.TransactionClient) => {
       const id = where.id_userId?.id;
+      if (!id) throw new BadRequestException('An account id is required');
       const state = this.cashManagementService
         ? await transaction.accountCashState.findUnique({
             where: { accountId_userId: { accountId: id, userId } }
@@ -503,7 +504,7 @@ export class AccountService {
         });
       }
       if (this.hasCashPreferenceChanges(cashPreferences)) {
-        await this.cashManagementService.updatePreferencesInTransaction(
+        await this.cashManagementService!.updatePreferencesInTransaction(
           transaction,
           account,
           {
@@ -517,7 +518,7 @@ export class AccountService {
     };
     const account = this.cashManagementService
       ? await this.cashManagementService.runInAccounts(
-          { accountIds: [where.id_userId.id], userId },
+          { accountIds: [where.id_userId!.id], userId },
           write
         )
       : await write(this.prismaService);
@@ -577,7 +578,7 @@ export class AccountService {
   }
   private hasCashPreferenceChanges(
     preferences?: AccountCashPreferencesDto
-  ): boolean {
+  ): preferences is AccountCashPreferencesDto {
     return (
       preferences != null &&
       (preferences.defaultUpdateCash !== undefined ||

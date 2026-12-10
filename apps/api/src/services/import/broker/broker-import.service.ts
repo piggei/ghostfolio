@@ -40,16 +40,17 @@ export function brokerOutputFingerprint(
         unitPrice: number;
         fee: number;
         tax: number;
-        currency: string;
+        currency: string | null;
         SymbolProfile: { symbol: string; dataSource: string };
       }
+    | null
     | undefined,
   event: {
     date: Date;
     value: { toString(): string };
     fee: { toString(): string };
-    orderId?: string;
-    economicClassification?: string;
+    orderId?: string | null;
+    economicClassification?: string | null;
   }
 ) {
   return brokerHash({
@@ -115,6 +116,7 @@ export class BrokerImportService {
     if (input.format !== 'DIRECTA')
       throw new BadRequestException('Unsupported broker format.');
     const adapter = this.adapters.find((a) => a.format === input.format);
+    if (!adapter) throw new BadRequestException('Unsupported broker format.');
     const parsed = adapter.parse(input.csv);
     for (const choices of [input.links, input.symbols])
       if (
@@ -313,7 +315,7 @@ export class BrokerImportService {
         const handled = new Set<BrokerSourceRow>();
         const fail = (row: BrokerSourceRow, message: string) => {
           plan.errors.push(`Row ${row.line}: ${message}`);
-          const item = plan.rows.find((r) => r.line === row.line);
+          const item = plan.rows.find((r) => r.line === row.line)!;
           item.status = 'ERROR';
           item.message = message;
         };
@@ -406,7 +408,7 @@ export class BrokerImportService {
               gross: op.primary.amount
             }))
           };
-          plan.costAssociations.push(association);
+          plan.costAssociations!.push(association);
           if (matches.length !== 1) {
             association.status = candidates.length
               ? 'CONFIRMATION_REQUIRED'
@@ -475,6 +477,7 @@ export class BrokerImportService {
           );
           if (
             !chosen ||
+            !resolution ||
             !['AUTOMATIC', 'CONFIRMED'].includes(resolution.status)
           )
             continue;
@@ -581,8 +584,8 @@ export class BrokerImportService {
               : a.primary.line - b.primary.line)
         );
         const unresolvedTargets = new Set(
-          plan.costAssociations
-            .filter((item) => !item.targetId)
+          plan
+            .costAssociations!.filter((item) => !item.targetId)
             .flatMap((item) => item.candidates.map((candidate) => candidate.id))
         );
         const status = (
@@ -602,13 +605,13 @@ export class BrokerImportService {
               : 'IMPORTABLE';
         for (const op of operations.filter((op) => status(op) === 'EXCLUDED'))
           for (const row of op.rows) {
-            const item = plan.rows.find((item) => item.line === row.line);
+            const item = plan.rows.find((item) => item.line === row.line)!;
             item.status = 'EXCLUDED';
             delete item.message;
           }
         for (const op of operations.filter((op) => status(op) === 'BLOCKED'))
           for (const row of op.rows) {
-            const item = plan.rows.find((item) => item.line === row.line);
+            const item = plan.rows.find((item) => item.line === row.line)!;
             if (item.status === 'NEW') {
               item.status = 'ERROR';
               const resolution = resolutions.find(
@@ -781,7 +784,7 @@ export class BrokerImportService {
             lines: [],
             ...(isin ? { isin } : {})
           };
-          if (line && !entry.lines.includes(line)) entry.lines.push(line);
+          if (line && !entry.lines!.includes(line)) entry.lines!.push(line);
           groups.set(key, entry);
         };
         for (const row of plan.rows.filter((row) => row.status === 'ERROR')) {
@@ -951,6 +954,8 @@ export class BrokerImportService {
           const event = await tx.cashEvent.findFirst({
             where: { ...scope, importReference: op.reference }
           });
+          if (!event)
+            throw new ConflictException('The imported cash event is missing.');
           const outputFingerprint = brokerOutputFingerprint(order, event);
           for (const row of op.rows)
             await tx.brokerImportRecord.create({
@@ -994,7 +999,7 @@ export class BrokerImportService {
               )
           )
         )
-        .map((op) => ({ dataSource: 'YAHOO' as const, symbol: op.symbol }));
+        .map((op) => ({ dataSource: 'YAHOO' as const, symbol: op.symbol! }));
       if (items.length)
         void this.gathering
           .gatherSymbols({

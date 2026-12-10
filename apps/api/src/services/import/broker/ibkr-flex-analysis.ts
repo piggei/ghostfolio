@@ -265,7 +265,7 @@ export function qualifyFlexReport(
     if (
       flexDay(v.fromdate || '') &&
       flexDay(v.todate || '') &&
-      flexDay(v.fromdate) > flexDay(v.todate)
+      flexDay(v.fromdate)! > flexDay(v.todate)!
     )
       diagnostic('DATE', [row.line], 'CRTT', ['FromDate', 'ToDate'], 'ERROR');
     if (v.currency && !/^[A-Z]{3}$/.test(v.currency))
@@ -324,17 +324,17 @@ export function qualifyFlexReport(
         matching.every(
           (item) =>
             item.date &&
-            item.date >= result.fromDate &&
-            item.date <= result.toDate &&
+            item.date >= result.fromDate! &&
+            item.date <= result.toDate! &&
             item.amount !== null
         );
       if (!trustworthy) return result;
       result.ledgerAmount = matching
-        .reduce((sum, item) => sum.plus(item.amount), new Big(0))
+        .reduce((sum, item) => sum.plus(item.amount!), new Big(0))
         .toFixed();
-      result.difference = new Big(result.startingCash)
+      result.difference = new Big(result.startingCash!)
         .plus(result.ledgerAmount)
-        .minus(result.endingCash)
+        .minus(result.endingCash!)
         .toFixed();
       result.status = new Big(result.difference).eq(0)
         ? 'MATCHED'
@@ -390,7 +390,7 @@ export function qualifyFlexReport(
     (d) =>
       d.code === 'IDENTIFIER' &&
       d.severity === 'ERROR' &&
-      (d.section === 'TRNT' || metadataCodes.includes(d.section))
+      (d.section === 'TRNT' || metadataCodes.includes(d.section ?? ''))
   );
 
   const ledgerInvalid = ledger.some(

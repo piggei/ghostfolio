@@ -378,7 +378,7 @@ export class ActivitiesService {
       return created;
     };
     const activity = this.cashManagementService
-      ? await this.cashManagementService.runInAccounts(
+      ? await this.cashManagementService!.runInAccounts(
           { accountIds: [accountId], userId },
           write
         )
@@ -433,14 +433,14 @@ export class ActivitiesService {
       ? await this.prismaService.order.findUnique({ where })
       : null;
     const activity = original
-      ? await this.cashManagementService.runInAccounts(
+      ? await this.cashManagementService!.runInAccounts(
           { accountIds: [original.accountId], userId: original.userId },
           async (transaction) => {
             const current = await transaction.order.findUnique({ where });
-            if (current.accountId !== original.accountId) {
+            if (current?.accountId !== original.accountId) {
               throw new ConflictException('The activity changed; reload it');
             }
-            await this.cashManagementService.removeOrderEffects(
+            await this.cashManagementService!.removeOrderEffects(
               transaction,
               [current],
               confirmation
@@ -523,7 +523,7 @@ export class ActivitiesService {
       ? await this.prismaService.order.findMany({ where })
       : [];
     const { count } = this.cashManagementService
-      ? await this.cashManagementService.runInAccounts(
+      ? await this.cashManagementService!.runInAccounts(
           { accountIds: selected.map(({ accountId }) => accountId), userId },
           async (transaction) => {
             const ids = selected.map(({ id }) => id);
@@ -541,7 +541,7 @@ export class ActivitiesService {
                 'An activity changed; reload the selection'
               );
             }
-            await this.cashManagementService.removeOrderEffects(
+            await this.cashManagementService!.removeOrderEffects(
               transaction,
               current,
               confirmation
@@ -874,6 +874,12 @@ export class ActivitiesService {
           );
         });
 
+        if (!assetProfile) {
+          throw new Error(
+            `Asset profile not found for ${order.SymbolProfile.dataSource}:${order.SymbolProfile.symbol}`
+          );
+        }
+
         const value = new Big(order.quantity).mul(order.unitPrice).toNumber();
 
         const [
@@ -931,7 +937,7 @@ export class ActivitiesService {
         return {
           ...omit(order, ['SymbolProfile', 'cashEvent']),
           updateAccountBalance: !!order.cashEvent,
-          assetProfile: assetProfile as EnhancedAssetProfile,
+          assetProfile,
           feeInAssetProfileCurrency,
           feeInBaseCurrency,
           taxInAssetProfileCurrency,
@@ -1039,6 +1045,9 @@ export class ActivitiesService {
           updatedAt: event.updatedAt,
           currency,
           fee,
+          tax: 0,
+          taxInAssetProfileCurrency: 0,
+          taxInBaseCurrency: 0,
           feeInAssetProfileCurrency: fee,
           feeInBaseCurrency,
           quantity: 0,
@@ -1065,7 +1074,7 @@ export class ActivitiesService {
             createdAt: event.createdAt,
             updatedAt: event.updatedAt
           }
-        } as Activity;
+        } as unknown as Activity;
         activities.activities.push(syntheticFee);
         activities.count++;
       }
@@ -1297,8 +1306,11 @@ export class ActivitiesService {
         const current = await transaction.order.findUnique({
           where: { ...where, userId }
         });
+        if (!current || !original) {
+          throw new ConflictException('The activity changed; reload it');
+        }
         if (
-          current?.accountId !== original?.accountId ||
+          current.accountId !== original.accountId ||
           current.updatedAt.getTime() !== original.updatedAt.getTime() ||
           [
             'currency',
@@ -1404,7 +1416,7 @@ export class ActivitiesService {
         }
       });
       await this.cashManagementService?.synchronizeOrder(transaction, updated, {
-        original,
+        original: original ?? undefined,
         enabled,
         ...confirmation
       });
@@ -1434,7 +1446,7 @@ export class ActivitiesService {
     };
 
     const activity = this.cashManagementService
-      ? await this.cashManagementService.runInAccounts(
+      ? await this.cashManagementService!.runInAccounts(
           {
             accountIds: [
               original?.accountId,

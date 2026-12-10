@@ -65,7 +65,7 @@ export class AccountsController {
   @HasPermission(permissions.createAccount)
   @RequiresScope(scopes.accountCreate, scopes.portfolioReadValues)
   public inspectCashCsv(@Body() data: CashCsvPreviewDto) {
-    return this.cashManagementService.inspectAccountCsv(data.csv);
+    return this.cashManagementService!.inspectAccountCsv(data.csv);
   }
 
   @Post('cash-csv/new/preview')
@@ -75,7 +75,7 @@ export class AccountsController {
     @Body() data: NewAccountCashCsvDto,
     @Impersonation() { userId }: ImpersonationContext
   ) {
-    return this.cashManagementService.newAccountFromCsv(userId, data, true);
+    return this.cashManagementService!.newAccountFromCsv(userId, data, true);
   }
 
   @Post('cash-csv/new/import')
@@ -85,7 +85,7 @@ export class AccountsController {
     @Body() data: NewAccountCashCsvDto,
     @Impersonation() { userId }: ImpersonationContext
   ) {
-    return this.cashManagementService.newAccountFromCsv(userId, data, false);
+    return this.cashManagementService!.newAccountFromCsv(userId, data, false);
   }
 
   @Delete(':id')

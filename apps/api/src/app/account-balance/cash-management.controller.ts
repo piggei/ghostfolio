@@ -52,7 +52,7 @@ export class CashManagementController {
       exchangeRateToBaseCurrency: this.exchangeRateDataService.toCurrency(
         1,
         snapshot.currency,
-        userSettings.baseCurrency
+        userSettings.baseCurrency ?? snapshot.currency
       )
     };
   }

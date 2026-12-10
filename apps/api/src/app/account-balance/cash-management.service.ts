@@ -112,7 +112,11 @@ export class CashManagementService {
     return this.inAccountTransaction(scope, async (transaction, account) => {
       const state =
         (await this.readState(transaction, scope)) ??
-        (await this.draftState(transaction, scope, account.currency));
+        (await this.draftState(
+          transaction,
+          scope,
+          this.accountCurrency(account)
+        ));
       this.checkCurrency(account, state);
       const owner = await transaction.account.findFirst({
         where: { id: scope.accountId, userId: scope.userId },
@@ -198,7 +202,11 @@ export class CashManagementService {
     return this.inAccountTransaction(scope, async (transaction, account) => {
       const state =
         (await this.readState(transaction, scope)) ??
-        (await this.draftState(transaction, scope, account.currency));
+        (await this.draftState(
+          transaction,
+          scope,
+          this.accountCurrency(account)
+        ));
       this.checkCurrency(account, state);
       return (await this.prepareCsv(transaction, state, csv, activityLinks))
         .preview;
@@ -238,7 +246,11 @@ export class CashManagementService {
   ) {
     let state =
       (await this.readState(transaction, scope)) ??
-      (await this.draftState(transaction, scope, account.currency));
+      (await this.draftState(
+        transaction,
+        scope,
+        this.accountCurrency(account)
+      ));
     this.checkCurrency(account, state);
     const plan = await this.prepareCsv(
       transaction,
@@ -880,7 +892,7 @@ export class CashManagementService {
         const state = await transaction.accountCashState.create({
           data: {
             ...scope,
-            currency: account.currency,
+            currency: this.accountCurrency(account),
             lastSequence: 0,
             openingBalance,
             openingDate,
@@ -912,13 +924,15 @@ export class CashManagementService {
     });
   }
 
-  public async get(
-    scope: CashAccountScope
-  ): Promise<CashManagementSnapshot | null> {
+  public async get(scope: CashAccountScope): Promise<CashManagementSnapshot> {
     return this.inAccountTransaction(scope, async (transaction, account) => {
       const state =
         (await this.readState(transaction, scope)) ??
-        (await this.draftState(transaction, scope, account.currency));
+        (await this.draftState(
+          transaction,
+          scope,
+          this.accountCurrency(account)
+        ));
 
       this.checkCurrency(account, state);
 
@@ -1032,7 +1046,7 @@ export class CashManagementService {
       await this.writeProjection(transaction, next, calculation);
     }
     return {
-      finalBalance: calculation.balances.at(-1).value.toFixed(),
+      finalBalance: calculation.balances.at(-1)!.value.toFixed(),
       minimumBalance: calculation.minimumBalance.value.toFixed()
     };
   }
@@ -1265,7 +1279,10 @@ export class CashManagementService {
 
   /** Locks all participating accounts in a stable order before any financial write. */
   public async runInAccounts<T>(
-    { accountIds, userId }: { accountIds: string[]; userId: string },
+    {
+      accountIds,
+      userId
+    }: { accountIds: (string | null | undefined)[]; userId: string },
     operation: (
       transaction: Prisma.TransactionClient,
       accounts: Pick<Account, 'id' | 'currency'>[]
@@ -1427,11 +1444,14 @@ export class CashManagementService {
     transaction: Prisma.TransactionClient,
     account: Pick<Account, 'currency'>
   ) {
-    this.validateRestore(snapshot, account.currency);
+    this.validateRestore(snapshot, this.accountCurrency(account));
     if (await this.readState(transaction, scope)) {
       return;
     }
-    const calculation = this.validateRestore(snapshot, account.currency);
+    const calculation = this.validateRestore(
+      snapshot,
+      this.accountCurrency(account)
+    );
     const openingDate = this.toUtcDate(snapshot.openingBalance.date);
     const balances = await transaction.accountBalance.findMany({
       where: { ...scope, date: { gte: openingDate } }
@@ -1499,7 +1519,7 @@ export class CashManagementService {
     const state = await transaction.accountCashState.create({
       data: {
         ...scope,
-        currency: account.currency,
+        currency: this.accountCurrency(account),
         defaultUpdateCash: snapshot.defaultUpdateCash,
         includeCashInPortfolio: snapshot.includeCashInPortfolio ?? true,
         isAutomaticOpening: snapshot.isAutomaticOpening ?? false,
@@ -1597,7 +1617,7 @@ export class CashManagementService {
     const previousEvent = await transaction.cashEvent.findUnique({
       where: { orderId: order.id }
     });
-    const scope = { accountId: order.accountId, userId: order.userId };
+    const scope = { accountId: order.accountId!, userId: order.userId };
     const state = order.accountId
       ? await this.readState(transaction, scope)
       : null;
@@ -1651,19 +1671,14 @@ export class CashManagementService {
 
     if (!state) {
       if (enabled && order.accountId && !options.original) {
+        const account = await transaction.account.findUnique({
+          where: { id_userId: { id: order.accountId, userId: order.userId } }
+        });
+        if (!account) throw new NotFoundException('Account not found');
         await this.applyLegacyMovement(
           transaction,
           scope,
-          await this.orderAmount(
-            order,
-            (
-              await transaction.account.findUnique({
-                where: {
-                  id_userId: { id: order.accountId, userId: order.userId }
-                }
-              })
-            ).currency
-          ),
+          await this.orderAmount(order, this.accountCurrency(account)),
           this.toUtcDate(format(order.date, 'yyyy-MM-dd'))
         );
       }
@@ -1680,7 +1695,7 @@ export class CashManagementService {
       const unchanged =
         options.original &&
         ['accountId', 'currency', 'fee', 'quantity', 'type', 'unitPrice'].every(
-          (key) => order[key] === options.original[key]
+          (key) => order[key] === options.original![key]
         ) &&
         (order.tax ?? 0) === (options.original.tax ?? 0) &&
         order.date.getTime() === options.original.date.getTime();
@@ -1693,7 +1708,7 @@ export class CashManagementService {
           ? sameAccountEvent.sequence
           : this.nextSequence(state);
       event = {
-        accountId: order.accountId,
+        accountId: state.accountId,
         userId: order.userId,
         date: this.toUtcDate(date),
         sequence,
@@ -1712,7 +1727,7 @@ export class CashManagementService {
         createdAt: sameAccountEvent?.createdAt ?? new Date(),
         updatedAt: new Date()
       };
-      events.push(event);
+      events.push(event!);
     }
     this.checkNewDeficit(
       state,
@@ -1734,7 +1749,7 @@ export class CashManagementService {
       });
     } else {
       await transaction.cashEvent.delete({
-        where: { id: sameAccountEvent.id, ...scope }
+        where: { id: sameAccountEvent!.id, ...scope }
       });
     }
     await this.rebuildState(transaction, {
@@ -1750,7 +1765,11 @@ export class CashManagementService {
     confirmation: CashConfirmation = {}
   ) {
     const accountIds = [
-      ...new Set(orders.map(({ accountId }) => accountId).filter(Boolean))
+      ...new Set(
+        orders
+          .map(({ accountId }) => accountId)
+          .filter((id): id is string => !!id)
+      )
     ];
     for (const accountId of accountIds) {
       const state = await this.readState(transaction, {
@@ -1761,7 +1780,9 @@ export class CashManagementService {
         continue;
       }
       const ids = new Set(orders.map(({ id }) => id));
-      const events = state.events.filter(({ orderId }) => !ids.has(orderId));
+      const events = state.events.filter(
+        ({ orderId }) => !orderId || !ids.has(orderId)
+      );
       if (events.length === state.events.length) {
         continue;
       }
@@ -1809,13 +1830,14 @@ export class CashManagementService {
       async (transaction, accounts) => {
         const from = accounts.find(({ id }) => id === accountIdFrom);
         const to = accounts.find(({ id }) => id === accountIdTo);
-        const converted = await this.exchangeRateDataService.toCurrencyAtDate(
+        if (!from || !to) throw new NotFoundException('Account not found');
+        const converted = await this.exchangeRateDataService!.toCurrencyAtDate(
           balance,
-          from.currency,
-          to.currency,
+          this.accountCurrency(from),
+          this.accountCurrency(to),
           new Date()
         );
-        if (!Number.isFinite(converted)) {
+        if (converted === undefined || !Number.isFinite(converted)) {
           throw new BadRequestException('Exchange rate is unavailable');
         }
         const transferId = randomUUID();
@@ -1908,13 +1930,13 @@ export class CashManagementService {
     if (from === currency) {
       return this.normalizeValue(amount.toString());
     }
-    const converted = await this.exchangeRateDataService.toCurrencyAtDate(
+    const converted = await this.exchangeRateDataService!.toCurrencyAtDate(
       amount.toNumber(),
       from,
       currency,
       order.date
     );
-    if (!Number.isFinite(converted)) {
+    if (converted === undefined || !Number.isFinite(converted)) {
       throw new BadRequestException('Exchange rate is unavailable');
     }
     return this.normalizeValue(new Big(converted).toString());
@@ -2032,6 +2054,12 @@ export class CashManagementService {
       openingBalance: this.toOpeningBalance(state),
       events: state.events.map((event) => this.toCalculatorEvent(event))
     });
+  }
+
+  private accountCurrency(account: Pick<Account, 'currency'>): string {
+    if (!account.currency)
+      throw new BadRequestException('An account currency is required');
+    return account.currency;
   }
 
   private checkCurrency(account: Pick<Account, 'currency'>, state: CashState) {
@@ -2257,7 +2285,11 @@ export class CashManagementService {
 
     let state = await this.readState(transaction, scope);
     if (!state && expectedRevision === 0) {
-      const draft = await this.draftState(transaction, scope, account.currency);
+      const draft = await this.draftState(
+        transaction,
+        scope,
+        this.accountCurrency(account)
+      );
       const {
         events,
         accountId,

@@ -63,6 +63,10 @@ describe('ImportService', () => {
         } = {};
 
         for (const { currency, dataSource, symbol } of activitiesDto) {
+          if (!dataSource) {
+            throw new Error(`Expected dataSource for ${symbol}`);
+          }
+
           assetProfiles[getAssetProfileIdentifier({ dataSource, symbol })] ??= {
             currency,
             dataSource,
@@ -84,7 +88,7 @@ describe('ImportService', () => {
         createActivity,
         getActivities
       } as unknown as ActivitiesService,
-      null,
+      {} as ApiService,
       {
         get: (key: keyof typeof configuration) => {
           return configuration[key];
@@ -102,7 +106,7 @@ describe('ImportService', () => {
       {
         getPlatforms: jest.fn().mockResolvedValue([])
       } as unknown as PlatformService,
-      null,
+      {} as PortfolioService,
       {
         add: addSymbolProfile,
         getCustomSymbolProfilesByNames: jest.fn().mockResolvedValue([]),
@@ -117,15 +121,15 @@ describe('ImportService', () => {
   describe('getDividends', () => {
     it('returns no dividends if another request fails while the dividends are loading', async () => {
       const service = new ImportService(
-        null,
+        {} as AccountService,
         {
           getActivities: jest.fn().mockRejectedValue(new Error())
         } as unknown as ActivitiesService,
         {
           buildFiltersFromQueryParams: jest.fn().mockReturnValue([])
         } as unknown as ApiService,
-        null,
-        null,
+        {} as ConfigurationService,
+        {} as DataGatheringService,
         {
           getDividends: jest.fn(() => {
             return new Promise((resolve) => {
@@ -135,9 +139,9 @@ describe('ImportService', () => {
             });
           })
         } as unknown as DataProviderService,
-        null,
-        null,
-        null,
+        {} as ExchangeRateDataService,
+        {} as MarketDataService,
+        {} as PlatformService,
         {
           getAccountsWithAggregations: jest
             .fn()
@@ -150,7 +154,7 @@ describe('ImportService', () => {
         {
           getSymbolProfiles: jest.fn().mockResolvedValue([])
         } as unknown as SymbolProfileService,
-        null
+        {} as TagService
       );
 
       await expect(

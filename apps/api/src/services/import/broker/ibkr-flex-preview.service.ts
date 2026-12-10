@@ -77,12 +77,18 @@ export class IbkrFlexPreviewService {
           };
           const local = this.instruments.resolveFlexIdentity
             ? await this.instruments.resolveFlexIdentity(
-                { ...row, exchange: op.exchange || '' },
+                { ...row, isin: row.isin ?? '', exchange: op.exchange || '' },
                 userId
               )
             : null;
           const resolution =
-            local ?? (await this.instruments.resolve([row], userId))[0];
+            local ??
+            (
+              await this.instruments.resolve(
+                [{ ...row, isin: row.isin ?? '' }],
+                userId
+              )
+            )[0];
           if (resolution) resolutions.set(key, resolution);
         } catch {
           op.diagnosticCodes.push('PROVIDER');
@@ -103,7 +109,7 @@ export class IbkrFlexPreviewService {
             : undefined;
         if (
           candidate &&
-          resolution.status === 'AUTOMATIC' &&
+          resolution?.status === 'AUTOMATIC' &&
           candidate.isin === op.isin &&
           candidate.currency === op.tradeCurrency &&
           (!op.exchange || market(candidate.exchange) === market(op.exchange))

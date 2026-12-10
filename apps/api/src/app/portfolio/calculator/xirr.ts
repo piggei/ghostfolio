@@ -53,7 +53,7 @@ export function calculatePreparedXirr(
     const flow = at(i);
     if (!flow.value.eq(0))
       normalizedCashFlows.push({
-        exponent: (flow.day - firstDay) / 365,
+        exponent: (flow.day - firstDay!) / 365,
         value: flow.value.div(scale).toNumber()
       });
   }

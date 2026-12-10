@@ -344,7 +344,7 @@ export function convertBenchmarkPrices({
     }
 
     if (targetFixedComponent) {
-      converted = converted.mul(derivedTo.factor);
+      converted = converted.mul(derivedTo!.factor);
       components.push(targetFixedComponent);
     }
 

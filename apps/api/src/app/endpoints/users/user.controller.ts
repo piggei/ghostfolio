@@ -221,7 +221,7 @@ export class UserController {
 
     if (
       ['ACTIVITY_MATCHED_MWR', 'ACTIVITY_MATCHED_TWR'].includes(
-        data.benchmarkComparisonMode
+        data.benchmarkComparisonMode ?? ''
       ) &&
       !this.configurationService.get('GHOSTFOLIO_NG')
     ) {

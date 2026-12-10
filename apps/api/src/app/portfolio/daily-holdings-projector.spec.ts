@@ -309,6 +309,22 @@ describe('projectDailyHoldings', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('uses the portfolio currency when an asset has no currency, matching the upstream calculator', () => {
+    const activity = createActivity({
+      date: '2024-01-01',
+      type: 'BUY',
+      quantity: 1,
+      unitPrice: 100
+    });
+    activity.assetProfile.currency = undefined;
+    expect(
+      projectDailyHoldings([activity], 'EUR')[0].holdings[0].currency
+    ).toBe('EUR');
+    expect(() => projectDailyHoldings([activity])).toThrow(
+      'A holding currency is required'
+    );
+  });
+
   it('returns an empty history without activities', () => {
     expect(projectDailyHoldings([])).toEqual([]);
   });
