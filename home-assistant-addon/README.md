@@ -73,9 +73,9 @@ The add-on version determines the image tag requested by Supervisor.
 
 <!-- release-current:start -->
 
-Current add-on version: **3.103.0**.
-Ghostfolio NG: `integration-3.103.0-42`.
-Source image: `ghcr.io/piggei/ghostfolio-ng@sha256:bc5200b7d890713c0588f5b87f6bd632e2858dccfa1ff6de314d156433439e9f`.
+Current add-on version: **3.104.0**.
+Ghostfolio NG: `integration-3.104.0-43`.
+Source image: `ghcr.io/piggei/ghostfolio-ng@sha256:db0489d0946d1e6764f7b6e7f54453f54a873bbff62fe1b158ff6483a94ddc5d`.
 <!-- release-current:end -->
 
 Release builds use an immutable Ghostfolio source image digest to ensure
