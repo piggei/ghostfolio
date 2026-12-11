@@ -218,6 +218,9 @@
       "executor": "@angular/build:dev-server",
       "options": {
         "buildTarget": "client:build",
+        "prebundle": {
+          "exclude": ["ngx-markdown"]
+        },
         "proxyConfig": "apps/client/proxy.conf.json",
         "ssl": true,
         "sslCert": "apps/client/localhost.cert",
