@@ -70,19 +70,14 @@ export class BenchmarksService {
         : comparisonMode === 'ACTIVITY_MATCHED_TWR'
           ? 'TWR'
           : undefined;
-    if (
-      userSettings.isExperimentalFeatures &&
-      ngMethod &&
-      !this.configurationService.get('GHOSTFOLIO_NG')
-    ) {
+    if (ngMethod && !this.configurationService.get('GHOSTFOLIO_NG')) {
       throw new Error('Benchmark method requires Ghostfolio-NG');
     }
 
     if (
-      userSettings.isExperimentalFeatures &&
-      (comparisonMode === 'ACTIVITY_MATCHED_ROI' ||
-        comparisonMode === 'ACTIVITY_MATCHED_ROAI' ||
-        ngMethod)
+      comparisonMode === 'ACTIVITY_MATCHED_ROI' ||
+      comparisonMode === 'ACTIVITY_MATCHED_ROAI' ||
+      ngMethod
     ) {
       return this.activityMatchedBenchmarkService.getMarketDataForUser({
         userId,

@@ -95,10 +95,19 @@ export class UpdateUserSettingDto {
   @IsOptional()
   'filters.tags'?: string[] | null;
 
+  @IsBoolean()
+  @IsOptional()
+  hideOverviewHoldings?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  hidePnlCalendar?: boolean;
+
   @IsIn(['CHART', 'TABLE'] as HoldingsViewMode[])
   @IsOptional()
   holdingsViewMode?: HoldingsViewMode;
 
+  /** @deprecated Retained for backward compatibility. */
   @IsBoolean()
   @IsOptional()
   isExperimentalFeatures?: boolean;

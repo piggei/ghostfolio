@@ -113,7 +113,6 @@ describe('BenchmarksService in a time zone behind UTC', () => {
         userId: 'user-id',
         userSettings: {
           baseCurrency: 'USD',
-          isExperimentalFeatures: true,
           benchmarkComparisonMode
         }
       });

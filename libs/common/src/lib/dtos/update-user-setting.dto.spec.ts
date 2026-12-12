@@ -85,3 +85,30 @@ describe('UpdateUserSettingDto benchmark comparison mode', () => {
     expect(validateMode(null)).toEqual([]);
   });
 });
+
+describe('UpdateUserSettingDto dashboard visibility', () => {
+  it.each(['hideOverviewHoldings', 'hidePnlCalendar'] as const)(
+    'validates %s as an optional boolean',
+    (key) => {
+      for (const value of [undefined, true, false]) {
+        const dto = Object.assign(new UpdateUserSettingDto(), {
+          [key]: value
+        });
+
+        expect(
+          validateSync(dto).filter(({ property }) => property === key)
+        ).toEqual([]);
+      }
+
+      for (const value of ['true', 'false', 0, 1, [], {}]) {
+        const dto = Object.assign(new UpdateUserSettingDto(), {
+          [key]: value
+        });
+
+        expect(
+          validateSync(dto).filter(({ property }) => property === key)
+        ).toHaveLength(1);
+      }
+    }
+  );
+});

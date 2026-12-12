@@ -801,6 +801,27 @@ describe('Helper', () => {
       });
     });
 
+    it.each(['hideOverviewHoldings', 'hidePnlCalendar'] as const)(
+      'Keeps dashboard preference %s with the authenticated user',
+      (key) => {
+        expect(isUserSettingOfAuthenticatedUser(key)).toBe(true);
+
+        expect(
+          resolveUserSettings({
+            impersonationUserSettings: { [key]: false },
+            userSettings: { [key]: true }
+          })[key]
+        ).toBe(true);
+
+        expect(
+          resolveUserSettings({
+            impersonationUserSettings: { [key]: true },
+            userSettings: {}
+          })[key]
+        ).toBeUndefined();
+      }
+    );
+
     it('Benchmark stays with the authenticated user', () => {
       // The benchmark is a comparison of the person looking at the screen and
       // is gated by their subscription, so it must not follow the impersonated

@@ -8,6 +8,7 @@ import type {
   ImpersonationContext,
   RequestWithUser
 } from '@ghostfolio/common/types';
+import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
 import { HttpException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -67,11 +68,9 @@ describe('UserController benchmark comparison settings', () => {
   });
 
   it.each(['ACTIVITY_MATCHED_ROI', 'ACTIVITY_MATCHED_ROAI'] as const)(
-    'preserves %s with experimental features enabled',
+    'preserves %s without experimental features',
     async (mode) => {
-      const controller = createController({
-        settings: { isExperimentalFeatures: true }
-      });
+      const controller = createController();
 
       await update(controller, { benchmarkComparisonMode: mode });
 
@@ -79,19 +78,20 @@ describe('UserController benchmark comparison settings', () => {
         emitPortfolioChangedEvent: false,
         userId: 'benchmark-test-user',
         userSettings: {
-          isExperimentalFeatures: true,
           benchmarkComparisonMode: mode
         }
       });
     }
   );
 
-  it('removes the mode when experimental features are disabled', async () => {
+  it('preserves financial and AI settings when a legacy client disables experimental features', async () => {
+    const settings: UserSettings = {
+      benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROI',
+      performanceCalculationType: PerformanceCalculationType.TWR,
+      isGhostfolioAiEnabled: true
+    };
     const controller = createController({
-      settings: {
-        isExperimentalFeatures: true,
-        benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROI'
-      }
+      settings: { ...settings, isExperimentalFeatures: true }
     });
 
     await update(controller, { isExperimentalFeatures: false });
@@ -99,13 +99,12 @@ describe('UserController benchmark comparison settings', () => {
     expect(updateUserSetting).toHaveBeenCalledWith({
       emitPortfolioChangedEvent: false,
       userId: 'benchmark-test-user',
-      userSettings: {}
+      userSettings: settings
     });
   });
 
-  it('does not retain a mode when experimental features are disabled', async () => {
+  it('retains the selected mode without the legacy flag', async () => {
     const controller = createController();
-
     await update(controller, {
       benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROAI'
     });
@@ -113,8 +112,81 @@ describe('UserController benchmark comparison settings', () => {
     expect(updateUserSetting).toHaveBeenCalledWith({
       emitPortfolioChangedEvent: false,
       userId: 'benchmark-test-user',
-      userSettings: {}
+      userSettings: {
+        benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROAI'
+      }
     });
+  });
+
+  it('preserves financial preferences when hiding dashboard components', async () => {
+    const settings: UserSettings = {
+      benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROAI',
+      performanceCalculationType: PerformanceCalculationType.ROAI,
+      isGhostfolioAiEnabled: true
+    };
+    const controller = createController({ settings });
+
+    await update(controller, {
+      hideOverviewHoldings: true,
+      hidePnlCalendar: true
+    });
+
+    expect(updateUserSetting).toHaveBeenCalledWith({
+      emitPortfolioChangedEvent: false,
+      userId: 'benchmark-test-user',
+      userSettings: {
+        ...settings,
+        hideOverviewHoldings: true,
+        hidePnlCalendar: true
+      }
+    });
+  });
+
+  it.each(['hideOverviewHoldings', 'hidePnlCalendar'] as const)(
+    'restores the visible default when disabling %s',
+    async (key) => {
+      const otherKey =
+        key === 'hideOverviewHoldings'
+          ? 'hidePnlCalendar'
+          : 'hideOverviewHoldings';
+
+      const controller = createController({
+        settings: {
+          hideOverviewHoldings: true,
+          hidePnlCalendar: true
+        }
+      });
+
+      await update(controller, { [key]: false });
+
+      expect(updateUserSetting).toHaveBeenCalledWith({
+        emitPortfolioChangedEvent: false,
+        userId: 'benchmark-test-user',
+        userSettings: { [otherKey]: true }
+      });
+    }
+  );
+
+  it('allows personal dashboard preferences during impersonation', async () => {
+    const controller = createController();
+
+    await update(controller, { hidePnlCalendar: true }, true);
+
+    expect(updateUserSetting).toHaveBeenCalledWith({
+      emitPortfolioChangedEvent: false,
+      userId: 'benchmark-test-user',
+      userSettings: { hidePnlCalendar: true }
+    });
+  });
+
+  it('rejects dashboard preference updates without permission', async () => {
+    const controller = createController({ grantedPermissions: [] });
+
+    await expect(
+      update(controller, { hidePnlCalendar: true })
+    ).rejects.toMatchObject({ status: StatusCodes.FORBIDDEN });
+
+    expect(updateUserSetting).not.toHaveBeenCalled();
   });
 
   it('rejects updates without permission', async () => {
@@ -181,9 +253,7 @@ describe('UserController benchmark comparison settings', () => {
   it.each(['ACTIVITY_MATCHED_MWR', 'ACTIVITY_MATCHED_TWR'] as const)(
     'requires Ghostfolio-NG to save %s',
     async (mode) => {
-      const controller = createController({
-        settings: { isExperimentalFeatures: true }
-      });
+      const controller = createController();
       await expect(
         update(controller, { benchmarkComparisonMode: mode })
       ).rejects.toThrow('Benchmark method requires Ghostfolio-NG');
@@ -193,7 +263,6 @@ describe('UserController benchmark comparison settings', () => {
       expect(updateUserSetting).toHaveBeenCalledWith(
         expect.objectContaining({
           userSettings: {
-            isExperimentalFeatures: true,
             benchmarkComparisonMode: mode
           }
         })

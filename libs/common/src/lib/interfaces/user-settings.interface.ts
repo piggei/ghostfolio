@@ -24,7 +24,10 @@ export interface UserSettings {
   'filters.dataSource'?: string;
   'filters.symbol'?: string;
   'filters.tags'?: string[];
+  hideOverviewHoldings?: boolean;
+  hidePnlCalendar?: boolean;
   holdingsViewMode?: HoldingsViewMode;
+  /** @deprecated Retained for backward compatibility. */
   isExperimentalFeatures?: boolean;
   isGhostfolioAiEnabled?: boolean;
   isRestrictedView?: boolean;

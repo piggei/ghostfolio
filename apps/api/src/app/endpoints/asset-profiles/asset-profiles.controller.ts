@@ -188,13 +188,6 @@ export class AssetProfilesController {
     @Param('dataSource') dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
-    if (!this.request.user.settings.settings.isExperimentalFeatures) {
-      throw new HttpException(
-        getReasonPhrase(StatusCodes.NOT_FOUND),
-        StatusCodes.NOT_FOUND
-      );
-    }
-
     return this.assetProfilesService.updateAssetProfileData(
       { dataSource, symbol },
       assetProfileData

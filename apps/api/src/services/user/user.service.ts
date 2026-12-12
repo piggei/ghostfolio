@@ -424,13 +424,6 @@ export class UserService {
       currentPermissions.push(permissions.updateOwnAccessToken);
     }
 
-    if (!(user.settings.settings as UserSettings).isExperimentalFeatures) {
-      // currentPermissions = without(
-      //   currentPermissions,
-      //   permissions.xyz
-      // );
-    }
-
     if (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
       user.subscription = await this.subscriptionService.getSubscription({
         subscriptions,
@@ -505,9 +498,7 @@ export class UserService {
           currentPermissions.push(permissions.readMarketDataOfMarkets);
           currentPermissions.push(permissions.reportDataGlitch);
 
-          if ((user.settings.settings as UserSettings).isExperimentalFeatures) {
-            currentPermissions.push(permissions.enableGhostfolioAi);
-          }
+          currentPermissions.push(permissions.enableGhostfolioAi);
         }
 
         currentPermissions = without(
@@ -569,9 +560,7 @@ export class UserService {
     }
 
     if (hasRole(user, Role.ADMIN)) {
-      if ((user.settings.settings as UserSettings).isExperimentalFeatures) {
-        currentPermissions.push(permissions.accessAdminControlBullBoard);
-      }
+      currentPermissions.push(permissions.accessAdminControlBullBoard);
 
       if (!environment.production) {
         currentPermissions.push(permissions.impersonateAllUsers);

@@ -235,17 +235,8 @@ describe('BenchmarksService', () => {
         isExperimentalFeatures: true,
         benchmarkComparisonMode: 'TRADITIONAL'
       },
-      {
-        baseCurrency: 'EUR',
-        isExperimentalFeatures: false,
-        benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROI'
-      },
-      {
-        baseCurrency: 'EUR',
-        isExperimentalFeatures: false,
-        benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROAI'
-      },
-      { baseCurrency: 'EUR', benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROI' }
+      { baseCurrency: 'EUR', isExperimentalFeatures: false },
+      { baseCurrency: 'EUR', benchmarkComparisonMode: 'TRADITIONAL' }
     ] as UserSettings[])(
       'preserves the traditional response and queries for %j',
       async (settings) => {
@@ -287,7 +278,6 @@ describe('BenchmarksService', () => {
         getActivityMatchedMarketData.mockResolvedValue(response);
         const args = request({
           baseCurrency: 'EUR',
-          isExperimentalFeatures: true,
           benchmarkComparisonMode,
           performanceCalculationType
         });
@@ -336,7 +326,7 @@ describe('BenchmarksService', () => {
         await benchmarksService.getMarketDataForUser(
           request({
             baseCurrency: 'EUR',
-            isExperimentalFeatures: true,
+            isExperimentalFeatures: false,
             benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROI'
           })
         )
@@ -381,7 +371,6 @@ describe('BenchmarksService', () => {
         benchmarksService.getMarketDataForUser(
           request({
             baseCurrency: 'EUR',
-            isExperimentalFeatures: true,
             benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROAI'
           })
         )
@@ -409,7 +398,6 @@ describe('BenchmarksService', () => {
         userId: 'ng-user',
         userSettings: {
           baseCurrency: 'EUR',
-          isExperimentalFeatures: true,
           benchmarkComparisonMode,
           performanceCalculationType: PerformanceCalculationType.ROAI
         }
