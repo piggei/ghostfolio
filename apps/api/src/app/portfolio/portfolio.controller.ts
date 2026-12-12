@@ -518,10 +518,10 @@ export class PortfolioController {
     { scopes: impersonationScopes, userId }: ImpersonationContext,
     @Body() { periods }: GetCalendarPerformanceDto
   ): Promise<{ startDate: string; endDate: string; percentage?: number }[]> {
-    // Do not disclose return information through the calendar in restricted views.
+    // Presenter mode allows percentage returns, but not monetary values.
+    // Preserve the calendar restrictions for Zen mode and shared access.
     if (
       !hasScope(impersonationScopes, scopes.portfolioReadValues) ||
-      isRestrictedView(this.request.user) ||
       this.request.user.settings.settings.viewMode === 'ZEN'
     ) {
       return periods.map(({ startDate, endDate }) => ({ startDate, endDate }));

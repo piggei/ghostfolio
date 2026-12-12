@@ -18,6 +18,8 @@ describe('Portfolio calendar controller access restrictions', () => {
     { ...periods[0], percentage: 3.25 }
   ]);
 
+  const calculateDailyPerformance = jest.fn(async () => null);
+
   const setup = (viewMode: string) =>
     Object.assign(Object.create(PortfolioController.prototype), {
       request: {
@@ -25,11 +27,13 @@ describe('Portfolio calendar controller access restrictions', () => {
           settings: { settings: { viewMode } }
         }
       },
-      portfolioService: { getCalendarPerformancePercentages }
+      portfolioService: { getCalendarPerformancePercentages },
+      dailyNavOrchestratorService: { calculateDailyPerformance }
     }) as PortfolioController;
 
   beforeEach(() => {
     getCalendarPerformancePercentages.mockClear();
+    calculateDailyPerformance.mockClear();
     jest.mocked(isRestrictedView).mockReturnValue(false);
   });
 
@@ -64,7 +68,7 @@ describe('Portfolio calendar controller access restrictions', () => {
     ).toEqual(periods);
     expect(getCalendarPerformancePercentages).not.toHaveBeenCalled();
   });
-  it('does not disclose percentages in a restricted view despite value scope', async () => {
+  it('allows percentages in presenter mode with value scope', async () => {
     jest.mocked(isRestrictedView).mockReturnValue(true);
     const controller = setup('DEFAULT');
     expect(
@@ -77,8 +81,54 @@ describe('Portfolio calendar controller access restrictions', () => {
         },
         { periods }
       )
-    ).toEqual(periods);
-    expect(getCalendarPerformancePercentages).not.toHaveBeenCalled();
+    ).toEqual([{ ...periods[0], percentage: 3.25 }]);
+    expect(getCalendarPerformancePercentages).toHaveBeenCalledWith({
+      periods,
+      userId: 'synthetic-user'
+    });
+  });
+
+  it.each([
+    {
+      label: 'presenter mode',
+      viewMode: 'DEFAULT',
+      restricted: true,
+      accessScopes: [scopes.portfolioReadValues]
+    },
+    {
+      label: 'Zen mode',
+      viewMode: 'ZEN',
+      restricted: false,
+      accessScopes: [scopes.portfolioReadValues]
+    },
+    {
+      label: 'access without value scope',
+      viewMode: 'DEFAULT',
+      restricted: false,
+      accessScopes: [scopes.portfolioRead]
+    }
+  ])('does not disclose monetary PnL in $label', async ({
+    viewMode,
+    restricted,
+    accessScopes
+  }) => {
+    jest.mocked(isRestrictedView).mockReturnValue(restricted);
+
+    const controller = setup(viewMode);
+
+    expect(
+      await controller.getDailyPerformance(
+        {
+          isActive: false,
+          scopes: accessScopes,
+          userId: 'synthetic-user',
+          userSettings: {}
+        },
+        periods[0]
+      )
+    ).toBeNull();
+
+    expect(calculateDailyPerformance).not.toHaveBeenCalled();
   });
 
   it('delegates to the service when reading values is permitted', async () => {
