@@ -11756,9 +11756,12 @@
         <target state="translated">記録した税務情報は、専門家による税務助言の代わりにはなりません。証券会社の明細書と記録を照合し、ご自身の状況について有資格の専門家に相談してください。</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarIntro" datatype="html">
-        <source xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2">Find the calendar on Home → Overview, outside Zen Mode. It loads historical performance independently of the main overview chart’s selected range. It helps you inspect profitable and unprofitable periods without treating cash deposits as profits.</source>
-
-        <target state="translated">カレンダーはホーム → 概要の、Zenモード以外の画面にあります。メインの概要グラフで選択した期間とは独立して過去のパフォーマンスを読み込みます。現金の入金を利益とみなさずに、利益や損失が発生した期間を確認できます。</target>
+        <source>Find the calendar on Home → Overview when Show P&amp;L calendar is enabled in Settings and Zen Mode is off. It uses historical performance regardless of the main chart’s selected range. In Presenter View, only percentage values can be displayed, when supported by the selected performance method. The calendar helps you inspect profitable and unprofitable periods without treating cash deposits as profits.</source>
+        <target state="translated">設定で損益カレンダーを表示するオプションが有効で、Zenモードが無効の場合、ホーム → 概要にカレンダーが表示されます。メインのグラフで選択した期間にかかわらず、過去の運用成績を使用します。プレゼンタービューでは、選択したリターンの計算方法が対応している場合に限り、パーセント表示のみが可能です。現金の入金を利益として扱うことなく、利益や損失が生じた期間を確認できます。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="ngGuideCalendarControls" datatype="html">
         <source xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2">Choose Daily or Weekly to inspect the selected month, Monthly for the selected year, or Last 30 days for the current rolling window. Previous and Next move one month, or one year in Monthly view. Last 30 days resets to the current date and has no historical-period arrows. Weeks run Monday to Sunday and weekly totals use only the portion inside the selected month.</source>
@@ -11796,8 +11799,12 @@
         <target state="translated">金額で表した利益とパーセンテージの収益率は、異なる問いに答えます。比較する際は、日付範囲、通貨、対象ポートフォリオ、総額・純額の基準をそろえてください。これらの計算方法は記録済みの取引と利用可能な価格を使用します。データの欠損や取引日付の誤りは、計算方法を切り替えても修正されません。</target>
       </trans-unit>
       <trans-unit id="ngGuideReturnsSelection" datatype="html">
-        <source>Open Settings, enable Experimental Features and choose Performance Calculation: ROAI, ROI, TWR or MWR. The selector is unavailable while impersonating another user or without permission to change settings. Review Home and Analysis after changing it. This guide explains the NG implementations; some methods and controls are experimental.</source>
-        <target state="translated">設定を開き、「実験的な機能」を有効にして、「パフォーマンス計算」から ROAI、ROI、TWR、MWR のいずれかを選択します。他のユーザーとして操作している場合や設定変更の権限がない場合、この選択項目は使用できません。変更後はホームと分析を確認してください。このガイドでは NG 版の実装を説明します。一部の計算方法や操作項目は実験的な機能です。</target>
+        <source>Open Settings and choose Performance Calculation: ROAI, ROI, TWR or MWR. The selector is unavailable while impersonating another user or without permission to change settings. Review Home and Analysis after changing it. This guide explains the NG implementations.</source>
+        <target state="translated">設定を開き、リターンの計算方法（ROAI、ROI、TWR、MWR）を選択します。他のユーザーの代理として操作している場合や、設定を変更する権限がない場合は選択できません。変更後はホームと分析を確認してください。このガイドではNGの実装について説明します。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="ngGuideRoi" datatype="html">
         <source>ROI — Return on Investment</source>
@@ -13082,6 +13089,38 @@
       <trans-unit id="ibkrPreview_IDENTITY_LIMIT" datatype="html">
         <source>Instrument lookup limit reached.</source>
         <target state="translated">銘柄検索の上限に達しました。</target>
+      </trans-unit>
+      <trans-unit id="ngShowOverviewHoldings" datatype="html">
+        <source>Show open positions</source>
+        <target state="translated">保有中のポジションを表示</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">308</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngShowOverviewHoldingsHint" datatype="html">
+        <source>Display open positions in the overview</source>
+        <target state="translated">概要に保有中のポジションを表示する</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">311</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngShowPnlCalendar" datatype="html">
+        <source>Show P&amp;L calendar</source>
+        <target state="translated">損益カレンダーを表示</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">336</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngShowPnlCalendarHint" datatype="html">
+        <source>Display the profit and loss calendar in the overview</source>
+        <target state="translated">概要に損益カレンダーを表示する</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">339</context>
+        </context-group>
       </trans-unit>
 </body>
   </file>

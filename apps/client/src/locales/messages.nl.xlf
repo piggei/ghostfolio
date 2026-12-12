@@ -11755,8 +11755,12 @@
         <target state="translated">Vastgelegde belastinggegevens vervangen geen professioneel belastingadvies. Vergelijk uw gegevens met de overzichten van uw broker en raadpleeg een gekwalificeerde adviseur voor uw situatie.</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarIntro" datatype="html">
-        <source>Find the calendar on Home → Overview, outside Zen Mode. It loads historical performance independently of the main overview chart’s selected range. It helps you inspect profitable and unprofitable periods without treating cash deposits as profits.</source>
-        <target state="translated">U vindt de kalender onder Start → Overzicht, buiten de Zen-modus. De kalender laadt historische prestaties onafhankelijk van het geselecteerde bereik van de hoofdgrafiek. Zo kunt u winstgevende en verlieslatende perioden bekijken zonder stortingen als winst te beschouwen.</target>
+        <source>Find the calendar on Home → Overview when Show P&amp;L calendar is enabled in Settings and Zen Mode is off. It uses historical performance regardless of the main chart’s selected range. In Presenter View, only percentage values can be displayed, when supported by the selected performance method. The calendar helps you inspect profitable and unprofitable periods without treating cash deposits as profits.</source>
+        <target state="translated">Je vindt de kalender onder Start → Overzicht wanneer P&amp;L-kalender tonen in de instellingen is ingeschakeld en de zenmodus is uitgeschakeld. De kalender gebruikt historische prestaties ongeacht de geselecteerde periode van de hoofdgrafiek. In de presentatieweergave kunnen alleen percentages worden getoond als de gekozen rendementsmethode dit ondersteunt. De kalender helpt winst- en verliesperioden te onderzoeken zonder stortingen als winst te beschouwen.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="ngGuideCalendarControls" datatype="html">
         <source>Choose Daily or Weekly to inspect the selected month, Monthly for the selected year, or Last 30 days for the current rolling window. Previous and Next move one month, or one year in Monthly view. Last 30 days resets to the current date and has no historical-period arrows. Weeks run Monday to Sunday and weekly totals use only the portion inside the selected month.</source>
@@ -11787,8 +11791,12 @@
         <target state="translated">Een winstbedrag en een procentueel rendement beantwoorden verschillende vragen. Vergelijk altijd dezelfde periode, valuta, portefeuilleomvang en bruto- of nettogrondslag. Deze methoden gebruiken uw geregistreerde transacties en beschikbare koersen; ontbrekende gegevens of onjuiste transactiedatums worden niet hersteld door van methode te wisselen.</target>
       </trans-unit>
       <trans-unit id="ngGuideReturnsSelection" datatype="html">
-        <source>Open Settings, enable Experimental Features and choose Performance Calculation: ROAI, ROI, TWR or MWR. The selector is unavailable while impersonating another user or without permission to change settings. Review Home and Analysis after changing it. This guide explains the NG implementations; some methods and controls are experimental.</source>
-        <target state="translated">Open Instellingen, schakel Experimentele functies in en kies Rendementsberekening: ROAI, ROI, TWR of MWR. De keuzelijst is niet beschikbaar wanneer u zich voordoet als een andere gebruiker of geen toestemming hebt om instellingen te wijzigen. Controleer Start en Analyse na de wijziging. Deze handleiding beschrijft de NG-implementaties; sommige methoden en bedieningselementen zijn experimenteel.</target>
+        <source>Open Settings and choose Performance Calculation: ROAI, ROI, TWR or MWR. The selector is unavailable while impersonating another user or without permission to change settings. Review Home and Analysis after changing it. This guide explains the NG implementations.</source>
+        <target state="translated">Open de instellingen en kies de rendementsberekening: ROAI, ROI, TWR of MWR. De keuzelijst is niet beschikbaar wanneer je namens een andere gebruiker handelt of geen toestemming hebt om instellingen te wijzigen. Controleer na de wijziging de startpagina en de analyse. Deze gids licht de NG-implementaties toe.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="ngGuideRoiDefinition" datatype="html">
         <source>ROI divides net investment performance by invested capital, without time weighting. Net performance includes realized and unrealized investment gains and income, less applicable investment fees and taxes. At portfolio level the denominator accumulates positive net changes in remaining invested cost; a sale does not subtract from capital already counted. Same-day internal reinvestment is netted, and capital invested and released intraday is included through the daily peak adjustment. A holding’s denominator instead uses its buy amounts.</source>
@@ -13079,6 +13087,38 @@
       <trans-unit id="ibkrPreview_IDENTITY_LIMIT" datatype="html">
         <source>Instrument lookup limit reached.</source>
         <target state="translated">Zoeklimiet voor instrumenten bereikt.</target>
+      </trans-unit>
+      <trans-unit id="ngShowOverviewHoldings" datatype="html">
+        <source>Show open positions</source>
+        <target state="translated">Open posities tonen</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">308</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngShowOverviewHoldingsHint" datatype="html">
+        <source>Display open positions in the overview</source>
+        <target state="translated">Open posities in het overzicht tonen</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">311</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngShowPnlCalendar" datatype="html">
+        <source>Show P&amp;L calendar</source>
+        <target state="translated">P&amp;L-kalender tonen</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">336</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngShowPnlCalendarHint" datatype="html">
+        <source>Display the profit and loss calendar in the overview</source>
+        <target state="translated">De winst- en verlieskalender in het overzicht tonen</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">339</context>
+        </context-group>
       </trans-unit>
 </body>
   </file>
