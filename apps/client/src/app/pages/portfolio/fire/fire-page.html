@@ -110,11 +110,7 @@
             /></span>
             and a safe withdrawal rate (SWR) of</ng-container
           >
-          @if (
-            !hasImpersonationId &&
-            hasPermissionToUpdateUserSettings &&
-            user?.settings?.isExperimentalFeatures
-          ) {
+          @if (!hasImpersonationId && hasPermissionToUpdateUserSettings) {
             <select
               class="border-0 cursor-pointer d-inline-block fw-bold safe-withdrawal-rate-select"
               [formControl]="safeWithdrawalRateControl"
@@ -138,52 +134,50 @@
           }
         </div>
 
-        @if (user?.settings?.isExperimentalFeatures) {
-          <div>
-            <ng-container i18n
-              >By <span class="fw-bold">{{ retirementDateLabel }}</span>, this
-              is projected to increase to
-              <span class="fw-bold"
-                ><gf-value
-                  class="d-inline-block"
-                  [isCurrency]="true"
-                  [locale]="user?.settings?.locale"
-                  [unit]="user?.settings?.baseCurrency"
-                  [value]="
-                    hasPermissionToShowValues
-                      ? withdrawalRatePerYearProjected?.toNumber()
-                      : null
-                  "
-                />
-                per year</span
-              >
-              or
-              <span class="fw-bold"
-                ><gf-value
-                  class="d-inline-block"
-                  [isCurrency]="true"
-                  [locale]="user?.settings?.locale"
-                  [unit]="user?.settings?.baseCurrency"
-                  [value]="
-                    hasPermissionToShowValues
-                      ? withdrawalRatePerMonthProjected?.toNumber()
-                      : null
-                  "
-                />
-                per month</span
-              >, assuming a
-              <span class="fw-bold"
-                ><gf-value
-                  class="d-inline-block"
-                  [isPercent]="true"
-                  [locale]="user?.settings?.locale"
-                  [precision]="2"
-                  [value]="(user?.settings?.annualInterestRate ?? 0) / 100"
-              /></span>
-              annual interest rate.</ng-container
+        <div>
+          <ng-container i18n
+            >By <span class="fw-bold">{{ retirementDateLabel }}</span>, this is
+            projected to increase to
+            <span class="fw-bold"
+              ><gf-value
+                class="d-inline-block"
+                [isCurrency]="true"
+                [locale]="user?.settings?.locale"
+                [unit]="user?.settings?.baseCurrency"
+                [value]="
+                  hasPermissionToShowValues
+                    ? withdrawalRatePerYearProjected?.toNumber()
+                    : null
+                "
+              />
+              per year</span
             >
-          </div>
-        }
+            or
+            <span class="fw-bold"
+              ><gf-value
+                class="d-inline-block"
+                [isCurrency]="true"
+                [locale]="user?.settings?.locale"
+                [unit]="user?.settings?.baseCurrency"
+                [value]="
+                  hasPermissionToShowValues
+                    ? withdrawalRatePerMonthProjected?.toNumber()
+                    : null
+                "
+              />
+              per month</span
+            >, assuming a
+            <span class="fw-bold"
+              ><gf-value
+                class="d-inline-block"
+                [isPercent]="true"
+                [locale]="user?.settings?.locale"
+                [precision]="2"
+                [value]="(user?.settings?.annualInterestRate ?? 0) / 100"
+            /></span>
+            annual interest rate.</ng-container
+          >
+        </div>
       </div>
     }
   </div>

@@ -7,19 +7,17 @@
     <div class="mb-4 row">
       <div class="col-md-10 offset-md-1">
         @if (hasPermissionToReadMarketDataOfMarkets) {
-          @if (user?.settings?.isExperimentalFeatures) {
-            <div
-              class="align-items-center d-flex flex-grow-1 justify-content-end"
-            >
-              <gf-toggle
-                class="d-none d-lg-block"
-                [defaultValue]="fearAndGreedIndexMode"
-                [isLoading]="false"
-                [options]="fearAndGreedIndexModeOptions"
-                (valueChange)="onChangeFearAndGreedIndexMode($event.value)"
-              />
-            </div>
-          }
+          <div
+            class="align-items-center d-flex flex-grow-1 justify-content-end"
+          >
+            <gf-toggle
+              class="d-none d-lg-block"
+              [defaultValue]="fearAndGreedIndexMode"
+              [isLoading]="false"
+              [options]="fearAndGreedIndexModeOptions"
+              (valueChange)="onChangeFearAndGreedIndexMode($event.value)"
+            />
+          </div>
           <div class="mb-2 text-body-secondary text-center">
             <small i18n>Last {{ numberOfDays }} Days</small>
           </div>

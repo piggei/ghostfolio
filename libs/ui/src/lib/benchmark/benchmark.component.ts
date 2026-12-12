@@ -87,9 +87,8 @@ export class GfBenchmarkComponent implements OnInit {
     return [
       ...(this.showIcon() ? ['icon'] : []),
       'name',
-      ...(this.user()?.settings?.isExperimentalFeatures
-        ? ['trend50d', 'trend200d']
-        : []),
+      'trend50d',
+      'trend200d',
       'date',
       'change',
       'marketCondition',
@@ -186,8 +185,6 @@ export class GfBenchmarkComponent implements OnInit {
           this.user()?.permissions,
           permissions.accessAdminControl
         ),
-        isExperimentalFeatures:
-          this.user()?.settings?.isExperimentalFeatures ?? false,
         locale: this.locale()
       },
       height: this.deviceType() === 'mobile' ? '98dvh' : undefined,

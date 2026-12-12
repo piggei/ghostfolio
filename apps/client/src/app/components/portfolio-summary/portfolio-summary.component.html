@@ -232,9 +232,7 @@
       }
       <ng-container i18n>Holdings</ng-container>
       @if (
-        !hasImpersonationId &&
-        (summary?.totalValueInBaseCurrency ?? 0) > 0 &&
-        user?.settings?.isExperimentalFeatures
+        !hasImpersonationId && (summary?.totalValueInBaseCurrency ?? 0) > 0
       ) {
         <gf-value
           class="d-lg-inline-block d-none ms-2 small text-body-secondary"
@@ -310,9 +308,7 @@
       }
       <ng-container i18n>Cash</ng-container>
       @if (
-        !hasImpersonationId &&
-        (summary?.totalValueInBaseCurrency ?? 0) > 0 &&
-        user?.settings?.isExperimentalFeatures
+        !hasImpersonationId && (summary?.totalValueInBaseCurrency ?? 0) > 0
       ) {
         <gf-value
           class="d-lg-inline-block d-none ms-2 small text-body-secondary"
@@ -373,9 +369,7 @@
     <div class="align-items-center d-flex flex-grow-1">
       <ng-container i18n>Excluded from Analysis</ng-container>
       @if (
-        !hasImpersonationId &&
-        (summary?.totalValueInBaseCurrency ?? 0) > 0 &&
-        user?.settings?.isExperimentalFeatures
+        !hasImpersonationId && (summary?.totalValueInBaseCurrency ?? 0) > 0
       ) {
         <gf-value
           class="d-lg-inline-block d-none ms-2 small text-body-secondary"
@@ -458,9 +452,7 @@
     <div class="align-items-center d-flex flex-grow-1">
       <ng-container i18n>Emergency Fund</ng-container>
       @if (
-        !hasImpersonationId &&
-        (summary?.totalValueInBaseCurrency ?? 0) > 0 &&
-        user?.settings?.isExperimentalFeatures
+        !hasImpersonationId && (summary?.totalValueInBaseCurrency ?? 0) > 0
       ) {
         <gf-value
           class="d-lg-inline-block d-none ms-2 small text-body-secondary"

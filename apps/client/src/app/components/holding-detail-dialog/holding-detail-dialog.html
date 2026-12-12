@@ -421,7 +421,7 @@
           [showValueInBaseCurrency]="false"
         />
       </mat-tab>
-      @if (isOwnAssetProfile && user?.settings?.isExperimentalFeatures) {
+      @if (isOwnAssetProfile) {
         <mat-tab [disabled]="!hasPermissionToReadMarketDataOfOwnAssetProfile">
           <ng-template mat-tab-label>
             <ion-icon name="server-outline" />

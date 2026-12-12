@@ -1,79 +1,68 @@
 <div class="container">
   <h1 class="d-none d-sm-block h3 mb-3 text-center" i18n>Analysis</h1>
-  @if (user?.settings?.isExperimentalFeatures) {
-    <div class="mb-3 row">
-      <div class="col-lg">
-        <div class="d-flex justify-content-end">
-          <button
-            #actionsMenuButton
-            class="mx-1 no-min-width px-2"
-            mat-stroked-button
-            [matMenuTriggerFor]="actionsMenu"
-            (click)="$event.stopPropagation()"
-          >
-            <ion-icon name="ellipsis-vertical" />
-          </button>
-          <mat-menu
-            #actionsMenu="matMenu"
-            class="no-max-width"
-            xPosition="before"
-          >
-            <div (click)="$event.stopPropagation()">
-              <button
-                mat-menu-item
-                [disabled]="!hasPermissionToReadAiPrompt"
-                (click)="onCopyPromptToClipboard('portfolio')"
-              >
-                <span class="align-items-center d-flex">
-                  @if (user?.subscription?.type === 'Basic') {
-                    <gf-premium-indicator class="me-2" />
+  <div class="mb-3 row">
+    <div class="col-lg">
+      <div class="d-flex justify-content-end">
+        <button
+          #actionsMenuButton
+          class="mx-1 no-min-width px-2"
+          mat-stroked-button
+          [matMenuTriggerFor]="actionsMenu"
+          (click)="$event.stopPropagation()"
+        >
+          <ion-icon name="ellipsis-vertical" />
+        </button>
+        <mat-menu
+          #actionsMenu="matMenu"
+          class="no-max-width"
+          xPosition="before"
+        >
+          <div (click)="$event.stopPropagation()">
+            <button
+              mat-menu-item
+              [disabled]="!hasPermissionToReadAiPrompt"
+              (click)="onCopyPromptToClipboard('portfolio')"
+            >
+              <span class="align-items-center d-flex">
+                @if (user?.subscription?.type === 'Basic') {
+                  <gf-premium-indicator class="me-2" />
+                } @else {
+                  @if (isLoadingPortfolioPrompt) {
+                    <mat-spinner class="me-2" color="accent" [diameter]="16" />
                   } @else {
-                    @if (isLoadingPortfolioPrompt) {
-                      <mat-spinner
-                        class="me-2"
-                        color="accent"
-                        [diameter]="16"
-                      />
-                    } @else {
-                      <ion-icon class="me-2" name="copy-outline" />
-                    }
+                    <ion-icon class="me-2" name="copy-outline" />
                   }
-                  <ng-container i18n
-                    >Copy portfolio data to clipboard for AI
-                    prompt</ng-container
-                  >
-                </span>
-              </button>
-              <button
-                mat-menu-item
-                [disabled]="!hasPermissionToReadAiPrompt"
-                (click)="onCopyPromptToClipboard('analysis')"
-              >
-                <span class="align-items-center d-flex">
-                  @if (user?.subscription?.type === 'Basic') {
-                    <gf-premium-indicator class="me-2" />
+                }
+                <ng-container i18n
+                  >Copy portfolio data to clipboard for AI prompt</ng-container
+                >
+              </span>
+            </button>
+            <button
+              mat-menu-item
+              [disabled]="!hasPermissionToReadAiPrompt"
+              (click)="onCopyPromptToClipboard('analysis')"
+            >
+              <span class="align-items-center d-flex">
+                @if (user?.subscription?.type === 'Basic') {
+                  <gf-premium-indicator class="me-2" />
+                } @else {
+                  @if (isLoadingAnalysisPrompt) {
+                    <mat-spinner class="me-2" color="accent" [diameter]="16" />
                   } @else {
-                    @if (isLoadingAnalysisPrompt) {
-                      <mat-spinner
-                        class="me-2"
-                        color="accent"
-                        [diameter]="16"
-                      />
-                    } @else {
-                      <ion-icon class="me-2" name="copy-outline" />
-                    }
+                    <ion-icon class="me-2" name="copy-outline" />
                   }
-                  <ng-container i18n
-                    >Copy AI prompt to clipboard for analysis</ng-container
-                  >
-                </span>
-              </button>
-            </div>
-          </mat-menu>
-        </div>
+                }
+                <ng-container i18n
+                  >Copy AI prompt to clipboard for analysis</ng-container
+                >
+              </span>
+            </button>
+          </div>
+        </mat-menu>
       </div>
     </div>
-  }
+  </div>
 
   <div class="mb-5 row">
     <div class="col-lg-4 mb-3 mb-lg-0">
@@ -462,35 +451,33 @@
     </div>
   </div>
 
-  @if (user?.settings?.isExperimentalFeatures) {
-    <div class="mb-5 row">
-      <div class="col-lg">
-        <div class="align-items-center d-flex mb-4">
-          <div
-            class="align-items-center d-flex flex-grow-1 h5 mb-0 text-truncate"
-          >
-            <span i18n>Performance Timeline</span>
-            @if (user?.subscription?.type === 'Basic') {
-              <gf-premium-indicator class="ms-1" />
-            }
-          </div>
-        </div>
-        <div class="chart-container">
-          <gf-investment-chart
-            class="h-100"
-            groupBy="year"
-            [benchmarkDataItems]="performancePercentagesByYear"
-            [benchmarkDataLabel]="performanceTimelineDataLabel"
-            [colorScheme]="user?.settings?.colorScheme"
-            [highlightNegativeValues]="true"
-            [isInPercentage]="true"
-            [isLoading]="isLoadingPerformanceTimelineChart"
-            [locale]="user?.settings?.locale"
-          />
+  <div class="mb-5 row">
+    <div class="col-lg">
+      <div class="align-items-center d-flex mb-4">
+        <div
+          class="align-items-center d-flex flex-grow-1 h5 mb-0 text-truncate"
+        >
+          <span i18n>Performance Timeline</span>
+          @if (user?.subscription?.type === 'Basic') {
+            <gf-premium-indicator class="ms-1" />
+          }
         </div>
       </div>
+      <div class="chart-container">
+        <gf-investment-chart
+          class="h-100"
+          groupBy="year"
+          [benchmarkDataItems]="performancePercentagesByYear"
+          [benchmarkDataLabel]="performanceTimelineDataLabel"
+          [colorScheme]="user?.settings?.colorScheme"
+          [highlightNegativeValues]="true"
+          [isInPercentage]="true"
+          [isLoading]="isLoadingPerformanceTimelineChart"
+          [locale]="user?.settings?.locale"
+        />
+      </div>
     </div>
-  }
+  </div>
 
   <div class="mb-5 row">
     <div class="col-lg">

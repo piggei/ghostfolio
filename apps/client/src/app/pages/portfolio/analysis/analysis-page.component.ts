@@ -483,10 +483,7 @@ export class GfAnalysisPageComponent implements OnInit {
 
     this.fetchDividendsAndInvestments();
 
-    if (
-      this.user?.settings?.isExperimentalFeatures &&
-      this.user?.subscription?.type !== SubscriptionType.Basic
-    ) {
+    if (this.user?.subscription?.type !== SubscriptionType.Basic) {
       this.fetchPerformanceByYear();
     }
 

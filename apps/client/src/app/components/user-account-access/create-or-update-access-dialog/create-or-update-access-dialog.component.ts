@@ -101,7 +101,6 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
   protected readonly mode: 'create' | 'update';
   protected readonly today = startOfDay(new Date());
 
-  private hasExperimentalFeatures = false;
   private hasPermissionToEnableMcp = false;
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
@@ -126,14 +125,11 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
   }
 
   public get canApplyFilters() {
-    return (
-      canApplyFiltersToAccess({ type: this.accessType }) &&
-      this.hasExperimentalFeatures
-    );
+    return canApplyFiltersToAccess({ type: this.accessType });
   }
 
   public get canGrantMcpAccess() {
-    return this.hasExperimentalFeatures && this.hasPermissionToEnableMcp;
+    return this.hasPermissionToEnableMcp;
   }
 
   public get canGrantRestrictedWriteAccess() {
@@ -142,10 +138,6 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
 
   public get canGrantUnrestrictedReadAccess() {
     return canGrantUnrestrictedReadAccess({ type: this.accessType });
-  }
-
-  public get canGrantWriteAccess() {
-    return this.hasExperimentalFeatures;
   }
 
   public ngOnInit() {
@@ -184,9 +176,8 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
     this.userService
       .get()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ accounts, settings, tags }) => {
+      .subscribe(({ accounts, tags }) => {
         this.accounts = accounts;
-        this.hasExperimentalFeatures = settings.isExperimentalFeatures ?? false;
         this.tags = getTagFilters(tags);
 
         this.changeDetectorRef.markForCheck();
@@ -267,11 +258,7 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
   }
 
   protected get showPublicDetails() {
-    return (
-      this.hasExperimentalFeatures &&
-      this.isPublicAccess &&
-      this.mode === 'update'
-    );
+    return this.isPublicAccess && this.mode === 'update';
   }
 
   protected onCancel() {

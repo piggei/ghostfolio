@@ -513,119 +513,117 @@
           </div>
         </div>
       </mat-tab>
-      @if (user?.settings?.isExperimentalFeatures) {
-        <mat-tab>
-          <ng-template mat-tab-label>
-            <ion-icon name="git-compare-outline" />
-            <div class="d-none d-sm-block ms-2" i18n>Splits</div>
-          </ng-template>
-          <div class="container mt-3 p-0">
-            <div class="g-0 row w-100">
-              <div class="col-12">
-                @if (splits.length > 0) {
-                  <table class="gf-table mb-3 w-100">
-                    <thead>
-                      <tr class="mat-mdc-header-row">
-                        <th class="mat-mdc-header-cell px-1 py-2" i18n>Date</th>
-                        <th class="mat-mdc-header-cell px-1 py-2 text-end" i18n>
-                          Split Ratio
-                        </th>
-                        <th class="mat-mdc-header-cell px-1 py-2"></th>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <ion-icon name="git-compare-outline" />
+          <div class="d-none d-sm-block ms-2" i18n>Splits</div>
+        </ng-template>
+        <div class="container mt-3 p-0">
+          <div class="g-0 row w-100">
+            <div class="col-12">
+              @if (splits.length > 0) {
+                <table class="gf-table mb-3 w-100">
+                  <thead>
+                    <tr class="mat-mdc-header-row">
+                      <th class="mat-mdc-header-cell px-1 py-2" i18n>Date</th>
+                      <th class="mat-mdc-header-cell px-1 py-2 text-end" i18n>
+                        Split Ratio
+                      </th>
+                      <th class="mat-mdc-header-cell px-1 py-2"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (split of splits; track split.id) {
+                      <tr class="mat-mdc-row">
+                        <td class="mat-mdc-cell px-1 py-2">
+                          {{ split.date | date: defaultDateFormat }}
+                        </td>
+                        <td class="mat-mdc-cell px-1 py-2 text-end">
+                          {{ split.numerator }}:{{ split.denominator }}
+                        </td>
+                        <td class="mat-mdc-cell px-1 py-2 text-end">
+                          <button
+                            mat-icon-button
+                            type="button"
+                            [disabled]="!canEditAssetProfile"
+                            (click)="onDeleteSplit(split.id)"
+                          >
+                            <ion-icon name="trash-outline" />
+                          </button>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody>
-                      @for (split of splits; track split.id) {
-                        <tr class="mat-mdc-row">
-                          <td class="mat-mdc-cell px-1 py-2">
-                            {{ split.date | date: defaultDateFormat }}
-                          </td>
-                          <td class="mat-mdc-cell px-1 py-2 text-end">
-                            {{ split.numerator }}:{{ split.denominator }}
-                          </td>
-                          <td class="mat-mdc-cell px-1 py-2 text-end">
-                            <button
-                              mat-icon-button
-                              type="button"
-                              [disabled]="!canEditAssetProfile"
-                              (click)="onDeleteSplit(split.id)"
-                            >
-                              <ion-icon name="trash-outline" />
-                            </button>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                }
-                <form
-                  [formGroup]="assetProfileSplitForm"
-                  (ngSubmit)="onAddSplit()"
-                >
-                  <mat-form-field appearance="outline" class="w-100">
-                    <mat-label i18n>Date</mat-label>
-                    <input
-                      formControlName="date"
-                      matInput
-                      [matDatepicker]="dateOfSplit"
+                    }
+                  </tbody>
+                </table>
+              }
+              <form
+                [formGroup]="assetProfileSplitForm"
+                (ngSubmit)="onAddSplit()"
+              >
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label i18n>Date</mat-label>
+                  <input
+                    formControlName="date"
+                    matInput
+                    [matDatepicker]="dateOfSplit"
+                  />
+                  <mat-datepicker-toggle
+                    class="me-2"
+                    matSuffix
+                    [for]="dateOfSplit"
+                  >
+                    <ion-icon
+                      class="text-body-secondary"
+                      matDatepickerToggleIcon
+                      name="calendar-clear-outline"
                     />
-                    <mat-datepicker-toggle
-                      class="me-2"
-                      matSuffix
-                      [for]="dateOfSplit"
-                    >
-                      <ion-icon
-                        class="text-body-secondary"
-                        matDatepickerToggleIcon
-                        name="calendar-clear-outline"
-                      />
-                    </mat-datepicker-toggle>
-                    <mat-datepicker #dateOfSplit />
+                  </mat-datepicker-toggle>
+                  <mat-datepicker #dateOfSplit />
+                </mat-form-field>
+                <div class="align-items-center d-flex mb-3">
+                  <mat-form-field
+                    appearance="outline"
+                    class="w-100 without-hint"
+                  >
+                    <mat-label i18n>Shares After</mat-label>
+                    <input
+                      formControlName="numerator"
+                      matInput
+                      step="1"
+                      type="number"
+                    />
                   </mat-form-field>
-                  <div class="align-items-center d-flex mb-3">
-                    <mat-form-field
-                      appearance="outline"
-                      class="w-100 without-hint"
-                    >
-                      <mat-label i18n>Shares After</mat-label>
-                      <input
-                        formControlName="numerator"
-                        matInput
-                        step="1"
-                        type="number"
-                      />
-                    </mat-form-field>
-                    <div class="mx-2">:</div>
-                    <mat-form-field
-                      appearance="outline"
-                      class="w-100 without-hint"
-                    >
-                      <mat-label i18n>Shares Before</mat-label>
-                      <input
-                        formControlName="denominator"
-                        matInput
-                        step="1"
-                        type="number"
-                      />
-                    </mat-form-field>
-                  </div>
-                  <div class="text-end">
-                    <button
-                      color="primary"
-                      mat-flat-button
-                      type="submit"
-                      [disabled]="
-                        !assetProfileSplitForm.valid || !canEditAssetProfile
-                      "
-                    >
-                      <ng-container i18n>Add</ng-container>
-                    </button>
-                  </div>
-                </form>
-              </div>
+                  <div class="mx-2">:</div>
+                  <mat-form-field
+                    appearance="outline"
+                    class="w-100 without-hint"
+                  >
+                    <mat-label i18n>Shares Before</mat-label>
+                    <input
+                      formControlName="denominator"
+                      matInput
+                      step="1"
+                      type="number"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="text-end">
+                  <button
+                    color="primary"
+                    mat-flat-button
+                    type="submit"
+                    [disabled]="
+                      !assetProfileSplitForm.valid || !canEditAssetProfile
+                    "
+                  >
+                    <ng-container i18n>Add</ng-container>
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
-        </mat-tab>
-      }
+        </div>
+      </mat-tab>
       @if (assetProfile?.dataSource === 'MANUAL') {
         <mat-tab>
           <ng-template mat-tab-label>

@@ -84,8 +84,7 @@
             @if (
               data.deviceType !== 'mobile' &&
               (hasPermissionToEnableGhostfolioAi ||
-                (data.user?.subscription?.type === 'Basic' &&
-                  data.user?.settings?.isExperimentalFeatures))
+                data.user?.subscription?.type === 'Basic')
             ) {
               <div class="align-items-center d-flex mt-4">
                 <mat-checkbox

@@ -62,9 +62,7 @@
           class="no-max-width"
           xPosition="before"
         >
-          @if (
-            !isReceivedAccess() && user()?.settings?.isExperimentalFeatures
-          ) {
+          @if (canEditAccess()) {
             <a
               mat-menu-item
               [routerLink]="accessDialogRouterLinks().get(element.id)"
@@ -84,7 +82,7 @@
             </button>
           }
           @if (
-            (!isReceivedAccess() && user()?.settings?.isExperimentalFeatures) ||
+            canEditAccess() ||
             element.type === 'PUBLIC' ||
             (element.type === 'MCP' && hasPermissionToEnableMcp)
           ) {

@@ -75,6 +75,13 @@ export class GfAccessTableComponent {
     return routerLinks;
   });
 
+  protected readonly canEditAccess = computed(() => {
+    return (
+      !this.isReceivedAccess() &&
+      hasPermission(this.user()?.permissions, permissions.updateAccess)
+    );
+  });
+
   protected readonly baseUrl = window.location.origin;
   protected readonly dataSource = new MatTableDataSource<Access>();
 
