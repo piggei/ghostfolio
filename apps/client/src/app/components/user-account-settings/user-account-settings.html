@@ -34,91 +34,84 @@
               </mat-form-field>
             </div>
           </div>
-          @if (user?.settings?.isExperimentalFeatures) {
-            <div class="align-items-sm-baseline g-0 mb-3 mb-sm-2 row">
-              <div class="col-sm-6 mb-1 mb-sm-0 pe-sm-1">
-                <ng-container i18n>Performance Calculation</ng-container>
-              </div>
-              <div class="col-sm-6 ps-sm-1">
-                <mat-form-field appearance="outline" class="w-100 without-hint">
-                  <mat-select
-                    name="performanceCalculationType"
-                    [disabled]="
-                      hasImpersonationId || !hasPermissionToUpdateUserSettings
-                    "
-                    [value]="user.settings.performanceCalculationType"
-                    (selectionChange)="
-                      onChangeUserSetting(
-                        'performanceCalculationType',
-                        $event.value
-                      )
-                    "
-                  >
-                    <mat-option value="ROAI"
-                      >Return on Average Investment (ROAI)</mat-option
-                    >
-                    <mat-option value="ROI"
-                      >Return on Investment (ROI)</mat-option
-                    >
-                    <mat-option value="TWR"
-                      >Time-Weighted Return (TWR)</mat-option
-                    >
-                    <mat-option value="MWR"
-                      >Money-Weighted Return (MWR)</mat-option
-                    >
-                  </mat-select>
-                </mat-form-field>
-              </div>
+          <div class="align-items-sm-baseline g-0 mb-3 mb-sm-2 row">
+            <div class="col-sm-6 mb-1 mb-sm-0 pe-sm-1">
+              <ng-container i18n>Performance Calculation</ng-container>
             </div>
-          }
-          @if (user?.settings?.isExperimentalFeatures) {
-            <div class="align-items-sm-baseline g-0 mb-3 mb-sm-2 row">
-              <div class="col-sm-6 mb-1 mb-sm-0 pe-sm-1">
-                <ng-container i18n>Benchmark Comparison Method</ng-container>
-              </div>
-              <div class="col-sm-6 ps-sm-1">
-                <mat-form-field appearance="outline" class="w-100 without-hint">
-                  <mat-select
-                    name="benchmarkComparisonMode"
-                    [disabled]="
-                      hasImpersonationId || !hasPermissionToUpdateUserSettings
-                    "
-                    [value]="
-                      user.settings.benchmarkComparisonMode ?? 'TRADITIONAL'
-                    "
-                    (selectionChange)="
-                      onChangeUserSetting(
-                        'benchmarkComparisonMode',
-                        $event.value
-                      )
-                    "
+            <div class="col-sm-6 ps-sm-1">
+              <mat-form-field appearance="outline" class="w-100 without-hint">
+                <mat-select
+                  name="performanceCalculationType"
+                  [disabled]="
+                    hasImpersonationId || !hasPermissionToUpdateUserSettings
+                  "
+                  [value]="user.settings.performanceCalculationType"
+                  (selectionChange)="
+                    onChangeUserSetting(
+                      'performanceCalculationType',
+                      $event.value
+                    )
+                  "
+                >
+                  <mat-option value="ROAI"
+                    >Return on Average Investment (ROAI)</mat-option
                   >
-                    <mat-option i18n value="TRADITIONAL">
-                      Traditional (Ghostfolio)
-                    </mat-option>
-                    <mat-option i18n value="ACTIVITY_MATCHED_ROI">
-                      Activity-Matched ROI
-                    </mat-option>
-                    <mat-option i18n value="ACTIVITY_MATCHED_ROAI">
-                      Activity-Matched ROAI
-                    </mat-option>
-                    @if (isGhostfolioNg) {
-                      <mat-option
-                        i18n="@@ngBenchmarkMwrAnnualized"
-                        value="ACTIVITY_MATCHED_MWR"
-                        >Activity-Matched MWR (annualized)</mat-option
-                      >
-                      <mat-option
-                        i18n="@@ngBenchmarkTwrCumulative"
-                        value="ACTIVITY_MATCHED_TWR"
-                        >Activity-Matched TWR (cumulative)</mat-option
-                      >
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
+                  <mat-option value="ROI"
+                    >Return on Investment (ROI)</mat-option
+                  >
+                  <mat-option value="TWR"
+                    >Time-Weighted Return (TWR)</mat-option
+                  >
+                  <mat-option value="MWR"
+                    >Money-Weighted Return (MWR)</mat-option
+                  >
+                </mat-select>
+              </mat-form-field>
             </div>
-          }
+          </div>
+          <div class="align-items-sm-baseline g-0 mb-3 mb-sm-2 row">
+            <div class="col-sm-6 mb-1 mb-sm-0 pe-sm-1">
+              <ng-container i18n>Benchmark Comparison Method</ng-container>
+            </div>
+            <div class="col-sm-6 ps-sm-1">
+              <mat-form-field appearance="outline" class="w-100 without-hint">
+                <mat-select
+                  name="benchmarkComparisonMode"
+                  [disabled]="
+                    hasImpersonationId || !hasPermissionToUpdateUserSettings
+                  "
+                  [value]="
+                    user.settings.benchmarkComparisonMode ?? 'TRADITIONAL'
+                  "
+                  (selectionChange)="
+                    onChangeUserSetting('benchmarkComparisonMode', $event.value)
+                  "
+                >
+                  <mat-option i18n value="TRADITIONAL">
+                    Traditional (Ghostfolio)
+                  </mat-option>
+                  <mat-option i18n value="ACTIVITY_MATCHED_ROI">
+                    Activity-Matched ROI
+                  </mat-option>
+                  <mat-option i18n value="ACTIVITY_MATCHED_ROAI">
+                    Activity-Matched ROAI
+                  </mat-option>
+                  @if (isGhostfolioNg) {
+                    <mat-option
+                      i18n="@@ngBenchmarkMwrAnnualized"
+                      value="ACTIVITY_MATCHED_MWR"
+                      >Activity-Matched MWR (annualized)</mat-option
+                    >
+                    <mat-option
+                      i18n="@@ngBenchmarkTwrCumulative"
+                      value="ACTIVITY_MATCHED_TWR"
+                      >Activity-Matched TWR (cumulative)</mat-option
+                    >
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
           <div class="align-items-sm-baseline g-0 mb-3 mb-sm-2 row">
             <div class="col-sm-6 mb-1 mb-sm-0 pe-sm-1">
               <div i18n>Language</div>
@@ -148,12 +141,10 @@
                   <mat-option [value]="null" />
                   <mat-option value="de">Deutsch</mat-option>
                   <mat-option value="en">English</mat-option>
-                  @if (user?.settings?.isExperimentalFeatures) {
-                    <mat-option value="ca"
-                      >Català (<ng-container i18n>Community</ng-container
-                      >)</mat-option
-                    >
-                  }
+                  <mat-option value="ca"
+                    >Català (<ng-container i18n>Community</ng-container
+                    >)</mat-option
+                  >
                   <mat-option value="zh"
                     >Chinese / 简体中文 (<ng-container i18n
                       >Community</ng-container
@@ -172,21 +163,16 @@
                     >)</mat-option
                   >
                   <!--
-                    @if (user?.settings?.isExperimentalFeatures) {
-                      <mat-option value="ja"
-                        >Japanese / 日本語 (<ng-container i18n
-                          >Community</ng-container
-                        >)</mat-option
-                      >
-                    }
-                  -->
-                  @if (user?.settings?.isExperimentalFeatures) {
-                    <mat-option value="ko"
-                      >Korean / 한국어 (<ng-container i18n
+                    <mat-option value="ja"
+                      >Japanese / 日本語 (<ng-container i18n
                         >Community</ng-container
                       >)</mat-option
                     >
-                  }
+                  -->
+                  <mat-option value="ko"
+                    >Korean / 한국어 (<ng-container i18n>Community</ng-container
+                    >)</mat-option
+                  >
                   <mat-option value="nl"
                     >Nederlands (<ng-container i18n>Community</ng-container
                     >)</mat-option
@@ -203,13 +189,11 @@
                     >Türkçe (<ng-container i18n>Community</ng-container
                     >)</mat-option
                   >
-                  @if (user?.settings?.isExperimentalFeatures) {
-                    <mat-option value="uk"
-                      >Ukrainian / Українська (<ng-container i18n
-                        >Community</ng-container
-                      >)</mat-option
-                    >
-                  }
+                  <mat-option value="uk"
+                    >Ukrainian / Українська (<ng-container i18n
+                      >Community</ng-container
+                    >)</mat-option
+                  >
                 </mat-select>
               </mat-form-field>
             </div>
@@ -321,6 +305,60 @@
       </div>
       <div class="align-items-baseline g-0 mt-4 py-1 row">
         <div class="col col-sm-6 pe-1">
+          <div i18n="@@ngShowOverviewHoldings" id="showOverviewHoldings-label">
+            Show open positions
+          </div>
+          <div
+            class="hint-text text-body-secondary"
+            i18n="@@ngShowOverviewHoldingsHint"
+          >
+            Display open positions in the overview
+          </div>
+        </div>
+        <div class="col-auto col-sm-6 ps-1">
+          <mat-slide-toggle
+            aria-labelledby="showOverviewHoldings-label"
+            color="primary"
+            hideIcon="true"
+            name="showOverviewHoldings"
+            [checked]="!user.settings.hideOverviewHoldings"
+            [disabled]="
+              !hasPermissionToUpdateUserSettings || isUpdatingOverviewVisibility
+            "
+            (change)="
+              onOverviewVisibilityChange('hideOverviewHoldings', $event)
+            "
+          />
+        </div>
+      </div>
+      <div class="align-items-baseline g-0 mt-4 py-1 row">
+        <div class="col col-sm-6 pe-1">
+          <div i18n="@@ngShowPnlCalendar" id="showPnlCalendar-label">
+            Show P&amp;L calendar
+          </div>
+          <div
+            class="hint-text text-body-secondary"
+            i18n="@@ngShowPnlCalendarHint"
+          >
+            Display the profit and loss calendar in the overview
+          </div>
+        </div>
+        <div class="col-auto col-sm-6 ps-1">
+          <mat-slide-toggle
+            aria-labelledby="showPnlCalendar-label"
+            color="primary"
+            hideIcon="true"
+            name="showPnlCalendar"
+            [checked]="!user.settings.hidePnlCalendar"
+            [disabled]="
+              !hasPermissionToUpdateUserSettings || isUpdatingOverviewVisibility
+            "
+            (change)="onOverviewVisibilityChange('hidePnlCalendar', $event)"
+          />
+        </div>
+      </div>
+      <div class="align-items-baseline g-0 mt-4 py-1 row">
+        <div class="col col-sm-6 pe-1">
           <div i18n>Biometric Authentication</div>
           <div class="hint-text text-body-secondary" i18n>
             Sign in with fingerprint
@@ -335,23 +373,6 @@
               !hasPermissionToUpdateUserSettings || !isFingerprintSupported
             "
             (change)="onSignInWithFingerprintChange($event)"
-          />
-        </div>
-      </div>
-      <div class="align-items-baseline g-0 mt-4 py-1 row">
-        <div class="col col-sm-6 pe-1">
-          <div i18n>Experimental Features</div>
-          <div class="hint-text text-body-secondary" i18n>
-            Sneak peek at upcoming functionality
-          </div>
-        </div>
-        <div class="col-auto col-sm-6 ps-1">
-          <mat-slide-toggle
-            color="primary"
-            hideIcon="true"
-            [checked]="user.settings.isExperimentalFeatures"
-            [disabled]="!hasPermissionToUpdateUserSettings"
-            (change)="onExperimentalFeaturesChange($event)"
           />
         </div>
       </div>

@@ -95,7 +95,7 @@
           />
         </div>
       </div>
-      @if (showExperimentalHoldings()) {
+      @if (showOverviewHoldings()) {
         <div class="col-xl-4 d-none d-xl-block ms-5 p-0 position-relative">
           <mat-card
             appearance="outlined"
@@ -128,7 +128,7 @@
         </div>
       }
     </div>
-    @if (user()?.settings?.viewMode !== 'ZEN') {
+    @if (showPnlCalendar()) {
       <div class="pnl-calendar-container w-100">
         <gf-portfolio-pnl-calendar
           [chart]="pnlCalendarChart()"

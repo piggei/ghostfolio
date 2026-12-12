@@ -25,6 +25,7 @@ import { GfHoldingsTableComponent } from '@ghostfolio/ui/holdings-table';
 import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
 import { DataService } from '@ghostfolio/ui/services';
 
+import { BreakpointObserver } from '@angular/cdk/layout';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -42,6 +43,7 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { arrowForwardOutline } from 'ionicons/icons';
 import { DeviceDetectorService } from 'ngx-device-detector';
+import { Subscription } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -116,12 +118,24 @@ export class GfHomeOverviewComponent implements OnInit {
       : false;
   });
 
-  protected readonly showExperimentalHoldings = computed(() => {
+  protected readonly showOverviewHoldings = computed(() => {
     const user = this.user();
 
     return (
-      user?.settings?.isExperimentalFeatures === true &&
-      user?.settings?.viewMode !== 'ZEN'
+      !!user &&
+      user.settings?.hideOverviewHoldings !== true &&
+      user.settings?.viewMode !== 'ZEN' &&
+      this.isOverviewWide()
+    );
+  });
+
+  protected readonly showPnlCalendar = computed(() => {
+    const user = this.user();
+
+    return (
+      !!user &&
+      user.settings?.hidePnlCalendar !== true &&
+      user.settings?.viewMode !== 'ZEN'
     );
   });
 
@@ -134,6 +148,16 @@ export class GfHomeOverviewComponent implements OnInit {
       ? undefined
       : (this.user()?.settings?.baseCurrency ?? DEFAULT_CURRENCY);
   });
+
+  // Keep this aligned with the Bootstrap XL breakpoint (styles/bootstrap.scss).
+  private readonly overviewWideQuery = '(min-width: 1200px)';
+  private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly isOverviewWide = signal(
+    this.breakpointObserver.isMatched(this.overviewWideQuery)
+  );
+  private holdingsRequest?: Subscription;
+  private performanceRequest?: Subscription;
+  private calendarRequest?: Subscription;
 
   private readonly dataService = inject(DataService);
   private readonly destroyRef = inject(DestroyRef);
@@ -159,6 +183,16 @@ export class GfHomeOverviewComponent implements OnInit {
   }
 
   public ngOnInit() {
+    this.breakpointObserver
+      .observe(this.overviewWideQuery)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ matches }) => {
+        if (matches !== this.isOverviewWide()) {
+          this.isOverviewWide.set(matches);
+          this.updateHoldings();
+        }
+      });
+
     this.impersonationStorageService
       .onChangeHasImpersonation()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -181,38 +215,52 @@ export class GfHomeOverviewComponent implements OnInit {
     }
   }
 
-  private update() {
-    const userSettings = this.user()?.settings;
+  private updateHoldings() {
+    this.holdingsRequest?.unsubscribe();
+    this.holdings.set(undefined);
 
+    if (!this.showOverviewHoldings()) {
+      return;
+    }
+
+    const userSettings = this.user()?.settings;
+    this.holdingsRequest = this.dataService
+      .fetchPortfolioHoldings({
+        filters: [{ id: 'ACTIVE', type: 'HOLDING_TYPE' }],
+        range: userSettings?.dateRange
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ holdings }) => {
+        const baseCurrency = userSettings?.baseCurrency ?? DEFAULT_CURRENCY;
+
+        this.holdings.set(
+          holdings.filter(({ assetProfile }) => {
+            return !(
+              isCashPosition(assetProfile) &&
+              assetProfile.currency === baseCurrency &&
+              assetProfile.symbol === baseCurrency
+            );
+          })
+        );
+      });
+  }
+
+  private update() {
+    const user = this.user();
+    if (!user) {
+      return;
+    }
+    const userSettings = user.settings;
+
+    this.performanceRequest?.unsubscribe();
+    this.calendarRequest?.unsubscribe();
     this.historicalDataItems.set(null);
     this.pnlCalendarChart.set(null);
     this.isLoadingPerformance.set(true);
 
-    if (this.showExperimentalHoldings()) {
-      this.holdings.set(undefined);
+    this.updateHoldings();
 
-      this.dataService
-        .fetchPortfolioHoldings({
-          filters: [{ id: 'ACTIVE', type: 'HOLDING_TYPE' }],
-          range: userSettings?.dateRange
-        })
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(({ holdings }) => {
-          const baseCurrency = userSettings?.baseCurrency ?? DEFAULT_CURRENCY;
-
-          this.holdings.set(
-            holdings.filter(({ assetProfile }) => {
-              return !(
-                isCashPosition(assetProfile) &&
-                assetProfile.currency === baseCurrency &&
-                assetProfile.symbol === baseCurrency
-              );
-            })
-          );
-        });
-    }
-
-    this.dataService
+    this.performanceRequest = this.dataService
       .fetchPortfolioPerformance({
         range: userSettings?.dateRange ?? DEFAULT_DATE_RANGE
       })
@@ -222,7 +270,10 @@ export class GfHomeOverviewComponent implements OnInit {
         this.performance.set(performance);
 
         // Reuse the overview request whenever it already covers all history.
-        if ((userSettings?.dateRange ?? DEFAULT_DATE_RANGE) === 'max') {
+        if (
+          this.showPnlCalendar() &&
+          (userSettings?.dateRange ?? DEFAULT_DATE_RANGE) === 'max'
+        ) {
           this.pnlCalendarChart.set(chart ?? []);
         }
 
@@ -250,8 +301,11 @@ export class GfHomeOverviewComponent implements OnInit {
         this.isLoadingPerformance.set(false);
       });
 
-    if ((userSettings?.dateRange ?? DEFAULT_DATE_RANGE) !== 'max') {
-      this.dataService
+    if (
+      this.showPnlCalendar() &&
+      (userSettings?.dateRange ?? DEFAULT_DATE_RANGE) !== 'max'
+    ) {
+      this.calendarRequest = this.dataService
         .fetchPortfolioPerformance({ range: 'max' })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({

@@ -58,7 +58,7 @@ import { ellipsisVertical, eyeOffOutline, eyeOutline } from 'ionicons/icons';
 import ms from 'ms';
 import { DeviceDetectorService } from 'ngx-device-detector';
 import { EMPTY, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, finalize, switchMap } from 'rxjs/operators';
 
 import { GfBrokerImportDialogComponent } from '../broker-import-dialog/broker-import-dialog.component';
 import { GfPortfolioRestoreDialogComponent } from '../portfolio-restore-dialog/portfolio-restore-dialog.component';
@@ -109,6 +109,7 @@ export class GfUserAccountSettingsComponent implements OnInit {
   protected isAccessTokenHidden = true;
   protected readonly isFingerprintSupported = this.doesBrowserSupportAuthn();
   protected isLoading = true;
+  protected isUpdatingOverviewVisibility = false;
   protected readonly isGhostfolioNg: boolean;
   protected isWebAuthnEnabled: boolean;
   protected readonly language = document.documentElement.lang;
@@ -337,19 +338,44 @@ export class GfUserAccountSettingsComponent implements OnInit {
     });
   }
 
-  protected onExperimentalFeaturesChange(aEvent: MatSlideToggleChange) {
-    this.dataService
-      .putUserSetting({ isExperimentalFeatures: aEvent.checked })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        this.userService
-          .get(true)
-          .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe((user) => {
-            this.user = user;
+  protected onOverviewVisibilityChange(
+    key: 'hideOverviewHoldings' | 'hidePnlCalendar',
+    event: MatSlideToggleChange
+  ) {
+    if (
+      !this.hasPermissionToUpdateUserSettings ||
+      this.isUpdatingOverviewVisibility
+    ) {
+      event.source.checked = !this.user.settings[key];
+      return;
+    }
 
-            this.changeDetectorRef.markForCheck();
-          });
+    this.isUpdatingOverviewVisibility = true;
+
+    this.dataService
+      .putUserSetting({ [key]: !event.checked })
+      .pipe(
+        switchMap(() => this.userService.get(true)),
+        catchError(() => {
+          event.source.checked = !this.user.settings[key];
+          this.snackBar.open(
+            $localize`Oops! Something went wrong.`,
+            undefined,
+            {
+              duration: ms('3 seconds')
+            }
+          );
+          return EMPTY;
+        }),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.isUpdatingOverviewVisibility = false;
+          this.changeDetectorRef.markForCheck();
+        })
+      )
+      .subscribe((user) => {
+        this.user = user;
+        event.source.checked = !user.settings[key];
       });
   }
 

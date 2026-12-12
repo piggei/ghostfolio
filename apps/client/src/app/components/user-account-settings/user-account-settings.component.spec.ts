@@ -2,6 +2,7 @@ import { ImpersonationStorageService } from '@ghostfolio/client/services/imperso
 import { SettingsStorageService } from '@ghostfolio/client/services/settings-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
+import { UserSettings } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 import { GfCurrencySelectorComponent } from '@ghostfolio/ui/currency-selector';
@@ -12,6 +13,7 @@ import { GfValueComponent } from '@ghostfolio/ui/value';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSelect } from '@angular/material/select';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -38,11 +40,12 @@ jest.mock(
 describe('NG benchmark settings selector', () => {
   async function create(
     ng: boolean,
-    experimental = true,
+    experimental: boolean | undefined = undefined,
     options: {
       userPermissions?: string[];
       impersonated?: boolean;
       restricted?: boolean;
+      settings?: UserSettings;
     } = {}
   ) {
     const user = {
@@ -52,7 +55,8 @@ describe('NG benchmark settings selector', () => {
         baseCurrency: 'EUR',
         isExperimentalFeatures: experimental,
         isRestrictedView: options.restricted ?? false,
-        performanceCalculationType: PerformanceCalculationType.ROAI
+        performanceCalculationType: PerformanceCalculationType.ROAI,
+        ...options.settings
       }
     };
     const putUserSetting = jest.fn().mockReturnValue(of({}));
@@ -125,9 +129,83 @@ describe('NG benchmark settings selector', () => {
     ]);
   });
 
-  it('requires experimental features even in NG', async () => {
-    const { select } = await create(true, false);
-    expect(select).toBeUndefined();
+  it.each([undefined, false])(
+    'shows financial selectors without the legacy flag (%s)',
+    async (experimental) => {
+      const { fixture, select } = await create(true, experimental);
+      expect(select.options.map(({ value }) => value)).toEqual([
+        'TRADITIONAL',
+        'ACTIVITY_MATCHED_ROI',
+        'ACTIVITY_MATCHED_ROAI',
+        'ACTIVITY_MATCHED_MWR',
+        'ACTIVITY_MATCHED_TWR'
+      ]);
+      expect(
+        fixture.debugElement.query(
+          By.css('mat-select[name="performanceCalculationType"]')
+        )
+      ).not.toBeNull();
+    }
+  );
+
+  function visibilityToggle(
+    fixture: Awaited<ReturnType<typeof create>>['fixture'],
+    name: string
+  ): MatSlideToggle {
+    const toggle = fixture.debugElement
+      .queryAll(By.directive(MatSlideToggle))
+      .map((element) => element.componentInstance as MatSlideToggle)
+      .find((component) => component.name === name);
+
+    if (!toggle) {
+      throw new Error(`Visibility toggle not found: ${name}`);
+    }
+
+    return toggle;
+  }
+
+  it('defaults both visibility toggles to on and writes independent inverse settings', async () => {
+    const { fixture, putUserSetting } = await create(true, false, {
+      userPermissions: [permissions.updateUserSettings]
+    });
+    const holdings = visibilityToggle(fixture, 'showOverviewHoldings');
+    const calendar = visibilityToggle(fixture, 'showPnlCalendar');
+    expect(holdings.checked).toBe(true);
+    expect(calendar.checked).toBe(true);
+    expect(holdings.disabled).toBe(false);
+    expect(calendar.disabled).toBe(false);
+    holdings.change.emit({ source: holdings, checked: false });
+    calendar.change.emit({ source: calendar, checked: false });
+    expect(putUserSetting.mock.calls).toEqual([
+      [{ hideOverviewHoldings: true }],
+      [{ hidePnlCalendar: true }]
+    ]);
+  });
+
+  it('retains the saved preferences in Zen mode and restores visibility independently', async () => {
+    const { fixture, putUserSetting } = await create(true, false, {
+      userPermissions: [permissions.updateUserSettings],
+      settings: { hideOverviewHoldings: true, viewMode: 'ZEN' }
+    });
+    const holdings = visibilityToggle(fixture, 'showOverviewHoldings');
+    const calendar = visibilityToggle(fixture, 'showPnlCalendar');
+    expect(holdings.checked).toBe(false);
+    expect(calendar.checked).toBe(true);
+    expect(putUserSetting).not.toHaveBeenCalled();
+    holdings.change.emit({ source: holdings, checked: true });
+    expect(putUserSetting.mock.calls).toEqual([
+      [{ hideOverviewHoldings: false }]
+    ]);
+  });
+
+  it('disables both visibility toggles without settings permission', async () => {
+    const { fixture, putUserSetting } = await create(true);
+    const holdings = visibilityToggle(fixture, 'showOverviewHoldings');
+    const calendar = visibilityToggle(fixture, 'showPnlCalendar');
+    expect(holdings.disabled).toBe(true);
+    expect(calendar.disabled).toBe(true);
+    holdings.change.emit({ source: holdings, checked: false });
+    expect(putUserSetting).not.toHaveBeenCalled();
   });
 
   it('shows annualized MWR and cumulative TWR only in NG without changing portfolio performance', async () => {
