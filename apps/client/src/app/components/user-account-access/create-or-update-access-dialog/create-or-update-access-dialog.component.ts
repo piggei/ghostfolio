@@ -254,7 +254,12 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
   }
 
   protected get showMcpDetails() {
-    return this.canGrantMcpAccess && this.isMcpAccess && this.mode === 'update';
+    return (
+      this.canGrantMcpAccess &&
+      this.isMcpAccess &&
+      this.mode === 'update' &&
+      !this.data.access?.settings?.oauth
+    );
   }
 
   protected get showPublicDetails() {

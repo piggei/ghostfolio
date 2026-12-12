@@ -8,6 +8,8 @@ import {
   CreateUserDto,
   CreateWatchlistItemDto,
   DeleteOwnUserDto,
+  OAuthAuthorizeConsentDto,
+  OAuthAuthorizePreviewDto,
   TransferBalanceDto,
   UpdateAccessDto,
   UpdateAccountDto,
@@ -59,6 +61,8 @@ import {
   InfoItem,
   LookupResponse,
   MarketDataOfMarketsResponse,
+  OAuthAuthorizeConsentResponse,
+  OAuthAuthorizePreviewResponse,
   OAuthResponse,
   PlatformResponse,
   PlatformsResponse,
@@ -993,6 +997,20 @@ export class DataService {
     const url = `/api/v1/market-data/${dataSource}/${encodeURIComponent(symbol)}`;
 
     return this.http.post<MarketData>(url, marketData);
+  }
+
+  public postOAuthAuthorizeConsent(aDto: OAuthAuthorizeConsentDto) {
+    return this.http.post<OAuthAuthorizeConsentResponse>(
+      '/api/v1/oauth/authorize/consent',
+      aDto
+    );
+  }
+
+  public postOAuthAuthorizePreview(aDto: OAuthAuthorizePreviewDto) {
+    return this.http.post<OAuthAuthorizePreviewResponse>(
+      '/api/v1/oauth/authorize/preview',
+      aDto
+    );
   }
 
   public postPlatform(aPlatform: CreatePlatformDto) {
