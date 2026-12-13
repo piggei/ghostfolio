@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generation": 138,
+  "generation": 139,
   "baseline_version": "3.97.0",
   "current_release": "integration-3.105.0-45",
   "releases": [
@@ -828,7 +828,13 @@
           "digest": "sha256:bcc9049988dbd58a3f7b989fc6aff234aeebd84d3a45a8f2587d9b4b9a5ae62f"
         }
       },
-      "published": {}
+      "published": {
+        "amd64": {
+          "os": "linux",
+          "architecture": "amd64",
+          "digest": "sha256:7651f35142f46e373b229f3e7065132ccb629258ec1afacc1a09f7f901e79f48"
+        }
+      }
     }
   ]
 }
