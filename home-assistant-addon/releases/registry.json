@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generation": 133,
+  "generation": 134,
   "baseline_version": "3.97.0",
   "current_release": "integration-3.104.0-43",
   "releases": [
@@ -780,7 +780,7 @@
         "addon_source_revision": "fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189"
       },
       "addon_version": "3.105.0",
-      "state": "qualified",
+      "state": "published",
       "qualified": {
         "amd64": {
           "os": "linux",
@@ -798,6 +798,11 @@
           "os": "linux",
           "architecture": "amd64",
           "digest": "sha256:99fd9ab4c1a597e4a50f742925c456f2c6812b30ee6c1eb4392cbd4b854b46d9"
+        },
+        "aarch64": {
+          "os": "linux",
+          "architecture": "arm64",
+          "digest": "sha256:4b15e9a35b3c105944e3680dd69f6637edbde346dcbe0037a0a7d6036ab7d200"
         }
       }
     }
