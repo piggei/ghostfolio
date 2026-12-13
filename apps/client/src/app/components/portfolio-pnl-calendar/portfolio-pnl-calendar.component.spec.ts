@@ -1,0 +1,134 @@
+import { DataService } from '@ghostfolio/ui/services';
+
+import { TestBed } from '@angular/core/testing';
+import { of, Subject } from 'rxjs';
+
+import { GfPortfolioPnlCalendarComponent } from './portfolio-pnl-calendar.component';
+
+describe('Shared PnL calendar and chart data', () => {
+  const chart = [
+    { date: '2024-01-01', netPerformanceWithCurrencyEffect: 0 },
+    { date: '2024-01-02', netPerformanceWithCurrencyEffect: 2 }
+  ];
+  const response = {
+    days: Array.from({ length: 31 }, (_, index) => ({
+      date: `2024-01-${String(index + 1).padStart(2, '0')}`,
+      pnl: { status: 'available', dailyPnl: index === 1 ? '2' : '0' }
+    }))
+  };
+
+  function setup(showDetails = true) {
+    const fetchPortfolioDailyPerformance = jest
+      .fn()
+      .mockReturnValue(of(response));
+    const fetchPortfolioCalendarPercentages = jest.fn().mockReturnValue(of([]));
+    TestBed.configureTestingModule({
+      imports: [GfPortfolioPnlCalendarComponent],
+      providers: [
+        {
+          provide: DataService,
+          useValue: {
+            fetchPortfolioDailyPerformance,
+            fetchPortfolioCalendarPercentages
+          }
+        }
+      ]
+    }).overrideComponent(GfPortfolioPnlCalendarComponent, {
+      set: { template: '' }
+    });
+    const fixture = TestBed.createComponent(GfPortfolioPnlCalendarComponent);
+    const component = fixture.componentInstance;
+    fixture.componentRef.setInput('chart', chart);
+    fixture.componentRef.setInput('currency', 'EUR');
+    fixture.componentRef.setInput('locale', 'en-US');
+    fixture.componentRef.setInput('showDetails', showDetails);
+    component['referenceDate'].set(new Date(2024, 0, 1));
+    const update = () => {
+      fixture.detectChanges();
+      TestBed.tick();
+    };
+    update();
+
+    return {
+      component,
+      fixture,
+      update,
+      fetchPortfolioDailyPerformance,
+      fetchPortfolioCalendarPercentages
+    };
+  }
+
+  it('uses a single daily request for the calendar and both monetary charts', () => {
+    const { component, fetchPortfolioDailyPerformance } = setup();
+    expect(fetchPortfolioDailyPerformance.mock.calls).toEqual([
+      [{ startDate: '2024-01-01', endDate: '2024-01-31' }]
+    ]);
+    expect(component['chartPoints']().slice(0, 2)).toEqual([
+      { date: '2024-01-01', daily: 0, cumulative: 0 },
+      { date: '2024-01-02', daily: 2, cumulative: 2 }
+    ]);
+    expect(component['chartPoints']().at(-1)?.cumulative).toBe(2);
+    expect(component['periodTotal']()).toBe(2);
+  });
+
+  it('keeps monetary charts when the authorized user switches to percentages', () => {
+    const {
+      component,
+      fetchPortfolioDailyPerformance,
+      fetchPortfolioCalendarPercentages,
+      update
+    } = setup();
+    const points = component['chartPoints']();
+    component['setUnit']('percentage');
+    update();
+    expect(fetchPortfolioDailyPerformance).toHaveBeenCalledTimes(1);
+    expect(fetchPortfolioCalendarPercentages).toHaveBeenCalledTimes(1);
+    expect(component['chartPoints']()).toBe(points);
+  });
+
+  it('does not request or expose monetary chart data in restricted view', () => {
+    const { component, fetchPortfolioDailyPerformance } = setup(false);
+    expect(component['effectiveUnit']()).toBe('percentage');
+    expect(component['chartPoints']()).toEqual([]);
+    expect(fetchPortfolioDailyPerformance).not.toHaveBeenCalled();
+  });
+
+  it('discards a superseded daily response before the next request starts', () => {
+    const { component, fetchPortfolioDailyPerformance, update } = setup();
+    const pending = new Subject<typeof response>();
+    fetchPortfolioDailyPerformance.mockReturnValueOnce(pending);
+    component['navigate'](1);
+    update();
+    expect(pending.observed).toBe(true);
+    component['navigate'](1);
+    pending.next(response);
+    expect(component['chartPoints']()).toEqual([]);
+    update();
+    expect(pending.observed).toBe(false);
+  });
+
+  it('never restores monetary data after switching to restricted view', () => {
+    const { component, fixture, fetchPortfolioDailyPerformance, update } =
+      setup();
+    const pending = new Subject<typeof response>();
+    fetchPortfolioDailyPerformance.mockReturnValueOnce(pending);
+    component['navigate'](1);
+    update();
+    fixture.componentRef.setInput('showDetails', false);
+    pending.next(response);
+    expect(component['chartPoints']()).toEqual([]);
+    update();
+    expect(pending.observed).toBe(false);
+    expect(component['chartPoints']()).toEqual([]);
+  });
+
+  it('distinguishes an unavailable daily response from loading', () => {
+    const { component, fetchPortfolioDailyPerformance, update } = setup();
+    fetchPortfolioDailyPerformance.mockReturnValueOnce(of(null));
+    component['navigate'](1);
+    update();
+    expect(component['chartPoints']()).toEqual([]);
+    expect(component['isLoadingCharts']()).toBe(false);
+    expect(component['chartsUnavailable']()).toBe(true);
+  });
+});
