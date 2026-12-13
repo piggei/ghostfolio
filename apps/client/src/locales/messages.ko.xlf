@@ -14239,6 +14239,54 @@
           <context context-type="linenumber">18</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="ngPnlFollowCalendar" datatype="html">
+        <source>Calendar</source>
+        <target state="translated">캘린더</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.ts</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlCustomRange" datatype="html">
+        <source>Custom</source>
+        <target state="translated">사용자 지정</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.ts</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlChartPeriod" datatype="html">
+        <source>Chart period</source>
+        <target state="translated">차트 기간</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">179</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlRangeFrom" datatype="html">
+        <source>From</source>
+        <target state="translated">시작일</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">189</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlRangeTo" datatype="html">
+        <source>To</source>
+        <target state="translated">종료일</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">193</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlInvalidRange" datatype="html">
+        <source>Select a valid date range within portfolio history.</source>
+        <target state="translated">포트폴리오 기록 내에서 유효한 날짜 범위를 선택하세요.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">198</context>
+        </context-group>
+      </trans-unit>
 </body>
   </file>
 </xliff>
