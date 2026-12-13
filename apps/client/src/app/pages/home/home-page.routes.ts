@@ -30,6 +30,14 @@ export const routes: Routes = [
         title: internalRoutes.home.subRoutes.summary.title
       },
       {
+        path: internalRoutes.home.subRoutes.pnl.path,
+        loadComponent: () =>
+          import('../../components/home-pnl/home-pnl.component').then(
+            (m) => m.GfHomePnlComponent
+          ),
+        title: internalRoutes.home.subRoutes.pnl.title
+      },
+      {
         path: internalRoutes.home.subRoutes.markets.path,
         component: GfMarketsComponent,
         title: internalRoutes.home.subRoutes.markets.title

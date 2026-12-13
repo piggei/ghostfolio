@@ -1,5 +1,4 @@
 import { GfPortfolioPerformanceComponent } from '@ghostfolio/client/components/portfolio-performance/portfolio-performance.component';
-import { GfPortfolioPnlCalendarComponent } from '@ghostfolio/client/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component';
 import { LayoutService } from '@ghostfolio/client/core/layout.service';
 import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
@@ -12,7 +11,6 @@ import {
 import { isCashPosition } from '@ghostfolio/common/helper';
 import {
   AssetProfileIdentifier,
-  HistoricalDataItem,
   LineChartItem,
   PortfolioPerformance,
   PortfolioPosition,
@@ -50,7 +48,6 @@ import { Subscription } from 'rxjs';
   imports: [
     GfHoldingsTableComponent,
     GfLineChartComponent,
-    GfPortfolioPnlCalendarComponent,
     GfPortfolioPerformanceComponent,
     IonIcon,
     MatButtonModule,
@@ -65,17 +62,10 @@ export class GfHomeOverviewComponent implements OnInit {
   protected readonly errors = signal<AssetProfileIdentifier[]>([]);
   protected readonly hasImpersonationId = signal(false);
   protected readonly historicalDataItems = signal<LineChartItem[] | null>(null);
-  protected readonly pnlCalendarChart = signal<HistoricalDataItem[] | null>(
-    null
-  );
   protected readonly holdings = signal<PortfolioPosition[] | undefined>(
     undefined
   );
   protected readonly isLoadingPerformance = signal(true);
-
-  protected readonly baseCurrency = computed(() => {
-    return this.user()?.settings?.baseCurrency ?? DEFAULT_CURRENCY;
-  });
 
   protected readonly locale = computed(() => {
     return this.user()?.settings?.locale ?? DEFAULT_LOCALE;
@@ -129,16 +119,6 @@ export class GfHomeOverviewComponent implements OnInit {
     );
   });
 
-  protected readonly showPnlCalendar = computed(() => {
-    const user = this.user();
-
-    return (
-      !!user &&
-      user.settings?.hidePnlCalendar !== true &&
-      user.settings?.viewMode !== 'ZEN'
-    );
-  });
-
   protected readonly unit = computed(() => {
     if (!this.showDetails()) {
       return '%';
@@ -157,7 +137,6 @@ export class GfHomeOverviewComponent implements OnInit {
   );
   private holdingsRequest?: Subscription;
   private performanceRequest?: Subscription;
-  private calendarRequest?: Subscription;
 
   private readonly dataService = inject(DataService);
   private readonly destroyRef = inject(DestroyRef);
@@ -253,9 +232,7 @@ export class GfHomeOverviewComponent implements OnInit {
     const userSettings = user.settings;
 
     this.performanceRequest?.unsubscribe();
-    this.calendarRequest?.unsubscribe();
     this.historicalDataItems.set(null);
-    this.pnlCalendarChart.set(null);
     this.isLoadingPerformance.set(true);
 
     this.updateHoldings();
@@ -268,14 +245,6 @@ export class GfHomeOverviewComponent implements OnInit {
       .subscribe(({ chart, errors, performance }) => {
         this.errors.set(errors ?? []);
         this.performance.set(performance);
-
-        // Reuse the overview request whenever it already covers all history.
-        if (
-          this.showPnlCalendar() &&
-          (userSettings?.dateRange ?? DEFAULT_DATE_RANGE) === 'max'
-        ) {
-          this.pnlCalendarChart.set(chart ?? []);
-        }
 
         this.historicalDataItems.set(
           chart?.map(
@@ -300,22 +269,5 @@ export class GfHomeOverviewComponent implements OnInit {
 
         this.isLoadingPerformance.set(false);
       });
-
-    if (
-      this.showPnlCalendar() &&
-      (userSettings?.dateRange ?? DEFAULT_DATE_RANGE) !== 'max'
-    ) {
-      this.calendarRequest = this.dataService
-        .fetchPortfolioPerformance({ range: 'max' })
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({
-          next: ({ chart }) => {
-            this.pnlCalendarChart.set(chart ?? []);
-          },
-          error: () => {
-            this.pnlCalendarChart.set([]);
-          }
-        });
-    }
   }
 }

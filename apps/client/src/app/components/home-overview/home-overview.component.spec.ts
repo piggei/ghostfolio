@@ -82,68 +82,47 @@ describe('Home overview visibility and optional requests', () => {
   }
 
   it.each([undefined, false])(
-    'shows both blocks by default with legacy flag %s',
+    'loads only the overview range with legacy flag %s',
     (isExperimentalFeatures) => {
       const { component, fetchPortfolioHoldings, fetchPortfolioPerformance } =
         setup({ isExperimentalFeatures });
       expect(component['showOverviewHoldings']()).toBe(true);
-      expect(component['showPnlCalendar']()).toBe(true);
       expect(fetchPortfolioHoldings).toHaveBeenCalledTimes(1);
-      expect(fetchPortfolioPerformance.mock.calls).toEqual([
-        [{ range: '1y' }],
-        [{ range: 'max' }]
-      ]);
+      expect(fetchPortfolioPerformance.mock.calls).toEqual([[{ range: '1y' }]]);
     }
   );
 
-  it('hides holdings independently of the calendar', () => {
+  it('keeps holdings visibility independent of the PnL page', () => {
     const { component, fetchPortfolioHoldings, fetchPortfolioPerformance } =
       setup({ hideOverviewHoldings: true });
     expect(component['showOverviewHoldings']()).toBe(false);
-    expect(component['showPnlCalendar']()).toBe(true);
     expect(fetchPortfolioHoldings).not.toHaveBeenCalled();
-    expect(fetchPortfolioPerformance).toHaveBeenCalledTimes(2);
+    expect(fetchPortfolioPerformance).toHaveBeenCalledTimes(1);
   });
 
-  it('hides the calendar without requesting all history', () => {
-    const { component, fetchPortfolioHoldings, fetchPortfolioPerformance } =
-      setup({ hidePnlCalendar: true });
-    expect(component['showOverviewHoldings']()).toBe(true);
-    expect(component['showPnlCalendar']()).toBe(false);
-    expect(fetchPortfolioHoldings).toHaveBeenCalledTimes(1);
-    expect(fetchPortfolioPerformance.mock.calls).toEqual([[{ range: '1y' }]]);
-    expect(component['pnlCalendarChart']()).toBeNull();
+  it('does not request calendar history regardless of the PnL preference', () => {
+    const { fetchPortfolioPerformance, setSettings } = setup();
+    setSettings({ hidePnlCalendar: true });
+    expect(fetchPortfolioPerformance.mock.calls).toEqual([
+      [{ range: '1y' }],
+      [{ range: '1y' }]
+    ]);
   });
 
-  it('Zen overrides both preferences without changing their saved values', () => {
-    const {
-      component,
-      fetchPortfolioHoldings,
-      fetchPortfolioPerformance,
-      setSettings
-    } = setup({ viewMode: 'ZEN' });
+  it('hides holdings in Zen mode', () => {
+    const { component, fetchPortfolioHoldings } = setup({ viewMode: 'ZEN' });
     expect(component['showOverviewHoldings']()).toBe(false);
-    expect(component['showPnlCalendar']()).toBe(false);
-    expect(fetchPortfolioHoldings).not.toHaveBeenCalled();
-    expect(fetchPortfolioPerformance.mock.calls).toEqual([[{ range: '1y' }]]);
-    setSettings({ viewMode: 'DEFAULT', hideOverviewHoldings: true });
-    expect(component['showOverviewHoldings']()).toBe(false);
-    expect(component['showPnlCalendar']()).toBe(true);
     expect(fetchPortfolioHoldings).not.toHaveBeenCalled();
   });
 
-  it('keeps the calendar in presenter mode without showing details', () => {
+  it('keeps presenter mode without monetary details', () => {
     const { component } = setup({ isRestrictedView: true });
-    expect(component['showPnlCalendar']()).toBe(true);
     expect(component['showDetails']()).toBe(false);
   });
 
-  it('reuses the main performance request for max range', () => {
-    const { component, fetchPortfolioPerformance } = setup({
-      dateRange: 'max'
-    });
+  it('requests max only once when it is the overview range', () => {
+    const { fetchPortfolioPerformance } = setup({ dateRange: 'max' });
     expect(fetchPortfolioPerformance.mock.calls).toEqual([[{ range: 'max' }]]);
-    expect(component['pnlCalendarChart']()).toEqual(chart);
   });
 
   it('loads holdings only at XL and does not reload performance on resize', () => {
@@ -161,21 +140,6 @@ describe('Home overview visibility and optional requests', () => {
     breakpoint.next({ matches: false });
     expect(component['showOverviewHoldings']()).toBe(false);
     expect(component['holdings']()).toBeUndefined();
-    expect(fetchPortfolioPerformance).toHaveBeenCalledTimes(2);
-  });
-
-  it('cancels a superseded calendar request when the calendar is hidden', () => {
-    const { component, reload, fetchPortfolioPerformance, setSettings } =
-      setup();
-    const pending = new Subject<typeof response>();
-    fetchPortfolioPerformance.mockImplementation(({ range }) =>
-      range === 'max' ? pending : of(response)
-    );
-    reload.next();
-    expect(pending.observed).toBe(true);
-    setSettings({ hidePnlCalendar: true });
-    expect(pending.observed).toBe(false);
-    pending.next(response);
-    expect(component['pnlCalendarChart']()).toBeNull();
+    expect(fetchPortfolioPerformance).toHaveBeenCalledTimes(1);
   });
 });

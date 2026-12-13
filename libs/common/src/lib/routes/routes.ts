@@ -148,6 +148,11 @@ export const internalRoutes = {
         routerLink: ['/home', 'markets'],
         title: $localize`Markets`
       },
+      pnl: {
+        path: 'pnl',
+        routerLink: ['/home', 'pnl'],
+        title: 'PnL'
+      },
       summary: {
         path: 'summary',
         routerLink: ['/home', 'summary'],

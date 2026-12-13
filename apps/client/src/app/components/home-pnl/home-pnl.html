@@ -1,0 +1,14 @@
+<div class="container py-3 px-2 px-xl-3">
+  @if (enabled()) {
+    <gf-portfolio-pnl-calendar
+      [chart]="chart()"
+      [currency]="baseCurrency()"
+      [locale]="locale()"
+      [showDetails]="showDetails()"
+    />
+  } @else if (user()) {
+    <p class="text-center text-body-secondary" i18n>
+      The profit and loss dashboard is disabled.
+    </p>
+  }
+</div>

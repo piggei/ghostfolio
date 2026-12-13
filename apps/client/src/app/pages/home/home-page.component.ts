@@ -19,6 +19,7 @@ import { addIcons } from 'ionicons';
 import {
   albumsOutline,
   analyticsOutline,
+  barChartOutline,
   bookmarkOutline,
   newspaperOutline,
   readerOutline
@@ -66,6 +67,14 @@ export class GfHomePageComponent implements OnInit {
               routerLink: internalRoutes.home.subRoutes.summary.routerLink
             },
             {
+              iconName: 'bar-chart-outline',
+              label: internalRoutes.home.subRoutes.pnl.title,
+              routerLink: internalRoutes.home.subRoutes.pnl.routerLink,
+              showCondition:
+                this.user.settings?.hidePnlCalendar !== true &&
+                this.user.settings?.viewMode !== 'ZEN'
+            },
+            {
               iconName: 'bookmark-outline',
               label: internalRoutes.home.subRoutes.watchlist.title,
               routerLink: internalRoutes.home.subRoutes.watchlist.routerLink
@@ -84,6 +93,7 @@ export class GfHomePageComponent implements OnInit {
     addIcons({
       albumsOutline,
       analyticsOutline,
+      barChartOutline,
       bookmarkOutline,
       newspaperOutline,
       readerOutline

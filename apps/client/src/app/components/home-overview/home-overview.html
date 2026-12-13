@@ -128,15 +128,5 @@
         </div>
       }
     </div>
-    @if (showPnlCalendar()) {
-      <div class="pnl-calendar-container w-100">
-        <gf-portfolio-pnl-calendar
-          [chart]="pnlCalendarChart()"
-          [currency]="baseCurrency()"
-          [locale]="locale()"
-          [showDetails]="showDetails()"
-        />
-      </div>
-    }
   }
 </div>
