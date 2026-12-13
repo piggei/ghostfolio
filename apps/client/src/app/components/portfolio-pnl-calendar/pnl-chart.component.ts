@@ -1,3 +1,7 @@
+import { getChartBorderColor } from '@ghostfolio/common/chart-helper';
+import { getBackgroundColor, getTextColor, isDarkColorScheme } from '@ghostfolio/common/helper';
+import type { ColorScheme } from '@ghostfolio/common/types';
+
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -19,6 +23,7 @@ import {
   LineController,
   LineElement,
   PointElement,
+  type ScriptableContext,
   Tooltip
 } from 'chart.js';
 
@@ -38,6 +43,7 @@ export class GfPnlChartComponent
   implements AfterViewInit, OnChanges, OnDestroy
 {
   @Input({ required: true }) public kind: 'daily' | 'cumulative';
+  @Input() public colorScheme?: ColorScheme;
   @Input({ required: true }) public currency: string;
   @Input({ required: true }) public locale: string;
   @Input({ required: true }) public points: PnlChartPoint[];
@@ -45,6 +51,12 @@ export class GfPnlChartComponent
   @ViewChild('canvas') private canvas?: ElementRef<HTMLCanvasElement>;
 
   private chart?: Chart<'bar' | 'line', (number | null)[], string>;
+  private readonly mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  private readonly onSystemThemeChange = () => {
+    if (!this.colorScheme) {
+      this.renderChart();
+    }
+  };
 
   public constructor() {
     Chart.register(
@@ -83,6 +95,7 @@ export class GfPnlChartComponent
   }
 
   public ngAfterViewInit() {
+    this.mediaQuery.addEventListener('change', this.onSystemThemeChange);
     this.renderChart();
   }
 
@@ -91,6 +104,7 @@ export class GfPnlChartComponent
   }
 
   public ngOnDestroy() {
+    this.mediaQuery.removeEventListener('change', this.onSystemThemeChange);
     this.chart?.destroy();
   }
 
@@ -101,6 +115,11 @@ export class GfPnlChartComponent
 
     const canvas = this.canvas.nativeElement;
     const daily = this.kind === 'daily';
+    const dark = isDarkColorScheme(this.colorScheme);
+    const gain = dark ? '#43bf7a' : GAIN;
+    const loss = dark ? '#f27b8a' : LOSS;
+    const textColor = `rgb(${getTextColor(this.colorScheme)})`;
+    const gridColor = getChartBorderColor(this.colorScheme);
     const values = this.points.map((point) => point[this.kind]);
     const dateFormatter = new Intl.DateTimeFormat(this.locale, {
       day: 'numeric',
@@ -126,7 +145,7 @@ export class GfPnlChartComponent
                 label: this.label,
                 data: values,
                 backgroundColor: values.map((value) =>
-                  (value ?? 0) < 0 ? LOSS : GAIN
+                  (value ?? 0) < 0 ? loss : gain
                 )
               }
             ]
@@ -135,12 +154,12 @@ export class GfPnlChartComponent
                 type: 'line',
                 label: this.label,
                 data: values,
-                borderColor: ({ chart }) => {
+                borderColor: ({ chart }: ScriptableContext<'line'>) => {
                   const area = chart.chartArea;
                   const y = chart.scales.y;
 
                   if (!area || !y || area.bottom <= area.top) {
-                    return GAIN;
+                    return gain;
                   }
 
                   const zero = Math.min(
@@ -157,10 +176,10 @@ export class GfPnlChartComponent
                     0,
                     area.bottom
                   );
-                  gradient.addColorStop(0, GAIN);
-                  gradient.addColorStop(zero, GAIN);
-                  gradient.addColorStop(zero, LOSS);
-                  gradient.addColorStop(1, LOSS);
+                  gradient.addColorStop(0, gain);
+                  gradient.addColorStop(zero, gain);
+                  gradient.addColorStop(zero, loss);
+                  gradient.addColorStop(1, loss);
 
                   return gradient;
                 },
@@ -169,7 +188,8 @@ export class GfPnlChartComponent
                   above: 'rgba(29, 132, 75, 0.16)',
                   below: 'rgba(194, 45, 45, 0.16)'
                 },
-                pointRadius: values.filter((value) => value !== null).length === 1 ? 3 : 0,
+                pointRadius:
+                  values.filter((value) => value !== null).length === 1 ? 3 : 0,
                 pointHoverRadius: 4,
                 borderWidth: 2,
                 spanGaps: false,
@@ -186,6 +206,11 @@ export class GfPnlChartComponent
         plugins: {
           legend: { display: false },
           tooltip: {
+            backgroundColor: getBackgroundColor(this.colorScheme),
+            bodyColor: textColor,
+            borderColor: gridColor,
+            borderWidth: 1,
+            titleColor: textColor,
             callbacks: {
               title: (items) =>
                 items.length
@@ -199,22 +224,68 @@ export class GfPnlChartComponent
           x: {
             type: 'category',
             grid: { display: false },
+            border: { color: gridColor },
             ticks: {
+              color: textColor,
               maxTicksLimit: 6,
               maxRotation: 0,
-              callback: (_, index) =>
-                formatDate(this.points[index].date, dateFormatter)
+              callback: (value) => {
+                const date = this.points[Number(value)]?.date;
+                return date ? formatDate(date, dateFormatter) : '';
+              }
             }
           },
           y: {
             type: 'linear',
             beginAtZero: true,
+            grid: { color: gridColor },
             ticks: {
+              color: textColor,
               callback: (value) => this.format(Number(value))
             }
           }
         }
-      }
+      },
+      plugins: [
+        {
+          id: 'pnlDailyAvailability',
+          afterDatasetsDraw: (chart) => {
+            if (!daily) {
+              return;
+            }
+
+            const { ctx, scales } = chart;
+            const y = scales.y.getPixelForValue(0);
+
+            ctx.save();
+            ctx.strokeStyle = textColor;
+            ctx.fillStyle = textColor;
+            ctx.lineWidth = 1;
+
+            values.forEach((value, index) => {
+              if (value !== null && value !== 0) {
+                return;
+              }
+
+              const x = scales.x.getPixelForValue(index);
+              ctx.beginPath();
+
+              if (value === null) {
+                ctx.moveTo(x - 3, y - 3);
+                ctx.lineTo(x + 3, y + 3);
+                ctx.moveTo(x + 3, y - 3);
+                ctx.lineTo(x - 3, y + 3);
+                ctx.stroke();
+              } else {
+                ctx.arc(x, y, 2, 0, 2 * Math.PI);
+                ctx.fill();
+              }
+            });
+
+            ctx.restore();
+          }
+        }
+      ]
     });
   }
 }

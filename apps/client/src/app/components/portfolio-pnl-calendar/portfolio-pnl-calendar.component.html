@@ -185,12 +185,14 @@
     <div class="pnl-charts">
       <gf-pnl-chart
         kind="daily"
+        [colorScheme]="colorScheme()"
         [currency]="currency()"
         [locale]="locale()"
         [points]="chartPoints()"
       />
       <gf-pnl-chart
         kind="cumulative"
+        [colorScheme]="colorScheme()"
         [currency]="currency()"
         [locale]="locale()"
         [points]="chartPoints()"

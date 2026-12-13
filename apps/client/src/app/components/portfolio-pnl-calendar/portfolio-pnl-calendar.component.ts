@@ -1,4 +1,5 @@
 import type { HistoricalDataItem } from '@ghostfolio/common/interfaces';
+import type { ColorScheme } from '@ghostfolio/common/types';
 import { DataService } from '@ghostfolio/ui/services';
 
 import {
@@ -15,7 +16,6 @@ import { MatCardModule } from '@angular/material/card';
 import { catchError, map, of, switchMap } from 'rxjs';
 
 import { GfPnlChartComponent } from './pnl-chart.component';
-
 import {
   addCalendarDays,
   aggregatePnlCalendarDays,
@@ -45,6 +45,7 @@ interface CalendarCell extends PnlCalendarPeriod {
 })
 export class GfPortfolioPnlCalendarComponent {
   public readonly chart = input<HistoricalDataItem[] | null>(null);
+  public readonly colorScheme = input<ColorScheme>();
   public readonly currency = input.required<string>();
   public readonly locale = input.required<string>();
   public readonly showDetails = input(false);

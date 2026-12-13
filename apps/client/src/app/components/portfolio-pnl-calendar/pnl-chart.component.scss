@@ -26,3 +26,26 @@ mat-card {
   height: 16rem;
   position: relative;
 }
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: flex-end;
+  font-size: 0.8rem;
+}
+
+.legend-note {
+  font-size: 0.75rem;
+  margin: 0.25rem 0;
+}
+
+:host-context(.theme-dark) {
+  .gain {
+    color: #43bf7a;
+  }
+
+  .loss {
+    color: #f27b8a;
+  }
+}

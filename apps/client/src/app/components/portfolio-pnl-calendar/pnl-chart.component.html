@@ -10,6 +10,15 @@
     >
       {{ format(headline) }}
     </strong>
+    <div class="chart-legend">
+      <span class="gain">● <ng-container i18n="@@ngPnlGain">Gain</ng-container></span>
+      <span class="loss">● <ng-container i18n="@@ngPnlLoss">Loss</ng-container></span>
+    </div>
+    @if (kind === 'daily') {
+      <p class="legend-note text-body-secondary" i18n="@@ngPnlAvailabilityLegend">
+        × Missing data · ● Zero
+      </p>
+    }
     <div class="chart-container">
       <canvas #canvas role="img" [attr.aria-label]="label"></canvas>
     </div>

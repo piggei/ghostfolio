@@ -13,7 +13,7 @@ import {
   signal
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { catchError, of, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,13 +73,18 @@ export class GfHomePnlComponent {
           request
             ? this.dataService
                 .fetchPortfolioPerformance({ range: 'max' })
-                .pipe(catchError(() => of(null)))
+                .pipe(
+                  map((response) => ({ request, response })),
+                  catchError(() => of({ request, response: null }))
+                )
             : of(null)
         ),
         takeUntilDestroyed()
       )
-      .subscribe((response) => {
-        this.chart.set(this.enabled() ? (response?.chart ?? []) : null);
+      .subscribe((result) => {
+        if (result && result.request === this.request() && this.enabled()) {
+          this.chart.set(result.response?.chart ?? []);
+        }
       });
   }
 }
