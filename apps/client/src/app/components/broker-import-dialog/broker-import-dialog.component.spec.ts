@@ -241,6 +241,13 @@ describe('Directa preview dialog', () => {
       (match) => match[1]
     );
     expect(ids).toHaveLength(76);
+    const english = readFileSync(
+      join(__dirname, '../../../locales/messages.xlf'),
+      'utf8'
+    );
+    for (const id of ids) {
+      expect(english).toContain(`id="${id}"`);
+    }
     for (const lang of [
       'ca',
       'de',
@@ -265,7 +272,7 @@ describe('Directa preview dialog', () => {
           `<trans-unit id="${id}"[\\s\\S]*?</trans-unit>`
         ).exec(xlf)?.[0];
         expect(unit).toBeDefined();
-        expect(unit).toMatch(/<target>[^<]+<\/target>/);
+        expect(unit).toMatch(/<target state="translated">[^<]+<\/target>/);
       }
     }
   });

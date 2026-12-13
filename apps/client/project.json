@@ -164,6 +164,7 @@
             }
           ],
           "extractLicenses": true,
+          "i18nMissingTranslation": "error",
           "fileReplacements": [
             {
               "replace": "apps/client/src/environments/environment.ts",
