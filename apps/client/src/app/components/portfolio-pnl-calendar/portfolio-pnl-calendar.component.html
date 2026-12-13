@@ -174,7 +174,7 @@
   </mat-card-content>
 </mat-card>
 
-@if (showDetails() && effectiveUnit() === 'currency' && chartPoints().length) {
+@if (showDetails() && chartPoints().length) {
   <div class="mt-3">
     <p class="text-body-secondary mb-2">
       {{ chartRangeLabel() }}
@@ -203,4 +203,10 @@
       </p>
     }
   </div>
+} @else if (showDetails() && isLoadingCharts()) {
+  <p class="calendar-status" i18n="@@ngPnlChartsLoading">Loading PnL charts…</p>
+} @else if (showDetails() && chartsUnavailable()) {
+  <p class="calendar-status" i18n="@@ngPnlChartsUnavailable">
+    Monetary PnL data is unavailable for this period.
+  </p>
 }

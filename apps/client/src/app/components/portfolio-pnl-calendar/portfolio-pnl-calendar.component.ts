@@ -57,8 +57,20 @@ export class GfPortfolioPnlCalendarComponent {
     return this.showDetails() ? this.unit() : 'percentage';
   });
 
+  private readonly chartDays = computed(() =>
+    getPnlCalendarDays(this.chart() ?? [])
+  );
+
+  private readonly monetaryDays = computed(() => {
+    const dailyPnl = this.currentDailyPnl();
+
+    return dailyPnl
+      ? [...dailyPnl.entries()].map(([date, amount]) => ({ date, amount }))
+      : [];
+  });
+
   protected readonly days = computed(() => {
-    const chartDays = getPnlCalendarDays(this.chart() ?? []);
+    const chartDays = this.chartDays();
 
     if (this.effectiveUnit() !== 'currency') {
       return chartDays;
@@ -78,7 +90,7 @@ export class GfPortfolioPnlCalendarComponent {
       chartDays.map(({ date, percentagePoints }) => [date, percentagePoints])
     );
 
-    return [...dailyPnl.entries()].map(([date, amount]) => ({
+    return this.monetaryDays().map(({ date, amount }) => ({
       date,
       amount,
       percentagePoints: percentageByDate.get(date)
@@ -239,12 +251,12 @@ export class GfPortfolioPnlCalendarComponent {
   private readonly dataService = inject(DataService);
   private readonly dailyPnl = signal<{
     period: { startDate: string; endDate: string };
-    amounts: Map<string, number | undefined>;
+    amounts: Map<string, number | undefined> | null;
   } | null>(null);
   private readonly percentages = signal<Map<string, number> | null>(null);
 
   private readonly dailyPnlRequest = computed(() => {
-    if (this.chart() === null || this.effectiveUnit() !== 'currency') {
+    if (this.chart() === null || !this.showDetails()) {
       return null;
     }
 
@@ -270,15 +282,35 @@ export class GfPortfolioPnlCalendarComponent {
       return [];
     }
 
-    return getPnlChartPoints({ ...period, days: this.days() });
+    return getPnlChartPoints({ ...period, days: this.monetaryDays() });
   });
 
   protected readonly chartRangeLabel = computed(() => {
     const period = this.dailyPnlRequest();
 
-    return period
-      ? `${this.formatShortDate(period.startDate)} – ${this.formatShortDate(period.endDate)}`
-      : '';
+    if (!period) {
+      return '';
+    }
+
+    const formatter = new Intl.DateTimeFormat(this.locale(), {
+      dateStyle: 'medium',
+      timeZone: 'UTC'
+    });
+
+    return `${formatter.format(new Date(`${period.startDate}T00:00:00Z`))} – ${formatter.format(new Date(`${period.endDate}T00:00:00Z`))}`;
+  });
+
+  protected readonly isLoadingCharts = computed(() => {
+    const period = this.dailyPnlRequest();
+
+    return !!period && this.dailyPnl()?.period !== period;
+  });
+
+  protected readonly chartsUnavailable = computed(() => {
+    const period = this.dailyPnlRequest();
+    const result = this.dailyPnl();
+
+    return !!period && result?.period === period && result.amounts === null;
   });
 
   protected readonly hasChartGap = computed(() =>
@@ -331,15 +363,19 @@ export class GfPortfolioPnlCalendarComponent {
                 .fetchPortfolioDailyPerformance(period)
                 .pipe(
                   map((response) => ({ period, response })),
-                  catchError(() => of(null))
+                  catchError(() => of({ period, response: null }))
                 )
             : of(null);
         }),
         takeUntilDestroyed()
       )
       .subscribe((result) => {
-        if (!result?.response || result.period !== this.dailyPnlRequest()) {
-          this.dailyPnl.set(null);
+        if (!result || result.period !== this.dailyPnlRequest()) {
+          return;
+        }
+
+        if (!result.response) {
+          this.dailyPnl.set({ period: result.period, amounts: null });
           return;
         }
 
