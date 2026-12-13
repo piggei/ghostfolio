@@ -174,11 +174,38 @@
   </mat-card-content>
 </mat-card>
 
+@if (showDetails()) {
+  <div class="chart-range-toolbar mt-3">
+    <div class="calendar-tabs" role="group" aria-label="Chart period" i18n-aria-label="@@ngPnlChartPeriod">
+      @for (range of chartRanges; track range.value) {
+        <button mat-button type="button" [attr.aria-pressed]="chartRange() === range.value" (click)="setChartRange(range.value)">
+          {{ range.label }}
+        </button>
+      }
+    </div>
+    @if (chartRange() === 'custom') {
+      <div class="custom-range">
+        <label>
+          <span i18n="@@ngPnlRangeFrom">From</span>
+          <input type="date" [value]="customStart()" [min]="firstHistoricalDate() ?? ''" [max]="customEnd() || today" (change)="customStart.set($any($event.target).value)" />
+        </label>
+        <label>
+          <span i18n="@@ngPnlRangeTo">To</span>
+          <input type="date" [value]="customEnd()" [min]="customStart() || firstHistoricalDate() || ''" [max]="today" (change)="customEnd.set($any($event.target).value)" />
+        </label>
+      </div>
+      @if (invalidCustomRange()) {
+        <p class="calendar-status" i18n="@@ngPnlInvalidRange">Select a valid date range within portfolio history.</p>
+      }
+    }
+  </div>
+}
+
 @if (showDetails() && chartPoints().length) {
   <div class="mt-3">
     <p class="text-body-secondary mb-2">
       {{ chartRangeLabel() }}
-      @if (view() === 'weekly') {
+      @if (chartRange() === 'calendar' && view() === 'weekly') {
         <span i18n="@@ngPnlFullWeeks">(Full weeks shown in the calendar)</span>
       }
     </p>

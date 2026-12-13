@@ -21,6 +21,8 @@ import {
   aggregatePnlCalendarDays,
   aggregatePnlCalendarWeek,
   getLocalTodayKey,
+  getIndependentPnlRange,
+  type PnlChartRange,
   getPnlCalendarDataRange,
   getMonday,
   getPnlCalendarDays,
@@ -53,6 +55,20 @@ export class GfPortfolioPnlCalendarComponent {
   protected readonly view = signal<CalendarView>('daily');
   protected readonly unit = signal<CalendarUnit>('currency');
   protected readonly referenceDate = signal(new Date());
+  protected readonly chartRange = signal<PnlChartRange>('calendar');
+  protected readonly today = getLocalTodayKey();
+  protected readonly customStart = signal('');
+  protected readonly customEnd = signal(this.today);
+  protected readonly chartRanges: { value: PnlChartRange; label: string }[] = [
+    { value: 'calendar', label: $localize`:@@ngPnlFollowCalendar:Calendar` },
+    { value: '1m', label: '1M' },
+    { value: '3m', label: '3M' },
+    { value: '6m', label: '6M' },
+    { value: 'ytd', label: 'YTD' },
+    { value: '1y', label: '1Y' },
+    { value: 'max', label: 'MAX' },
+    { value: 'custom', label: $localize`:@@ngPnlCustomRange:Custom` }
+  ];
 
   protected readonly effectiveUnit = computed<CalendarUnit>(() => {
     return this.showDetails() ? this.unit() : 'percentage';
@@ -279,43 +295,83 @@ export class GfPortfolioPnlCalendarComponent {
       : null;
   });
 
-  protected readonly chartPoints = computed(() => {
-    const period = this.dailyPnlRequest();
+  private readonly independentRequest = computed(() => {
+    const range = this.chartRange();
+    if (!this.showDetails() || this.chart() === null || range === 'calendar') {
+      return null;
+    }
+    return getIndependentPnlRange({
+      range,
+      firstHistoricalDate: this.firstHistoricalDate(),
+      customStart: this.customStart(),
+      customEnd: this.customEnd()
+    });
+  });
 
-    if (!period || !this.currentDailyPnl()) {
+  private readonly independentFetchRequest = computed(() => {
+    const range = this.independentRequest();
+    const calendar = this.dailyPnlRequest();
+    if (range && calendar && range.startDate === calendar.startDate &&
+        range.endDate === calendar.endDate) {
+      return null;
+    }
+    return range;
+  }, {
+    equal: (a, b) => a?.startDate === b?.startDate && a?.endDate === b?.endDate
+  });
+
+  private readonly independentPnl = signal<{
+    period: { startDate: string; endDate: string };
+    amounts: Map<string, number | undefined> | null;
+  } | null>(null);
+
+  private readonly chartRequest = computed(() =>
+    this.chartRange() === 'calendar' ? this.dailyPnlRequest() : this.independentRequest()
+  );
+
+  private readonly chartResult = computed(() => {
+    const request = this.independentFetchRequest();
+    const result = request ? this.independentPnl() : this.dailyPnl();
+    return result?.period === (request ?? this.dailyPnlRequest()) ? result : null;
+  });
+
+  protected readonly invalidCustomRange = computed(() =>
+    this.chartRange() === 'custom' && !this.independentRequest()
+  );
+
+  protected readonly chartPoints = computed(() => {
+    const period = this.chartRequest();
+    const amounts = this.chartResult()?.amounts;
+    if (!period || !amounts) {
       return [];
     }
-
-    return getPnlChartPoints({ ...period, days: this.monetaryDays() });
+    return getPnlChartPoints({
+      ...period,
+      days: [...amounts.entries()].map(([date, amount]) => ({ date, amount }))
+    });
   });
 
   protected readonly chartRangeLabel = computed(() => {
-    const period = this.dailyPnlRequest();
-
+    const period = this.chartRequest();
     if (!period) {
       return '';
     }
-
     const formatter = new Intl.DateTimeFormat(this.locale(), {
       dateStyle: 'medium',
       timeZone: 'UTC'
     });
-
     return `${formatter.format(new Date(`${period.startDate}T00:00:00Z`))} – ${formatter.format(new Date(`${period.endDate}T00:00:00Z`))}`;
   });
 
-  protected readonly isLoadingCharts = computed(() => {
-    const period = this.dailyPnlRequest();
+  protected readonly isLoadingCharts = computed(() =>
+    !!this.chartRequest() && !this.chartResult()
+  );
 
-    return !!period && this.dailyPnl()?.period !== period;
-  });
-
-  protected readonly chartsUnavailable = computed(() => {
-    const period = this.dailyPnlRequest();
-    const result = this.dailyPnl();
-
-    return !!period && result?.period === period && result.amounts === null;
-  });
+  protected readonly chartsUnavailable = computed(() =>
+    !this.invalidCustomRange() && (
+      !this.chartRequest() || this.chartResult()?.amounts === null
+    )
+  );
 
   protected readonly hasChartGap = computed(() =>
     this.chartPoints().some(({ daily }) => daily === null)
@@ -400,6 +456,34 @@ export class GfPortfolioPnlCalendarComponent {
         });
       });
 
+    toObservable(this.independentFetchRequest)
+      .pipe(
+        switchMap((period) => {
+          this.independentPnl.set(null);
+          return period
+            ? this.dataService.fetchPortfolioDailyPerformance(period).pipe(
+                map((response) => ({ period, response })),
+                catchError(() => of({ period, response: null }))
+              )
+            : of(null);
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe((result) => {
+        if (result?.period !== this.independentFetchRequest()) {
+          return;
+        }
+        this.independentPnl.set({
+          period: result.period,
+          amounts: result.response
+            ? new Map(result.response.days.map(({ date, pnl }) => {
+                const amount = pnl.status === 'available' ? Number(pnl.dailyPnl) : NaN;
+                return [date, Number.isFinite(amount) ? amount : undefined] as const;
+              }))
+            : null
+        });
+      });
+
     toObservable(this.percentageRequest)
       .pipe(
         switchMap((periods) => {
@@ -432,6 +516,15 @@ export class GfPortfolioPnlCalendarComponent {
       this.referenceDate.set(new Date());
     }
     this.view.set(view);
+  }
+
+  protected setChartRange(range: PnlChartRange) {
+    if (range === 'custom' && !this.customStart()) {
+      const current = this.chartRequest();
+      this.customStart.set(current?.startDate ?? this.firstHistoricalDate() ?? '');
+      this.customEnd.set(current?.endDate ?? this.today);
+    }
+    this.chartRange.set(range);
   }
 
   protected setUnit(unit: CalendarUnit) {

@@ -310,3 +310,55 @@ export function getPnlChartPoints({
 
   return points;
 }
+
+export type PnlChartRange = 'calendar' | '1m' | '3m' | '6m' | 'ytd' | '1y' | 'max' | 'custom';
+
+export function getIndependentPnlRange({
+  range,
+  firstHistoricalDate,
+  today = getLocalTodayKey(),
+  customStart,
+  customEnd
+}: {
+  range: Exclude<PnlChartRange, 'calendar'>;
+  firstHistoricalDate?: string;
+  today?: string;
+  customStart?: string;
+  customEnd?: string;
+}): { startDate: string; endDate: string } | null {
+  if (!firstHistoricalDate) {
+    return null;
+  }
+
+  let startDate = firstHistoricalDate;
+  let endDate = today;
+
+  if (range === 'custom') {
+    const valid = (date: string | undefined): date is string =>
+      !!date &&
+      /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+      Number.isFinite(Date.parse(date)) &&
+      new Date(date).toISOString().slice(0, 10) === date;
+
+    if (!valid(customStart) || !valid(customEnd) || customStart > customEnd ||
+        customStart < firstHistoricalDate || customEnd > today) {
+      return null;
+    }
+    startDate = customStart;
+    endDate = customEnd;
+  } else if (range === 'ytd') {
+    startDate = today.slice(0, 4) + '-01-01';
+  } else if (range !== 'max') {
+    const months = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 }[range];
+    const [year, month, day] = today.split('-').map(Number);
+    const target = new Date(Date.UTC(year, month - 1 - months, 1));
+    const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    target.setUTCDate(Math.min(day, lastDay));
+    startDate = target.toISOString().slice(0, 10);
+  }
+
+  if (startDate < firstHistoricalDate) {
+    startDate = firstHistoricalDate;
+  }
+  return startDate <= endDate ? { startDate, endDate } : null;
+}

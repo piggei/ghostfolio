@@ -88,6 +88,16 @@ export class GfPnlChartComponent
     return this.points?.[this.points.length - 1]?.[this.kind] ?? null;
   }
 
+  protected get headlineDate(): string {
+    const date = this.points?.at(-1)?.date;
+    return date
+      ? new Intl.DateTimeFormat(this.locale, {
+          dateStyle: 'medium',
+          timeZone: 'UTC'
+        }).format(new Date(`${date}T00:00:00Z`))
+      : '';
+  }
+
   protected format(value: number | null): string {
     return value === null
       ? '—'
@@ -130,6 +140,7 @@ export class GfPnlChartComponent
     const dateFormatter = new Intl.DateTimeFormat(this.locale, {
       day: 'numeric',
       month: 'short',
+      year: this.points[0]?.date.slice(0, 4) !== this.points.at(-1)?.date.slice(0, 4) ? '2-digit' : undefined,
       timeZone: 'UTC'
     });
     const fullDateFormatter = new Intl.DateTimeFormat(this.locale, {
