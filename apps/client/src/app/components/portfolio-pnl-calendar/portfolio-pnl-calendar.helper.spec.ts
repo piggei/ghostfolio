@@ -5,7 +5,8 @@ import {
   getLocalTodayKey,
   getPnlCalendarDataRange,
   getMonday,
-  getPnlCalendarDays
+  getPnlCalendarDays,
+  getPnlChartPoints
 } from './portfolio-pnl-calendar.helper';
 
 describe('PnL calendar', () => {
@@ -479,5 +480,79 @@ describe('PnL calendar', () => {
       asOfDate: '2026-10-23'
     });
     expect(month.amount).toBeUndefined();
+  });
+});
+
+describe('PnL chart points', () => {
+  it('starts at the selected period and preserves zero and negative values', () => {
+    const days = [
+      { date: '2026-12-04', amount: 100 },
+      { date: '2026-12-05', amount: 0.28 },
+      { date: '2026-12-06', amount: -0.63 },
+      { date: '2026-12-07', amount: 0 },
+      { date: '2026-12-08', amount: 0.17 }
+    ];
+    const points = getPnlChartPoints({
+      days,
+      startDate: '2026-12-05',
+      endDate: '2026-12-08'
+    });
+    expect(points.map(({ daily }) => daily)).toEqual([0.28, -0.63, 0, 0.17]);
+    expect(points[0].cumulative).toBeCloseTo(0.28);
+    expect(points[2].cumulative).toBeCloseTo(-0.35);
+    expect(points[3].cumulative).toBeCloseTo(-0.18);
+    expect(points[3].cumulative).toBe(
+      aggregatePnlCalendarDays({
+        days,
+        startDate: '2026-12-05',
+        endDate: '2026-12-08',
+        requireComplete: true,
+        asOfDate: '2026-12-08'
+      }).amount
+    );
+  });
+
+  it('does not present a partial cumulative sum after a missing day', () => {
+    expect(
+      getPnlChartPoints({
+        days: [
+          { date: '2026-12-05', amount: 5 },
+          { date: '2026-12-07', amount: -2 },
+          { date: '2026-12-08', amount: Number.NaN },
+          { date: '2026-12-09', amount: 0 }
+        ],
+        startDate: '2026-12-05',
+        endDate: '2026-12-09'
+      })
+    ).toEqual([
+      { date: '2026-12-05', daily: 5, cumulative: 5 },
+      { date: '2026-12-06', daily: null, cumulative: null },
+      { date: '2026-12-07', daily: -2, cumulative: null },
+      { date: '2026-12-08', daily: null, cumulative: null },
+      { date: '2026-12-09', daily: 0, cumulative: null }
+    ]);
+  });
+
+  it('keeps the first missing day unavailable instead of assuming zero', () => {
+    expect(
+      getPnlChartPoints({
+        days: [{ date: '2026-01-01', amount: 1 }],
+        startDate: '2025-12-31',
+        endDate: '2026-01-01'
+      })
+    ).toEqual([
+      { date: '2025-12-31', daily: null, cumulative: null },
+      { date: '2026-01-01', daily: 1, cumulative: null }
+    ]);
+  });
+
+  it('returns an empty series for an empty interval', () => {
+    expect(
+      getPnlChartPoints({
+        days: [],
+        startDate: '2026-12-06',
+        endDate: '2026-12-05'
+      })
+    ).toEqual([]);
   });
 });

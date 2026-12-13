@@ -1,0 +1,28 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+mat-card {
+  height: 100%;
+}
+
+.headline {
+  display: block;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  margin: 0.5rem 0;
+}
+
+.gain {
+  color: #1d844b;
+}
+
+.loss {
+  color: #c22d2d;
+}
+
+.chart-container {
+  height: 16rem;
+  position: relative;
+}

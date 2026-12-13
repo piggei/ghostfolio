@@ -259,3 +259,39 @@ function differenceOrUndefined(
     ? current - previous
     : undefined;
 }
+
+export interface PnlChartPoint {
+  date: string;
+  daily: number | null;
+  cumulative: number | null;
+}
+
+/**
+ * Monetary PnL is additive. Missing days invalidate subsequent cumulative
+ * values, but do not prevent displaying later available daily observations.
+ * The caller supplies the same elapsed range used for the daily request.
+ */
+export function getPnlChartPoints({
+  days,
+  startDate,
+  endDate
+}: {
+  days: PnlCalendarDay[];
+  startDate: string;
+  endDate: string;
+}): PnlChartPoint[] {
+  const amounts = new Map(days.map(({ date, amount }) => [date, amount]));
+  const points: PnlChartPoint[] = [];
+  let cumulative: number | null = 0;
+
+  for (let date = startDate; date <= endDate; date = addCalendarDays(date, 1)) {
+    const amount = amounts.get(date);
+    const daily =
+      typeof amount === 'number' && Number.isFinite(amount) ? amount : null;
+    cumulative =
+      cumulative === null || daily === null ? null : cumulative + daily;
+    points.push({ date, daily, cumulative });
+  }
+
+  return points;
+}

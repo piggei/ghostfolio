@@ -12,7 +12,9 @@ import {
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { catchError, of, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
+
+import { GfPnlChartComponent } from './pnl-chart.component';
 
 import {
   addCalendarDays,
@@ -22,6 +24,7 @@ import {
   getPnlCalendarDataRange,
   getMonday,
   getPnlCalendarDays,
+  getPnlChartPoints,
   type PnlCalendarPeriod
 } from './portfolio-pnl-calendar.helper';
 
@@ -35,7 +38,7 @@ interface CalendarCell extends PnlCalendarPeriod {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatCardModule],
+  imports: [GfPnlChartComponent, MatButtonModule, MatCardModule],
   selector: 'gf-portfolio-pnl-calendar',
   styleUrls: ['./portfolio-pnl-calendar.component.scss'],
   templateUrl: './portfolio-pnl-calendar.component.html'
@@ -61,7 +64,7 @@ export class GfPortfolioPnlCalendarComponent {
       return chartDays;
     }
 
-    const dailyPnl = this.dailyPnl();
+    const dailyPnl = this.currentDailyPnl();
 
     if (dailyPnl === null) {
       return chartDays.map(({ date, percentagePoints }) => ({
@@ -234,9 +237,10 @@ export class GfPortfolioPnlCalendarComponent {
   });
 
   private readonly dataService = inject(DataService);
-  private readonly dailyPnl = signal<Map<string, number | undefined> | null>(
-    null
-  );
+  private readonly dailyPnl = signal<{
+    period: { startDate: string; endDate: string };
+    amounts: Map<string, number | undefined>;
+  } | null>(null);
   private readonly percentages = signal<Map<string, number> | null>(null);
 
   private readonly dailyPnlRequest = computed(() => {
@@ -250,6 +254,36 @@ export class GfPortfolioPnlCalendarComponent {
       firstHistoricalDate: this.firstHistoricalDate()
     });
   });
+
+  private readonly currentDailyPnl = computed(() => {
+    const result = this.dailyPnl();
+
+    return result?.period === this.dailyPnlRequest()
+      ? result?.amounts ?? null
+      : null;
+  });
+
+  protected readonly chartPoints = computed(() => {
+    const period = this.dailyPnlRequest();
+
+    if (!period || !this.currentDailyPnl()) {
+      return [];
+    }
+
+    return getPnlChartPoints({ ...period, days: this.days() });
+  });
+
+  protected readonly chartRangeLabel = computed(() => {
+    const period = this.dailyPnlRequest();
+
+    return period
+      ? `${this.formatShortDate(period.startDate)} – ${this.formatShortDate(period.endDate)}`
+      : '';
+  });
+
+  protected readonly hasChartGap = computed(() =>
+    this.chartPoints().some(({ daily }) => daily === null)
+  );
 
   private readonly percentageRequest = computed(() => {
     if (
@@ -295,20 +329,24 @@ export class GfPortfolioPnlCalendarComponent {
           return period
             ? this.dataService
                 .fetchPortfolioDailyPerformance(period)
-                .pipe(catchError(() => of(null)))
+                .pipe(
+                  map((response) => ({ period, response })),
+                  catchError(() => of(null))
+                )
             : of(null);
         }),
         takeUntilDestroyed()
       )
-      .subscribe((response) => {
-        if (response === null) {
+      .subscribe((result) => {
+        if (!result?.response || result.period !== this.dailyPnlRequest()) {
           this.dailyPnl.set(null);
           return;
         }
 
-        this.dailyPnl.set(
-          new Map(
-            response.days.map(({ date, pnl }) => {
+        this.dailyPnl.set({
+          period: result.period,
+          amounts: new Map(
+            result.response.days.map(({ date, pnl }) => {
               if (pnl.status !== 'available') {
                 return [date, undefined] as const;
               }
@@ -321,7 +359,7 @@ export class GfPortfolioPnlCalendarComponent {
               ] as const;
             })
           )
-        );
+        });
       });
 
     toObservable(this.percentageRequest)
