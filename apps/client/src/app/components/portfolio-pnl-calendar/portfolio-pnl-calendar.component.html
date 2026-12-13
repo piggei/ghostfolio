@@ -228,7 +228,9 @@
       <p class="chart-range-label text-body-secondary mb-2">
         {{ chartRangeLabel() }}
         @if (chartRange() === 'calendar' && view() === 'weekly') {
-          <span i18n="@@ngPnlFullWeeks">(Full weeks shown in the calendar)</span>
+          <span i18n="@@ngPnlFullWeeks"
+            >(Full weeks shown in the calendar)</span
+          >
         }
       </p>
       <div class="pnl-chart-stage" [attr.aria-busy]="isLoadingCharts()">
