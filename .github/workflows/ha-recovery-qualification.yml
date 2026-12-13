@@ -1,0 +1,130 @@
+name: Qualify HA recovery mechanics
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/ha-release-qualification
+    paths:
+      - '.github/workflows/ha-recovery-qualification*.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plan_artifact_name: ha-probe-prepare-${{ github.run_attempt }}
+      workflow_revision: ${{ steps.context.outputs.revision }}
+    steps:
+      - name: Verify workflow context
+        id: context
+        env:
+          WORKFLOW_SHA: ${{ job.workflow_sha }}
+          CALLER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          echo "Workflow SHA: $WORKFLOW_SHA"
+          echo "Caller SHA: $CALLER_SHA"
+
+          [[ "$WORKFLOW_SHA" =~ ^[a-f0-9]{40}$ ]]
+          echo "revision=$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
+
+          printf '%s\n' "$GITHUB_RUN_ID" > plan.txt
+          printf '%s\n' "$GITHUB_RUN_ATTEMPT" >> plan.txt
+          printf '%s\n' "$WORKFLOW_SHA" >> plan.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ha-probe-prepare-${{ github.run_attempt }}
+          path: plan.txt
+          retention-days: 7
+          if-no-files-found: error
+
+  qualify-amd64:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plan_artifact_name: ha-probe-amd64-${{ github.run_attempt }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.prepare.outputs.plan_artifact_name }}
+
+      - name: Verify producer identity and simulate failure
+        env:
+          PRODUCER_ARTIFACT: ${{ needs.prepare.outputs.plan_artifact_name }}
+          EXPECTED_REVISION: ${{ needs.prepare.outputs.workflow_revision }}
+        run: |
+          set -euo pipefail
+          cat plan.txt
+
+          test "$(sed -n '1p' plan.txt)" = "$GITHUB_RUN_ID"
+          test "$(sed -n '3p' plan.txt)" = "$EXPECTED_REVISION"
+
+          test "$PRODUCER_ARTIFACT" = \
+            "ha-probe-prepare-$(sed -n '2p' plan.txt)"
+
+          if [ "$GITHUB_RUN_ATTEMPT" = "1" ]; then
+            echo "Intentional failure: partial rerun required"
+            exit 1
+          fi
+
+          test "$(sed -n '2p' plan.txt)" = "1"
+          echo "AMD64 recovered" >> plan.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ha-probe-amd64-${{ github.run_attempt }}
+          path: plan.txt
+          retention-days: 7
+          if-no-files-found: error
+
+  qualify-aarch64:
+    needs: [prepare, qualify-amd64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plan_artifact_name: ha-probe-aarch64-${{ github.run_attempt }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.qualify-amd64.outputs.plan_artifact_name }}
+
+      - name: Verify AMD64 handoff
+        run: |
+          set -euo pipefail
+          test "$(sed -n '4p' plan.txt)" = "AMD64 recovered"
+          echo "AARCH64 recovered" >> plan.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ha-probe-aarch64-${{ github.run_attempt }}
+          path: plan.txt
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: [prepare, qualify-aarch64]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.qualify-aarch64.outputs.plan_artifact_name }}
+
+      - name: Verify complete recovery without publication
+        run: |
+          set -euo pipefail
+          cat plan.txt
+
+          test "$(sed -n '1p' plan.txt)" = "$GITHUB_RUN_ID"
+          test "$(sed -n '2p' plan.txt)" = "1"
+          test "$(sed -n '4p' plan.txt)" = "AMD64 recovered"
+          test "$(sed -n '5p' plan.txt)" = "AARCH64 recovered"
+
+          echo "Partial rerun qualification: PASS"
