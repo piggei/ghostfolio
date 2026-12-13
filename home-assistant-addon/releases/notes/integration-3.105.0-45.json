@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "integration_tag": "integration-3.105.0-45",
+    "source_commit": "c43bb147f02beb6530a31893c95b099b3dab4085",
+    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:b7e681877dd6758ec0d4bfd5761fded5baa1b9064eb8fe9d42ebf1150cb76432",
+    "ghostfolio_version": "3.105.0",
+    "addon_source_revision": "fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189"
+  },
+  "sections": [
+    "## Official Ghostfolio updates\n\n### [Ghostfolio 3.105.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.105.0)\n\n#### Added\n\n- Added the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)\n\n#### Changed\n\n- Improved the style of the loading indicators in the tables\n- Moved the tags in the overview tab of the account detail dialog from experimental to general availability\n- Migrated _Storybook_ from `@storybook/angular` to `@storybook/angular-vite` and removed `@angular-devkit/build-angular`\n- Deprecated the `api/v1/admin/profile-data` endpoints in favor of the `api/v1/asset-profiles` endpoints\n- Extended the endpoint to update the asset profile data (`PATCH api/v1/asset-profiles/:dataSource/:symbol`) in the _Public API_ to support all the fields of the asset profile (experimental)\n- Hardened the validation of the countries and the sectors in the endpoint to update the asset profile data\n- Hardened the validation of the request body in the endpoint to test the scraper configuration\n- Improved the language localization for French (`fr`)\n- Improved the language localization for German (`de`)\n- Upgraded `@trivago/prettier-plugin-sort-imports` from version `6.0.2` to `6.0.3`\n- Upgraded `chartjs-chart-treemap` from version `4.2.2` to `5.0.2`\n\n#### Fixed\n\n- Fixed the rendering of the country flags in _Chromium_-based browsers on _Windows_\n- Fixed an internal server error in the endpoints with an invalid data source parameter\n\n#### Special Thanks\n\n- @dtslvr\n- @fchatterji\n- @KenTandrian",
+    "## Integration-specific changes\n\n- fix(build): preserve localized production bundle integrity (c43bb147f)\n- fix(i18n): reconcile and complete localized catalogs (67d3cf188)\n- chore(integration): merge Ghostfolio 3.105.0 (112d6c25b)\n- feat(ng): localize feature settings and update documentation (58d2336bd)\n- feat(ng): make experimental features generally available (fc319b55b)\n- feat(ng): add independent overview visibility settings (37b498faa)\n- feat(ng): decouple features from experimental settings (05fd68783)\n- fix(ng): show PnL percentages in presenter mode (36a50caf5)"
+  ]
+}
