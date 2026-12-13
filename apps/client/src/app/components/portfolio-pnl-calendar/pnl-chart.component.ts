@@ -140,7 +140,11 @@ export class GfPnlChartComponent
     const dateFormatter = new Intl.DateTimeFormat(this.locale, {
       day: 'numeric',
       month: 'short',
-      year: this.points[0]?.date.slice(0, 4) !== this.points.at(-1)?.date.slice(0, 4) ? '2-digit' : undefined,
+      year:
+        this.points[0]?.date.slice(0, 4) !==
+        this.points.at(-1)?.date.slice(0, 4)
+          ? '2-digit'
+          : undefined,
       timeZone: 'UTC'
     });
     const fullDateFormatter = new Intl.DateTimeFormat(this.locale, {

@@ -311,7 +311,8 @@ export function getPnlChartPoints({
   return points;
 }
 
-export type PnlChartRange = 'calendar' | '1m' | '3m' | '6m' | 'ytd' | '1y' | 'max' | 'custom';
+export type PnlChartRange =
+  'calendar' | '1m' | '3m' | '6m' | 'ytd' | '1y' | 'max' | 'custom';
 
 export function getIndependentPnlRange({
   range,
@@ -340,8 +341,13 @@ export function getIndependentPnlRange({
       Number.isFinite(Date.parse(date)) &&
       new Date(date).toISOString().slice(0, 10) === date;
 
-    if (!valid(customStart) || !valid(customEnd) || customStart > customEnd ||
-        customStart < firstHistoricalDate || customEnd > today) {
+    if (
+      !valid(customStart) ||
+      !valid(customEnd) ||
+      customStart > customEnd ||
+      customStart < firstHistoricalDate ||
+      customEnd > today
+    ) {
       return null;
     }
     startDate = customStart;
@@ -352,7 +358,9 @@ export function getIndependentPnlRange({
     const months = { '1m': 1, '3m': 3, '6m': 6, '1y': 12 }[range];
     const [year, month, day] = today.split('-').map(Number);
     const target = new Date(Date.UTC(year, month - 1 - months, 1));
-    const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    const lastDay = new Date(
+      Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)
+    ).getUTCDate();
     target.setUTCDate(Math.min(day, lastDay));
     startDate = target.toISOString().slice(0, 10);
   }

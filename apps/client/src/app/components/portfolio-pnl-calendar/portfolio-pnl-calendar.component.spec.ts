@@ -220,5 +220,4 @@ describe('Shared PnL calendar and chart data', () => {
     expect(fetchPortfolioDailyPerformance).toHaveBeenCalledTimes(3);
     expect(component['chartPoints']()).toBe(points);
   });
-
 });

@@ -311,17 +311,23 @@ export class GfPortfolioPnlCalendarComponent {
     });
   });
 
-  private readonly independentFetchRequest = computed(() => {
-    const range = this.independentRequest();
-    const calendar = this.dailyPnlRequest();
-    if (range && calendar && range.startDate === calendar.startDate &&
-        range.endDate === calendar.endDate) {
-      return null;
+  private readonly independentFetchRequest = computed(
+    () => {
+      const range = this.independentRequest();
+      const calendar = this.dailyPnlRequest();
+      if (
+        range?.startDate === calendar?.startDate &&
+        range?.endDate === calendar?.endDate
+      ) {
+        return null;
+      }
+      return range;
+    },
+    {
+      equal: (a, b) =>
+        a?.startDate === b?.startDate && a?.endDate === b?.endDate
     }
-    return range;
-  }, {
-    equal: (a, b) => a?.startDate === b?.startDate && a?.endDate === b?.endDate
-  });
+  );
 
   private readonly independentPnl = signal<{
     period: { startDate: string; endDate: string };
@@ -329,17 +335,21 @@ export class GfPortfolioPnlCalendarComponent {
   } | null>(null);
 
   private readonly chartRequest = computed(() =>
-    this.chartRange() === 'calendar' ? this.dailyPnlRequest() : this.independentRequest()
+    this.chartRange() === 'calendar'
+      ? this.dailyPnlRequest()
+      : this.independentRequest()
   );
 
   private readonly chartResult = computed(() => {
     const request = this.independentFetchRequest();
     const result = request ? this.independentPnl() : this.dailyPnl();
-    return result?.period === (request ?? this.dailyPnlRequest()) ? result : null;
+    return result?.period === (request ?? this.dailyPnlRequest())
+      ? result
+      : null;
   });
 
-  protected readonly invalidCustomRange = computed(() =>
-    this.chartRange() === 'custom' && !this.independentRequest()
+  protected readonly invalidCustomRange = computed(
+    () => this.chartRange() === 'custom' && !this.independentRequest()
   );
 
   protected readonly chartPoints = computed(() => {
@@ -366,14 +376,14 @@ export class GfPortfolioPnlCalendarComponent {
     return `${formatter.format(new Date(`${period.startDate}T00:00:00Z`))} – ${formatter.format(new Date(`${period.endDate}T00:00:00Z`))}`;
   });
 
-  protected readonly isLoadingCharts = computed(() =>
-    !!this.chartRequest() && !this.chartResult()
+  protected readonly isLoadingCharts = computed(
+    () => !!this.chartRequest() && !this.chartResult()
   );
 
-  protected readonly chartsUnavailable = computed(() =>
-    !this.invalidCustomRange() && (
-      !this.chartRequest() || this.chartResult()?.amounts === null
-    )
+  protected readonly chartsUnavailable = computed(
+    () =>
+      !this.invalidCustomRange() &&
+      (!this.chartRequest() || this.chartResult()?.amounts === null)
   );
 
   protected readonly hasChartGap = computed(() =>
@@ -431,7 +441,11 @@ export class GfPortfolioPnlCalendarComponent {
         takeUntilDestroyed()
       )
       .subscribe((result) => {
-        if (!result || result.period !== this.dailyPnlRequest()) {
+        if (result === null) {
+          return;
+        }
+
+        if (result.period !== this.dailyPnlRequest()) {
           return;
         }
 
@@ -473,16 +487,26 @@ export class GfPortfolioPnlCalendarComponent {
         takeUntilDestroyed()
       )
       .subscribe((result) => {
-        if (!result || result.period !== this.independentFetchRequest()) {
+        if (result === null) {
+          return;
+        }
+
+        if (result.period !== this.independentFetchRequest()) {
           return;
         }
         this.independentPnl.set({
           period: result.period,
           amounts: result.response
-            ? new Map(result.response.days.map(({ date, pnl }) => {
-                const amount = pnl.status === 'available' ? Number(pnl.dailyPnl) : NaN;
-                return [date, Number.isFinite(amount) ? amount : undefined] as const;
-              }))
+            ? new Map(
+                result.response.days.map(({ date, pnl }) => {
+                  const amount =
+                    pnl.status === 'available' ? Number(pnl.dailyPnl) : NaN;
+                  return [
+                    date,
+                    Number.isFinite(amount) ? amount : undefined
+                  ] as const;
+                })
+              )
             : null
         });
       });
@@ -524,7 +548,9 @@ export class GfPortfolioPnlCalendarComponent {
   protected setChartRange(range: PnlChartRange) {
     if (range === 'custom' && !this.customStart()) {
       const current = this.chartRequest();
-      this.customStart.set(current?.startDate ?? this.firstHistoricalDate() ?? '');
+      this.customStart.set(
+        current?.startDate ?? this.firstHistoricalDate() ?? ''
+      );
       this.customEnd.set(current?.endDate ?? this.today);
     }
     this.chartRange.set(range);
