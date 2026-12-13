@@ -174,4 +174,51 @@ describe('Shared PnL calendar and chart data', () => {
     expect(component['periodTotal']()).toBe(2);
   });
 
+  it('ignores a superseded independent response before the next request', () => {
+    const { component, fetchPortfolioDailyPerformance, update } = setup();
+    const pending = new Subject<typeof response>();
+    fetchPortfolioDailyPerformance.mockReturnValueOnce(pending);
+    component['setChartRange']('custom');
+    component['customStart'].set('2024-01-02');
+    component['customEnd'].set('2024-01-03');
+    update();
+    expect(pending.observed).toBe(true);
+    component['customEnd'].set('2024-01-04');
+    pending.next(response);
+    expect(component['chartPoints']()).toEqual([]);
+    update();
+    expect(pending.observed).toBe(false);
+    expect(component['chartPoints']()).toHaveLength(3);
+  });
+
+  it('never restores independent monetary data in restricted view', () => {
+    const { component, fixture, fetchPortfolioDailyPerformance, update } =
+      setup();
+    const pending = new Subject<typeof response>();
+    fetchPortfolioDailyPerformance.mockReturnValueOnce(pending);
+    component['setChartRange']('custom');
+    component['customStart'].set('2024-01-02');
+    component['customEnd'].set('2024-01-03');
+    update();
+    fixture.componentRef.setInput('showDetails', false);
+    pending.next(response);
+    expect(component['chartPoints']()).toEqual([]);
+    update();
+    expect(pending.observed).toBe(false);
+    expect(component['chartPoints']()).toEqual([]);
+  });
+
+  it('does not refetch independent charts when the calendar moves', () => {
+    const { component, fetchPortfolioDailyPerformance, update } = setup();
+    component['setChartRange']('custom');
+    component['customStart'].set('2024-01-02');
+    component['customEnd'].set('2024-01-03');
+    update();
+    const points = component['chartPoints']();
+    component['navigate'](1);
+    update();
+    expect(fetchPortfolioDailyPerformance).toHaveBeenCalledTimes(3);
+    expect(component['chartPoints']()).toBe(points);
+  });
+
 });

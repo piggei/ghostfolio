@@ -2,6 +2,7 @@ import {
   addCalendarDays,
   aggregatePnlCalendarDays,
   aggregatePnlCalendarWeek,
+  getIndependentPnlRange,
   getLocalTodayKey,
   getPnlCalendarDataRange,
   getMonday,
@@ -599,5 +600,77 @@ describe('Daily NAV inception completeness', () => {
         asOfDate: '2026-01-04'
       }).amount
     ).toBeUndefined();
+  });
+});
+
+describe('Independent PnL chart ranges', () => {
+  const firstHistoricalDate = '2020-01-01';
+
+  it.each([
+    ['1m', '2026-03-31', '2026-02-28'],
+    ['1m', '2024-03-31', '2024-02-29'],
+    ['3m', '2026-03-31', '2025-12-31'],
+    ['6m', '2026-08-31', '2026-02-28'],
+    ['1y', '2024-02-29', '2023-02-28'],
+    ['ytd', '2026-12-13', '2026-01-01'],
+    ['max', '2026-12-13', '2020-01-01']
+  ] as const)('resolves %s on %s', (range, today, startDate) => {
+    expect(
+      getIndependentPnlRange({ range, today, firstHistoricalDate })
+    ).toEqual({ startDate, endDate: today });
+  });
+
+  it('clips preset ranges to known portfolio inception', () => {
+    expect(
+      getIndependentPnlRange({
+        range: '1y',
+        today: '2026-12-13',
+        firstHistoricalDate: '2026-12-01'
+      })
+    ).toEqual({ startDate: '2026-12-01', endDate: '2026-12-13' });
+  });
+
+  it('requires an available historical start', () => {
+    expect(
+      getIndependentPnlRange({ range: 'max', today: '2026-12-13' })
+    ).toBeNull();
+    expect(
+      getIndependentPnlRange({
+        range: 'max',
+        today: '2026-12-13',
+        firstHistoricalDate: '2026-12-14'
+      })
+    ).toBeNull();
+  });
+
+  it.each([
+    ['', '2026-12-13'],
+    ['2026-02-30', '2026-12-13'],
+    ['2026-12-10', '2026-12-09'],
+    ['2019-12-31', '2026-12-13'],
+    ['2026-12-01', '2026-12-14'],
+    ['2026-12-01', '']
+  ])('rejects custom dates %s to %s', (customStart, customEnd) => {
+    expect(
+      getIndependentPnlRange({
+        range: 'custom',
+        firstHistoricalDate,
+        today: '2026-12-13',
+        customStart,
+        customEnd
+      })
+    ).toBeNull();
+  });
+
+  it('accepts a single-day custom range', () => {
+    expect(
+      getIndependentPnlRange({
+        range: 'custom',
+        firstHistoricalDate,
+        today: '2026-12-13',
+        customStart: '2026-12-13',
+        customEnd: '2026-12-13'
+      })
+    ).toEqual({ startDate: '2026-12-13', endDate: '2026-12-13' });
   });
 });
