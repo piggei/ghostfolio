@@ -82,7 +82,7 @@ export class GfHomePnlComponent {
         takeUntilDestroyed()
       )
       .subscribe((result) => {
-        if (result && result.request === this.request() && this.enabled()) {
+        if (result?.request === this.request() && this.enabled()) {
           this.chart.set(result.response?.chart ?? []);
         }
       });

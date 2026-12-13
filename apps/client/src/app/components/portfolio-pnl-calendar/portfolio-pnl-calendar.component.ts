@@ -374,7 +374,7 @@ export class GfPortfolioPnlCalendarComponent {
         takeUntilDestroyed()
       )
       .subscribe((result) => {
-        if (!result || result.period !== this.dailyPnlRequest()) {
+        if (result?.period !== this.dailyPnlRequest()) {
           return;
         }
 
