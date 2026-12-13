@@ -12658,6 +12658,13 @@
           <context context-type="linenumber">198</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="ngPnlChartsTitle" datatype="html">
+        <source>Profit and loss charts</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">179</context>
+        </context-group>
+      </trans-unit>
 </body>
   </file>
 </xliff>

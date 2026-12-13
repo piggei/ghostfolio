@@ -129,6 +129,12 @@ export class GfPnlChartComponent
       return;
     }
 
+    if (!this.points.length) {
+      this.chart?.destroy();
+      this.chart = undefined;
+      return;
+    }
+
     const canvas = this.canvas.nativeElement;
     const daily = this.kind === 'daily';
     const dark = isDarkColorScheme(this.colorScheme);

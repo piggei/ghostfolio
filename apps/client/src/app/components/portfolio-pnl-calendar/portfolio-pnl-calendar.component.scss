@@ -165,3 +165,34 @@
     padding: 0.5rem;
   }
 }
+
+.pnl-chart-section {
+  mat-card-content {
+    padding-top: 1rem;
+  }
+}
+
+.chart-range-label {
+  margin-top: 1rem;
+  min-height: 1.5rem;
+}
+
+.pnl-chart-stage {
+  position: relative;
+}
+
+.chart-status-overlay {
+  align-items: center;
+  background: var(--mat-sys-surface);
+  border-radius: 0.75rem;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 1rem;
+  position: absolute;
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}

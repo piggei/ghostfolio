@@ -1,9 +1,23 @@
 import { DataService } from '@ghostfolio/ui/services';
 
+import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
 
+import { GfPnlChartComponent } from './pnl-chart.component';
 import { GfPortfolioPnlCalendarComponent } from './portfolio-pnl-calendar.component';
+
+@Component({
+  selector: 'gf-pnl-chart',
+  template: ''
+})
+class PnlChartStub {
+  public readonly kind = input<string>();
+  public readonly colorScheme = input<unknown>();
+  public readonly currency = input<string>();
+  public readonly locale = input<string>();
+  public readonly points = input<unknown[]>();
+}
 
 describe('Shared PnL calendar and chart data', () => {
   const chart = [
@@ -17,7 +31,7 @@ describe('Shared PnL calendar and chart data', () => {
     }))
   };
 
-  function setup(showDetails = true) {
+  function setup(showDetails = true, renderTemplate = false) {
     const fetchPortfolioDailyPerformance = jest
       .fn()
       .mockReturnValue(of(response));
@@ -33,9 +47,17 @@ describe('Shared PnL calendar and chart data', () => {
           }
         }
       ]
-    }).overrideComponent(GfPortfolioPnlCalendarComponent, {
-      set: { template: '' }
     });
+    if (renderTemplate) {
+      TestBed.overrideComponent(GfPortfolioPnlCalendarComponent, {
+        remove: { imports: [GfPnlChartComponent] },
+        add: { imports: [PnlChartStub] }
+      });
+    } else {
+      TestBed.overrideComponent(GfPortfolioPnlCalendarComponent, {
+        set: { template: '' }
+      });
+    }
     const fixture = TestBed.createComponent(GfPortfolioPnlCalendarComponent);
     const component = fixture.componentInstance;
     fixture.componentRef.setInput('chart', chart);
@@ -219,5 +241,43 @@ describe('Shared PnL calendar and chart data', () => {
     update();
     expect(fetchPortfolioDailyPerformance).toHaveBeenCalledTimes(3);
     expect(component['chartPoints']()).toBe(points);
+  });
+
+  it('keeps both chart hosts mounted during loading and unavailable data', () => {
+    const { component, fixture, fetchPortfolioDailyPerformance, update } =
+      setup(true, true);
+    const root: HTMLElement = fixture.nativeElement;
+    const section = root.querySelector('.pnl-chart-section');
+    const charts = Array.from(root.querySelectorAll('gf-pnl-chart'));
+    expect(section?.querySelectorAll('gf-pnl-chart')).toHaveLength(2);
+    expect(section?.querySelector('.chart-range-toolbar')).not.toBeNull();
+
+    const pending = new Subject<typeof response | null>();
+    fetchPortfolioDailyPerformance.mockReturnValueOnce(pending);
+    component['setChartRange']('custom');
+    component['customStart'].set('2024-01-02');
+    component['customEnd'].set('2024-01-03');
+    update();
+    expect(component['chartPoints']()).toEqual([]);
+    expect(section?.querySelector('[aria-busy="true"]')).not.toBeNull();
+    expect(root.querySelectorAll('gf-pnl-chart')[0]).toBe(charts[0]);
+    expect(root.querySelectorAll('gf-pnl-chart')[1]).toBe(charts[1]);
+
+    pending.next(null);
+    update();
+    expect(component['chartsUnavailable']()).toBe(true);
+    expect(section?.querySelector('.chart-status-overlay')).not.toBeNull();
+    expect(root.querySelectorAll('gf-pnl-chart')[0]).toBe(charts[0]);
+    expect(root.querySelectorAll('gf-pnl-chart')[1]).toBe(charts[1]);
+
+    component['setChartRange']('calendar');
+    update();
+    expect(section?.querySelector('.chart-status-overlay')).toBeNull();
+    expect(root.querySelectorAll('gf-pnl-chart')[0]).toBe(charts[0]);
+    expect(root.querySelectorAll('gf-pnl-chart')[1]).toBe(charts[1]);
+
+    fixture.componentRef.setInput('showDetails', false);
+    update();
+    expect(root.querySelector('.pnl-chart-section')).toBeNull();
   });
 });
