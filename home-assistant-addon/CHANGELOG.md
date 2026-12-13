@@ -1,5 +1,28 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.105.1
+
+### Integration-specific changes
+
+- style(portfolio): format PnL chart range label (473fd3560)
+- fix(portfolio): keep PnL chart section stable during range changes (2dec28441)
+- fix(portfolio): resolve PnL lint and formatting diagnostics (5d368fbfc)
+- ci(portfolio): extend PnL formatting diagnostics and focused tests (62e24ef3e)
+- test(portfolio): cover PnL range boundaries and independent requests (ec0ac3c2c)
+- fix(i18n): localize PnL chart range controls in all catalogs (c4236a1c9)
+- fix(portfolio): guard empty PnL requests and cover range switching (c6af34eb5)
+- feat(portfolio): add independent PnL chart date ranges (b24caf4f1)
+- style: apply CI-generated Prettier formatting patch (9257c4daa)
+- ci: add isolated PnL qualification diagnostics (29dd085f5)
+- fix(portfolio): satisfy optional chaining lint checks (339c5ce20)
+- feat(i18n): localize the PnL dashboard across all supported languages (0e5e0d828)
+- test(portfolio): cover dedicated PnL page and shared chart requests (53648d47d)
+- fix(portfolio): refine PnL availability, theme and settings presentation (ff1ff0ea5)
+- fix(portfolio): require complete NAV observations from portfolio inception (71382a640)
+- fix(portfolio): keep monetary charts independent of calendar display unit (44a83847c)
+- feat(portfolio): add shared-range daily and cumulative PnL charts (a339ecd53)
+- feat(portfolio): move PnL calendar to dedicated home navigation page (473c62a84)
+
 ## 3.105.0
 
 ### Official Ghostfolio updates
