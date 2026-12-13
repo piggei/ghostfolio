@@ -13558,16 +13558,16 @@
         </context-group>
       </trans-unit>
       <trans-unit id="ngShowPnlCalendar" datatype="html">
-        <source>Show P&amp;L calendar</source>
-        <target state="translated">Mostra calendario P&amp;L</target>
+        <source>Show P&amp;L dashboard</source>
+        <target state="translated">Mostra pagina PnL</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">336</context>
         </context-group>
       </trans-unit>
       <trans-unit id="ngShowPnlCalendarHint" datatype="html">
-        <source>Display the profit and loss calendar in the overview</source>
-        <target state="translated">Visualizza il calendario dei profitti e delle perdite nella panoramica</target>
+        <source>Show the profit and loss dashboard in the navigation menu</source>
+        <target state="translated">Mostra la pagina dei profitti e delle perdite nel menu di navigazione</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">339</context>
@@ -13587,6 +13587,94 @@
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/license/license-page.html</context>
           <context context-type="linenumber">14,19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlDashboardDisabled" datatype="html">
+        <source>The profit and loss dashboard is disabled.</source>
+        <target state="translated">La pagina PnL è disattivata.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/home-pnl/home-pnl.html</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlMonthChange" datatype="html">
+        <source>Change in selected month</source>
+        <target state="translated">Variazione nel mese selezionato</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">158</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlFullWeeks" datatype="html">
+        <source>(Full weeks shown in the calendar)</source>
+        <target state="translated">(Settimane complete visualizzate nel calendario)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlChartGap" datatype="html">
+        <source>Missing daily values are not zero. Cumulative profit and loss is unavailable from the first missing day.</source>
+        <target state="translated">I valori giornalieri mancanti non corrispondono a zero. Il PnL cumulativo non è disponibile a partire dal primo giorno mancante.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">202</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlChartsLoading" datatype="html">
+        <source>Loading PnL charts…</source>
+        <target state="translated">Caricamento dei grafici PnL…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">209</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlChartsUnavailable" datatype="html">
+        <source>Monetary PnL data is unavailable for this period.</source>
+        <target state="translated">I dati monetari del PnL non sono disponibili per questo periodo.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">211</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlDailyChart" datatype="html">
+        <source>Daily PnL</source>
+        <target state="translated">PnL giornaliero</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/pnl-chart.component.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlCumulativeChart" datatype="html">
+        <source>Cumulative PnL</source>
+        <target state="translated">PnL cumulativo</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/pnl-chart.component.ts</context>
+          <context context-type="linenumber">78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlGain" datatype="html">
+        <source>Gain</source>
+        <target state="translated">Guadagno</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/pnl-chart.component.html</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlLoss" datatype="html">
+        <source>Loss</source>
+        <target state="translated">Perdita</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/pnl-chart.component.html</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngPnlAvailabilityLegend" datatype="html">
+        <source>× Missing data · ● Zero</source>
+        <target state="translated">× Dati mancanti · ● Zero</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/pnl-chart.component.html</context>
+          <context context-type="linenumber">18</context>
         </context-group>
       </trans-unit>
 </body>

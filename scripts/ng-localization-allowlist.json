@@ -606,6 +606,10 @@
       "broker2_type": {
         "source": "Type",
         "reason": "Reviewed local cognate used with the same broker-interface meaning in fr; no English fallback sentence."
+      },
+      "ngPnlGain": {
+        "source": "Gain",
+        "reason": "The French noun gain is idiomatic in a financial profit and loss legend."
       }
     },
     "it": {
@@ -1747,6 +1751,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "de": {
@@ -2076,6 +2086,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "es": {
@@ -2393,6 +2409,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "fr": {
@@ -2719,6 +2741,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "it": {
@@ -3057,6 +3085,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "ja": {
@@ -3410,6 +3444,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "ko": {
@@ -3727,6 +3767,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "nl": {
@@ -4053,6 +4099,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "pl": {
@@ -4370,6 +4422,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "pt": {
@@ -4705,6 +4763,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "tr": {
@@ -5022,6 +5086,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "uk": {
@@ -5333,6 +5403,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "zh": {
@@ -5650,6 +5726,12 @@
       },
       "brokerImportSourceMenu": {
         "reason": "Review and mark the existing broker translation as translated when reactivating the canonical source identifier."
+      },
+      "ngShowPnlCalendar": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     }
   },
@@ -7256,6 +7338,50 @@
     "brokerImportSourceMenu": {
       "sha256": "8db96c841c825d1f07a6ffd82ae5339a39d5440e12f745fd13e2b40c1dc06678",
       "reason": "Restore runtime broker localization omitted from maintained English; Angular extraction confirms current source and template/TypeScript contexts."
+    },
+    "ngPnlDashboardDisabled": {
+      "sha256": "e3586237ff4a7f3b9329eee7e01e0700ebdc85152c37f8f0035554b5b7ee2d42",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlMonthChange": {
+      "sha256": "087f0581cc29a7580c967ddd16591d9c9e46a29097a4d454af019383891d77a3",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlFullWeeks": {
+      "sha256": "27004fae2d7dc45d60e15382fca7b76b793fc58984de37a21c61edc6a106955a",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlChartGap": {
+      "sha256": "3453622ef81dabefb8fb52f00f43a79fc2db50b412053c1f133bf333192a5c8c",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlChartsLoading": {
+      "sha256": "6bc001dbe832ef3cb15be4cedd029bf1b358d93e3eb870b9e398545b3bce9727",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlChartsUnavailable": {
+      "sha256": "ab50082933244ac3e8760d3eca9c7cb29bffe73070074252544302441cb1f568",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlDailyChart": {
+      "sha256": "ff42cdd00058588d53c33a3589004d23c8fe67f03fb7f4e917027d55e73e898c",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlCumulativeChart": {
+      "sha256": "bb4168716322c0be741d6683601be5c3a541b118f01d65d5b3a45180c4a810ef",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlGain": {
+      "sha256": "af510b4acf01dedca4140adc710b31cd32d6176e842fed813cd43be1f1903d34",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlLoss": {
+      "sha256": "153d9e73c34f51209ea8ab52176ef637b962f0ee435863a3d0354e6e2d218eac",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "ngPnlAvailabilityLegend": {
+      "sha256": "d0e08a106bb9f64f94184350ef91276e135c2d65ea7cff02807f310aae427ede",
+      "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
     }
   },
   "source_corrections": {
@@ -7358,6 +7484,16 @@
       "before_sha256": "82f608e3a95796aa4f91117a547ece2dddad1b276370e891993fa00a36deab3a",
       "after_sha256": "1fe93dc7aef55372d44831cb4ac9ddbcc6807fc7b5fefa518d80191b3b6163ec",
       "reason": "Canonical Angular ICU source formatting; strict comparison exposed a previously collapsed line break inside plural branches."
+    },
+    "ngShowPnlCalendar": {
+      "before_sha256": "479b1602721a71cf74fad2b8da354969252a5f19d69b62596c0733defbe7a496",
+      "after_sha256": "ab3ba376a6079e94c4eefbf6a4d8fbdd00c8006f9ca9cdbfe6adf0c134c4b6f5",
+      "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+    },
+    "ngShowPnlCalendarHint": {
+      "before_sha256": "fb2a111e3d113e2b613c3016e8a06914aacc44d680c559a7e43d6d1600e3afad",
+      "after_sha256": "d4e707f9f107ec60122444a2838ff5d67bbf2f33ee4a32d5a84f7edd0ff64de7",
+      "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
     }
   },
   "unit_corrections": {
@@ -7461,6 +7597,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "ca": {
@@ -7958,6 +8104,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "de": {
@@ -8455,6 +8611,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "es": {
@@ -8952,6 +9118,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "fr": {
@@ -9449,6 +9625,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "it": {
@@ -9946,6 +10132,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "ja": {
@@ -10443,6 +10639,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "ko": {
@@ -10940,6 +11146,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "nl": {
@@ -11437,6 +11653,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "pl": {
@@ -11934,6 +12160,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "pt": {
@@ -12431,6 +12667,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "tr": {
@@ -12928,6 +13174,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "uk": {
@@ -13425,6 +13681,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     },
     "zh": {
@@ -13922,6 +14188,16 @@
         "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
         "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
         "reason": "Preserve exact Angular ICU source line breaks previously collapsed by merge tooling; translated grammar and placeholders are unchanged."
+      },
+      "ngShowPnlCalendar": {
+        "before_sha256": "b481ffb401d58b377f08843139a50c5a2ab8f0f487735d072c4aeb71342bb3db",
+        "after_sha256": "65ba877e483255581313fc48c6977b879fb18c5e2dfce44a88b4e21fd6dd68fb",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "ngShowPnlCalendarHint": {
+        "before_sha256": "ec6eacb8ed3c6cd876a2bebe7aa43ebc45ef7a7df0a48c4440b5f58ca14bf36f",
+        "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
+        "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
     }
   },
