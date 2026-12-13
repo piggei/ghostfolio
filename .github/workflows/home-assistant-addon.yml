@@ -85,6 +85,7 @@ jobs:
       actions: read
     outputs:
       addon_source_revision: ${{ steps.prepare.outputs.addon_source_revision }}
+      plan_artifact_name: ha-plan-prepare-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -120,6 +121,8 @@ jobs:
       contents: write
       packages: write
       actions: read
+    outputs:
+      plan_artifact_name: ha-plan-amd64-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -136,7 +139,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
-          name: ha-plan-prepare-${{ github.run_attempt }}
+          name: ${{ needs.prepare.outputs.plan_artifact_name }}
       - name: Qualify exact amd64 artifact and persist evidence
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -158,6 +161,8 @@ jobs:
       contents: write
       packages: write
       actions: read
+    outputs:
+      plan_artifact_name: ha-plan-aarch64-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -174,7 +179,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
-          name: ha-plan-amd64-${{ github.run_attempt }}
+          name: ${{ needs.qualify-amd64.outputs.plan_artifact_name }}
       - name: Qualify exact aarch64 artifact and persist evidence
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -218,7 +223,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v4
         with:
-          name: ha-plan-aarch64-${{ github.run_attempt }}
+          name: ${{ needs.qualify-aarch64.outputs.plan_artifact_name }}
       - name: Promote verified digests and activate metadata
         id: publish
         env:
