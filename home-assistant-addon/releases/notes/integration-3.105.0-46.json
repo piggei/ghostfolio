@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "integration_tag": "integration-3.105.0-46",
+    "source_commit": "473fd3560104aa6d4f66800c90b463db10ec1c99",
+    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:70a2ebbe28b8fe462c91040207ab20bcdf6ff168b2c5c0c539d77c926b938395",
+    "ghostfolio_version": "3.105.0",
+    "addon_source_revision": "fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189"
+  },
+  "sections": [
+    "## Integration-specific changes\n\n- style(portfolio): format PnL chart range label (473fd3560)\n- fix(portfolio): keep PnL chart section stable during range changes (2dec28441)\n- fix(portfolio): resolve PnL lint and formatting diagnostics (5d368fbfc)\n- ci(portfolio): extend PnL formatting diagnostics and focused tests (62e24ef3e)\n- test(portfolio): cover PnL range boundaries and independent requests (ec0ac3c2c)\n- fix(i18n): localize PnL chart range controls in all catalogs (c4236a1c9)\n- fix(portfolio): guard empty PnL requests and cover range switching (c6af34eb5)\n- feat(portfolio): add independent PnL chart date ranges (b24caf4f1)\n- style: apply CI-generated Prettier formatting patch (9257c4daa)\n- ci: add isolated PnL qualification diagnostics (29dd085f5)\n- fix(portfolio): satisfy optional chaining lint checks (339c5ce20)\n- feat(i18n): localize the PnL dashboard across all supported languages (0e5e0d828)\n- test(portfolio): cover dedicated PnL page and shared chart requests (53648d47d)\n- fix(portfolio): refine PnL availability, theme and settings presentation (ff1ff0ea5)\n- fix(portfolio): require complete NAV observations from portfolio inception (71382a640)\n- fix(portfolio): keep monetary charts independent of calendar display unit (44a83847c)\n- feat(portfolio): add shared-range daily and cumulative PnL charts (a339ecd53)\n- feat(portfolio): move PnL calendar to dedicated home navigation page (473c62a84)"
+  ]
+}
