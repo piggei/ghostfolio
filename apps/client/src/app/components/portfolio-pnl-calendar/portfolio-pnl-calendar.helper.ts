@@ -135,6 +135,7 @@ export function aggregatePnlCalendarDays({
   endDate,
   startDate,
   requireComplete = false,
+  requireFirstHistoricalDay = false,
   asOfDate = getLocalTodayKey(),
   firstHistoricalDate
 }: {
@@ -142,6 +143,7 @@ export function aggregatePnlCalendarDays({
   endDate: string;
   startDate: string;
   requireComplete?: boolean;
+  requireFirstHistoricalDay?: boolean;
   asOfDate?: string;
   firstHistoricalDate?: string;
 }): PnlCalendarPeriod {
@@ -193,13 +195,23 @@ export function aggregatePnlCalendarDays({
     // Only a known start of the underlying chart can justify trimming
     // pre-history. The first monetary observation alone is not evidence
     // of inception: it might follow an unobserved data gap.
-    const effectiveStart =
+    // The NAV endpoint can observe the inception day using its opening
+    // baseline. Unlike legacy cumulative-chart differences, it must not
+    // silently trim a missing observation at or after known inception.
+    let effectiveStart = startDate;
+
+    if (requireFirstHistoricalDay) {
+      if (firstHistoricalDate && firstHistoricalDate > startDate) {
+        effectiveStart = firstHistoricalDate;
+      }
+    } else if (
       firstHistoricalDate &&
       firstHistoricalDate >= startDate &&
       firstObservedDate &&
       firstObservedDate > startDate
-        ? firstObservedDate
-        : startDate;
+    ) {
+      effectiveStart = firstObservedDate;
+    }
     let isComplete =
       Boolean(firstObservedDate) && effectiveStart <= lastRequiredDate;
     for (
@@ -229,12 +241,14 @@ export function aggregatePnlCalendarWeek({
   days,
   weekStart,
   requireComplete = false,
+  requireFirstHistoricalDay = false,
   asOfDate,
   firstHistoricalDate
 }: {
   days: PnlCalendarDay[];
   weekStart: string;
   requireComplete?: boolean;
+  requireFirstHistoricalDay?: boolean;
   asOfDate?: string;
   firstHistoricalDate?: string;
 }): PnlCalendarPeriod {
@@ -243,6 +257,7 @@ export function aggregatePnlCalendarWeek({
     startDate: weekStart,
     endDate: addCalendarDays(weekStart, 6),
     requireComplete,
+    requireFirstHistoricalDay,
     asOfDate,
     firstHistoricalDate
   });

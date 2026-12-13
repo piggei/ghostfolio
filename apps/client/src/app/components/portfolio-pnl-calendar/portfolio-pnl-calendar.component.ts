@@ -170,6 +170,7 @@ export class GfPortfolioPnlCalendarComponent {
             endDate,
             startDate,
             requireComplete: true,
+            requireFirstHistoricalDay: true,
             firstHistoricalDate: this.firstHistoricalDate()
           }),
           label: new Intl.DateTimeFormat(this.locale(), {
@@ -201,6 +202,7 @@ export class GfPortfolioPnlCalendarComponent {
             days,
             weekStart: startDate,
             requireComplete: true,
+            requireFirstHistoricalDay: true,
             firstHistoricalDate: this.firstHistoricalDate()
           }),
           label: `${this.formatShortDate(startDate)} – ${this.formatShortDate(endDate)}`
@@ -240,6 +242,7 @@ export class GfPortfolioPnlCalendarComponent {
       endDate,
       startDate,
       requireComplete: true,
+      requireFirstHistoricalDay: true,
       firstHistoricalDate: this.firstHistoricalDate()
     });
 

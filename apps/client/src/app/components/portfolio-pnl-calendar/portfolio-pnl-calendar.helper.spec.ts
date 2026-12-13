@@ -556,3 +556,48 @@ describe('PnL chart points', () => {
     ).toEqual([]);
   });
 });
+
+describe('Daily NAV inception completeness', () => {
+  const period = {
+    startDate: '2026-01-01',
+    endDate: '2026-01-04',
+    firstHistoricalDate: '2026-01-03',
+    requireComplete: true,
+    requireFirstHistoricalDay: true,
+    asOfDate: '2026-01-04'
+  };
+
+  it('does not require pre-inception days but includes inception itself', () => {
+    expect(
+      aggregatePnlCalendarDays({
+        ...period,
+        days: [
+          { date: '2026-01-03', amount: 0 },
+          { date: '2026-01-04', amount: 3 }
+        ]
+      }).amount
+    ).toBe(3);
+  });
+
+  it('rejects a missing inception observation in a NAV series', () => {
+    expect(
+      aggregatePnlCalendarDays({
+        ...period,
+        days: [{ date: '2026-01-04', amount: 3 }]
+      }).amount
+    ).toBeUndefined();
+  });
+
+  it('propagates the strict inception rule into complete weeks', () => {
+    expect(
+      aggregatePnlCalendarWeek({
+        days: [{ date: '2026-01-04', amount: 3 }],
+        weekStart: '2025-12-29',
+        firstHistoricalDate: '2026-01-03',
+        requireComplete: true,
+        requireFirstHistoricalDay: true,
+        asOfDate: '2026-01-04'
+      }).amount
+    ).toBeUndefined();
+  });
+});
