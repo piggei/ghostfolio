@@ -8,6 +8,74 @@ import { Registry, architectures } from './home-assistant-addon-oci.mjs';
 import { Docker, Pipeline } from './home-assistant-addon-pipeline.mjs';
 import { validateIdentity } from './home-assistant-addon-release.mjs';
 
+const revisionPattern = /^[a-f0-9]{40}$/;
+
+function checkoutRevision() {
+  return execFileSync('git', ['rev-parse', 'HEAD'], {
+    encoding: 'utf8'
+  }).trim();
+}
+
+export function isQualificationTool(path) {
+  return (
+    path.startsWith('scripts/home-assistant-addon-') ||
+    path.startsWith('tests/home-assistant-addon/') ||
+    path.startsWith('.github/workflows/home-assistant-addon')
+  );
+}
+
+export async function verifyQualificationRevision(
+  github,
+  source,
+  qualification,
+  checkout
+) {
+  for (const revision of [source, qualification, checkout]) {
+    assert.equal(typeof revision, 'string');
+    assert.equal(revision.length, 40);
+    assert.match(revision, revisionPattern);
+  }
+
+  assert.equal(
+    checkout,
+    qualification,
+    'Qualification checkout revision mismatch'
+  );
+
+  if (source === qualification) return;
+
+  const trees = [];
+
+  for (const revision of [source, qualification]) {
+    const commit = await github.api(`git/commits/${revision}`);
+    assert.equal(commit.sha, revision);
+
+    const tree = await github.api(`git/trees/${commit.tree.sha}?recursive=1`);
+
+    assert.equal(tree.truncated, false);
+
+    trees.push(
+      tree.tree
+        .filter(
+          (entry) => entry.type !== 'tree' && !isQualificationTool(entry.path)
+        )
+        .map(({ path, mode, type, sha }) => ({
+          path,
+          mode,
+          type,
+          sha
+        }))
+        .sort((a, b) => a.path.localeCompare(b.path))
+    );
+  }
+
+  assert.deepEqual(
+    trees[0],
+    trees[1],
+    'Qualification revision changes non-tooling source'
+  );
+}
+
 export function inputIdentity(env) {
   return validateIdentity(
     Object.fromEntries(
@@ -118,9 +186,26 @@ export async function main(command, planPath, arch) {
       );
       identity = validateIdentity(manifest.identity);
     } else identity = inputIdentity(process.env);
+    const requested = process.env.INPUT_QUALIFICATION_REVISION;
+    const qualificationRevision = requested || identity.addon_source_revision;
+
+    if (requested) {
+      await verifyQualificationRevision(
+        github,
+        identity.addon_source_revision,
+        qualificationRevision,
+        checkoutRevision()
+      );
+    }
+
+    console.log(`Add-on source revision: ${identity.addon_source_revision}`);
+    console.log(`Qualification revision: ${qualificationRevision}`);
+
     plan = await pipeline.prepare(identity, tag);
+    plan.qualification_revision = qualificationRevision;
     output({
       addon_source_revision: identity.addon_source_revision,
+      qualification_revision: qualificationRevision,
       addon_version: plan.addon_version,
       terminal: plan.terminal
     });
@@ -129,6 +214,28 @@ export async function main(command, planPath, arch) {
     validateIdentity(plan.identity);
     assert.equal(plan.schema_version, 1);
     assert.match(plan.head, /^[a-f0-9]{40}$/);
+
+    const qualificationRevision =
+      plan.qualification_revision || plan.identity.addon_source_revision;
+
+    assert.equal(
+      qualificationRevision,
+      process.env.EXPECTED_QUALIFICATION_REVISION ||
+        plan.identity.addon_source_revision,
+      'Qualification plan revision mismatch'
+    );
+
+    await verifyQualificationRevision(
+      github,
+      plan.identity.addon_source_revision,
+      qualificationRevision,
+      checkoutRevision()
+    );
+
+    console.log(
+      `Add-on source revision: ${plan.identity.addon_source_revision}`
+    );
+    console.log(`Qualification revision: ${qualificationRevision}`);
     if (command === 'qualify') await pipeline.qualify(plan, arch);
     else if (command === 'publish') output(await pipeline.publish(plan));
     else throw new Error('Unknown workflow command');

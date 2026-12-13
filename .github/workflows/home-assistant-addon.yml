@@ -23,6 +23,10 @@ on:
         description: Immutable addon source revision
         required: true
         type: string
+      qualification_revision:
+        description: Optional immutable qualification tooling revision
+        required: false
+        type: string
     outputs:
       addon_version:
         description: Verified addon version
@@ -61,6 +65,10 @@ on:
         description: Immutable addon source revision
         required: true
         type: string
+      qualification_revision:
+        description: Optional immutable qualification tooling revision
+        required: false
+        type: string
   push:
     tags:
       - 'home-assistant-addon/v*'
@@ -85,11 +93,35 @@ jobs:
       actions: read
     outputs:
       addon_source_revision: ${{ steps.prepare.outputs.addon_source_revision }}
+      qualification_revision: ${{ steps.prepare.outputs.qualification_revision }}
       plan_artifact_name: ha-plan-prepare-${{ github.run_attempt }}
     steps:
+      - name: Validate trusted qualification revision
+        env:
+          REQUESTED_REVISION: ${{ inputs.qualification_revision }}
+          TRUSTED_REVISION: ${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$REQUESTED_REVISION" ]; then
+            exit 0
+          fi
+
+          if ! [[ "$REQUESTED_REVISION" =~ ^[a-f0-9]{40}$ ]]; then
+            echo "::error::Qualification revision must be an immutable SHA"
+            exit 1
+          fi
+
+          if [ "$REQUESTED_REVISION" != "$TRUSTED_REVISION" ]; then
+            echo "::error::Qualification revision differs from trusted workflow"
+            exit 1
+          fi
+
+          echo "Trusted qualification revision: $TRUSTED_REVISION"
+
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.addon_source_revision || github.sha }}
+          ref: ${{ inputs.qualification_revision || inputs.addon_source_revision || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -103,6 +135,7 @@ jobs:
           INPUT_SOURCE_IMAGE: ${{ inputs.source_image }}
           INPUT_GHOSTFOLIO_VERSION: ${{ inputs.ghostfolio_version }}
           INPUT_ADDON_SOURCE_REVISION: ${{ inputs.addon_source_revision }}
+          INPUT_QUALIFICATION_REVISION: ${{ inputs.qualification_revision }}
         run: node scripts/home-assistant-addon-workflow.mjs prepare release-plan.json
       - uses: actions/upload-artifact@v4
         with:
@@ -126,7 +159,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.prepare.outputs.addon_source_revision }}
+          ref: ${{ needs.prepare.outputs.qualification_revision }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -143,6 +176,7 @@ jobs:
       - name: Qualify exact amd64 artifact and persist evidence
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_QUALIFICATION_REVISION: ${{ needs.prepare.outputs.qualification_revision }}
         run: node scripts/home-assistant-addon-workflow.mjs qualify release-plan.json amd64
       - uses: actions/upload-artifact@v4
         with:
@@ -166,7 +200,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.prepare.outputs.addon_source_revision }}
+          ref: ${{ needs.prepare.outputs.qualification_revision }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -183,6 +217,7 @@ jobs:
       - name: Qualify exact aarch64 artifact and persist evidence
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_QUALIFICATION_REVISION: ${{ needs.prepare.outputs.qualification_revision }}
         run: node scripts/home-assistant-addon-workflow.mjs qualify release-plan.json aarch64
       - uses: actions/upload-artifact@v4
         with:
@@ -210,7 +245,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ needs.prepare.outputs.addon_source_revision }}
+          ref: ${{ needs.prepare.outputs.qualification_revision }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -228,4 +263,5 @@ jobs:
         id: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED_QUALIFICATION_REVISION: ${{ needs.prepare.outputs.qualification_revision }}
         run: node scripts/home-assistant-addon-workflow.mjs publish release-plan.json
