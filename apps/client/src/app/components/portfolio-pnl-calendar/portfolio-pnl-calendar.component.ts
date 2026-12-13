@@ -56,7 +56,9 @@ export class GfPortfolioPnlCalendarComponent {
   protected readonly unit = signal<CalendarUnit>('currency');
   protected readonly referenceDate = signal(new Date());
   protected readonly chartRange = signal<PnlChartRange>('calendar');
-  protected readonly today = getLocalTodayKey();
+  protected get today(): string {
+    return getLocalTodayKey();
+  }
   protected readonly customStart = signal('');
   protected readonly customEnd = signal(this.today);
   protected readonly chartRanges: { value: PnlChartRange; label: string }[] = [
@@ -304,7 +306,8 @@ export class GfPortfolioPnlCalendarComponent {
       range,
       firstHistoricalDate: this.firstHistoricalDate(),
       customStart: this.customStart(),
-      customEnd: this.customEnd()
+      customEnd: this.customEnd(),
+      today: this.today
     });
   });
 
@@ -428,7 +431,7 @@ export class GfPortfolioPnlCalendarComponent {
         takeUntilDestroyed()
       )
       .subscribe((result) => {
-        if (result?.period !== this.dailyPnlRequest()) {
+        if (!result || result.period !== this.dailyPnlRequest()) {
           return;
         }
 
@@ -470,7 +473,7 @@ export class GfPortfolioPnlCalendarComponent {
         takeUntilDestroyed()
       )
       .subscribe((result) => {
-        if (result?.period !== this.independentFetchRequest()) {
+        if (!result || result.period !== this.independentFetchRequest()) {
           return;
         }
         this.independentPnl.set({

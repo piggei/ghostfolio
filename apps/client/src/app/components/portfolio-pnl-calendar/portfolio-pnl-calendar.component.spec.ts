@@ -131,4 +131,47 @@ describe('Shared PnL calendar and chart data', () => {
     expect(component['isLoadingCharts']()).toBe(false);
     expect(component['chartsUnavailable']()).toBe(true);
   });
+  it('keeps the calendar total when a custom chart range is selected', () => {
+    const { component, fetchPortfolioDailyPerformance, update } = setup();
+    component['setChartRange']('custom');
+    component['customStart'].set('2024-01-02');
+    component['customEnd'].set('2024-01-03');
+    update();
+    expect(fetchPortfolioDailyPerformance.mock.calls).toEqual([
+      [{ startDate: '2024-01-01', endDate: '2024-01-31' }],
+      [{ startDate: '2024-01-02', endDate: '2024-01-03' }]
+    ]);
+    expect(component['periodTotal']()).toBe(2);
+    expect(component['chartPoints']()).toEqual([
+      { date: '2024-01-02', daily: 2, cumulative: 2 },
+      { date: '2024-01-03', daily: 0, cumulative: 2 }
+    ]);
+    component['setChartRange']('calendar');
+    update();
+    expect(fetchPortfolioDailyPerformance).toHaveBeenCalledTimes(2);
+    expect(component['chartPoints']()).toHaveLength(31);
+  });
+
+  it('reuses the calendar request for an identical custom range', () => {
+    const { component, fetchPortfolioDailyPerformance, update } = setup();
+    component['setChartRange']('custom');
+    update();
+    expect(fetchPortfolioDailyPerformance).toHaveBeenCalledTimes(1);
+    expect(component['chartPoints']()).toHaveLength(31);
+  });
+
+  it('clears the independent charts for an invalid custom range', () => {
+    const { component, fetchPortfolioDailyPerformance, update } = setup();
+    component['setChartRange']('custom');
+    component['customStart'].set('2024-01-02');
+    component['customEnd'].set('2024-01-03');
+    update();
+    component['customEnd'].set('2024-01-01');
+    update();
+    expect(component['invalidCustomRange']()).toBe(true);
+    expect(component['chartPoints']()).toEqual([]);
+    expect(fetchPortfolioDailyPerformance).toHaveBeenCalledTimes(2);
+    expect(component['periodTotal']()).toBe(2);
+  });
+
 });
