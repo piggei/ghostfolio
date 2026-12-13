@@ -55,6 +55,12 @@ jobs:
             apps/client/src/app/components/portfolio-pnl-calendar/pnl-chart.component.html
             apps/client/src/app/components/portfolio-pnl-calendar/pnl-chart.component.ts
             apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.ts
+            apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html
+            apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.scss
+            apps/client/src/app/components/portfolio-pnl-calendar/pnl-chart.component.scss
+            apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.helper.ts
+            apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.helper.spec.ts
+            apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.spec.ts
           )
           mkdir -p "$RUNNER_TEMP/pnl-diagnostics"
           npx --no-install prettier --write "${files[@]}"
@@ -75,6 +81,11 @@ jobs:
         if: steps.install.outcome == 'success' && !cancelled()
         continue-on-error: true
         run: python3 scripts/audit-ng-localization.py
+      - name: Execute focused PnL tests
+        id: pnl_tests
+        if: steps.install.outcome == 'success' && !cancelled()
+        continue-on-error: true
+        run: npx --no-install nx test client --runInBand --testPathPatterns=portfolio-pnl-calendar
       - name: Execute tests
         id: tests
         if: steps.install.outcome == 'success' && !cancelled()
@@ -94,6 +105,7 @@ jobs:
           FORMAT: ${{ steps.format.outcome }}
           PATCH: ${{ steps.patch.outcome }}
           LOCALIZATION: ${{ steps.localization.outcome }}
+          PNL_TESTS: ${{ steps.pnl_tests.outcome }}
           TESTS: ${{ steps.tests.outcome }}
           BUILD: ${{ steps.build.outcome }}
         run: |
@@ -102,7 +114,7 @@ jobs:
             echo '## PnL diagnostics'
             echo '| Check | Outcome |'
             echo '| --- | --- |'
-            for check in INSTALL LINT FORMAT PATCH LOCALIZATION TESTS BUILD; do
+            for check in INSTALL LINT FORMAT PATCH LOCALIZATION PNL_TESTS TESTS BUILD; do
               printf '| %s | %s |\n' "$check" "${!check}"
               if [[ "${!check}" != success ]]; then failed=1; fi
             done
