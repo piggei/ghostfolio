@@ -1,5 +1,47 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.105.0
+
+### Official Ghostfolio updates
+
+#### [Ghostfolio 3.105.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.105.0)
+
+##### Added
+
+- Added the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+
+##### Changed
+
+- Improved the style of the loading indicators in the tables
+- Moved the tags in the overview tab of the account detail dialog from experimental to general availability
+- Migrated _Storybook_ from `@storybook/angular` to `@storybook/angular-vite` and removed `@angular-devkit/build-angular`
+- Deprecated the `api/v1/admin/profile-data` endpoints in favor of the `api/v1/asset-profiles` endpoints
+- Extended the endpoint to update the asset profile data (`PATCH api/v1/asset-profiles/:dataSource/:symbol`) in the _Public API_ to support all the fields of the asset profile (experimental)
+- Hardened the validation of the countries and the sectors in the endpoint to update the asset profile data
+- Hardened the validation of the request body in the endpoint to test the scraper configuration
+- Upgraded `@trivago/prettier-plugin-sort-imports` from version `6.0.2` to `6.0.3`
+- Upgraded `chartjs-chart-treemap` from version `4.2.2` to `5.0.2`
+
+##### Fixed
+
+- Fixed the rendering of the country flags in _Chromium_-based browsers on _Windows_
+- Fixed an internal server error in the endpoints with an invalid data source parameter
+
+##### Special Thanks
+
+- @fchatterji
+
+### Integration-specific changes
+
+- fix(build): preserve localized production bundle integrity (c43bb147f)
+- fix(i18n): reconcile and complete localized catalogs (67d3cf188)
+- chore(integration): merge Ghostfolio 3.105.0 (112d6c25b)
+- feat(ng): localize feature settings and update documentation (58d2336bd)
+- feat(ng): make experimental features generally available (fc319b55b)
+- feat(ng): add independent overview visibility settings (37b498faa)
+- feat(ng): decouple features from experimental settings (05fd68783)
+- fix(ng): show PnL percentages in presenter mode (36a50caf5)
+
 ## 3.104.0
 
 ### Official Ghostfolio updates
