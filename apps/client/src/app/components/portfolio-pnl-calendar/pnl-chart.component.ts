@@ -1,5 +1,9 @@
 import { getChartBorderColor } from '@ghostfolio/common/chart-helper';
-import { getBackgroundColor, getTextColor, isDarkColorScheme } from '@ghostfolio/common/helper';
+import {
+  getBackgroundColor,
+  getTextColor,
+  isDarkColorScheme
+} from '@ghostfolio/common/helper';
 import type { ColorScheme } from '@ghostfolio/common/types';
 
 import {
@@ -51,7 +55,9 @@ export class GfPnlChartComponent
   @ViewChild('canvas') private canvas?: ElementRef<HTMLCanvasElement>;
 
   private chart?: Chart<'bar' | 'line', (number | null)[], string>;
-  private readonly mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  private readonly mediaQuery = window.matchMedia(
+    '(prefers-color-scheme: dark)'
+  );
   private readonly onSystemThemeChange = () => {
     if (!this.colorScheme) {
       this.renderChart();

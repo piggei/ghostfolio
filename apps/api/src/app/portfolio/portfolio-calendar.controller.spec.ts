@@ -107,29 +107,28 @@ describe('Portfolio calendar controller access restrictions', () => {
       restricted: false,
       accessScopes: [scopes.portfolioRead]
     }
-  ])('does not disclose monetary PnL in $label', async ({
-    viewMode,
-    restricted,
-    accessScopes
-  }) => {
-    jest.mocked(isRestrictedView).mockReturnValue(restricted);
+  ])(
+    'does not disclose monetary PnL in $label',
+    async ({ viewMode, restricted, accessScopes }) => {
+      jest.mocked(isRestrictedView).mockReturnValue(restricted);
 
-    const controller = setup(viewMode);
+      const controller = setup(viewMode);
 
-    expect(
-      await controller.getDailyPerformance(
-        {
-          isActive: false,
-          scopes: accessScopes,
-          userId: 'synthetic-user',
-          userSettings: {}
-        },
-        periods[0]
-      )
-    ).toBeNull();
+      expect(
+        await controller.getDailyPerformance(
+          {
+            isActive: false,
+            scopes: accessScopes,
+            userId: 'synthetic-user',
+            userSettings: {}
+          },
+          periods[0]
+        )
+      ).toBeNull();
 
-    expect(calculateDailyPerformance).not.toHaveBeenCalled();
-  });
+      expect(calculateDailyPerformance).not.toHaveBeenCalled();
+    }
+  );
 
   it('delegates to the service when reading values is permitted', async () => {
     const controller = setup('DEFAULT');

@@ -71,12 +71,10 @@ export class GfHomePnlComponent {
       .pipe(
         switchMap((request) =>
           request
-            ? this.dataService
-                .fetchPortfolioPerformance({ range: 'max' })
-                .pipe(
-                  map((response) => ({ request, response })),
-                  catchError(() => of({ request, response: null }))
-                )
+            ? this.dataService.fetchPortfolioPerformance({ range: 'max' }).pipe(
+                map((response) => ({ request, response })),
+                catchError(() => of({ request, response: null }))
+              )
             : of(null)
         ),
         takeUntilDestroyed()

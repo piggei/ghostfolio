@@ -9,9 +9,7 @@ import { BehaviorSubject, of, Subject } from 'rxjs';
 import { GfHomePnlComponent } from './home-pnl.component';
 
 describe('Dedicated PnL page', () => {
-  const chart = [
-    { date: '2024-01-01', netPerformanceWithCurrencyEffect: 0 }
-  ];
+  const chart = [{ date: '2024-01-01', netPerformanceWithCurrencyEffect: 0 }];
 
   function setup(settings: UserSettings = {}) {
     const makeUser = (preferences: UserSettings) =>

@@ -275,7 +275,7 @@ export class GfPortfolioPnlCalendarComponent {
     const result = this.dailyPnl();
 
     return result?.period === this.dailyPnlRequest()
-      ? result?.amounts ?? null
+      ? (result?.amounts ?? null)
       : null;
   });
 
@@ -363,12 +363,10 @@ export class GfPortfolioPnlCalendarComponent {
           this.dailyPnl.set(null);
 
           return period
-            ? this.dataService
-                .fetchPortfolioDailyPerformance(period)
-                .pipe(
-                  map((response) => ({ period, response })),
-                  catchError(() => of({ period, response: null }))
-                )
+            ? this.dataService.fetchPortfolioDailyPerformance(period).pipe(
+                map((response) => ({ period, response })),
+                catchError(() => of({ period, response: null }))
+              )
             : of(null);
         }),
         takeUntilDestroyed()
