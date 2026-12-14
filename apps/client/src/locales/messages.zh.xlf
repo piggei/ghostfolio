@@ -12198,8 +12198,8 @@
         <target state="translated">税务管理</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendar" datatype="html">
-        <source>Profit and Loss Calendar</source>
-        <target state="translated">盈亏日历</target>
+        <source>PnL calendar and charts</source>
+        <target state="translated">PnL 日历和图表</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarAmounts" datatype="html">
         <source>What the amounts mean</source>
@@ -12388,12 +12388,16 @@
         <target state="translated">已记录的税务信息不能替代专业税务建议。请将记录与券商对账单核对，并就个人情况咨询合格的专业顾问。</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarIntro" datatype="html">
-        <source>Find the calendar on Home → Overview when Show P&amp;L calendar is enabled in Settings and Zen Mode is off. It uses historical performance regardless of the main chart’s selected range. In Presenter View, only percentage values can be displayed, when supported by the selected performance method. The calendar helps you inspect profitable and unprofitable periods without treating cash deposits as profits.</source>
-        <target state="translated">在设置中启用“显示盈亏日历”并关闭禅模式后，可在首页 → 概览中找到日历。日历使用历史投资表现，不受主图表所选时间范围的影响。在演示视图中，仅当所选收益率计算方法支持时，才可显示百分比数值。日历可帮助您查看盈利和亏损的期间，而不会将现金存入视为利润。</target>
+        <source>Open Home → PnL to find the calendar and charts. The calendar uses historical performance independently of the main portfolio chart. In Presenter View, the calendar shows percentages when the selected performance method supports them.</source>
+        <target state="translated">打开概览 → PnL 即可查看日历和图表。日历独立于投资组合主图表使用历史表现数据。在演示视图中，如果所选计算方法支持，则显示百分比。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
           <context context-type="linenumber">4</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideChartsDescription" datatype="html">
+        <source>Daily PnL shows the net change for each day, and Cumulative PnL shows how the result builds up over the selected period. Both charts share a period selector. Use Calendar to follow the calendar period, choose a preset, or enter custom dates. Presenter View hides the monetary charts.</source>
+        <target state="translated">每日 PnL 显示每天的净变化，累计 PnL 显示所选期间内结果的变化趋势。两张图表共用一个期间选择器。可以选择日历期间、预设范围或自定义日期。演示视图会隐藏金额图表。</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarControls" datatype="html">
         <source xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2">Choose Daily or Weekly to inspect the selected month, Monthly for the selected year, or Last 30 days for the current rolling window. Previous and Next move one month, or one year in Monthly view. Last 30 days resets to the current date and has no historical-period arrows. Weeks run Monday to Sunday and weekly totals use only the portion inside the selected month.</source>

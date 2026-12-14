@@ -12198,8 +12198,8 @@
         <target state="translated">税金の管理</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendar" datatype="html">
-        <source>Profit and Loss Calendar</source>
-        <target state="translated">損益カレンダー</target>
+        <source>PnL calendar and charts</source>
+        <target state="translated">PnL カレンダーとグラフ</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarAmounts" datatype="html">
         <source>What the amounts mean</source>
@@ -12388,12 +12388,16 @@
         <target state="translated">記録した税務情報は、専門家による税務助言の代わりにはなりません。証券会社の明細書と記録を照合し、ご自身の状況について有資格の専門家に相談してください。</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarIntro" datatype="html">
-        <source>Find the calendar on Home → Overview when Show P&amp;L calendar is enabled in Settings and Zen Mode is off. It uses historical performance regardless of the main chart’s selected range. In Presenter View, only percentage values can be displayed, when supported by the selected performance method. The calendar helps you inspect profitable and unprofitable periods without treating cash deposits as profits.</source>
-        <target state="translated">設定で損益カレンダーを表示するオプションが有効で、Zenモードが無効の場合、ホーム → 概要にカレンダーが表示されます。メインのグラフで選択した期間にかかわらず、過去の運用成績を使用します。プレゼンタービューでは、選択したリターンの計算方法が対応している場合に限り、パーセント表示のみが可能です。現金の入金を利益として扱うことなく、利益や損失が生じた期間を確認できます。</target>
+        <source>Open Home → PnL to find the calendar and charts. The calendar uses historical performance independently of the main portfolio chart. In Presenter View, the calendar shows percentages when the selected performance method supports them.</source>
+        <target state="translated">ホーム → PnL でカレンダーとグラフを確認できます。カレンダーはポートフォリオのメイングラフとは独立して過去の運用成績を表示します。プレゼンター表示では、選択した計算方法が対応している場合に割合を表示します。</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
           <context context-type="linenumber">4</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideChartsDescription" datatype="html">
+        <source>Daily PnL shows the net change for each day, and Cumulative PnL shows how the result builds up over the selected period. Both charts share a period selector. Use Calendar to follow the calendar period, choose a preset, or enter custom dates. Presenter View hides the monetary charts.</source>
+        <target state="translated">日次 PnL は各日の純増減を、累積 PnL は選択した期間の損益の推移を示します。両グラフの期間選択は共通です。カレンダーの期間、プリセット、または任意の日付範囲を選べます。プレゼンター表示では金額のグラフは表示されません。</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarControls" datatype="html">
         <source xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2">Choose Daily or Weekly to inspect the selected month, Monthly for the selected year, or Last 30 days for the current rolling window. Previous and Next move one month, or one year in Monthly view. Last 30 days resets to the current date and has no historical-period arrows. Weeks run Monday to Sunday and weekly totals use only the portion inside the selected month.</source>

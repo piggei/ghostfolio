@@ -11746,16 +11746,20 @@
         <target state="translated">Le informazioni fiscali registrate non sostituiscono una consulenza fiscale professionale. Confronta i dati con gli estratti del tuo intermediario e consulta un professionista qualificato per la tua situazione.</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendar" datatype="html">
-        <source>Profit and Loss Calendar</source>
-        <target state="translated">Calendario dei profitti e delle perdite</target>
+        <source>PnL calendar and charts</source>
+        <target state="translated">Calendario e grafici PnL</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarIntro" datatype="html">
-        <source>Find the calendar on Home → Overview when Show P&amp;L calendar is enabled in Settings and Zen Mode is off. It uses historical performance regardless of the main chart’s selected range. In Presenter View, only percentage values can be displayed, when supported by the selected performance method. The calendar helps you inspect profitable and unprofitable periods without treating cash deposits as profits.</source>
-        <target state="translated">Il calendario si trova in Home → Panoramica quando Mostra calendario P&amp;L è attivo nelle impostazioni e la modalità Zen è disattivata. Utilizza il rendimento storico indipendentemente dall’intervallo selezionato nel grafico principale. In Vista presentatore possono essere mostrati soltanto valori percentuali, se il metodo di calcolo del rendimento selezionato lo consente. Il calendario permette di esaminare i periodi di profitto e di perdita senza considerare i versamenti di liquidità come profitti.</target>
+        <source>Open Home → PnL to find the calendar and charts. The calendar uses historical performance independently of the main portfolio chart. In Presenter View, the calendar shows percentages when the selected performance method supports them.</source>
+        <target state="translated">Apri Panoramica → PnL per vedere il calendario e i grafici. Il calendario usa il rendimento storico indipendentemente dal grafico principale del portafoglio. In modalità presentazione mostra le percentuali se il metodo di calcolo selezionato le supporta.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
           <context context-type="linenumber">4</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideChartsDescription" datatype="html">
+        <source>Daily PnL shows the net change for each day, and Cumulative PnL shows how the result builds up over the selected period. Both charts share a period selector. Use Calendar to follow the calendar period, choose a preset, or enter custom dates. Presenter View hides the monetary charts.</source>
+        <target state="translated">Il PnL giornaliero mostra la variazione netta di ogni giorno. Il PnL cumulativo mostra come si accumula il risultato nel periodo selezionato. I due grafici condividono il selettore del periodo. Scegli Calendario per seguire il periodo del calendario, seleziona un intervallo predefinito o inserisci date personalizzate. La modalità presentazione nasconde i grafici monetari.</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarControls" datatype="html">
         <source>Choose Daily or Weekly to inspect the selected month, Monthly for the selected year, or Last 30 days for the current rolling window. Previous and Next move one month, or one year in Monthly view. Last 30 days resets to the current date and has no historical-period arrows. Weeks run Monday to Sunday and weekly totals use only the portion inside the selected month.</source>

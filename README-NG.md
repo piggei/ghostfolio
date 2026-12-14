@@ -34,13 +34,17 @@ Upload the supported Directa Movimenti UTF-8, semicolon-separated, twelve-column
 
 Read **About → Ghostfolio-NG → Broker Import** in the application, or the [Directa import guide and limitations](docs/ng-directa-import.md) and [qualification report](docs/ng-directa-phase2-validation.md). **[Proposed upstream in PR #8491](https://github.com/ghostfolio/ghostfolio/pull/8491)** with a reduced accounting scope: NG additionally integrates Cash Management, detailed provenance and cash reconciliation. The proposal does not imply acceptance or official upstream support.
 
-### Profit and Loss Calendar
+### PnL calendar and charts
 
 ![Profit and Loss Calendar](apps/client/src/assets/images/ghostfolio-ng/profit-loss-calendar.webp)
 
-Explore portfolio profit and loss on the Home overview in daily, weekly, monthly, or rolling 30-day views. Switch between monetary amounts and percentage values when permitted by the selected view and performance method.
+Open **Home → PnL** to explore portfolio profit and loss in daily, weekly, monthly, or rolling 30-day views. Switch between monetary amounts and percentage values when permitted by the selected view and performance method.
 
 The calendar represents investment performance, not account deposits or total cash balance changes. Percentage values are calculated separately using ROAI and may be unavailable with other selected performance methods. See [upstream PR #8158](https://github.com/ghostfolio/ghostfolio/pull/8158).
+
+![Daily and cumulative PnL charts with a shared period selector](apps/client/src/assets/images/ghostfolio-ng/profit-loss-charts.webp)
+
+Daily PnL shows the net change for each day, and Cumulative PnL shows how the result builds up over the selected period. Both charts share a period selector. Use Calendar to follow the calendar period, choose a preset, or enter custom dates. Presenter View hides the monetary charts.
 
 ### Portfolio Targets
 

@@ -12171,8 +12171,8 @@
         <target state="translated">Belastingbeheer</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendar" datatype="html">
-        <source>Profit and Loss Calendar</source>
-        <target state="translated">Winst-en-verlieskalender</target>
+        <source>PnL calendar and charts</source>
+        <target state="translated">PnL-kalender en -grafieken</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarAmounts" datatype="html">
         <source>What the amounts mean</source>
@@ -12387,12 +12387,16 @@
         <target state="translated">Vastgelegde belastinggegevens vervangen geen professioneel belastingadvies. Vergelijk uw gegevens met de overzichten van uw broker en raadpleeg een gekwalificeerde adviseur voor uw situatie.</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarIntro" datatype="html">
-        <source>Find the calendar on Home → Overview when Show P&amp;L calendar is enabled in Settings and Zen Mode is off. It uses historical performance regardless of the main chart’s selected range. In Presenter View, only percentage values can be displayed, when supported by the selected performance method. The calendar helps you inspect profitable and unprofitable periods without treating cash deposits as profits.</source>
-        <target state="translated">Je vindt de kalender onder Start → Overzicht wanneer P&amp;L-kalender tonen in de instellingen is ingeschakeld en de zenmodus is uitgeschakeld. De kalender gebruikt historische prestaties ongeacht de geselecteerde periode van de hoofdgrafiek. In de presentatieweergave kunnen alleen percentages worden getoond als de gekozen rendementsmethode dit ondersteunt. De kalender helpt winst- en verliesperioden te onderzoeken zonder stortingen als winst te beschouwen.</target>
+        <source>Open Home → PnL to find the calendar and charts. The calendar uses historical performance independently of the main portfolio chart. In Presenter View, the calendar shows percentages when the selected performance method supports them.</source>
+        <target state="translated">Open Overzicht → PnL om de kalender en grafieken te bekijken. De kalender gebruikt historische prestaties onafhankelijk van de hoofdgrafiek van de portefeuille. In de presentatieweergave toont de kalender percentages als de gekozen berekeningsmethode dit ondersteunt.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
           <context context-type="linenumber">4</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideChartsDescription" datatype="html">
+        <source>Daily PnL shows the net change for each day, and Cumulative PnL shows how the result builds up over the selected period. Both charts share a period selector. Use Calendar to follow the calendar period, choose a preset, or enter custom dates. Presenter View hides the monetary charts.</source>
+        <target state="translated">Dagelijkse PnL toont de nettoverandering per dag. Cumulatieve PnL toont hoe het resultaat zich in de gekozen periode ontwikkelt. Beide grafieken delen dezelfde periodekeuze. Kies Kalender, een vooraf ingestelde periode of aangepaste datums. De presentatieweergave verbergt grafieken met geldbedragen.</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarControls" datatype="html">
         <source>Choose Daily or Weekly to inspect the selected month, Monthly for the selected year, or Last 30 days for the current rolling window. Previous and Next move one month, or one year in Monthly view. Last 30 days resets to the current date and has no historical-period arrows. Weeks run Monday to Sunday and weekly totals use only the portion inside the selected month.</source>

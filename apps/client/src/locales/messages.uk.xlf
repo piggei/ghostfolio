@@ -12197,8 +12197,8 @@
         <target state="translated">Облік податків</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendar" datatype="html">
-        <source>Profit and Loss Calendar</source>
-        <target state="translated">Календар прибутків і збитків</target>
+        <source>PnL calendar and charts</source>
+        <target state="translated">Календар і графіки PnL</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarAmounts" datatype="html">
         <source>What the amounts mean</source>
@@ -12387,12 +12387,16 @@
         <target state="translated">Записана податкова інформація не замінює професійної податкової консультації. Звіряйте свої записи з виписками брокера та звертайтеся до кваліфікованого фахівця щодо власної ситуації.</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarIntro" datatype="html">
-        <source>Find the calendar on Home → Overview when Show P&amp;L calendar is enabled in Settings and Zen Mode is off. It uses historical performance regardless of the main chart’s selected range. In Presenter View, only percentage values can be displayed, when supported by the selected performance method. The calendar helps you inspect profitable and unprofitable periods without treating cash deposits as profits.</source>
-        <target state="translated">Календар доступний у розділі Головна → Огляд, якщо в налаштуваннях увімкнено Показувати календар P&amp;L, а режим Zen вимкнено. Він використовує історичні показники дохідності незалежно від періоду, вибраного на основному графіку. У режимі презентації можна відображати лише відсоткові значення, якщо вибраний метод розрахунку дохідності їх підтримує. Календар допомагає аналізувати прибуткові та збиткові періоди, не вважаючи внесення коштів прибутком.</target>
+        <source>Open Home → PnL to find the calendar and charts. The calendar uses historical performance independently of the main portfolio chart. In Presenter View, the calendar shows percentages when the selected performance method supports them.</source>
+        <target state="translated">Відкрийте Огляд → PnL, щоб переглянути календар і графіки. Календар використовує історичні показники незалежно від основного графіка портфеля. У режимі презентації він показує відсотки, якщо це підтримує вибраний метод розрахунку.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
           <context context-type="linenumber">4</context>
         </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideChartsDescription" datatype="html">
+        <source>Daily PnL shows the net change for each day, and Cumulative PnL shows how the result builds up over the selected period. Both charts share a period selector. Use Calendar to follow the calendar period, choose a preset, or enter custom dates. Presenter View hides the monetary charts.</source>
+        <target state="translated">Денний PnL показує чисту зміну за кожен день, а накопичений PnL показує динаміку результату за вибраний період. Обидва графіки мають спільний вибір періоду. Виберіть період календаря, готовий діапазон або власні дати. У режимі презентації грошові графіки приховано.</target>
       </trans-unit>
       <trans-unit id="ngGuideCalendarControls" datatype="html">
         <source xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2">Choose Daily or Weekly to inspect the selected month, Monthly for the selected year, or Last 30 days for the current rolling window. Previous and Next move one month, or one year in Monthly view. Last 30 days resets to the current date and has no historical-period arrows. Weeks run Monday to Sunday and weekly totals use only the portion inside the selected month.</source>
