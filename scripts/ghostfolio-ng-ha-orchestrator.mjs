@@ -8,7 +8,8 @@ export const DEFAULT_BRANCH = 'main';
 export const NG_BRANCH = 'integration/ghostfolio-all-pr';
 export const NG_WORKFLOW = '.github/workflows/integration-release.yml';
 export const NG_WORKFLOW_NAME = 'Publish integration Docker release';
-export const HA_REVISION = 'fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189';
+export const HA_REVISION = 'f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa';
+export const PREVIOUS_HA_REVISION = 'fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189';
 export const HA_WORKFLOW = '.github/workflows/home-assistant-addon.yml';
 export const SOURCE_REPOSITORY = 'piggei/ghostfolio-ng';
 
@@ -355,7 +356,7 @@ export async function resolveRelease({
   assert.ok(manifest && typeof manifest.digest === 'string');
   assert.equal(manifest.digest.length, 71);
   assert.match(manifest.digest, /^sha256:[a-f0-9]{64}$/);
-  const identity = {
+  let identity = {
     ...partial,
     source_image: `ghcr.io/${SOURCE_REPOSITORY}@${manifest.digest}`
   };
@@ -385,6 +386,23 @@ export async function resolveRelease({
       ),
     'HA advertised version drift'
   );
+  // Only the previously approved controller is eligible for
+  // compatibility recovery, and only after successful activation.
+  // All remaining immutable identity fields are verified by disposition.
+  const previous = allocations.releases.find(
+    (record) => record.identity.integration_tag === identity.integration_tag
+  );
+
+  if (
+    previous?.state === 'activated' &&
+    previous.identity.addon_source_revision === PREVIOUS_HA_REVISION
+  ) {
+    identity = {
+      ...identity,
+      addon_source_revision: PREVIOUS_HA_REVISION
+    };
+  }
+
   const status = disposition(allocations, identity, contract);
   if (status !== 'superseded' && status !== 'recover_activated')
     await github.verifyAddonRevision(HA_REVISION, snapshot.head);
@@ -437,7 +455,12 @@ export function outputs(result) {
   assert.ok(tag, 'Invalid output release tag');
   assert.equal(tag[1], result.ghostfolio_version);
   positive(Number(tag[2]));
-  assert.equal(result.addon_source_revision, HA_REVISION);
+  assert.ok(
+    result.addon_source_revision === HA_REVISION ||
+      (result.resolution === 'recover_activated' &&
+        result.addon_source_revision === PREVIOUS_HA_REVISION),
+    'Unapproved HA source revision'
+  );
   assert.equal(
     result.source_image.length,
     `ghcr.io/${SOURCE_REPOSITORY}@sha256:`.length + 64

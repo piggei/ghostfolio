@@ -1,5 +1,27 @@
 # Ghostfolio NG to Home Assistant post-release orchestrator
 
+## Active controller: HA release recovery maintenance
+
+The approved controller is `f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa`.
+
+It fixes Angular chunk qualification and artifact selection across partial
+workflow reruns. The workflow and read-only validator checkout are pinned
+to this same immutable revision.
+
+New releases use this controller as their add-on source revision. Activated
+releases belonging to the immediately preceding controller, `fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189`,
+retain their original identity and can recover through the approved
+qualification revision.
+
+Incomplete reservations using obsolete controller revisions remain
+fail-closed. No historical reservation, published image digest or release
+identity is rewritten.
+
+The recovery mechanism successfully published Home Assistant 3.105.1
+from Ghostfolio NG integration-3.105.0-46 in workflow run 49177866463.
+
+The controller checkpoints below are retained as historical evidence.
+
 ## Scope and review status
 
 Task 03A is a local implementation on `feat/ghostfolio-ng-ha-orchestrator`, in
@@ -235,7 +257,7 @@ the immutable identities or published image digests of existing releases.
 
 ## Qualified controller candidate: Ingress asset rewriting
 
-The current approved Home Assistant controller revision is
+At that checkpoint the approved Home Assistant controller revision was
 `f9497d2fb67aae47c5acb168fe10839798e52beb`.
 
 It corrects absolute API and asset URL rewriting under Home Assistant
@@ -270,7 +292,7 @@ digests and registry identities.
 The reference is literal and cannot be supplied through event fields:
 
 ```text
-piggei/ghostfolio/.github/workflows/home-assistant-addon.yml@f9497d2fb67aae47c5acb168fe10839798e52beb
+piggei/ghostfolio/.github/workflows/home-assistant-addon.yml@f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa
 ```
 
 The resolver checks out only its trusted default-branch revision (`github.sha`)
@@ -380,7 +402,7 @@ environment. This creates a temporary source snapshot, not a branch or worktree:
   set -euo pipefail
   task03_contract="$(mktemp -d)"
   trap 'rm -rf "$task03_contract"' EXIT
-  git archive f9497d2fb67aae47c5acb168fe10839798e52beb \
+  git archive f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa \
     scripts/home-assistant-addon-github.mjs \
     scripts/home-assistant-addon-http-read.mjs \
     scripts/home-assistant-addon-oci.mjs \

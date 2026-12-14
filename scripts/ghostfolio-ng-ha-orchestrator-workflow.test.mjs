@@ -44,7 +44,7 @@ test('workflow_run listens only to completed integration releases and provides H
 });
 
 test('reusable workflow reference and validator checkout are fixed to the approved HA revision', () => {
-  assert.equal(HA_REVISION, 'fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189');
+  assert.equal(HA_REVISION, 'f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa');
   assert.ok(!yaml.includes('4d642df014071b5c72eb731409aef47507cad641'));
   assert.ok(!yaml.includes('bfaf9ff86325d3d6fb25c37785e854cc583077df'));
   assert.ok(
@@ -62,6 +62,13 @@ test('five required HA inputs are propagated from validated job outputs with mat
   const contract = pinned
     .split('  workflow_call:\n')[1]
     .split('    outputs:')[0];
+  assert.match(
+    contract,
+    /qualification_revision:\n        description: [^\n]+\n        required: false\n        type: string/
+  );
+
+  assert.ok(releaseJob.includes('qualification_revision: ' + HA_REVISION));
+
   for (const input of inputs) {
     assert.match(
       contract,

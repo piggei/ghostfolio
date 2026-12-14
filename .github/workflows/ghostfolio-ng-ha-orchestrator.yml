@@ -54,7 +54,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: piggei/ghostfolio
-          ref: fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189
+          ref: f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa
           path: ha-contract
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -78,10 +78,11 @@ jobs:
       contents: write
       actions: read
       packages: write
-    uses: piggei/ghostfolio/.github/workflows/home-assistant-addon.yml@fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189
+    uses: piggei/ghostfolio/.github/workflows/home-assistant-addon.yml@f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa
     with:
       integration_tag: ${{ needs.resolve.outputs.integration_tag }}
       source_commit: ${{ needs.resolve.outputs.source_commit }}
       source_image: ${{ needs.resolve.outputs.source_image }}
       ghostfolio_version: ${{ needs.resolve.outputs.ghostfolio_version }}
       addon_source_revision: ${{ needs.resolve.outputs.addon_source_revision }}
+      qualification_revision: f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa

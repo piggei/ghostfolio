@@ -16,6 +16,7 @@ import {
   disposition,
   eventRequest,
   HA_REVISION,
+  PREVIOUS_HA_REVISION,
   loadContract,
   main,
   NG_BRANCH,
@@ -810,36 +811,55 @@ test('same release with a conflicting digest or HA revision cannot be resumed', 
   }
 });
 
-test('activated historical release is delegated for tag repair without changing newer metadata', async () => {
-  const f = fixture();
-  const identity = f.identity();
-  const activated = (state, value) => {
-    state = contract.reserveRelease(state, value);
-    for (const stage of ['qualified', 'published'])
-      for (const [arch, oci, char] of [
-        ['amd64', 'amd64', 'a'],
-        ['aarch64', 'arm64', 'b']
-      ]) {
-        state = contract.recordImage(state, value, stage, arch, {
-          os: 'linux',
-          architecture: oci,
-          digest: `sha256:${char.repeat(64)}`
-        });
-      }
-    return contract.activateRelease(state, value);
-  };
-  f.ha = activated(f.ha, identity);
-  f.ha = activated(f.ha, {
-    ...identity,
-    integration_tag: 'integration-3.97.0-16'
+for (const revision of [HA_REVISION, PREVIOUS_HA_REVISION]) {
+  test(`activated historical release is delegated for tag repair without changing newer metadata (${revision})`, async () => {
+    const f = fixture();
+    const identity = {
+      ...f.identity(),
+      addon_source_revision: revision
+    };
+
+    const activated = (state, value) => {
+      state = contract.reserveRelease(state, value);
+      for (const stage of ['qualified', 'published'])
+        for (const [arch, oci, char] of [
+          ['amd64', 'amd64', 'a'],
+          ['aarch64', 'arm64', 'b']
+        ]) {
+          state = contract.recordImage(state, value, stage, arch, {
+            os: 'linux',
+            architecture: oci,
+            digest: `sha256:${char.repeat(64)}`
+          });
+        }
+      return contract.activateRelease(state, value);
+    };
+    f.ha = activated(f.ha, identity);
+    f.ha = activated(f.ha, {
+      ...identity,
+      integration_tag: 'integration-3.97.0-16',
+      addon_source_revision: HA_REVISION
+    });
+    const before = JSON.stringify(f.ha);
+    const result = await f.resolve();
+    assert.equal(result.resolution, 'recover_activated');
+    assert.equal(result.should_publish, 'true');
+    assert.equal(JSON.stringify(f.ha), before);
+    assert.equal(contract.currentManifest(f.ha).addon_version, '3.97.2');
+    assert.equal(result.addon_source_revision, revision);
+    assert.ok(outputs(result).includes(`addon_source_revision=${revision}`));
+
+    const conflict = fixture();
+
+    conflict.ha = activated(conflict.ha, {
+      ...conflict.identity(),
+      addon_source_revision: revision,
+      source_image: `ghcr.io/${SOURCE_REPOSITORY}@sha256:${'9'.repeat(64)}`
+    });
+
+    await assert.rejects(conflict.resolve(), /Conflicting HA release identity/);
   });
-  const before = JSON.stringify(f.ha);
-  const result = await f.resolve();
-  assert.equal(result.resolution, 'recover_activated');
-  assert.equal(result.should_publish, 'true');
-  assert.equal(JSON.stringify(f.ha), before);
-  assert.equal(contract.currentManifest(f.ha).addon_version, '3.97.2');
-});
+}
 
 test('HA version validation accepts both YAML quoting styles', async () => {
   for (const quote of ["'", '"']) {
@@ -900,6 +920,7 @@ test('safe output serialization rejects newlines, credentials fields and mutable
     { source_image: 'ghcr.io/piggei/ghostfolio-ng:integration' },
     { integration_tag: result.integration_tag + '\nshould_publish=true' },
     { addon_source_revision: 'main' },
+    { addon_source_revision: PREVIOUS_HA_REVISION },
     { addon_source_revision: '4d642df014071b5c72eb731409aef47507cad641' },
     { addon_source_revision: 'bfaf9ff86325d3d6fb25c37785e854cc583077df' },
     { addon_source_revision: 'a'.repeat(40) },
@@ -1096,7 +1117,7 @@ function historicalReservations() {
 }
 
 for (const index of [0, 1]) {
-  test(`controller D rejects historical reservation ${index + 1} without changing its identity or evidence`, () => {
+  test(`current controller rejects historical reservation ${index + 1} without changing its identity or evidence`, () => {
     const registry = historicalReservations();
     const before = JSON.stringify(registry);
     const existing = registry.releases[index];
@@ -1104,7 +1125,7 @@ for (const index of [0, 1]) {
       ...existing.identity,
       addon_source_revision: HA_REVISION
     };
-    assert.equal(HA_REVISION, 'fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189');
+    assert.equal(HA_REVISION, 'f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa');
     assert.throws(
       () => disposition(registry, selected, contract),
       /Conflicting HA release identity/
@@ -1113,7 +1134,7 @@ for (const index of [0, 1]) {
   });
 }
 
-test('controller D resolves a genuinely published newer NG mock release without resuming historical reservations', async () => {
+test('current controller resolves a genuinely published newer NG mock release without resuming historical reservations', async () => {
   const f = fixture(17);
   f.ha = historicalReservations();
   const before = JSON.stringify(f.ha);
@@ -1128,4 +1149,20 @@ test('controller D resolves a genuinely published newer NG mock release without 
   assert.equal(proposed.releases.at(-1).addon_version, '3.97.3');
   assert.deepEqual(proposed.releases.slice(0, 2), f.ha.releases);
   assert.ok(f.calls.every((c) => c.method === 'GET'));
+});
+
+test('previous controller cannot resume an incomplete reservation after pin migration', async () => {
+  const f = fixture();
+
+  f.ha = contract.reserveRelease(f.ha, {
+    ...f.identity(),
+    addon_source_revision: PREVIOUS_HA_REVISION
+  });
+
+  const before = JSON.stringify(f.ha);
+
+  await assert.rejects(f.resolve(), /Conflicting HA release identity/);
+
+  assert.equal(JSON.stringify(f.ha), before);
+  assert.ok(f.calls.every((call) => call.method === 'GET'));
 });
