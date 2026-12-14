@@ -1,14 +1,18 @@
-@if (showActions() && hasPermissionToUpdateAccount()) {
-  <div class="d-flex justify-content-end">
-    <button
-      class="align-items-center d-flex"
-      mat-stroked-button
-      [disabled]="dataSource?.data.length < 2"
-      [routerLink]="transferCashBalanceRouterLink"
-    >
-      <ion-icon class="me-2" name="arrow-redo-outline" />
-      <span><ng-container i18n>Transfer Cash Balance</ng-container>...</span>
-    </button>
+@let canTransferCashBalance = showActions() && hasPermissionToUpdateAccount();
+@if (headerActions() || canTransferCashBalance) {
+  <div class="account-actions d-flex flex-wrap justify-content-end mb-3">
+    <ng-container [ngTemplateOutlet]="headerActions() ?? null" />
+    @if (canTransferCashBalance) {
+      <button
+        class="align-items-center d-flex"
+        mat-stroked-button
+        [disabled]="dataSource?.data.length < 2"
+        [routerLink]="transferCashBalanceRouterLink"
+      >
+        <ion-icon class="me-2" name="arrow-redo-outline" />
+        <span><ng-container i18n>Transfer Cash Balance</ng-container>...</span>
+      </button>
+    }
   </div>
 }
 

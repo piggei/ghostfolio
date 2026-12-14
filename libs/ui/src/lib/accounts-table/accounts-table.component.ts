@@ -10,6 +10,7 @@ import { GfEntityLogoComponent } from '@ghostfolio/ui/entity-logo';
 import { NotificationService } from '@ghostfolio/ui/notifications';
 import { GfValueComponent } from '@ghostfolio/ui/value';
 
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,6 +19,7 @@ import {
   inject,
   input,
   output,
+  TemplateRef,
   viewChild
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -48,6 +50,7 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
     MatMenuModule,
     MatSortModule,
     MatTableModule,
+    NgTemplateOutlet,
     NgxSkeletonLoaderModule,
     RouterModule
   ],
@@ -62,6 +65,7 @@ export class GfAccountsTableComponent {
   public readonly hasPermissionToDeleteAccount = input<boolean>();
   public readonly hasPermissionToOpenDetails = input(true);
   public readonly hasPermissionToUpdateAccount = input<boolean>();
+  public readonly headerActions = input<TemplateRef<unknown>>();
 
   public readonly locale = input(getLocale(), {
     transform: (value?: string) => {
