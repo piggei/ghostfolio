@@ -22,6 +22,7 @@ import {
   Input,
   OnInit,
   Output,
+  TemplateRef,
   ViewChild,
   computed,
   inject,
@@ -117,6 +118,7 @@ export class GfActivitiesTableComponent<
   @Input() public hasPermissionToUpdateActivity: boolean;
   @Input() public hasPermissionToManageCash = false;
   public readonly cashTransactionsIncluded = input(false);
+  public readonly headerActions = input<TemplateRef<unknown>>();
   @Input() public locale?: string = getLocale();
   @Input() public pageIndex: number;
   @Input() public pageSize = DEFAULT_PAGE_SIZE;

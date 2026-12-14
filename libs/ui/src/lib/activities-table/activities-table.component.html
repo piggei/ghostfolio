@@ -19,8 +19,9 @@
     }
   </div>
 
-  @if (hasPermissionToImportActivities || hasPermissionToDeleteActivity) {
-    <div class="d-flex">
+  <div class="activity-actions d-flex flex-wrap justify-content-end">
+    <ng-container [ngTemplateOutlet]="headerActions() ?? null" />
+    @if (hasPermissionToImportActivities || hasPermissionToDeleteActivity) {
       @if (hasPermissionToImportActivities) {
         <button
           class="align-items-center d-flex"
@@ -119,8 +120,8 @@
           </button>
         }
       </mat-menu>
-    </div>
-  }
+    }
+  </div>
 </div>
 
 <div class="overflow-x-auto">
