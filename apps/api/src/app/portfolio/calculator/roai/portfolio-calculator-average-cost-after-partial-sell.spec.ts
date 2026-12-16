@@ -228,7 +228,7 @@ describe('PortfolioCalculator', () => {
         dataProviderInfos: [],
         errors: [],
         values: dates.map((date, index) => ({
-          date: parseDate(date),
+          date: new Date(`${date}T00:00:00.000Z`),
           dataSource: 'YAHOO',
           symbol: 'BALN.SW',
           marketPrice: scenario.marketPrices[index]

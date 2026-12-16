@@ -1,3 +1,7 @@
+/**
+ * @jest-environment <rootDir>/jest-environment-tz.js
+ * @jest-environment-options {"timeZone": "UTC"}
+ */
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
@@ -59,6 +63,40 @@ describe('MarketDataController', () => {
           symbol: 'GF_TEST'
         }
       ]);
+    });
+
+    it('does not delete a canonical UTC observation', async () => {
+      await updateMarketData(['2026-11-08T00:00:00.000Z']);
+
+      expect(updateMany.mock.calls[0][0]).not.toHaveProperty('whereToDelete');
+    });
+
+    it('deletes only an explicitly identified legacy timestamp', async () => {
+      const timestamp = '2026-11-08T11:13:54.146Z';
+
+      await updateMarketData([timestamp]);
+
+      expect(updateMany.mock.calls[0][0].whereToDelete).toEqual({
+        dataSource: 'MANUAL',
+        symbol: 'GF_TEST',
+        date: { in: [new Date(timestamp)] }
+      });
+    });
+
+    it('does not delete canonical dates in mixed UTC updates', async () => {
+      const timestamp = '2026-11-09T11:13:54.146Z';
+
+      await updateMarketData([
+        '2026-11-08',
+        timestamp,
+        '2026-11-10T00:00:00.000Z'
+      ]);
+
+      expect(updateMany.mock.calls[0][0].whereToDelete).toEqual({
+        dataSource: 'MANUAL',
+        symbol: 'GF_TEST',
+        date: { in: [new Date(timestamp)] }
+      });
     });
 
     it('does not delete any item', async () => {

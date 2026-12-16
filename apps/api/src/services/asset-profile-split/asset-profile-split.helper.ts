@@ -1,3 +1,4 @@
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
 import { INVESTMENT_ACTIVITY_TYPES } from '@ghostfolio/common/config';
 import { resetHours } from '@ghostfolio/common/helper';
 import { Activity } from '@ghostfolio/common/interfaces';
@@ -14,7 +15,9 @@ export function adjustActivityBySplits(
     return activity;
   }
 
-  const activityDate = resetHours(activity.date);
+  const activityDate = resetHours(
+    normalizeActivityAccountingDate(activity.date)
+  );
 
   // Accumulate both parts of the ratio and divide only once, so that the
   // cumulative split factor of consecutive splits stays exact

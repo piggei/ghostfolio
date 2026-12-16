@@ -8,6 +8,9 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import ms from 'ms';
 import { createHash, randomUUID } from 'node:crypto';
 
+// Increment when persisted portfolio valuation semantics change.
+const PORTFOLIO_SNAPSHOT_CACHE_VERSION = 'v2';
+
 @Injectable()
 export class RedisCacheService {
   private readonly logger = new Logger(RedisCacheService.name);
@@ -65,7 +68,7 @@ export class RedisCacheService {
     userId: string;
     withHiddenCash?: boolean;
   }) {
-    let portfolioSnapshotKey = `${this.getPortfolioSnapshotKeyPrefix({ userId })}-${calculationType}`;
+    let portfolioSnapshotKey = `${this.getPortfolioSnapshotKeyPrefix({ userId })}-${PORTFOLIO_SNAPSHOT_CACHE_VERSION}-${calculationType}`;
 
     if (filters && filters.length > 0) {
       const filtersHash = createHash('sha256')
@@ -139,7 +142,7 @@ export class RedisCacheService {
     userId: string;
   }) {
     const keys = await this.getKeys(
-      this.getPortfolioSnapshotKeyPrefix({ userId })
+      `${this.getPortfolioSnapshotKeyPrefix({ userId })}-`
     );
 
     return this.cache.mdel(keys);

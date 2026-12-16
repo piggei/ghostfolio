@@ -3,10 +3,14 @@ import { Big } from 'big.js';
 export function transformToMapOfBig({
   value
 }: {
-  value: { [key: string]: string };
+  value: { [key: string]: string } | null;
 }): {
   [key: string]: Big;
-} {
+} | null {
+  if (value === null) {
+    return null;
+  }
+
   const mapOfBig: { [key: string]: Big } = {};
 
   for (const key in value) {

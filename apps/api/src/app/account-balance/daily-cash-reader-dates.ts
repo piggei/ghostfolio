@@ -1,3 +1,5 @@
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
+
 import { format } from 'date-fns';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -45,5 +47,5 @@ export function getDailyCashReaderBounds({
 }
 
 export function orderAccountingDate(date: Date): string {
-  return format(date, 'yyyy-MM-dd');
+  return format(normalizeActivityAccountingDate(date), 'yyyy-MM-dd');
 }

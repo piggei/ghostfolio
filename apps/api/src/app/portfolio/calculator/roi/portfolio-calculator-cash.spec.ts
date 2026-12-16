@@ -35,7 +35,6 @@ import { Cache } from '@nestjs/cache-manager';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DataSource } from '@prisma/client';
 import { Big } from 'big.js';
-import { eachDayOfInterval, isSameDay } from 'date-fns';
 import { randomUUID } from 'node:crypto';
 
 jest.mock('@ghostfolio/api/app/portfolio/current-rate.service', () => {
@@ -252,17 +251,19 @@ describe('PortfolioCalculator (ROI)', () => {
             throw new Error('Expected dateQuery.gte and dateQuery.lt');
           }
 
-          for (const date of eachDayOfInterval({
-            end: dateQuery.lt,
-            start: dateQuery.gte
-          })) {
+          for (
+            let cursor = new Date(dateQuery.gte);
+            cursor < dateQuery.lt;
+            cursor.setUTCDate(cursor.getUTCDate() + 1)
+          ) {
+            const date = new Date(cursor);
             for (const { dataSource, symbol } of dataGatheringItems) {
               if (symbol === 'MSFT') {
                 values.push({
                   date,
                   dataSource,
                   symbol,
-                  marketPrice: isSameDay(parseRequiredDate('2025-01-01'), date)
+                  marketPrice: date.toISOString().startsWith('2025-01-01')
                     ? 110
                     : 100
                 });

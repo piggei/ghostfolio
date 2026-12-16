@@ -11,8 +11,10 @@ describe('ExchangeRateDataService transaction support', () => {
 
   const transaction = {} as Prisma.TransactionClient;
   const date = new Date('2024-01-15T00:00:00.000Z');
-  const startDate = new Date('2024-01-01T00:00:00.000Z');
-  const endDate = new Date('2024-01-01T23:59:59.999Z');
+  const startDate = new Date(2024, 0, 1);
+  const endDate = new Date(2024, 0, 1, 23, 59, 59, 999);
+  const marketStartDate = new Date('2024-01-01T00:00:00.000Z');
+  const marketEndDate = new Date('2024-01-02T00:00:00.000Z');
 
   beforeEach(() => {
     get = jest.fn();
@@ -51,7 +53,7 @@ describe('ExchangeRateDataService transaction support', () => {
       expect(get).toHaveBeenCalledWith({
         dataSource: DataSource.YAHOO,
         symbol: 'EURUSD',
-        date,
+        date: new Date(2024, 0, 15),
         transaction
       });
     });
@@ -76,21 +78,21 @@ describe('ExchangeRateDataService transaction support', () => {
       expect(get).toHaveBeenNthCalledWith(1, {
         dataSource: DataSource.YAHOO,
         symbol: 'CHFGBP',
-        date,
+        date: new Date(2024, 0, 15),
         transaction
       });
 
       expect(get).toHaveBeenNthCalledWith(2, {
         dataSource: DataSource.YAHOO,
         symbol: `${DEFAULT_CURRENCY}CHF`,
-        date,
+        date: new Date(2024, 0, 15),
         transaction
       });
 
       expect(get).toHaveBeenNthCalledWith(3, {
         dataSource: DataSource.YAHOO,
         symbol: `${DEFAULT_CURRENCY}GBP`,
-        date,
+        date: new Date(2024, 0, 15),
         transaction
       });
     });
@@ -104,7 +106,7 @@ describe('ExchangeRateDataService transaction support', () => {
       expect(get).toHaveBeenCalledWith({
         dataSource: DataSource.YAHOO,
         symbol: 'EURUSD',
-        date,
+        date: new Date(2024, 0, 15),
         transaction: undefined
       });
     });
@@ -131,12 +133,69 @@ describe('ExchangeRateDataService transaction support', () => {
         expect.objectContaining({ transaction })
       );
     });
+
+    it('uses the current rate for a UTC-midnight accounting date', async () => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 11, 16, 0, 1));
+
+      const currentConversion = jest
+        .spyOn(service, 'toCurrency')
+        .mockReturnValue(90);
+
+      try {
+        expect(
+          await service.toCurrencyAtDate(
+            100,
+            'EUR',
+            'USD',
+            new Date('2026-12-16T00:00:00.000Z')
+          )
+        ).toBe(90);
+
+        expect(currentConversion).toHaveBeenCalledWith(100, 'EUR', 'USD');
+
+        expect(get).not.toHaveBeenCalled();
+      } finally {
+        currentConversion.mockRestore();
+      }
+    });
+
+    it.each(['2026-03-08', '2026-03-29', '2026-10-25', '2026-11-01'])(
+      'preserves the historical accounting day %s',
+      async (day) => {
+        jest.useFakeTimers().setSystemTime(new Date(2026, 11, 16, 12));
+
+        get.mockResolvedValue({ marketPrice: 0.9 });
+
+        const original = new Date(`${day}T00:00:00.000Z`);
+
+        expect(
+          await service.toCurrencyAtDate(
+            100,
+            'EUR',
+            'USD',
+            original,
+            transaction
+          )
+        ).toBe(90);
+
+        const [year, month, date] = day.split('-').map(Number);
+
+        expect(get).toHaveBeenCalledWith({
+          dataSource: DataSource.YAHOO,
+          symbol: 'EURUSD',
+          date: new Date(year, month - 1, date),
+          transaction
+        });
+
+        expect(original.toISOString()).toBe(`${day}T00:00:00.000Z`);
+      }
+    );
   });
 
   describe('getExchangeRatesByCurrency', () => {
     it('uses the transaction for a direct historical conversion', async () => {
       jest.useFakeTimers().setSystemTime(endDate);
-      getRange.mockResolvedValue([{ date: startDate, marketPrice: 0.9 }]);
+      getRange.mockResolvedValue([{ date: marketStartDate, marketPrice: 0.9 }]);
 
       const result = await service.getExchangeRatesByCurrency({
         currencies: ['EUR'],
@@ -156,8 +215,8 @@ describe('ExchangeRateDataService transaction support', () => {
           }
         ],
         dateQuery: {
-          gte: startDate,
-          lt: endDate
+          gte: marketStartDate,
+          lt: marketEndDate
         },
         transaction
       });
@@ -167,8 +226,8 @@ describe('ExchangeRateDataService transaction support', () => {
       jest.useFakeTimers().setSystemTime(endDate);
       getRange
         .mockResolvedValueOnce([])
-        .mockResolvedValueOnce([{ date: startDate, marketPrice: 0.8 }])
-        .mockResolvedValueOnce([{ date: startDate, marketPrice: 1.25 }]);
+        .mockResolvedValueOnce([{ date: marketStartDate, marketPrice: 0.8 }])
+        .mockResolvedValueOnce([{ date: marketStartDate, marketPrice: 1.25 }]);
 
       const result = await service.getExchangeRatesByCurrency({
         currencies: ['CHF'],
@@ -194,7 +253,7 @@ describe('ExchangeRateDataService transaction support', () => {
 
     it('preserves autonomous historical conversion without a transaction', async () => {
       jest.useFakeTimers().setSystemTime(endDate);
-      getRange.mockResolvedValue([{ date: startDate, marketPrice: 0.9 }]);
+      getRange.mockResolvedValue([{ date: marketStartDate, marketPrice: 0.9 }]);
 
       const result = await service.getExchangeRatesByCurrency({
         currencies: ['EUR'],

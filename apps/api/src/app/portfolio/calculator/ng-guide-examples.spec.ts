@@ -17,6 +17,7 @@ import { parseDate } from '@ghostfolio/common/helper';
 import { Activity } from '@ghostfolio/common/interfaces';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
+import { utc } from '@date-fns/utc';
 import { eachDayOfInterval, format } from 'date-fns';
 
 jest.mock('@ghostfolio/api/app/portfolio/current-rate.service', () => ({
@@ -105,15 +106,18 @@ describe('NG guide examples against the integrated financial calculators', () =>
       .spyOn(currentRateService, 'getValues')
       .mockImplementation(({ dataGatheringItems, dateQuery }) =>
         Promise.resolve({
-          values: eachDayOfInterval({
-            start: dateQuery.gte,
-            end: dateQuery.lt
-          }).flatMap((date) =>
+          values: eachDayOfInterval(
+            {
+              start: dateQuery.gte,
+              end: new Date(dateQuery.lt.getTime() - 1)
+            },
+            { in: utc }
+          ).flatMap((date) =>
             dataGatheringItems.map(({ dataSource, symbol }) => ({
               date,
               dataSource,
               symbol,
-              marketPrice: price(format(date, 'yyyy-MM-dd'))
+              marketPrice: price(format(date, 'yyyy-MM-dd', { in: utc }))
             }))
           ),
           dataProviderInfos: [],

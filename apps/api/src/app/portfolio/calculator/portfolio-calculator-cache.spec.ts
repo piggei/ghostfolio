@@ -90,13 +90,13 @@ describe('Portfolio snapshot calculation context', () => {
         errors: [],
         values: [
           {
-            date: parseDate('2025-12-30'),
+            date: new Date('2025-12-30T00:00:00.000Z'),
             dataSource: 'YAHOO',
             symbol: 'CACHE_TEST',
             marketPrice: 100
           },
           {
-            date: parseDate('2026-01-01'),
+            date: new Date('2026-01-01T00:00:00.000Z'),
             dataSource: 'YAHOO',
             symbol: 'CACHE_TEST',
             marketPrice: 110

@@ -694,11 +694,11 @@ describe('ActivitiesService', () => {
     it('adjusts only activities before the split calendar date', async () => {
       const split = createSplit('2021-01-01', 2, 1);
       const activityBeforeSplit = createActivity({
-        date: '2020-12-31T23:00:00.000Z',
+        date: '2020-12-31T00:00:00.000Z',
         symbol: 'AAPL'
       });
       const activityOnSplitDate = createActivity({
-        date: '2021-01-01T23:00:00.000Z',
+        date: '2021-01-01T00:00:00.000Z',
         symbol: 'AAPL'
       });
       const activityAfterSplit = createActivity({
@@ -2045,7 +2045,8 @@ function createSplit(
   numerator = 2,
   denominator = 1
 ): AssetProfileSplit {
-  const date = parseRequiredDate(dateString);
+  // Persisted stock splits use UTC accounting dates.
+  const date = new Date(dateString);
 
   return {
     date,

@@ -1,3 +1,4 @@
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
@@ -173,7 +174,10 @@ export class CashManagementService {
                 ActivityId: order.id,
                 ActivityName: order.SymbolProfile.name ?? '',
                 ActivityType: order.type,
-                ActivityDate: format(order.date, 'yyyy-MM-dd'),
+                ActivityDate: format(
+                  normalizeActivityAccountingDate(order.date),
+                  'yyyy-MM-dd'
+                ),
                 DataSource: order.SymbolProfile.dataSource,
                 Symbol: order.SymbolProfile.symbol,
                 ActivityCurrency:
@@ -613,7 +617,10 @@ export class CashManagementService {
             try {
               return (
                 order.type === row.ActivityType &&
-                format(order.date, 'yyyy-MM-dd') === row.ActivityDate &&
+                format(
+                  normalizeActivityAccountingDate(order.date),
+                  'yyyy-MM-dd'
+                ) === row.ActivityDate &&
                 order.SymbolProfile.dataSource === row.DataSource &&
                 (order.SymbolProfile.symbol === row.Symbol ||
                   (row.DataSource === 'MANUAL' &&
@@ -640,7 +647,7 @@ export class CashManagementService {
           if (!exact && matches.length > 1)
             item.candidates = matches.map((order) => ({
               id: order.id,
-              label: `${format(order.date, 'yyyy-MM-dd')} · ${order.type} · ${order.SymbolProfile.name ?? order.SymbolProfile.symbol} · ${order.quantity} × ${order.unitPrice} · ${order.comment ?? ''}`
+              label: `${format(normalizeActivityAccountingDate(order.date), 'yyyy-MM-dd')} · ${order.type} · ${order.SymbolProfile.name ?? order.SymbolProfile.symbol} · ${order.quantity} × ${order.unitPrice} · ${order.comment ?? ''}`
             }));
           const order =
             exact ?? (matches.length === 1 ? matches[0] : undefined);
@@ -652,7 +659,10 @@ export class CashManagementService {
             );
           orderId = order.id;
           linkedOrder = order;
-          if (date !== format(order.date, 'yyyy-MM-dd'))
+          if (
+            date !==
+            format(normalizeActivityAccountingDate(order.date), 'yyyy-MM-dd')
+          )
             throw new BadRequestException(
               'Cash date must match the linked activity date.'
             );
@@ -994,7 +1004,8 @@ export class CashManagementService {
         if (!order)
           throw new BadRequestException('The broker activity is missing.');
         if (
-          order.date.toISOString().slice(0, 10) !== entry.event.date ||
+          format(normalizeActivityAccountingDate(order.date), 'yyyy-MM-dd') !==
+            entry.event.date ||
           !new Big(await this.orderAmount(order, state.currency))
             .round(2)
             .eq(normalized.value)
@@ -1623,7 +1634,10 @@ export class CashManagementService {
       : null;
     // Match the civil date used by PortfolioCalculator for this activity.
     // UTC serialization can move local-midnight orders to the previous day.
-    const date = format(order.date, 'yyyy-MM-dd');
+    const date = format(
+      normalizeActivityAccountingDate(order.date),
+      'yyyy-MM-dd'
+    );
     const eligible =
       !['LIABILITY', 'VALUABLE'].includes(order.type) &&
       order.date <= new Date();
@@ -1679,7 +1693,9 @@ export class CashManagementService {
           transaction,
           scope,
           await this.orderAmount(order, this.accountCurrency(account)),
-          this.toUtcDate(format(order.date, 'yyyy-MM-dd'))
+          this.toUtcDate(
+            format(normalizeActivityAccountingDate(order.date), 'yyyy-MM-dd')
+          )
         );
       }
       return;
@@ -2388,7 +2404,9 @@ export class CashManagementService {
     const events: CashEvent[] = balances.map((balance, index) => ({
       ...scope,
       id: balance.id,
-      date: this.toUtcDate(format(balance.date, 'yyyy-MM-dd')),
+      date: this.toUtcDate(
+        format(normalizeActivityAccountingDate(balance.date), 'yyyy-MM-dd')
+      ),
       sequence: index + 1,
       type: 'CHECKPOINT',
       value: new Prisma.Decimal(String(balance.value)),

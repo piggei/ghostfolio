@@ -1,3 +1,4 @@
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
@@ -81,6 +82,7 @@ export class ExchangeRateDataService {
     for (const currency of currencies) {
       exchangeRatesByCurrency[`${currency}${targetCurrency}`] =
         await this.getExchangeRates({
+          endDate,
           startDate,
           currencyFrom: currency,
           currencyTo: targetCurrency,
@@ -104,7 +106,7 @@ export class ExchangeRateDataService {
       for (
         let date = endDate;
         !isBefore(date, startDate);
-        date = subDays(resetHours(date), 1)
+        date = subDays(date, 1)
       ) {
         const dateString = format(date, DATE_FORMAT);
 
@@ -301,7 +303,9 @@ export class ExchangeRateDataService {
       return 0;
     }
 
-    if (isToday(aDate)) {
+    const accountingDate = normalizeActivityAccountingDate(aDate);
+
+    if (isToday(accountingDate)) {
       return this.toCurrency(aValue, aFromCurrency, aToCurrency);
     }
 
@@ -321,7 +325,7 @@ export class ExchangeRateDataService {
       const marketData = await this.marketDataService.get({
         dataSource,
         symbol,
-        date: aDate,
+        date: accountingDate,
         transaction
       });
 
@@ -340,7 +344,7 @@ export class ExchangeRateDataService {
             marketPriceBaseCurrencyFromCurrency = (
               await this.marketDataService.get({
                 dataSource,
-                date: aDate,
+                date: accountingDate,
                 symbol: `${DEFAULT_CURRENCY}${aFromCurrency}`,
                 transaction
               })
@@ -355,7 +359,7 @@ export class ExchangeRateDataService {
             marketPriceBaseCurrencyToCurrency = (
               await this.marketDataService.get({
                 dataSource,
-                date: aDate,
+                date: accountingDate,
                 symbol: `${DEFAULT_CURRENCY}${aToCurrency}`,
                 transaction
               })
@@ -381,7 +385,7 @@ export class ExchangeRateDataService {
 
     this.logger.error(
       `No exchange rate has been found for ${aFromCurrency}${aToCurrency} at ${format(
-        aDate,
+        accountingDate,
         DATE_FORMAT
       )}`
     );
@@ -403,6 +407,12 @@ export class ExchangeRateDataService {
     transaction?: Prisma.TransactionClient;
   }) {
     const dates = eachDayOfInterval({ end: endDate, start: startDate });
+
+    // Persisted exchange rates use UTC accounting dates.
+    const marketStartDate = resetHours(startDate);
+    const marketEndDate = resetHours(endDate);
+
+    marketEndDate.setUTCDate(marketEndDate.getUTCDate() + 1);
     const factors: { [dateString: string]: number } = {};
 
     if (currencyFrom === currencyTo) {
@@ -434,13 +444,13 @@ export class ExchangeRateDataService {
           symbol
         }
       ],
-      dateQuery: { gte: startDate, lt: endDate },
+      dateQuery: { gte: marketStartDate, lt: marketEndDate },
       transaction
     });
 
     if (marketData?.length > 0) {
       for (const { date, marketPrice } of marketData) {
-        factors[format(date, DATE_FORMAT)] = marketPrice;
+        factors[format(date, DATE_FORMAT, { in: utc })] = marketPrice;
       }
     } else {
       // Calculate indirectly via base currency
@@ -465,13 +475,14 @@ export class ExchangeRateDataService {
                 symbol: `${DEFAULT_CURRENCY}${currencyFrom}`
               }
             ],
-            dateQuery: { gte: startDate, lt: endDate },
+            dateQuery: { gte: marketStartDate, lt: marketEndDate },
             transaction
           });
 
           for (const { date, marketPrice } of marketData) {
-            marketPriceBaseCurrencyFromCurrency[format(date, DATE_FORMAT)] =
-              marketPrice;
+            marketPriceBaseCurrencyFromCurrency[
+              format(date, DATE_FORMAT, { in: utc })
+            ] = marketPrice;
           }
         }
       } catch {}
@@ -490,15 +501,16 @@ export class ExchangeRateDataService {
               }
             ],
             dateQuery: {
-              gte: startDate,
-              lt: endDate
+              gte: marketStartDate,
+              lt: marketEndDate
             },
             transaction
           });
 
           for (const { date, marketPrice } of marketData) {
-            marketPriceBaseCurrencyToCurrency[format(date, DATE_FORMAT)] =
-              marketPrice;
+            marketPriceBaseCurrencyToCurrency[
+              format(date, DATE_FORMAT, { in: utc })
+            ] = marketPrice;
           }
         }
       } catch {}

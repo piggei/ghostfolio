@@ -59,6 +59,41 @@ describe('adjustActivityBySplits', () => {
     expect(adjustedActivityAfterSplit).toBe(activityAfterSplit);
   });
 
+  it.each([
+    ['2024-06-14T00:00:00.000Z', 20],
+    ['2024-06-15T00:00:00.000Z', 10],
+    ['2024-06-16T00:00:00.000Z', 10]
+  ])('preserves UTC accounting dates around a split (%s)', (date, quantity) => {
+    const activity = createActivity(date);
+    const split = createSplit('2024-06-15', 2, 1);
+
+    const adjusted = adjustActivityBySplits(activity, [split]);
+
+    expect(adjusted.quantity).toBe(quantity);
+    expect(adjusted.unitPrice).toBe(quantity === 20 ? 50 : 100);
+    expect(adjusted.value).toBe(1000);
+    expect(activity.quantity).toBe(10);
+  });
+
+  it.each([
+    [14, 23, 59, 20],
+    [15, 0, 1, 10],
+    [15, 23, 59, 10],
+    [16, 0, 1, 10]
+  ])(
+    'preserves timed local activities on day %i at %i:%i',
+    (day, hour, minute, quantity) => {
+      const activity = {
+        ...createActivity('2024-06-14'),
+        date: new Date(2024, 5, day, hour, minute)
+      };
+
+      const split = createSplit('2024-06-15', 2, 1);
+
+      expect(adjustActivityBySplits(activity, [split]).quantity).toBe(quantity);
+    }
+  );
+
   it('compares stored UTC split dates without normalizing them locally', () => {
     const resetHoursSpy = jest
       .spyOn(commonHelper, 'resetHours')

@@ -57,7 +57,7 @@ describe('MarketDataService', () => {
         where: {
           dataSource: 'YAHOO',
           symbol: 'AAPL',
-          date
+          date: new Date('2026-08-22T00:00:00.000Z')
         }
       });
       expect(prismaService.marketData.findFirst).not.toHaveBeenCalled();
@@ -80,7 +80,7 @@ describe('MarketDataService', () => {
         where: {
           dataSource: 'YAHOO',
           symbol: 'AAPL',
-          date
+          date: new Date('2026-08-22T00:00:00.000Z')
         }
       });
     });

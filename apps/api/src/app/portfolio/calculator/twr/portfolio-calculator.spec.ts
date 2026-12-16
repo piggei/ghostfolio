@@ -16,7 +16,7 @@ import { parseDate } from '@ghostfolio/common/helper';
 import { Activity } from '@ghostfolio/common/interfaces';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
-import { eachDayOfInterval, isSameDay } from 'date-fns';
+import { isSameDay } from 'date-fns';
 
 jest.mock('@ghostfolio/api/app/portfolio/current-rate.service', () => {
   return {
@@ -102,16 +102,22 @@ function mockMarketPrices({
     .mockImplementation(({ dataGatheringItems, dateQuery }) => {
       const values = [];
 
-      for (const date of eachDayOfInterval({
-        end: dateQuery.lt,
-        start: dateQuery.gte
-      })) {
+      for (
+        let cursor = new Date(dateQuery.gte);
+        cursor < dateQuery.lt;
+        cursor.setUTCDate(cursor.getUTCDate() + 1)
+      ) {
+        const date = new Date(
+          cursor.getUTCFullYear(),
+          cursor.getUTCMonth(),
+          cursor.getUTCDate()
+        );
         for (const { dataSource, symbol } of dataGatheringItems) {
           const marketPrice = getMarketPrice({ date, symbol });
 
           if (marketPrice !== undefined) {
             values.push({
-              date,
+              date: new Date(cursor),
               dataSource,
               symbol,
               marketPrice

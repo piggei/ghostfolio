@@ -15,7 +15,7 @@ import {
 import { utc } from '@date-fns/utc';
 import { Injectable } from '@nestjs/common';
 import { Type as ActivityType } from '@prisma/client';
-import { isBefore, isSameDay } from 'date-fns';
+import { isSameDay } from 'date-fns';
 import { uniqBy } from 'lodash-es';
 
 import { GetValueObject } from './interfaces/get-value-object.interface';
@@ -42,9 +42,11 @@ export class CurrentRateService {
     const dataProviderInfos: DataProviderInfo[] = [];
     const today = resetHours(new Date());
 
+    // Match the accounting date assigned to current quotes
+    // against the same interval used for historical observations.
     const includesToday =
-      (!dateQuery.lt || isBefore(new Date(), dateQuery.lt)) &&
-      (!dateQuery.gte || isBefore(dateQuery.gte, new Date())) &&
+      (!dateQuery.lt || today < dateQuery.lt) &&
+      (!dateQuery.gte || today >= dateQuery.gte) &&
       (!dateQuery.in || this.containsToday({ today, dates: dateQuery.in }));
 
     const quoteErrors: ResponseError['errors'] = [];

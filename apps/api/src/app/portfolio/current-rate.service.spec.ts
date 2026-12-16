@@ -60,9 +60,9 @@ jest.mock('@ghostfolio/api/services/market-data/market-data.service', () => {
               symbol: assetProfileIdentifiers[0].symbol
             },
             {
-              createdAt: dateQuery.lt,
+              createdAt: new Date(dateQuery.lt.getTime() - 86400000),
               dataSource: assetProfileIdentifiers[0].dataSource,
-              date: dateQuery.lt,
+              date: new Date(dateQuery.lt.getTime() - 86400000),
               id: '082d6893-df27-4c91-8a5d-092e84315b56',
               isCarriedForward: false,
               marketPrice: 1847.839966,
@@ -152,7 +152,7 @@ describe('CurrentRateService', () => {
         ],
         dataGatheringItems: [{ dataSource: DataSource.YAHOO, symbol: 'AMZN' }],
         dateQuery: {
-          lt: new Date(Date.UTC(2020, 0, 2, 0, 0, 0)),
+          lt: new Date(Date.UTC(2020, 0, 3, 0, 0, 0)),
           gte: new Date(Date.UTC(2020, 0, 1, 0, 0, 0))
         }
       })

@@ -103,7 +103,6 @@ import {
 import { Big } from 'big.js';
 import {
   differenceInDays,
-  endOfDay,
   format,
   isAfter,
   isBefore,
@@ -111,8 +110,7 @@ import {
   isSameYear,
   min,
   parseISO,
-  set,
-  startOfDay
+  set
 } from 'date-fns';
 import { groupBy, uniq } from 'lodash-es';
 
@@ -2898,7 +2896,10 @@ export class PortfolioService {
       }
     );
 
-    const now = new Date();
+    const marketStartDate = resetHours(new Date());
+    const marketEndDate = new Date(marketStartDate);
+
+    marketEndDate.setUTCDate(marketEndDate.getUTCDate() + 1);
 
     // Get the market prices of today with the same fallback as the portfolio
     // calculator
@@ -2909,8 +2910,8 @@ export class PortfolioService {
             assetProfileIdentifiersWithQuotes: assetProfileIdentifiers,
             dataGatheringItems: assetProfileIdentifiers,
             dateQuery: {
-              gte: startOfDay(now),
-              lt: endOfDay(now)
+              gte: marketStartDate,
+              lt: marketEndDate
             }
           })
         : { values: [] };

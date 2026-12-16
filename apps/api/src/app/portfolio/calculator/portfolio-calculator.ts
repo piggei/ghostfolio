@@ -82,6 +82,8 @@ import {
 } from 'date-fns';
 import { groupBy, mapValues, sortBy } from 'lodash-es';
 
+import { normalizeActivityAccountingDate } from '../activity-accounting-date';
+
 export abstract class PortfolioCalculator {
   protected static readonly ENABLE_LOGGING = false;
 
@@ -174,6 +176,8 @@ export abstract class PortfolioCalculator {
           type,
           unitPriceInAssetProfileCurrency
         }) => {
+          date = normalizeActivityAccountingDate(date);
+
           if (isBefore(date, dateOfFirstActivity)) {
             dateOfFirstActivity = date;
           }
@@ -335,6 +339,14 @@ export abstract class PortfolioCalculator {
 
     const exchangeRatesByCurrency = this.exchangeRatesByCurrency;
 
+    // Market observations are keyed by UTC accounting dates.
+    // Keep the calculator's civil interval separate from the
+    // half-open interval used to query persisted market data.
+    const marketStartDate = resetHours(this.startDate);
+    const marketEndDate = resetHours(this.endDate);
+
+    marketEndDate.setUTCDate(marketEndDate.getUTCDate() + 1);
+
     const {
       dataProviderInfos,
       errors: currentRateErrors,
@@ -343,8 +355,8 @@ export abstract class PortfolioCalculator {
       assetProfileIdentifiersWithQuotes,
       dataGatheringItems,
       dateQuery: {
-        gte: this.startDate,
-        lt: this.endDate
+        gte: marketStartDate,
+        lt: marketEndDate
       },
       subscriptionType: this.subscriptionType
     });

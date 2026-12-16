@@ -1,4 +1,5 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
 import { WHERE_ACCOUNT_NOT_EXCLUDED } from '@ghostfolio/api/helper/account.helper';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
@@ -174,7 +175,10 @@ export class AccountBalanceService {
       // The date of a user in a time zone ahead of the instance can be after
       // the end date of the chart. Set the date back to today, so that the item
       // stays in the period of the calculation.
-      const formattedDate = format(min([date, endOfTodayDate]), DATE_FORMAT);
+      const formattedDate = format(
+        min([normalizeActivityAccountingDate(date), endOfTodayDate]),
+        DATE_FORMAT
+      );
 
       lastBalancesByAccount[accountId] = new Big(valueInBaseCurrency);
 

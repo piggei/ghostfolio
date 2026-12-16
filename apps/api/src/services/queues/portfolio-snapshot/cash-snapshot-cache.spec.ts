@@ -45,6 +45,114 @@ describe('Cash snapshot cache isolation', () => {
       cache.getPortfolioSnapshotKey({ ...scope(), withHiddenCash: true })
     ).toBe(normal + '-cash-all');
   });
+  it('isolates versioned snapshots from legacy valuations', async () => {
+    const legacy = `portfolio-snapshot-${userId}-ROAI`;
+    const current = cache.getPortfolioSnapshotKey(scope());
+
+    expect(current).toBe(`portfolio-snapshot-${userId}-v2-ROAI`);
+    expect(current).not.toBe(legacy);
+
+    values.set(legacy, 'legacy-valuation');
+
+    expect(await cache.get(current)).toBeUndefined();
+
+    values.set(current, 'corrected-valuation');
+
+    expect(await cache.get(current)).toBe('corrected-valuation');
+    expect(await cache.get(legacy)).toBe('legacy-valuation');
+  });
+
+  it('isolates different account filters within the current version', () => {
+    const first = cache.getPortfolioSnapshotKey({
+      ...scope(),
+      filters: [{ type: 'ACCOUNT', id: 'account-one' }]
+    });
+
+    const second = cache.getPortfolioSnapshotKey({
+      ...scope(),
+      filters: [{ type: 'ACCOUNT', id: 'account-two' }]
+    });
+
+    expect(first).not.toBe(second);
+    expect(first).not.toBe(cache.getPortfolioSnapshotKey(scope()));
+    expect(first).toContain('-v2-');
+    expect(second).toContain('-v2-');
+  });
+
+  it('isolates all four financial calculation methods', () => {
+    const keys = [
+      PerformanceCalculationType.ROAI,
+      PerformanceCalculationType.ROI,
+      PerformanceCalculationType.TWR,
+      PerformanceCalculationType.MWR
+    ].map((calculationType) =>
+      cache.getPortfolioSnapshotKey({
+        ...scope(),
+        calculationType
+      })
+    );
+
+    expect(new Set(keys).size).toBe(4);
+    expect(keys.every((key) => key.includes('-v2-'))).toBe(true);
+  });
+
+  it('invalidates legacy and current snapshots without clearing other caches', async () => {
+    const legacy = `portfolio-snapshot-${userId}-ROAI`;
+    const current = cache.getPortfolioSnapshotKey(scope());
+    const allCash = cache.getPortfolioSnapshotKey({
+      ...scope(),
+      withHiddenCash: true
+    });
+
+    const otherUser = cache.getPortfolioSnapshotKey({
+      ...scope(),
+      userId: 'another-user'
+    });
+
+    values.set(legacy, 'legacy');
+    values.set(current, 'current');
+    values.set(allCash, 'all-cash');
+    values.set(otherUser, 'other-user');
+    values.set('quote-YAHOO-AAPL', 'quote');
+
+    await cache.removePortfolioSnapshotsByUserId({ userId });
+
+    expect(values.has(legacy)).toBe(false);
+    expect(values.has(current)).toBe(false);
+    expect(values.has(allCash)).toBe(false);
+
+    expect(values.get(otherUser)).toBe('other-user');
+    expect(values.get('quote-YAHOO-AAPL')).toBe('quote');
+    expect(values.size).toBe(2);
+  });
+
+  it('preserves snapshots of users with a shared identifier prefix', async () => {
+    const otherUserId = `${userId}extra`;
+
+    const current = cache.getPortfolioSnapshotKey(scope());
+    const legacy = `portfolio-snapshot-${userId}-ROAI`;
+
+    const otherCurrent = cache.getPortfolioSnapshotKey({
+      ...scope(),
+      userId: otherUserId
+    });
+
+    const otherLegacy = `portfolio-snapshot-${otherUserId}-ROAI`;
+
+    for (const key of [current, legacy, otherCurrent, otherLegacy]) {
+      values.set(key, key);
+    }
+
+    await cache.removePortfolioSnapshotsByUserId({ userId });
+
+    expect(values.has(current)).toBe(false);
+    expect(values.has(legacy)).toBe(false);
+
+    expect(values.get(otherCurrent)).toBe(otherCurrent);
+    expect(values.get(otherLegacy)).toBe(otherLegacy);
+    expect(values.size).toBe(2);
+  });
+
   it('invalidates both views only for the changed user', async () => {
     const normal = cache.getPortfolioSnapshotKey(scope()),
       all = cache.getPortfolioSnapshotKey({ ...scope(), withHiddenCash: true });

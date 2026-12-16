@@ -5,6 +5,8 @@ import type { Activity } from '@ghostfolio/common/interfaces';
 import { Big } from 'big.js';
 import { format } from 'date-fns';
 
+import { normalizeActivityAccountingDate } from './activity-accounting-date';
+
 /**
  * Adapts securities activities to the historical holdings projector.
  *
@@ -32,7 +34,7 @@ export function adaptDailyHoldingsActivities(
         assetProfile,
         tags,
         type,
-        date: format(date, DATE_FORMAT),
+        date: format(normalizeActivityAccountingDate(date), DATE_FORMAT),
         fee: new Big(feeInAssetProfileCurrency),
         feeInBaseCurrency: new Big(feeInBaseCurrency),
         quantity: new Big(quantity),

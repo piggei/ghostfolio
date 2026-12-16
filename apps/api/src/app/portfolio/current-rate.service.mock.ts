@@ -1,16 +1,11 @@
-import { parseDate, resetHours } from '@ghostfolio/common/helper';
-
 import { DataSource } from '@prisma/client';
-import { addDays, endOfDay, isBefore, isSameDay } from 'date-fns';
 
 import { GetValueObject } from './interfaces/get-value-object.interface';
 import { GetValuesObject } from './interfaces/get-values-object.interface';
 import { GetValuesParams } from './interfaces/get-values-params.interface';
 
 function isSameMockDate(aDateString: string, aDate: Date) {
-  const parsedDate = parseDate(aDateString);
-
-  return parsedDate ? isSameDay(parsedDate, aDate) : false;
+  return aDate.toISOString().slice(0, 10) === aDateString;
 }
 
 function mockGetValue({
@@ -136,11 +131,20 @@ export const CurrentRateServiceMock = {
     const values: GetValueObject[] = [];
 
     if (dateQuery.gte && dateQuery.lt) {
+      const cursor = new Date(dateQuery.gte);
+
+      cursor.setUTCHours(0, 0, 0, 0);
+
+      if (cursor < dateQuery.gte) {
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+
       for (
-        let date = resetHours(dateQuery.gte);
-        isBefore(date, endOfDay(dateQuery.lt));
-        date = addDays(date, 1)
+        ;
+        cursor < dateQuery.lt;
+        cursor.setUTCDate(cursor.getUTCDate() + 1)
       ) {
+        const date = new Date(cursor);
         for (const dataGatheringItem of dataGatheringItems) {
           values.push({
             date,
