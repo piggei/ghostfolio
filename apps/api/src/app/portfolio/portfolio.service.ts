@@ -116,6 +116,7 @@ import {
 } from 'date-fns';
 import { groupBy, uniq } from 'lodash-es';
 
+import { MwrPortfolioCalculator } from './calculator/mwr/portfolio-calculator';
 import { PortfolioCalculator } from './calculator/portfolio-calculator';
 import { PortfolioCalculatorFactory } from './calculator/portfolio-calculator.factory';
 import { CurrentRateService } from './current-rate.service';
@@ -1259,10 +1260,15 @@ export class PortfolioService {
     const unavailable = () =>
       periods.map(({ startDate, endDate }) => ({ startDate, endDate }));
     const user = await this.userService.user({ id: userId });
-    // The other calculation classes in Ghostfolio 3.85.0 are placeholders.
+    const calculationType = this.getUserPerformanceCalculationType(user);
+
     if (
-      this.getUserPerformanceCalculationType(user) !==
-      PerformanceCalculationType.ROAI
+      ![
+        PerformanceCalculationType.ROI,
+        PerformanceCalculationType.ROAI,
+        PerformanceCalculationType.TWR,
+        PerformanceCalculationType.MWR
+      ].includes(calculationType)
     ) {
       return unavailable();
     }
@@ -1286,7 +1292,7 @@ export class PortfolioService {
       accountBalanceItems,
       activities,
       userId,
-      calculationType: PerformanceCalculationType.ROAI,
+      calculationType,
       currency: userCurrency,
       subscriptionType: user?.subscription?.type
     });
@@ -1303,6 +1309,20 @@ export class PortfolioService {
       percentage?: number;
     }[] = [];
 
+    const toCalculatorDate = (key: string): Date => {
+      const date = parseKey(key);
+      const localDate = new Date(0);
+
+      localDate.setFullYear(
+        date.getUTCFullYear(),
+        date.getUTCMonth(),
+        date.getUTCDate()
+      );
+      localDate.setHours(0, 0, 0, 0);
+
+      return localDate;
+    };
+
     for (const { startDate, endDate } of periods) {
       const baselineDate = new Date(`${startDate}T00:00:00.000Z`);
       baselineDate.setUTCDate(baselineDate.getUTCDate() - 1);
@@ -1312,9 +1332,27 @@ export class PortfolioService {
         continue;
       }
 
+      if (calculationType === PerformanceCalculationType.MWR) {
+        const value =
+          calculator instanceof MwrPortfolioCalculator
+            ? await calculator.getCalendarPeriodReturn({
+                baselineDate: baselineKey,
+                endDate
+              })
+            : undefined;
+
+        results.push(
+          typeof value === 'number' && Number.isFinite(value)
+            ? { startDate, endDate, percentage: value * 100 }
+            : { startDate, endDate }
+        );
+
+        continue;
+      }
+
       const { chart } = await calculator.getPerformance({
-        start: parseKey(baselineKey),
-        end: parseKey(endDate)
+        start: toCalculatorDate(baselineKey),
+        end: toCalculatorDate(endDate)
       });
       const last = chart.at(-1);
       const value = last?.netPerformanceInPercentageWithCurrencyEffect;

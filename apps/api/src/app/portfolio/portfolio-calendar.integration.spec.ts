@@ -2,10 +2,19 @@ import { PerformanceCalculationType } from '@ghostfolio/common/types/performance
 
 import { BadRequestException } from '@nestjs/common';
 
+import { MwrPortfolioCalculator } from './calculator/mwr/portfolio-calculator';
 import { PortfolioService } from './portfolio.service';
 
 describe('Portfolio calendar performance service integration', () => {
   const userId = 'synthetic-user';
+
+  const civilDate = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  };
   const period = (startDate: string, endDate = startDate) => ({
     startDate,
     endDate
@@ -23,9 +32,9 @@ describe('Portfolio calendar performance service integration', () => {
     const getPerformance = jest.fn(
       async ({ start, end }: { start: Date; end: Date }) => ({
         chart: [
-          { date: start.toISOString().slice(0, 10) },
+          { date: civilDate(start) },
           {
-            date: end.toISOString().slice(0, 10),
+            date: civilDate(end),
             netPerformanceInPercentageWithCurrencyEffect: 0.125
           }
         ]
@@ -35,7 +44,21 @@ describe('Portfolio calendar performance service integration', () => {
       hasErrors,
       historicalData: dates.map((date) => ({ date }))
     }));
-    const createCalculator = jest.fn(() => ({ getPerformance, getSnapshot }));
+    const getCalendarPeriodReturn = jest.fn<
+      Promise<number | undefined>,
+      [{ baselineDate: string; endDate: string }]
+    >(async () => 0.01);
+
+    const calculator =
+      method === PerformanceCalculationType.MWR
+        ? Object.assign(Object.create(MwrPortfolioCalculator.prototype), {
+            getPerformance,
+            getSnapshot,
+            getCalendarPeriodReturn
+          })
+        : { getPerformance, getSnapshot };
+
+    const createCalculator = jest.fn(() => calculator);
     const getAccountBalanceItems = jest.fn(async () => []);
     const getActivitiesForPortfolioCalculator = jest.fn(async () => ({
       activities: [{ type: 'BUY' }]
@@ -64,6 +87,7 @@ describe('Portfolio calendar performance service integration', () => {
       service,
       createCalculator,
       getPerformance,
+      getCalendarPeriodReturn,
       getSnapshot,
       getAccountBalanceItems,
       getActivitiesForPortfolioCalculator
@@ -86,8 +110,8 @@ describe('Portfolio calendar performance service integration', () => {
     expect(getPerformance).toHaveBeenCalledTimes(2);
     expect(
       getPerformance.mock.calls.map(([dates]) => [
-        dates.start.toISOString().slice(0, 10),
-        dates.end.toISOString().slice(0, 10)
+        civilDate(dates.start),
+        civilDate(dates.end)
       ])
     ).toEqual([
       ['2026-01-01', '2026-01-02'],
@@ -117,17 +141,81 @@ describe('Portfolio calendar performance service integration', () => {
     expect(getPerformance).not.toHaveBeenCalled();
   });
 
-  it('avoids initializing a calculator for an unsupported methodology', async () => {
-    const { service, createCalculator } = setup({
-      method: PerformanceCalculationType.TWR
-    });
+  it.each([
+    PerformanceCalculationType.ROI,
+    PerformanceCalculationType.ROAI,
+    PerformanceCalculationType.TWR
+  ])('uses the configured methodology %s', async (method) => {
+    const { service, createCalculator } = setup({ method });
+
     expect(
       await service.getCalendarPerformancePercentages({
         userId,
         periods: [period('2026-01-02')]
       })
-    ).toEqual([period('2026-01-02')]);
-    expect(createCalculator).not.toHaveBeenCalled();
+    ).toEqual([{ ...period('2026-01-02'), percentage: 12.5 }]);
+
+    expect(createCalculator).toHaveBeenCalledWith(
+      expect.objectContaining({
+        calculationType: method
+      })
+    );
+  });
+
+  it('uses the dedicated MWR period return', async () => {
+    const {
+      service,
+      createCalculator,
+      getPerformance,
+      getCalendarPeriodReturn
+    } = setup({ method: PerformanceCalculationType.MWR });
+
+    expect(
+      await service.getCalendarPerformancePercentages({
+        userId,
+        periods: [period('2026-01-02')]
+      })
+    ).toEqual([{ ...period('2026-01-02'), percentage: 1 }]);
+
+    expect(createCalculator).toHaveBeenCalledTimes(1);
+    expect(getPerformance).not.toHaveBeenCalled();
+    expect(getCalendarPeriodReturn).toHaveBeenCalledWith({
+      baselineDate: '2026-01-01',
+      endDate: '2026-01-02'
+    });
+  });
+
+  it.each([undefined, NaN, Infinity])(
+    'does not expose an unavailable MWR result: %s',
+    async (value) => {
+      const { service, getCalendarPeriodReturn } = setup({
+        method: PerformanceCalculationType.MWR
+      });
+
+      getCalendarPeriodReturn.mockResolvedValue(value);
+
+      expect(
+        await service.getCalendarPerformancePercentages({
+          userId,
+          periods: [period('2026-01-02')]
+        })
+      ).toEqual([period('2026-01-02')]);
+    }
+  );
+
+  it('preserves a genuine zero MWR return', async () => {
+    const { service, getCalendarPeriodReturn } = setup({
+      method: PerformanceCalculationType.MWR
+    });
+
+    getCalendarPeriodReturn.mockResolvedValue(0);
+
+    expect(
+      await service.getCalendarPerformancePercentages({
+        userId,
+        periods: [period('2026-01-02')]
+      })
+    ).toEqual([{ ...period('2026-01-02'), percentage: 0 }]);
   });
 
   it('rejects inverted, future, malformed, or excessive batches before fetching data', async () => {

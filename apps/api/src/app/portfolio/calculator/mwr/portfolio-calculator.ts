@@ -360,6 +360,80 @@ export class MwrPortfolioCalculator extends PortfolioCalculator {
     };
   }
 
+  /**
+   * Returns the non-annualized MWR for a calendar interval.
+   * Undefined XIRR results must not become synthetic zero returns.
+   */
+  public async getCalendarPeriodReturn({
+    baselineDate,
+    endDate
+  }: {
+    baselineDate: string;
+    endDate: string;
+  }): Promise<number | undefined> {
+    const snapshot = await this.getSnapshot();
+
+    if (snapshot.hasErrors) {
+      return undefined;
+    }
+
+    const opening = snapshot.historicalData.find(
+      ({ date }) => date === baselineDate
+    );
+    const closing = snapshot.historicalData.find(
+      ({ date }) => date === endDate
+    );
+
+    const openingValue = opening?.valueWithCurrencyEffect;
+    const closingValue = closing?.valueWithCurrencyEffect;
+
+    if (
+      typeof openingValue !== 'number' ||
+      typeof closingValue !== 'number' ||
+      !Number.isFinite(openingValue) ||
+      !Number.isFinite(closingValue)
+    ) {
+      return undefined;
+    }
+
+    const days = differenceInCalendarDays(
+      this.getParsedDate(endDate),
+      this.getParsedDate(baselineDate)
+    );
+
+    if (days <= 0) {
+      return undefined;
+    }
+
+    const result = calculateXirr([
+      {
+        date: baselineDate,
+        value: new Big(openingValue).mul(-1)
+      },
+      ...this.getActivityCashFlows({
+        startDate: baselineDate,
+        endDate,
+        withCurrencyEffect: true
+      }),
+      {
+        date: endDate,
+        value: new Big(closingValue)
+      }
+    ]);
+
+    if (
+      result.status !== 'CALCULATED' ||
+      !Number.isFinite(result.rate) ||
+      result.rate <= -1
+    ) {
+      return undefined;
+    }
+
+    const periodReturn = Math.expm1((Math.log1p(result.rate) * days) / 365);
+
+    return Number.isFinite(periodReturn) ? periodReturn : undefined;
+  }
+
   protected getPerformanceCalculationType() {
     return PerformanceCalculationType.MWR;
   }
