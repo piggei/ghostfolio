@@ -36,12 +36,14 @@ export function convertDailySecuritiesValues({
   valuation,
   baseCurrency,
   observationsByPair,
-  maxAgeDays
+  maxAgeDays,
+  lookup
 }: {
   date: string;
   valuation: DailySecuritiesValuationResult;
   baseCurrency: string;
   observationsByPair: HistoricalFxInput['observationsByPair'];
+  lookup?: HistoricalFxInput['lookup'];
   maxAgeDays: number;
 }): DailySecuritiesConversionResult {
   if (valuation.date !== date) {
@@ -54,7 +56,8 @@ export function convertDailySecuritiesValues({
     fromCurrency: baseCurrency,
     toCurrency: baseCurrency,
     maxAgeDays,
-    observationsByPair
+    observationsByPair,
+    lookup
   });
 
   if (valuation.status === 'unavailable') {
@@ -93,7 +96,8 @@ export function convertDailySecuritiesValues({
       fromCurrency: currency,
       toCurrency: baseCurrency,
       maxAgeDays,
-      observationsByPair
+      observationsByPair,
+      lookup
     });
 
     if (conversion.status === 'unavailable') {

@@ -19,6 +19,7 @@ import { getFactor } from '@ghostfolio/api/helper/portfolio.helper';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import type { PortfolioResponseFxCapture } from '@ghostfolio/api/services/exchange-rate-data/interfaces/portfolio-response-fx-capture.interface';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
 import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
@@ -111,6 +112,7 @@ export abstract class PortfolioCalculator {
   private holdingBalancesByDate: HoldingBalancesAtDate[];
   private portfolioSnapshotService: PortfolioSnapshotService;
   private redisCacheService: RedisCacheService;
+  private readonly responseFxCapture?: PortfolioResponseFxCapture;
   private snapshot: PortfolioSnapshot;
   private snapshotPromise: Promise<void>;
   private startDate: Date;
@@ -153,6 +155,17 @@ export abstract class PortfolioCalculator {
     this.currency = currency;
     this.currentRateService = currentRateService;
     this.exchangeRateDataService = exchangeRateDataService;
+    this.responseFxCapture =
+      exchangeRateDataService?.getPortfolioResponseFxCapture?.();
+    if (
+      this.responseFxCapture &&
+      (this.responseFxCapture.userId !== userId ||
+        this.responseFxCapture.userCurrency !== currency)
+    ) {
+      throw new PortfolioSnapshotComputationError(
+        'Portfolio response FX scope mismatch'
+      );
+    }
     this.filters = filters;
 
     let dateOfFirstActivity = new Date();
@@ -2311,7 +2324,7 @@ export abstract class PortfolioCalculator {
   }
 
   @LogPerformance
-  private async initialize(attempt = 1) {
+  private async initialize(attempt = 1): Promise<void> {
     const startTimeTotal = performance.now();
 
     let cachedPortfolioSnapshot: PortfolioSnapshot | undefined;
@@ -2320,15 +2333,20 @@ export abstract class PortfolioCalculator {
     let isCachedPortfolioSnapshotExpired = false;
 
     const calculationType = this.getPerformanceCalculationType();
+    const fxContext = this.responseFxCapture;
 
-    const portfolioSnapshotKey = this.redisCacheService.getPortfolioSnapshotKey(
-      {
-        calculationType,
-        filters: this.filters,
-        userId: this.userId,
-        withHiddenCash: this.withHiddenCash
-      }
-    );
+    const snapshotScope = {
+      calculationType,
+      filters: this.filters,
+      ...(fxContext ? { fxContextId: fxContext.id } : {}),
+      userCurrency: this.currency,
+      userId: this.userId,
+      withHiddenCash: this.withHiddenCash
+    };
+    const portfolioSnapshotKey =
+      await this.redisCacheService.getCurrentPortfolioSnapshotKey(
+        snapshotScope
+      );
 
     const jobId = portfolioSnapshotKey;
 
@@ -2340,8 +2358,16 @@ export abstract class PortfolioCalculator {
         const {
           calculationContext,
           expiration,
+          fxContextId,
           portfolioSnapshot
         }: PortfolioSnapshotValue = JSON.parse(cachedPortfolioSnapshotValue);
+
+        if (
+          fxContext &&
+          (fxContextId !== fxContext.id || calculationContext === undefined)
+        ) {
+          throw new Error('Incompatible portfolio response FX capture');
+        }
 
         if (calculationContext !== undefined) {
           if (!this.isCalculationContextCompatible(calculationContext)) {
@@ -2371,6 +2397,21 @@ export abstract class PortfolioCalculator {
     } catch {}
 
     if (cachedPortfolioSnapshot) {
+      // Do not accept a hit invalidated while the value was being fetched.
+      if (
+        (await this.redisCacheService.getCurrentPortfolioSnapshotKey(
+          snapshotScope
+        )) !== portfolioSnapshotKey
+      ) {
+        if (attempt > PortfolioCalculator.MAX_INITIALIZATION_ATTEMPTS) {
+          throw new PortfolioSnapshotComputationError(
+            `Portfolio snapshot of user '${this.userId}' changed during initialization`
+          );
+        }
+
+        return this.initialize(attempt + 1);
+      }
+
       this.snapshot = cachedPortfolioSnapshot;
       if (cachedCalculationContext) {
         this.exchangeRatesByCurrency =
@@ -2391,6 +2432,7 @@ export abstract class PortfolioCalculator {
             data: {
               calculationType,
               filters: this.filters,
+              ...(fxContext ? { fxContext } : {}),
               userCurrency: this.currency,
               userId: this.userId,
               withHiddenCash: this.withHiddenCash
@@ -2421,6 +2463,7 @@ export abstract class PortfolioCalculator {
         data: {
           calculationType,
           filters: this.filters,
+          ...(fxContext ? { fxContext } : {}),
           userCurrency: this.currency,
           userId: this.userId,
           withHiddenCash: this.withHiddenCash

@@ -1,6 +1,6 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
 import { AssetProfileChangedEvent } from '@ghostfolio/api/events/asset-profile-changed.event';
-import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { publishPortfolioChangeAfterCommit } from '@ghostfolio/api/events/publish-portfolio-change-after-commit';
 import { WHERE_ACCOUNT_NOT_EXCLUDED } from '@ghostfolio/api/helper/account.helper';
 import {
   getTagsWithDraftTag,
@@ -8,6 +8,7 @@ import {
   isDraftTagToBeAssigned,
   WHERE_ACTIVITY_NOT_DRAFT
 } from '@ghostfolio/api/helper/activity.helper';
+import { runBestEffortInBackground } from '@ghostfolio/api/helper/best-effort-background.helper';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
@@ -17,7 +18,10 @@ import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
-import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import {
+  ImportProfileBasis,
+  MarketDataService
+} from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
@@ -51,7 +55,13 @@ import {
 } from '@ghostfolio/common/interfaces';
 import { OrderWithAccount } from '@ghostfolio/common/types';
 
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException
+} from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   AssetClass,
@@ -69,6 +79,8 @@ import { randomUUID } from 'node:crypto';
 
 @Injectable()
 export class ActivitiesService {
+  private readonly logger = new Logger(ActivitiesService.name);
+
   public constructor(
     private readonly accountBalanceService: AccountBalanceService,
     private readonly accountService: AccountService,
@@ -203,12 +215,7 @@ export class ActivitiesService {
       })
     );
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({
-        userId
-      })
-    );
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, userId);
   }
 
   public async createActivity(
@@ -223,10 +230,15 @@ export class ActivitiesService {
       tags?: { id: string }[];
       updateAccountBalance?: boolean;
       confirmNegativeBalance?: boolean;
+      expectedImportProfile?: ImportProfileBasis;
       cashRevisions?: Record<string, number>;
       userId: string;
     }
-  ): Promise<Prisma.OrderGetPayload<{ include: { SymbolProfile: true } }>> {
+  ): Promise<
+    Prisma.OrderGetPayload<{ include: { SymbolProfile: true } }> & {
+      importedProfileBasis?: ImportProfileBasis;
+    }
+  > {
     const {
       accountId,
       assetClass,
@@ -235,6 +247,7 @@ export class ActivitiesService {
       // Keep undefined to respect the NG account cash preference.
       updateAccountBalance,
       confirmNegativeBalance,
+      expectedImportProfile,
       cashRevisions,
       userId,
       ...orderInput
@@ -264,6 +277,17 @@ export class ActivitiesService {
     const confirmation = { confirmNegativeBalance, cashRevisions };
     const connectOrCreateSymbolProfile =
       orderInput.SymbolProfile.connectOrCreate;
+    const coordinatedImport =
+      !!expectedImportProfile &&
+      this.marketDataService?.isSplitCoordinationEnabled;
+    let importBasis = coordinatedImport ? expectedImportProfile : undefined;
+    if (
+      importBasis &&
+      getAssetProfileIdentifier(importBasis) !==
+        getAssetProfileIdentifier(connectOrCreateSymbolProfile.create)
+    ) {
+      throw new ConflictException('Invalid imported asset profile basis');
+    }
 
     if (
       NON_INVESTMENT_ACTIVITY_TYPES.includes(orderInput.type) ||
@@ -278,12 +302,16 @@ export class ActivitiesService {
       let symbol: string;
 
       const existingAssetProfile = hasGhostfolioPrefix(requestedSymbol)
-        ? await this.prismaService.symbolProfile.findUnique({
-            select: { id: true },
-            where: {
-              dataSource_symbol: { dataSource, symbol: requestedSymbol }
-            }
-          })
+        ? importBasis?.dataSource === DataSource.MANUAL
+          ? importBasis.profileId
+            ? { id: importBasis.profileId }
+            : null
+          : await this.prismaService.symbolProfile.findUnique({
+              select: { id: true },
+              where: {
+                dataSource_symbol: { dataSource, symbol: requestedSymbol }
+              }
+            })
         : null;
 
       if (
@@ -312,41 +340,70 @@ export class ActivitiesService {
       };
     }
 
-    if (connectOrCreateSymbolProfile.create.dataSource !== 'MANUAL') {
-      this.dataGatheringService.addJobToQueue({
-        data: {
-          dataSource: connectOrCreateSymbolProfile.create.dataSource,
-          symbol: connectOrCreateSymbolProfile.create.symbol
-        },
-        name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
-        opts: {
-          ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
-          jobId: getAssetProfileIdentifier({
-            dataSource: connectOrCreateSymbolProfile.create.dataSource,
-            symbol: connectOrCreateSymbolProfile.create.symbol
+    if (
+      importBasis &&
+      getAssetProfileIdentifier(importBasis) !==
+        getAssetProfileIdentifier(connectOrCreateSymbolProfile.create)
+    ) {
+      const { dataSource, symbol } = connectOrCreateSymbolProfile.create;
+      // A provider-labelled fee/interest or an unallocated MANUAL symbol is
+      // deliberately converted to a new custom profile. Never attach that
+      // activity to the original provider profile or an existing UUID.
+      const [destination] =
+        await this.marketDataService.captureImportProfileBases([
+          { dataSource, symbol }
+        ]);
+      if (destination?.profileId !== null || dataSource !== DataSource.MANUAL) {
+        throw new ConflictException(
+          'The new custom asset profile destination changed'
+        );
+      }
+      importBasis = destination;
+    }
+
+    if (
+      !this.marketDataService?.isSplitCoordinationEnabled &&
+      connectOrCreateSymbolProfile.create.dataSource !== 'MANUAL'
+    ) {
+      void runBestEffortInBackground(
+        () =>
+          this.dataGatheringService.addJobToQueue({
+            data: {
+              dataSource: connectOrCreateSymbolProfile.create.dataSource,
+              symbol: connectOrCreateSymbolProfile.create.symbol
+            },
+            name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+            opts: {
+              ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
+              jobId: getAssetProfileIdentifier({
+                dataSource: connectOrCreateSymbolProfile.create.dataSource,
+                symbol: connectOrCreateSymbolProfile.create.symbol
+              }),
+              priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
+              removeOnComplete: {
+                age: GATHER_ASSET_PROFILE_COOLDOWN_IN_MS / 1000
+              }
+            }
           }),
-          priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
-          removeOnComplete: {
-            age: GATHER_ASSET_PROFILE_COOLDOWN_IN_MS / 1000
-          }
-        }
-      });
+        'Could not enqueue asset profile gathering before activity creation',
+        ActivitiesService.name
+      );
     }
 
     if (!orderInput.comment) {
       delete orderInput.comment;
     }
 
-    const assetProfile = await this.prismaService.symbolProfile.findUnique({
-      select: { currency: true },
-      where: connectOrCreateSymbolProfile.where
-    });
-
-    const assetProfileCurrency =
-      assetProfile?.currency ?? connectOrCreateSymbolProfile.create.currency;
-
-    if (orderInput.currency === assetProfileCurrency) {
-      delete orderInput.currency;
+    if (!importBasis) {
+      const assetProfile = await this.prismaService.symbolProfile.findUnique({
+        select: { currency: true },
+        where: connectOrCreateSymbolProfile.where
+      });
+      const assetProfileCurrency =
+        assetProfile?.currency ?? connectOrCreateSymbolProfile.create.currency;
+      if (orderInput.currency === assetProfileCurrency) {
+        delete orderInput.currency;
+      }
     }
 
     delete orderInput.symbol;
@@ -361,9 +418,33 @@ export class ActivitiesService {
     });
 
     const write = async (transaction: Prisma.TransactionClient) => {
+      let profileConnection = orderData.SymbolProfile;
+      const writeData = { ...orderData };
+      if (importBasis) {
+        const profiles = await this.marketDataService.lockImportedProfiles(
+          transaction,
+          [importBasis],
+          userId
+        );
+        const profile = profiles.get(getAssetProfileIdentifier(importBasis));
+        if (profile === undefined)
+          throw new ConflictException(
+            'The imported asset profile could not be verified'
+          );
+        profileConnection = profile
+          ? { connect: { id: profile.id } }
+          : { create: connectOrCreateSymbolProfile.create };
+        if (
+          writeData.currency ===
+          (profile?.currency ?? connectOrCreateSymbolProfile.create.currency)
+        ) {
+          delete writeData.currency;
+        }
+      }
       const created = await transaction.order.create({
         data: {
-          ...orderData,
+          ...writeData,
+          SymbolProfile: profileConnection,
           account,
           tags: {
             connect: tagsToConnect
@@ -375,6 +456,20 @@ export class ActivitiesService {
         enabled: updateAccountBalance,
         ...confirmation
       });
+      if (importBasis) {
+        const { dataSource, symbol } = created.SymbolProfile;
+        const [importedProfileBasis] =
+          await this.marketDataService.captureImportProfileBases(
+            [{ dataSource, symbol }],
+            transaction
+          );
+        if (importedProfileBasis?.profileId !== created.SymbolProfile.id) {
+          throw new ConflictException(
+            'The imported asset profile could not be verified'
+          );
+        }
+        return { ...created, importedProfileBasis };
+      }
       return created;
     };
     const activity = this.cashManagementService
@@ -382,7 +477,37 @@ export class ActivitiesService {
           { accountIds: [accountId], userId },
           write
         )
-      : await write(this.prismaService);
+      : importBasis
+        ? await this.prismaService.$transaction(write, {
+            isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted
+          })
+        : await write(this.prismaService);
+
+    if (
+      this.marketDataService?.isSplitCoordinationEnabled &&
+      activity.SymbolProfile.dataSource !== 'MANUAL'
+    ) {
+      const { dataSource, symbol, id } = activity.SymbolProfile;
+      try {
+        await this.dataGatheringService.addJobToQueue({
+          data: { dataSource, symbol, expectedProfileId: id },
+          name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+          opts: {
+            ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
+            jobId: getAssetProfileIdentifier({ dataSource, symbol }),
+            priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
+            removeOnComplete: {
+              age: GATHER_ASSET_PROFILE_COOLDOWN_IN_MS / 1000
+            }
+          }
+        });
+      } catch (error) {
+        this.logger.error(
+          'Could not enqueue asset profile gathering after commit',
+          error
+        );
+      }
+    }
 
     if (
       !this.cashManagementService &&
@@ -415,12 +540,7 @@ export class ActivitiesService {
       })
     );
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({
-        userId: activity.userId
-      })
-    );
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, activity.userId);
 
     return activity;
   }
@@ -450,6 +570,15 @@ export class ActivitiesService {
         )
       : await this.prismaService.order.delete({ where });
 
+    if (this.marketDataService.isSplitCoordinationEnabled) {
+      await this.cleanupUnusedProfilesAfterCommit([activity.symbolProfileId]);
+      await publishPortfolioChangeAfterCommit(
+        this.eventEmitter,
+        activity.userId
+      );
+      return activity;
+    }
+
     const [symbolProfile] =
       await this.symbolProfileService.getSymbolProfilesByIds([
         activity.symbolProfileId
@@ -478,12 +607,7 @@ export class ActivitiesService {
       await this.symbolProfileService.deleteById(activity.symbolProfileId);
     }
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({
-        userId: activity.userId
-      })
-    );
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, activity.userId);
 
     return activity;
   }
@@ -553,6 +677,14 @@ export class ActivitiesService {
         )
       : await this.prismaService.order.deleteMany({ where });
 
+    if (this.marketDataService.isSplitCoordinationEnabled) {
+      await this.cleanupUnusedProfilesAfterCommit(
+        activities.map(({ symbolProfileId }) => symbolProfileId)
+      );
+      await publishPortfolioChangeAfterCommit(this.eventEmitter, userId);
+      return count;
+    }
+
     const [benchmarkAssetProfiles, symbolProfiles] = await Promise.all([
       this.benchmarkService.getBenchmarkAssetProfiles(),
       this.symbolProfileService.getSymbolProfilesByIds(
@@ -588,12 +720,57 @@ export class ActivitiesService {
       }
     }
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({ userId })
-    );
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, userId);
 
     return count;
+  }
+
+  /** Cleanup is ancillary to an already committed financial mutation.
+   * A race or outage must not cause the caller to repeat that mutation. */
+  private async cleanupUnusedProfilesAfterCommit(
+    profileIds: string[]
+  ): Promise<void> {
+    try {
+      const profiles = await this.symbolProfileService.getSymbolProfilesByIds([
+        ...new Set(profileIds)
+      ]);
+      for (const profile of profiles) {
+        if (
+          !canDeleteAssetProfile({
+            activitiesCount: profile.activitiesCount,
+            isBenchmark: false, // Rechecked from persisted properties under lock.
+            symbol: profile.symbol,
+            watchedByCount: profile.watchedByCount ?? 0
+          })
+        )
+          continue;
+        try {
+          await this.marketDataService.deleteCoordinatedProfileData({
+            identifier: {
+              dataSource: profile.dataSource,
+              symbol: profile.symbol
+            },
+            expectedProfileId: profile.id
+          });
+        } catch (error) {
+          if (!(
+            error instanceof ConflictException ||
+            error instanceof ForbiddenException ||
+            error instanceof NotFoundException
+          )) {
+            this.logger.error(
+              'Could not clean up an unused asset profile after commit',
+              error
+            );
+          }
+        }
+      }
+    } catch (error) {
+      this.logger.error(
+        'Could not read unused asset profiles after commit',
+        error
+      );
+    }
   }
 
   /**
@@ -1252,17 +1429,24 @@ export class ActivitiesService {
         ) {
           // Gather symbol data of order in the background, if the date is not in
           // the future
-          this.dataGatheringService.gatherSymbols({
-            dataGatheringItems: [
-              {
-                dataSource:
-                  data.SymbolProfile.connect.dataSource_symbol.dataSource,
-                date: data.date as Date,
-                symbol: data.SymbolProfile.connect.dataSource_symbol.symbol
-              }
-            ],
-            priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
-          });
+          const { dataSource, symbol } =
+            data.SymbolProfile.connect.dataSource_symbol;
+          const date = data.date as Date;
+          void runBestEffortInBackground(
+            () =>
+              this.dataGatheringService.gatherSymbols({
+                dataGatheringItems: [
+                  {
+                    dataSource,
+                    date,
+                    symbol
+                  }
+                ],
+                priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+              }),
+            'Could not enqueue historical gathering before activity update',
+            ActivitiesService.name
+          );
         }
       }
     }
@@ -1463,12 +1647,7 @@ export class ActivitiesService {
         ? await updateRenamedFeeWithoutCash()
         : await write(this.prismaService);
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({
-        userId: activity.userId
-      })
-    );
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, activity.userId);
 
     return activity;
   }

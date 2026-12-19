@@ -1,5 +1,6 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
 import { ExportService } from '@ghostfolio/api/app/endpoints/export/export.service';
+import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PROPERTY_BENCHMARKS } from '@ghostfolio/common/config';
@@ -176,6 +177,61 @@ describeDb('Portfolio JSON restore with PostgreSQL', () => {
       )
     ) as ExportResponse;
   }
+
+  it('awaits post-commit notification without turning notification failure into a failed import', async () => {
+    const data = fixture();
+    const eventName = PortfolioChangedEvent.getName();
+    let release: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let notify: (count: number) => void;
+    const entered = new Promise<number>((resolve) => {
+      notify = resolve;
+    });
+    const listener = jest.fn(async (event: PortfolioChangedEvent) => {
+      const count = await prisma.account.count({
+        where: { userId: event.getUserId() }
+      });
+      notify(count);
+      await gate;
+      throw new Error('synthetic notification failure');
+    });
+    emitter.on(eventName, listener);
+    let pending: ReturnType<typeof service.run> | undefined;
+    try {
+      const plan = await service.run(data, userId, true);
+      expect(plan.errors).toEqual([]);
+      expect(listener).not.toHaveBeenCalled();
+      let settled = false;
+      pending = service.run({ ...data, digest: plan.digest }, userId, false);
+      void pending.then(
+        () => {
+          settled = true;
+        },
+        () => {
+          settled = true;
+        }
+      );
+      const count = await Promise.race([
+        entered,
+        pending.then(() => {
+          throw new Error('Import returned before notification');
+        })
+      ]);
+      expect(count).toBeGreaterThan(0);
+      expect(listener).toHaveBeenCalledTimes(1);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(settled).toBe(false);
+      expect(listener.mock.calls[0][0].getUserId()).toBe(userId);
+      release();
+      await expect(pending).resolves.toMatchObject({ restored: true });
+    } finally {
+      release();
+      emitter.off(eventName, listener);
+      await pending?.catch(() => undefined);
+    }
+  }, 30000);
 
   it('round-trips a full JSON v2 backup with categories, linked orders and reciprocal transfer remapping', async () => {
     const source = fixture();

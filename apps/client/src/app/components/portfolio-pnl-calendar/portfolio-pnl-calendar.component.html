@@ -165,10 +165,21 @@
         >{{ formatValue(periodTotal()) }}</strong
       >
     </div>
+    @if (partialReturn(); as partial) {
+      <div
+        class="calendar-note"
+        data-testid="partial-calendar-return"
+        role="status"
+      >
+        <span i18n="@@f03PartialReturn">Return for the available period</span>:
+        <span>{{ partialRangeLabel() }}</span> ·
+        <strong>{{ formatValue(partial.percentage) }}</strong>
+      </div>
+    }
     @if (effectiveUnit() === 'percentage') {
-      <p class="calendar-note" i18n>
-        Period return calculated using Ghostfolio ROAI (return on average
-        investment). Unavailable percentages are shown as a dash.
+      <p class="calendar-note" i18n="@@f03CalendarBasis">
+        Period return provided by the calendar endpoint. Unavailable percentages
+        are shown as a dash.
       </p>
     }
   </mat-card-content>

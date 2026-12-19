@@ -18,6 +18,7 @@ import { utc } from '@date-fns/utc';
 import {
   Body,
   Controller,
+  ConflictException,
   Get,
   HttpException,
   Inject,
@@ -64,6 +65,11 @@ export class MarketDataController {
     dataSource: DataSource,
     @Param('symbol') symbol: string
   ) {
+    const writeFence = this.marketDataService.isSplitCoordinationEnabled
+      ? await this.marketDataService.captureSplitWriteFence([
+          { dataSource, symbol }
+        ])
+      : undefined;
     const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
       { dataSource, symbol }
     ]);
@@ -103,6 +109,18 @@ export class MarketDataController {
       );
     }
 
+    // Bind the authorization read to the same instrument identity used by
+    // the database write. FX pairs without a profile have a null identity.
+    if (
+      writeFence &&
+      (writeFence.length !== 1 ||
+        writeFence[0].profileId !== (assetProfile?.id ?? null))
+    ) {
+      throw new ConflictException(
+        'The market data asset profile changed; reload it'
+      );
+    }
+
     const dataBulkUpdate: Prisma.MarketDataUpdateInput[] = data.marketData.map(
       ({ date, marketPrice }) => ({
         dataSource,
@@ -127,6 +145,7 @@ export class MarketDataController {
 
     return this.marketDataService.updateMany({
       data: dataBulkUpdate,
+      ...(writeFence ? { writeFence } : {}),
       ...(datesToDelete.length > 0
         ? {
             whereToDelete: {

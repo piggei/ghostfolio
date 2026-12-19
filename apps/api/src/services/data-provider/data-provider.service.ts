@@ -1,9 +1,14 @@
+import { runBestEffortInBackground } from '@ghostfolio/api/helper/best-effort-background.helper';
 import { getMaskedGhostfolioDataSource } from '@ghostfolio/api/helper/data-source.helper';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderInterface } from '@ghostfolio/api/services/data-provider/interfaces/data-provider.interface';
 import { ImportValidationError } from '@ghostfolio/api/services/import/errors/import-validation.error';
 import { ImportDataDto } from '@ghostfolio/api/services/import/import-data.dto';
-import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import {
+  MarketDataService,
+  SplitWriteBasis,
+  marketAcquisitionIdentifiers
+} from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
@@ -46,6 +51,7 @@ import { groupBy, isEmpty, isNumber, omit, uniqWith } from 'lodash-es';
 import ms from 'ms';
 
 import { AssetProfileInvalidError } from './errors/asset-profile-invalid.error';
+import { captureManualQuoteRevisions } from './manual-quote-revision';
 
 @Injectable()
 export class DataProviderService implements OnModuleInit {
@@ -398,10 +404,12 @@ export class DataProviderService implements OnModuleInit {
   public async getHistorical({
     assetProfileIdentifiers,
     from,
+    throwOnError = false,
     to
   }: {
     assetProfileIdentifiers: AssetProfileIdentifier[];
     from: Date;
+    throwOnError?: boolean;
     to: Date;
   }): Promise<{
     [assetProfileIdentifier: string]: {
@@ -457,10 +465,13 @@ export class DataProviderService implements OnModuleInit {
         return r;
       }, {});
     } catch (error) {
+      if (throwOnError) {
+        throw error;
+      }
       this.logger.error(error.message);
-    } finally {
-      return response;
     }
+
+    return response;
   }
 
   public async getHistoricalRaw({
@@ -607,11 +618,13 @@ export class DataProviderService implements OnModuleInit {
 
   public async getQuotes({
     items,
+    persistResults = true,
     requestTimeout,
     subscriptionType,
     useCache = true
   }: {
     items: AssetProfileIdentifier[];
+    persistResults?: boolean;
     requestTimeout?: number;
     subscriptionType?: SubscriptionType;
     useCache?: boolean;
@@ -644,14 +657,96 @@ export class DataProviderService implements OnModuleInit {
       };
     }
 
+    // Capture all requested and synthesized quote identities before reading
+    // caches or contacting providers. Generation-qualified cache keys prevent
+    // a late old quote from becoming visible after a split completes.
+    const writeFence =
+      this.marketDataService.isSplitCoordinationEnabled &&
+      (persistResults || useCache)
+        ? await this.marketDataService.captureSplitWriteFence([
+            ...items.flatMap(marketAcquisitionIdentifiers),
+            ...items.flatMap(({ dataSource, symbol }) =>
+              DERIVED_CURRENCIES.filter(
+                ({ rootCurrency }) =>
+                  symbol === `${DEFAULT_CURRENCY}${rootCurrency}`
+              ).map(({ currency }) => ({
+                dataSource,
+                symbol: `${DEFAULT_CURRENCY}${currency}`
+              }))
+            )
+          ])
+        : undefined;
+    const basisByIdentifier = new Map(
+      (writeFence ?? []).map((basis) => [
+        getAssetProfileIdentifier(basis),
+        basis
+      ])
+    );
+    // Ordinary MANUAL instruments normally read persisted prices.
+    // FX acquisitions can persist their own open quotes, so applying
+    // market revision keys to them would invalidate their own cache.
+    // Retain their existing root/derived split and series protections.
+    const requiresManualQuoteRevision = ({
+      dataSource,
+      symbol
+    }: AssetProfileIdentifier) =>
+      dataSource === DataSource.MANUAL &&
+      !isCurrency(getCurrencyFromSymbol(symbol));
+
+    // Capture revisions before any cache read or provider acquisition.
+    // Never rebase a late publication onto a newer market revision.
+    const manualQuoteRevisions = await captureManualQuoteRevisions(
+      this.prismaService,
+      (writeFence ?? [])
+        .filter(requiresManualQuoteRevision)
+        .map(({ symbol }) => symbol)
+    );
+    const quoteKey = (item: AssetProfileIdentifier): string | undefined => {
+      if (!writeFence) return this.redisCacheService.getQuoteKey(item);
+      const bases = marketAcquisitionIdentifiers(item).map((identifier) =>
+        basisByIdentifier.get(getAssetProfileIdentifier(identifier))
+      );
+      if (
+        !bases.every(
+          (basis): basis is SplitWriteBasis => basis !== undefined
+        ) ||
+        bases.some(({ pending }) => pending)
+      ) {
+        return undefined;
+      }
+      const [primary, root] = bases;
+      if (!primary) return undefined;
+      const suffix = ({
+        dataSource,
+        symbol,
+        profileId,
+        generation,
+        seriesGeneration
+      }: SplitWriteBasis): string | undefined => {
+        const basis = `-split-basis-${profileId ?? 'none'}-${generation ?? 'none'}-series-${seriesGeneration ?? 'none'}`;
+        if (!requiresManualQuoteRevision({ dataSource, symbol })) {
+          return basis;
+        }
+        const revision = manualQuoteRevisions.get(symbol);
+        return revision ? `${basis}-market-v1-${revision}` : undefined;
+      };
+      const primarySuffix = suffix(primary);
+      const rootSuffix = root ? suffix(root) : '';
+      if (primarySuffix === undefined || rootSuffix === undefined) {
+        return undefined;
+      }
+      return `${this.redisCacheService.getQuoteKey(item)}${primarySuffix}${root ? `-root${rootSuffix}` : ''}`;
+    };
+
     // Get items from cache
     const itemsToFetch: AssetProfileIdentifier[] = [];
 
     for (const { dataSource, symbol } of items) {
       if (useCache) {
-        const quoteString = await this.redisCacheService.get(
-          this.redisCacheService.getQuoteKey({ dataSource, symbol })
-        );
+        const key = quoteKey({ dataSource, symbol });
+        const quoteString = key
+          ? await this.redisCacheService.get(key)
+          : undefined;
 
         if (quoteString) {
           try {
@@ -668,6 +763,20 @@ export class DataProviderService implements OnModuleInit {
       }
 
       itemsToFetch.push({ dataSource, symbol });
+    }
+
+    // A generation-qualified child cache miss cannot be reconstructed from a
+    // root quote cached before the child's generation was captured. Fetch the
+    // root again, even if its own cache entry hit, under the current fences.
+    if (writeFence) {
+      const queued = new Set(itemsToFetch.map(getAssetProfileIdentifier));
+      for (const item of [...itemsToFetch]) {
+        const [, root] = marketAcquisitionIdentifiers(item);
+        if (root && !queued.has(getAssetProfileIdentifier(root))) {
+          itemsToFetch.push(root);
+          queued.add(getAssetProfileIdentifier(root));
+        }
+      }
     }
 
     const numberOfItemsInCache = Object.keys(response)?.length;
@@ -732,7 +841,30 @@ export class DataProviderService implements OnModuleInit {
         const promise = Promise.resolve(
           dataProvider.getQuotes({
             requestTimeout,
-            useCache,
+            useCache:
+              useCache &&
+              !symbolsChunk.some((symbol) => {
+                const identifiers = [
+                  { dataSource: DataSource[dataSource], symbol },
+                  ...DERIVED_CURRENCIES.filter(
+                    ({ rootCurrency }) =>
+                      symbol === `${DEFAULT_CURRENCY}${rootCurrency}`
+                  ).map(({ currency }) => ({
+                    dataSource: DataSource[dataSource],
+                    symbol: `${DEFAULT_CURRENCY}${currency}`
+                  }))
+                ];
+                return identifiers.some((identifier) => {
+                  const basis = basisByIdentifier.get(
+                    getAssetProfileIdentifier(identifier)
+                  );
+                  return (
+                    basis?.pending ||
+                    !!basis?.generation ||
+                    !!basis?.seriesGeneration
+                  );
+                });
+              }),
             symbols: symbolsChunk
           })
         );
@@ -768,14 +900,24 @@ export class DataProviderService implements OnModuleInit {
                 })
               ] = quote;
 
-              this.redisCacheService.set(
-                this.redisCacheService.getQuoteKey({
+              if (persistResults) {
+                const key = quoteKey({
                   symbol,
                   dataSource: DataSource[dataSource]
-                }),
-                JSON.stringify(dataProviderResponse),
-                this.configurationService.get('CACHE_QUOTES_TTL')
-              );
+                });
+                if (key) {
+                  void runBestEffortInBackground(
+                    () =>
+                      this.redisCacheService.set(
+                        key,
+                        JSON.stringify(dataProviderResponse),
+                        this.configurationService.get('CACHE_QUOTES_TTL')
+                      ),
+                    'Could not publish quote to Redis',
+                    DataProviderService.name
+                  );
+                }
+              }
 
               for (const {
                 currency,
@@ -808,14 +950,24 @@ export class DataProviderService implements OnModuleInit {
                     })
                   ] = derivedQuote;
 
-                  this.redisCacheService.set(
-                    this.redisCacheService.getQuoteKey({
+                  if (persistResults) {
+                    const key = quoteKey({
                       dataSource: DataSource[dataSource],
                       symbol: `${DEFAULT_CURRENCY}${currency}`
-                    }),
-                    JSON.stringify(derivedDataProviderResponse),
-                    this.configurationService.get('CACHE_QUOTES_TTL')
-                  );
+                    });
+                    if (key) {
+                      void runBestEffortInBackground(
+                        () =>
+                          this.redisCacheService.set(
+                            key,
+                            JSON.stringify(derivedDataProviderResponse),
+                            this.configurationService.get('CACHE_QUOTES_TTL')
+                          ),
+                        'Could not publish derived quote to Redis',
+                        DataProviderService.name
+                      );
+                    }
+                  }
                 }
               }
             }
@@ -829,27 +981,38 @@ export class DataProviderService implements OnModuleInit {
               ).toFixed(3)} seconds`
             );
 
-            try {
-              await this.marketDataService.updateMany({
-                data: fetchedQuotes
-                  .filter(({ marketPrice, marketState }) => {
-                    return (
-                      isNumber(marketPrice) &&
-                      marketPrice > 0 &&
-                      marketState === 'open'
-                    );
-                  })
-                  .map((dataProviderResponse) => {
-                    return {
-                      dataSource: dataProviderResponse.dataSource,
-                      date: getStartOfUtcDate(new Date()),
-                      marketPrice: dataProviderResponse.marketPrice,
-                      state: 'INTRADAY',
-                      symbol: dataProviderResponse.symbol
-                    };
-                  })
-              });
-            } catch {}
+            // Snapshot FX reads must not rotate the durable revision by
+            // persisting the quotes they are currently trying to certify.
+            if (persistResults) {
+              try {
+                await this.marketDataService.updateMany({
+                  ...(writeFence
+                    ? {
+                        writeFence,
+                        skipSuperseded: true,
+                        includeDerivedDependencies: true
+                      }
+                    : {}),
+                  data: fetchedQuotes
+                    .filter(({ marketPrice, marketState }) => {
+                      return (
+                        isNumber(marketPrice) &&
+                        marketPrice > 0 &&
+                        marketState === 'open'
+                      );
+                    })
+                    .map((dataProviderResponse) => {
+                      return {
+                        dataSource: dataProviderResponse.dataSource,
+                        date: getStartOfUtcDate(new Date()),
+                        marketPrice: dataProviderResponse.marketPrice,
+                        state: 'INTRADAY',
+                        symbol: dataProviderResponse.symbol
+                      };
+                    })
+                });
+              } catch {}
+            }
           })
         );
       }

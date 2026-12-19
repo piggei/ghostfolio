@@ -153,7 +153,7 @@ describeDb('Account form cash preferences with PostgreSQL', () => {
   });
   it('rolls back metadata and sends no event when the cash revision is stale', async () => {
     const account = await createManaged();
-    const notification = jest.spyOn(emitter, 'emit');
+    const notification = jest.spyOn(emitter, 'emitAsync');
     notification.mockClear();
     await expect(
       update(account.id, { expectedRevision: 0, defaultUpdateCash: false })

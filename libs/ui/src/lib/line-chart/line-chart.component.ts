@@ -6,10 +6,7 @@ import {
 } from '@ghostfolio/common/chart-helper';
 import { primaryColorRgb, secondaryColorRgb } from '@ghostfolio/common/config';
 import { getBackgroundColor, getLocale } from '@ghostfolio/common/helper';
-import {
-  LineChartItem,
-  NullableLineChartItem
-} from '@ghostfolio/common/interfaces';
+import { NullableLineChartItem } from '@ghostfolio/common/interfaces';
 import { ColorScheme } from '@ghostfolio/common/types';
 
 import {
@@ -60,7 +57,7 @@ export class GfLineChartComponent
   @Input() benchmarkLabel = '';
   @Input() colorScheme?: ColorScheme;
   @Input() currency?: string;
-  @Input() historicalDataItems: LineChartItem[] | null;
+  @Input() historicalDataItems: NullableLineChartItem[] | null;
   @Input() isAnimated = false;
   @Input() label: string;
   @Input() locale = getLocale();
@@ -69,6 +66,7 @@ export class GfLineChartComponent
   @Input() showLoader = true;
   @Input() showXAxis = false;
   @Input() showYAxis = false;
+  @Input() spanGaps = true;
   @Input() unit: string;
   @Input() yMax: number;
   @Input() yMaxLabel: string;
@@ -140,7 +138,7 @@ export class GfLineChartComponent
     this.isLoading = true;
     const benchmarkPrices: (number | null)[] = [];
     const labels: string[] = [];
-    const marketPrices: number[] = [];
+    const marketPrices: (number | null)[] = [];
 
     this.historicalDataItems?.forEach((historicalDataItem, index) => {
       benchmarkPrices.push(this.benchmarkDataItems?.[index]?.value ?? null);
@@ -187,7 +185,8 @@ export class GfLineChartComponent
           data: marketPrices,
           fill: true,
           label: this.label,
-          pointRadius: 0
+          pointRadius: 0,
+          spanGaps: this.spanGaps
         }
       ]
     };

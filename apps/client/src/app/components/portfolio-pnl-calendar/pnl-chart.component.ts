@@ -31,6 +31,14 @@ import {
   Tooltip
 } from 'chart.js';
 
+import { selectAvailabilityMarkers } from './pnl-availability-markers';
+import {
+  DAILY_EXTREMUM_RADIUS,
+  DAILY_EXTREMUM_STROKE,
+  findDailyExtremumHit,
+  selectDailyExtrema,
+  type DailyExtremaPlan
+} from './pnl-daily-extrema';
 import type { PnlChartPoint } from './portfolio-pnl-calendar.helper';
 
 const GAIN = '#1d844b';
@@ -159,6 +167,18 @@ export class GfPnlChartComponent
     });
     const formatDate = (date: string, formatter: Intl.DateTimeFormat) =>
       formatter.format(new Date(`${date}T00:00:00Z`));
+
+    // One cached decoration plan per rendered chart. Chart.js resize/layout
+    // supplies the real plot width; the original dataset and indices stay intact.
+    let extremaWidth = -1;
+    let extremaPlan: DailyExtremaPlan = { dense: false, indices: [] };
+    const extrema = (width: number) => {
+      if (width !== extremaWidth) {
+        extremaWidth = width;
+        extremaPlan = selectDailyExtrema(values, width);
+      }
+      return extremaPlan;
+    };
 
     this.chart?.destroy();
     this.chart = new Chart<'bar' | 'line', (number | null)[], string>(canvas, {
@@ -289,19 +309,25 @@ export class GfPnlChartComponent
             ctx.fillStyle = textColor;
             ctx.lineWidth = 1;
 
-            values.forEach((value, index) => {
-              if (value !== null && value !== 0) {
-                return;
-              }
-
+            const markers = selectAvailabilityMarkers(
+              values,
+              chart.chartArea.right - chart.chartArea.left
+            );
+            markers.forEach((index) => {
+              const value = values[index];
               const x = scales.x.getPixelForValue(index);
               ctx.beginPath();
 
               if (value === null) {
-                ctx.moveTo(x - 3, y - 3);
-                ctx.lineTo(x + 3, y + 3);
-                ctx.moveTo(x + 3, y - 3);
-                ctx.lineTo(x - 3, y + 3);
+                const missingY =
+                  values.length >
+                  (chart.chartArea.right - chart.chartArea.left) / 10
+                    ? y + 7
+                    : y;
+                ctx.moveTo(x - 3, missingY - 3);
+                ctx.lineTo(x + 3, missingY + 3);
+                ctx.moveTo(x + 3, missingY - 3);
+                ctx.lineTo(x - 3, missingY + 3);
                 ctx.stroke();
               } else {
                 ctx.arc(x, y, 2, 0, 2 * Math.PI);
@@ -309,7 +335,56 @@ export class GfPnlChartComponent
               }
             });
 
+            const plan = extrema(chart.chartArea.right - chart.chartArea.left);
+            // Highlight exact positive/negative observations, not sums or
+            // averaged bars. Their x/y coordinates retain the original date/value.
+            for (const index of plan.indices) {
+              const value = values[index];
+              if (value === null) continue;
+              const x = scales.x.getPixelForValue(index);
+              const extremeY = scales.y.getPixelForValue(value);
+              ctx.strokeStyle = value < 0 ? loss : gain;
+              ctx.fillStyle = value < 0 ? loss : gain;
+              ctx.lineWidth = DAILY_EXTREMUM_STROKE;
+              ctx.beginPath();
+              ctx.moveTo(x, y);
+              ctx.lineTo(x, extremeY);
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(x, extremeY, DAILY_EXTREMUM_RADIUS, 0, 2 * Math.PI);
+              ctx.fill();
+            }
             ctx.restore();
+          },
+          afterEvent: (chart, args) => {
+            if (
+              !daily ||
+              !args.inChartArea ||
+              args.event.type === 'mouseout' ||
+              args.event.x === null ||
+              args.event.y === null
+            )
+              return;
+            const plan = extrema(chart.chartArea.right - chart.chartArea.left);
+            if (!plan.dense) return;
+            const { x, y } = args.event;
+            const index = findDailyExtremumHit(
+              plan.indices,
+              values,
+              { x, y },
+              {
+                x: (i) => chart.scales.x.getPixelForValue(i),
+                y: (value) => chart.scales.y.getPixelForValue(value),
+                zero: chart.scales.y.getPixelForValue(0)
+              }
+            );
+            // Outside the highlighted glyphs keep Chart.js's normal original-
+            // index interaction, including every zero/unavailable observation.
+            if (index === undefined) return;
+            const active = [{ datasetIndex: 0, index }];
+            chart.setActiveElements(active);
+            chart.tooltip?.setActiveElements(active, { x, y });
+            args.changed = true;
           }
         }
       ]

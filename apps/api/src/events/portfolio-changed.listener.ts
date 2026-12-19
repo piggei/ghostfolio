@@ -35,6 +35,19 @@ export class PortfolioChangedListener {
   handlePortfolioChangedEvent(event: PortfolioChangedEvent) {
     const userId = event.getUserId();
 
+    // Invalidate on every change; only background recomputation is debounced.
+    // Handle failures for both legacy emit() and awaited emitAsync() producers.
+    const invalidation = this.redisCacheService
+      .removePortfolioSnapshotsByUserId({ userId })
+      .then(() => true)
+      .catch((error) => {
+        this.logger.error(
+          `Portfolio snapshot of user '${userId}' could not be invalidated`,
+          error
+        );
+        return false;
+      });
+
     const existingTimer = this.debounceTimers.get(userId);
 
     if (existingTimer) {
@@ -46,22 +59,29 @@ export class PortfolioChangedListener {
       setTimeout(() => {
         this.debounceTimers.delete(userId);
 
-        void this.processPortfolioChanged({ userId });
+        void invalidation.then((invalidated) => {
+          if (invalidated) {
+            return this.processPortfolioChanged({ userId });
+          }
+        });
       }, PortfolioChangedListener.DEBOUNCE_DELAY)
     );
+    return invalidation;
   }
 
   private async processPortfolioChanged({ userId }: { userId: string }) {
     this.logger.log(`Portfolio of user '${userId}' has changed`);
 
     try {
-      await this.redisCacheService.removePortfolioSnapshotsByUserId({ userId });
-
       const user = await this.userService.user({ id: userId });
 
       if (!user) {
         return;
       }
+
+      await this.redisCacheService.compactPortfolioSnapshotRevisions({
+        userId
+      });
 
       const userSettings = user.settings.settings;
 
@@ -73,22 +93,27 @@ export class PortfolioChangedListener {
         userSettings.performanceCalculationType ??
         PerformanceCalculationType.ROAI;
 
+      const userCurrency = userSettings.baseCurrency ?? DEFAULT_CURRENCY;
+      const portfolioSnapshotKey =
+        await this.redisCacheService.getCurrentPortfolioSnapshotKey({
+          calculationType,
+          filters,
+          userCurrency,
+          userId
+        });
+
       // Recompute in the background to avoid a cold start on the next request
       await this.portfolioSnapshotService.addJobToQueue({
         data: {
           calculationType,
           filters,
           userId,
-          userCurrency: userSettings.baseCurrency ?? DEFAULT_CURRENCY
+          userCurrency
         },
         name: PORTFOLIO_SNAPSHOT_PROCESS_JOB_NAME,
         opts: {
           ...PORTFOLIO_SNAPSHOT_PROCESS_JOB_OPTIONS,
-          jobId: this.redisCacheService.getPortfolioSnapshotKey({
-            calculationType,
-            filters,
-            userId
-          }),
+          jobId: portfolioSnapshotKey,
           priority: PORTFOLIO_SNAPSHOT_COMPUTATION_QUEUE_PRIORITY_LOW
         }
       });

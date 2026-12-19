@@ -1,8 +1,13 @@
+import {
+  DEFAULT_CURRENCY,
+  PROPERTY_CURRENCIES
+} from '@ghostfolio/common/config';
 import { parseDate } from '@ghostfolio/common/helper';
 
+import { ConflictException } from '@nestjs/common';
 import { DataSource, Prisma } from '@prisma/client';
 
-import { MarketDataService } from './market-data.service';
+import { ImportProfileBasis, MarketDataService } from './market-data.service';
 
 describe('MarketDataService', () => {
   let marketDataService: MarketDataService;
@@ -32,6 +37,200 @@ describe('MarketDataService', () => {
     };
 
     marketDataService = new MarketDataService(prismaService as any);
+  });
+
+  describe('import profile selection', () => {
+    const basis: ImportProfileBasis = {
+      dataSource: DataSource.MANUAL,
+      symbol: 'import-symbol',
+      profileId: 'original-profile',
+      generation: 'split-generation',
+      seriesGeneration: 'series-generation',
+      pending: false,
+      profileCurrency: 'EUR',
+      profileIsin: 'XX0000000002',
+      profileName: 'Imported instrument',
+      profileUserId: 'owner'
+    };
+    const profile = {
+      id: basis.profileId,
+      currency: basis.profileCurrency,
+      isin: basis.profileIsin,
+      name: basis.profileName,
+      userId: basis.profileUserId
+    };
+
+    function transaction(current = basis, stored = profile) {
+      const tx = {
+        $queryRaw: jest.fn().mockResolvedValue([{ locked: true }]),
+        symbolProfile: {
+          findUniqueOrThrow: jest.fn().mockResolvedValue(stored)
+        }
+      };
+      jest
+        .spyOn(marketDataService, 'captureSplitWriteFence')
+        .mockResolvedValue([current]);
+      const lock = jest
+        .spyOn(marketDataService, 'lockCoordinatedProfile')
+        .mockResolvedValue(undefined);
+      return { tx, lock };
+    }
+
+    it('locks the selected persistent identity before returning its metadata', async () => {
+      const { tx, lock } = transaction();
+      const result = await marketDataService.lockImportedProfiles(
+        tx as never,
+        [basis],
+        'owner'
+      );
+      expect(result.get('MANUAL-import-symbol')).toEqual(profile);
+      expect(lock).toHaveBeenCalledWith(tx, 'original-profile', basis);
+      expect(lock.mock.invocationCallOrder[0]).toBeLessThan(
+        tx.symbolProfile.findUniqueOrThrow.mock.invocationCallOrder[0]
+      );
+    });
+
+    it.each([
+      { profileId: null },
+      { profileId: 'replacement' },
+      { generation: 'new-split' },
+      { seriesGeneration: 'new-series' },
+      { pending: true }
+    ])(
+      'rejects superseded basis %p before acquiring the profile row',
+      async (changed) => {
+        const { tx, lock } = transaction({ ...basis, ...changed });
+        await expect(
+          marketDataService.lockImportedProfiles(tx as never, [basis], 'owner')
+        ).rejects.toBeInstanceOf(ConflictException);
+        expect(lock).not.toHaveBeenCalled();
+        expect(tx.symbolProfile.findUniqueOrThrow).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each([
+      { currency: 'USD' },
+      { isin: 'XX0000000003' },
+      { name: 'Renamed custom instrument' },
+      { userId: 'other-owner' }
+    ])(
+      'rejects changed metadata %p inside the transaction',
+      async (changed) => {
+        const { tx, lock } = transaction(basis, { ...profile, ...changed });
+        await expect(
+          marketDataService.lockImportedProfiles(tx as never, [basis], 'owner')
+        ).rejects.toBeInstanceOf(ConflictException);
+        expect(lock).toHaveBeenCalled();
+      }
+    );
+
+    it('does not authorize an unchanged private profile for another user', async () => {
+      const { tx } = transaction();
+      await expect(
+        marketDataService.lockImportedProfiles(
+          tx as never,
+          [basis],
+          'other-owner'
+        )
+      ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('rejects an originally absent destination that acquired an identity', async () => {
+      const { tx } = transaction();
+      await expect(
+        marketDataService.lockImportedProfiles(
+          tx as never,
+          [
+            {
+              ...basis,
+              profileId: null,
+              generation: null,
+              profileCurrency: null,
+              profileIsin: null,
+              profileName: null,
+              profileUserId: null
+            }
+          ],
+          'owner'
+        )
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(tx.symbolProfile.findUniqueOrThrow).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('coordinated custom currency removal', () => {
+    it('never removes a configured currency during automatic cleanup and updates prices and configuration in one explicit transaction', async () => {
+      const identifier = {
+        dataSource: DataSource.YAHOO,
+        symbol: `${DEFAULT_CURRENCY}ZZZ`
+      };
+      const fence = [
+        {
+          ...identifier,
+          profileId: null,
+          generation: null,
+          seriesGeneration: null,
+          pending: false
+        }
+      ];
+      jest
+        .spyOn(marketDataService, 'captureSplitWriteFence')
+        .mockResolvedValue(fence);
+      const transaction = {
+        $queryRaw: jest.fn(),
+        marketData: { deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
+        property: { update: jest.fn().mockResolvedValue({}) }
+      };
+      const prepare = () =>
+        transaction.$queryRaw
+          .mockResolvedValueOnce([{ locked: true }])
+          .mockResolvedValueOnce([{ locked: '' }])
+          .mockResolvedValueOnce([
+            { key: PROPERTY_CURRENCIES, value: JSON.stringify(['ZZZ', 'YYY']) }
+          ]);
+      prismaService.$transaction.mockImplementation(async (write) =>
+        write(transaction)
+      );
+      prepare();
+      await expect(
+        marketDataService.deleteCoordinatedProfileData({ identifier })
+      ).resolves.toBe(false);
+      expect(transaction.marketData.deleteMany).not.toHaveBeenCalled();
+      expect(transaction.property.update).not.toHaveBeenCalled();
+      expect(transaction.$queryRaw).toHaveBeenCalledTimes(3);
+      prepare();
+      await expect(
+        marketDataService.deleteCoordinatedProfileData({
+          identifier,
+          allowCustomCurrencyRemoval: true
+        })
+      ).resolves.toBe(true);
+      expect(transaction.marketData.deleteMany).toHaveBeenCalledWith({
+        where: identifier
+      });
+      expect(transaction.property.update).toHaveBeenCalledWith({
+        where: { key: PROPERTY_CURRENCIES },
+        data: { value: JSON.stringify(['YYY']) }
+      });
+      expect(prismaService.marketData.deleteMany).not.toHaveBeenCalled();
+      expect(
+        transaction.$queryRaw.mock.calls.some(([sql]) =>
+          sql.join('').includes('portfolio_snapshot_rotate_market_series')
+        )
+      ).toBe(true);
+    });
+  });
+
+  it('preserves legacy deletion without entering the series coordination transaction', async () => {
+    const identifier = { dataSource: DataSource.YAHOO, symbol: 'USDEUR' };
+    prismaService.marketData.deleteMany.mockResolvedValue({ count: 2 });
+    await expect(marketDataService.deleteMany(identifier)).resolves.toEqual({
+      count: 2
+    });
+    expect(prismaService.marketData.deleteMany).toHaveBeenCalledWith({
+      where: identifier
+    });
+    expect(prismaService.$transaction).not.toHaveBeenCalled();
   });
 
   describe('read methods', () => {

@@ -108,6 +108,8 @@ import { Observable, catchError, throwError, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 export interface DailyPortfolioPerformanceResponse {
+  /** C08 proof for the requested interval; older servers omit this field. */
+  certifiedOpeningDate?: string;
   days: {
     date: string;
     pnl:

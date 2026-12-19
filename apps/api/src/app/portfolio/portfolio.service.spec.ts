@@ -49,6 +49,7 @@ import { Big } from 'big.js';
 import { endOfDay } from 'date-fns';
 import { randomUUID } from 'node:crypto';
 
+import { DailyNavOrchestratorService } from './daily-nav-orchestrator.service';
 import { PortfolioService } from './portfolio.service';
 
 describe('PortfolioService', () => {
@@ -153,7 +154,8 @@ describe('PortfolioService', () => {
       {} as RequestWithUser,
       {} as RulesService,
       symbolProfileService,
-      userService
+      userService,
+      {} as DailyNavOrchestratorService
     );
   });
 
@@ -1406,6 +1408,8 @@ describe('PortfolioService', () => {
 
         expect(chart).toEqual([]);
         expect(performance).toEqual({
+          calculationMode: 'LEGACY',
+          returnTimeBasis: 'PERIOD',
           currentNetWorth: 2000,
           currentValueInBaseCurrency: 1600,
           dividendInBaseCurrency: 0,
@@ -1428,6 +1432,8 @@ describe('PortfolioService', () => {
 
         expect(chart).toEqual([]);
         expect(performance).toEqual({
+          calculationMode: 'LEGACY',
+          returnTimeBasis: 'PERIOD',
           currentNetWorth: 0,
           currentValueInBaseCurrency: 0,
           dividendInBaseCurrency: 0,
@@ -1445,6 +1451,22 @@ describe('PortfolioService', () => {
   });
 
   describe('getSummary', () => {
+    interface Calculation {
+      response: Awaited<ReturnType<PortfolioService['getPerformance']>>;
+      mwrAnnualized?: {
+        withoutCurrencyEffect: number | null;
+        withCurrencyEffect: number | null;
+      };
+    }
+    const internalCalculation = () =>
+      jest.spyOn(
+        portfolioService as unknown as {
+          calculatePerformance: (request: {
+            userId: string;
+          }) => Promise<Calculation>;
+        },
+        'calculatePerformance'
+      );
     const getSummary = (args: object) => {
       return (
         portfolioService as unknown as {
@@ -1500,16 +1522,18 @@ describe('PortfolioService', () => {
         .spyOn(exchangeRateDataService, 'toCurrency')
         .mockImplementation((aValue) => aValue);
 
-      jest.spyOn(portfolioService, 'getPerformance').mockResolvedValue({
-        performance: {
-          currentValueInBaseCurrency: 3000,
-          dividendInBaseCurrency: 50,
-          netPerformance: 500,
-          netPerformancePercentage: 0.2,
-          netPerformancePercentageWithCurrencyEffect: 0.2,
-          netPerformanceWithCurrencyEffect: 500
-        }
-      } as Awaited<ReturnType<typeof portfolioService.getPerformance>>);
+      internalCalculation().mockResolvedValue({
+        response: {
+          performance: {
+            currentValueInBaseCurrency: 3000,
+            dividendInBaseCurrency: 50,
+            netPerformance: 500,
+            netPerformancePercentage: 0.2,
+            netPerformancePercentageWithCurrencyEffect: 0.2,
+            netPerformanceWithCurrencyEffect: 500
+          }
+        } as Calculation['response']
+      });
 
       jest.spyOn(userService, 'user').mockResolvedValue({
         id: userDummyData.id,
@@ -1520,6 +1544,58 @@ describe('PortfolioService', () => {
         }
       } as unknown as Awaited<ReturnType<typeof userService.user>>);
     });
+
+    it.each([
+      {
+        period: 3.0209919468618773,
+        annualized: 3.0209919468618773,
+        neutral: 3.0209919468618773
+      },
+      {
+        period: 0.09806821103,
+        annualized: 2.008690155212,
+        neutral: 2.008690155212
+      },
+      { period: 0.1, annualized: 0.5, neutral: null },
+      { period: 0, annualized: 0, neutral: 0 },
+      { period: null, annualized: null, neutral: null }
+    ])(
+      'uses the exact MWR annualized roots in summary: %j',
+      async ({ period, annualized, neutral }) => {
+        internalCalculation().mockResolvedValue({
+          response: {
+            performance: {
+              currentValueInBaseCurrency: 3000,
+              dividendInBaseCurrency: 50,
+              netPerformance: 500,
+              netPerformanceWithCurrencyEffect: 500,
+              netPerformancePercentage: neutral === null ? null : period,
+              netPerformancePercentageWithCurrencyEffect: period
+            }
+          } as Calculation['response'],
+          mwrAnnualized: {
+            withoutCurrencyEffect: neutral,
+            withCurrencyEffect: annualized
+          }
+        });
+        jest
+          .spyOn(accountService, 'getCashDetails')
+          .mockResolvedValue({ accounts: [], balanceInBaseCurrency: 1000 });
+        const summary = await getSummary({
+          portfolioCalculator: createPortfolioCalculator(),
+          balanceInBaseCurrency: 1000,
+          emergencyFundHoldingsValueInBaseCurrency: 0,
+          filteredValueInBaseCurrency: new Big(3000),
+          userCurrency: 'CHF',
+          userId: userDummyData.id
+        });
+        expect(summary.annualizedPerformancePercent).toBe(neutral);
+        expect(summary.annualizedPerformancePercentWithCurrencyEffect).toBe(
+          annualized
+        );
+        expect(summary.netPerformancePercentageWithCurrencyEffect).toBe(period);
+      }
+    );
 
     it.each([
       { balance: 0.01, fund: 10000 },

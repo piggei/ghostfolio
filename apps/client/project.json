@@ -91,6 +91,43 @@
           "apps/client/src/styles/theme.scss",
           "apps/client/src/styles.scss",
           "node_modules/open-color/open-color.css"
+        ],
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/client/src/assets",
+            "output": "assets"
+          },
+          {
+            "glob": "assetlinks.json",
+            "input": "apps/client/src/assets/.well-known",
+            "output": ".well-known"
+          },
+          {
+            "glob": "favicon.ico",
+            "input": "apps/client/src/assets",
+            "output": "."
+          },
+          {
+            "glob": "robots.txt",
+            "input": "apps/client/src/assets",
+            "output": "."
+          },
+          {
+            "glob": "CHANGELOG.md",
+            "input": ".",
+            "output": "assets"
+          },
+          {
+            "glob": "LICENSE",
+            "input": ".",
+            "output": "assets"
+          },
+          {
+            "glob": "TwemojiCountryFlags.woff2",
+            "input": "node_modules/country-flag-emoji-polyfill/dist",
+            "output": "assets/fonts"
+          }
         ]
       },
       "configurations": {

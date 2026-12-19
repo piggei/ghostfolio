@@ -1,3 +1,4 @@
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import {
   PROPERTY_CURRENCIES,
@@ -5,12 +6,18 @@ import {
 } from '@ghostfolio/common/config';
 import { PropertyKey } from '@ghostfolio/common/types';
 
-import { Injectable } from '@nestjs/common';
-import { Property } from '@prisma/client';
+import { Injectable, Optional } from '@nestjs/common';
+import { Prisma, Property } from '@prisma/client';
 import { addMilliseconds, isBefore } from 'date-fns';
 import ms from 'ms';
 
 import { PropertyValue } from './interfaces/interfaces';
+import {
+  isSharedProperty,
+  lockSharedProperties,
+  putSharedProperty,
+  stageSharedPropertyRevision
+} from './property-coordination';
 
 @Injectable()
 export class PropertyService {
@@ -19,9 +26,47 @@ export class PropertyService {
   private cachedProperties?: Promise<Property[]>;
   private cachedPropertiesExpiresAt?: Date;
 
-  public constructor(private readonly prismaService: PrismaService) {}
+  public constructor(
+    private readonly prismaService: PrismaService,
+    @Optional() private readonly configurationService?: ConfigurationService
+  ) {}
+
+  public get isSharedPropertyCoordinationEnabled(): boolean {
+    return (
+      this.configurationService?.get('GHOSTFOLIO_NG') === true &&
+      this.configurationService?.get(
+        'ENABLE_FEATURE_SPLIT_ADJUSTMENT_COORDINATION'
+      ) === true
+    );
+  }
+
+  /** The callback must contain only database operations. No provider or
+   * Redis calls are allowed while holding the shared property lock. */
+  public async withSharedPropertyTransaction<T>(
+    write: (prisma: Prisma.TransactionClient) => Promise<T>
+  ): Promise<T> {
+    const result = await this.prismaService.$transaction(
+      async (prisma) => {
+        await lockSharedProperties(prisma);
+        return write(prisma);
+      },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+        timeout: 15000
+      }
+    );
+    this.invalidateCache();
+    return result;
+  }
 
   public async delete({ key }: { key: PropertyKey }) {
+    if (this.isSharedPropertyCoordinationEnabled && isSharedProperty(key)) {
+      return this.withSharedPropertyTransaction(async (prisma) => {
+        const property = await prisma.property.delete({ where: { key } });
+        await stageSharedPropertyRevision(prisma);
+        return property;
+      });
+    }
     const property = await this.prismaService.property.delete({
       where: { key }
     });
@@ -57,7 +102,11 @@ export class PropertyService {
     aKey: PropertyKey,
     { skipCache = false } = {}
   ) {
-    const properties = await this.get({ skipCache });
+    const properties = await this.get({
+      skipCache:
+        skipCache ||
+        (this.isSharedPropertyCoordinationEnabled && isSharedProperty(aKey))
+    });
     return properties[aKey] as TValue;
   }
 
@@ -68,6 +117,11 @@ export class PropertyService {
   }
 
   public async put({ key, value }: { key: PropertyKey; value: string }) {
+    if (this.isSharedPropertyCoordinationEnabled && isSharedProperty(key)) {
+      return this.withSharedPropertyTransaction((prisma) =>
+        putSharedProperty(prisma, { key, value })
+      );
+    }
     const property = await this.prismaService.property.upsert({
       create: { key, value },
       update: { value },
@@ -81,8 +135,8 @@ export class PropertyService {
 
   /**
    * Returns the properties from the in-memory cache, falling back to the
-   * database. Callers which write back a modified property must set
-   * skipCache to avoid basing the write on a stale read.
+   * database. Shared property read-modify-write operations must use the
+   * coordinated transaction, not a read followed by a separate put.
    */
   private async getProperties({ skipCache = false } = {}) {
     if (skipCache) {
@@ -114,7 +168,8 @@ export class PropertyService {
     return this.cachedProperties;
   }
 
-  private invalidateCache() {
+  /** Invalidate after a caller commits a transactional property mutation. */
+  public invalidateCache() {
     this.cachedProperties = undefined;
     this.cachedPropertiesExpiresAt = undefined;
   }

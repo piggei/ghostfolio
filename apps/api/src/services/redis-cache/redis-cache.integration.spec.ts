@@ -1,6 +1,9 @@
+import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { PortfolioChangedListener } from '@ghostfolio/api/events/portfolio-changed.listener';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
 import { Test, TestingModule } from '@nestjs/testing';
+import { createHash, randomUUID } from 'node:crypto';
 
 import { RedisCacheModule } from './redis-cache.module';
 import { RedisCacheService } from './redis-cache.service';
@@ -42,6 +45,113 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
 
     afterAll(async () => {
       await module?.close();
+    });
+
+    it('removes changed-user snapshots before debounced refresh with real Redis', async () => {
+      const changedUser = 'immediate-invalidation-test';
+      const otherUser = 'immediate-invalidation-other-user';
+      const changedKey = cache.getPortfolioSnapshotKey({
+        ...scope,
+        userId: changedUser
+      });
+      const otherKey = cache.getPortfolioSnapshotKey({
+        ...scope,
+        userId: otherUser
+      });
+      const user = jest.fn().mockResolvedValue(null);
+      const remove = jest.spyOn(cache, 'removePortfolioSnapshotsByUserId');
+      const listener = new PortfolioChangedListener(
+        {} as never,
+        {} as never,
+        cache,
+        { user } as never
+      );
+      try {
+        await cache.set(changedKey, 'old-snapshot', 60000);
+        await cache.set(otherKey, 'other-snapshot', 60000);
+        listener.handlePortfolioChangedEvent(
+          new PortfolioChangedEvent({ userId: changedUser })
+        );
+        expect(remove).toHaveBeenCalledWith({ userId: changedUser });
+        await remove.mock.results[0].value;
+        expect(await cache.get(changedKey)).toBeUndefined();
+        expect(await cache.get(otherKey)).toBe('other-snapshot');
+        expect(user).not.toHaveBeenCalled();
+      } finally {
+        remove.mockRestore();
+        // Let this listener's real debounce timer finish before closing Redis.
+        await new Promise((resolve) => setTimeout(resolve, 5100));
+        await cache.remove(changedKey);
+        await cache.remove(otherKey);
+      }
+      expect(user).toHaveBeenCalledWith({ id: changedUser });
+    }, 15000);
+
+    it('isolates current generations and late publications across real Redis', async () => {
+      const data = {
+        ...scope,
+        userId: `generation-${randomUUID()}`,
+        userCurrency: 'EUR'
+      };
+      const other = { ...data, userId: `${data.userId}-other` };
+      const keys = new Set<string>();
+      const keyFor = async (input: typeof data) => {
+        const key = await cache.getCurrentPortfolioSnapshotKey(input);
+        keys.add(key);
+        return key;
+      };
+      const generationKey = (id: string) =>
+        `portfolio-valuation-epoch-v3-${createHash('sha256').update(id).digest('hex')}`;
+      try {
+        const old = await keyFor(data);
+        const otherKey = await keyFor(other);
+        const usd = await keyFor({ ...data, userCurrency: 'USD' });
+        expect(new Set([old, otherKey, usd]).size).toBe(3);
+        await cache.set(old, 'old', 60000);
+        await cache.set(otherKey, 'other', 60000);
+        await cache.set(usd, 'old USD', 60000);
+        await cache.removePortfolioSnapshotsByUserId({ userId: data.userId });
+        const current = await keyFor(data);
+        const currentUsd = await keyFor({ ...data, userCurrency: 'USD' });
+        expect(current).not.toBe(old);
+        expect(currentUsd).not.toBe(usd);
+        expect(await cache.get(old)).toBeUndefined();
+        expect(await cache.get(usd)).toBeUndefined();
+        await cache.set(current, 'new', 60000);
+        await cache.set(old, 'late result', 60000);
+        expect(await cache.get(current)).toBe('new');
+        expect(await cache.get(currentUsd)).toBeUndefined();
+        expect(await keyFor(other)).toBe(otherKey);
+        expect(await cache.get(otherKey)).toBe('other');
+      } finally {
+        for (const key of keys) {
+          await cache.remove(key);
+        }
+        await cache.remove(generationKey(data.userId));
+        await cache.remove(generationKey(other.userId));
+      }
+    });
+
+    it('coalesces concurrent cold generation reads and does not expire generation metadata at the default TTL', async () => {
+      const data = {
+        ...scope,
+        userId: `generation-${randomUUID()}`,
+        userCurrency: 'EUR'
+      };
+      try {
+        const keys = await Promise.all(
+          Array.from({ length: 8 }, () =>
+            cache.getCurrentPortfolioSnapshotKey(data)
+          )
+        );
+        expect(new Set(keys).size).toBe(1);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(await cache.getCurrentPortfolioSnapshotKey(data)).toBe(keys[0]);
+      } finally {
+        await cache.remove(
+          `portfolio-valuation-epoch-v3-${createHash('sha256').update(data.userId).digest('hex')}`
+        );
+      }
     });
 
     it('isolates legacy and versioned snapshots', async () => {

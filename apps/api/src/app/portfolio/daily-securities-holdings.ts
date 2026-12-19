@@ -42,25 +42,82 @@ function validateCivilDate(date: string): void {
  * The caller must ensure that the supplied history covers the portfolio
  * scope and contains all relevant activities.
  */
+/**
+ * Calculation-local index for immutable holdings history.
+ * The first snapshot on a duplicate date wins.
+ */
+export class DailySecuritiesHoldingsLookup {
+  private readonly indexes = new WeakMap<
+    readonly HoldingBalancesAtDate[],
+    HoldingBalancesAtDate[]
+  >();
+
+  public findLatest(
+    date: string,
+    history: readonly HoldingBalancesAtDate[]
+  ): HoldingBalancesAtDate | undefined {
+    let prepared = this.indexes.get(history);
+
+    if (!prepared) {
+      const byDate = new Map<string, HoldingBalancesAtDate>();
+
+      for (const snapshot of history) {
+        validateCivilDate(snapshot.date);
+
+        if (!byDate.has(snapshot.date)) {
+          byDate.set(snapshot.date, snapshot);
+        }
+      }
+
+      prepared = [...byDate.values()].sort((a, b) =>
+        a.date < b.date ? -1 : a.date > b.date ? 1 : 0
+      );
+
+      this.indexes.set(history, prepared);
+    }
+
+    let low = 0;
+    let high = prepared.length;
+
+    while (low < high) {
+      const middle = low + Math.floor((high - low) / 2);
+
+      if (prepared[middle].date <= date) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+
+    return prepared[low - 1];
+  }
+}
+
 export function selectDailySecuritiesHoldings({
   date,
-  history
+  history,
+  lookup
 }: {
   date: string;
   history: readonly HoldingBalancesAtDate[];
+  lookup?: DailySecuritiesHoldingsLookup;
 }): DailySecuritiesHoldingsResult {
   validateCivilDate(date);
 
   let latest: HoldingBalancesAtDate | undefined;
 
-  for (const snapshot of history) {
-    validateCivilDate(snapshot.date);
+  if (lookup) {
+    latest = lookup.findLatest(date, history);
+  } else {
+    for (const snapshot of history) {
+      validateCivilDate(snapshot.date);
 
-    if (
-      snapshot.date <= date &&
-      (latest === undefined || snapshot.date > latest.date)
-    ) {
-      latest = snapshot;
+      if (
+        snapshot.date <= date &&
+        (latest === undefined || snapshot.date > latest.date)
+      ) {
+        latest = snapshot;
+      }
     }
   }
 

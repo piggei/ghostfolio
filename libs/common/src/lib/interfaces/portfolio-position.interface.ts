@@ -4,6 +4,7 @@ import type { Tag } from '@ghostfolio/prisma/browser';
 import { EnhancedAssetProfile } from './enhanced-asset-profile.interface';
 
 export interface PortfolioPosition {
+  returnTimeBasis?: 'PERIOD' | 'ANNUALIZED';
   activitiesCount: number;
   allocationInPercentage: number;
   assetProfile: Pick<

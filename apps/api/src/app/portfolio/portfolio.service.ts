@@ -114,10 +114,18 @@ import {
 } from 'date-fns';
 import { groupBy, uniq } from 'lodash-es';
 
+import { normalizeActivityAccountingDate } from './activity-accounting-date';
 import { MwrPortfolioCalculator } from './calculator/mwr/portfolio-calculator';
+import { calculatePortfolioMwrCalendar } from './calculator/mwr/portfolio-mwr-calendar';
+import { calculatePortfolioMwrDualChart } from './calculator/mwr/portfolio-mwr-dual-chart';
+import { resolvePortfolioMwrRequest } from './calculator/mwr/portfolio-mwr-request';
 import { PortfolioCalculator } from './calculator/portfolio-calculator';
 import { PortfolioCalculatorFactory } from './calculator/portfolio-calculator.factory';
 import { CurrentRateService } from './current-rate.service';
+import {
+  DailyNavFinancialSession,
+  DailyNavOrchestratorService
+} from './daily-nav-orchestrator.service';
 import { CalendarPerformancePeriodDto } from './get-calendar-performance.dto';
 import { RulesService } from './rules.service';
 
@@ -127,6 +135,24 @@ const asiaPacificMarkets = require('../../assets/countries/asia-pacific-markets.
 const developedMarkets = require('../../assets/countries/developed-markets.json');
 const emergingMarkets = require('../../assets/countries/emerging-markets.json');
 const europeMarkets = require('../../assets/countries/europe-markets.json');
+
+interface PortfolioPerformanceRequest {
+  dateRange?: DateRange;
+  filters?: Filter[];
+  groupBy?: Extract<GroupBy, 'year'>;
+  userId: string;
+  withExcludedAccounts?: boolean;
+}
+
+interface PortfolioPerformanceCalculation {
+  response: PortfolioPerformanceResponse;
+  // MWR roots are already annualized. Non-MWR methods retain the existing
+  // summary annualization path. This metadata never enters the REST response.
+  mwrAnnualized?: {
+    withoutCurrencyEffect: number | null;
+    withCurrencyEffect: number | null;
+  };
+}
 
 @Injectable()
 export class PortfolioService {
@@ -145,7 +171,8 @@ export class PortfolioService {
     @Inject(REQUEST) private readonly request: RequestWithUser,
     private readonly rulesService: RulesService,
     private readonly symbolProfileService: SymbolProfileService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    private readonly dailyNavOrchestratorService: DailyNavOrchestratorService
   ) {}
 
   public async getAccounts({
@@ -782,6 +809,11 @@ export class PortfolioService {
       }
 
       holdings.push({
+        returnTimeBasis:
+          this.getUserPerformanceCalculationType(user) ===
+          PerformanceCalculationType.MWR
+            ? 'ANNUALIZED'
+            : 'PERIOD',
         activitiesCount,
         markets,
         marketsAdvanced,
@@ -1135,6 +1167,11 @@ export class PortfolioService {
       );
 
     return {
+      returnTimeBasis:
+        this.getUserPerformanceCalculationType(user) ===
+        PerformanceCalculationType.MWR
+          ? 'ANNUALIZED'
+          : 'PERIOD',
       activitiesCount,
       dateOfFirstActivity,
       marketPrice,
@@ -1272,6 +1309,23 @@ export class PortfolioService {
     }
 
     const userCurrency = this.getUserCurrency(user);
+
+    if (calculationType === PerformanceCalculationType.MWR) {
+      const financial =
+        await this.dailyNavOrchestratorService.calculateFinancialPerformance({
+          userId,
+          baseCurrency: userCurrency,
+          startDate: earliest,
+          endDate: latest
+        });
+
+      const calendar = calculatePortfolioMwrCalendar(financial, periods);
+
+      if (calendar.status === 'HANDLED') {
+        return calendar.periods;
+      }
+    }
+
     const [accountBalanceItems, { activities }] = await Promise.all([
       this.accountBalanceService.getAccountBalanceItems({
         userId,
@@ -1368,20 +1422,31 @@ export class PortfolioService {
     return results;
   }
 
-  public async getPerformance({
+  public async getPerformance(
+    request: PortfolioPerformanceRequest
+  ): Promise<PortfolioPerformanceResponse> {
+    return (await this.calculatePerformance(request)).response;
+  }
+
+  private async calculatePerformance({
     dateRange = DEFAULT_DATE_RANGE,
     filters,
     groupBy,
     userId
-  }: {
-    dateRange?: DateRange;
-    filters?: Filter[];
-    groupBy?: Extract<GroupBy, 'year'>;
-    userId: string;
-    withExcludedAccounts?: boolean;
-  }): Promise<PortfolioPerformanceResponse> {
+  }: PortfolioPerformanceRequest): Promise<PortfolioPerformanceCalculation> {
     const user = await this.userService.user({ id: userId });
     const userCurrency = this.getUserCurrency(user);
+    const isMwrPerformance =
+      this.getUserPerformanceCalculationType(user) ===
+      PerformanceCalculationType.MWR;
+    let calculationMode: 'PATRIMONIAL' | 'LEGACY' | 'UNAVAILABLE' =
+      isMwrPerformance ? 'UNAVAILABLE' : 'LEGACY';
+    let returnTimeBasis: 'PERIOD' | 'ANNUALIZED' | 'UNAVAILABLE' =
+      isMwrPerformance ? 'UNAVAILABLE' : 'PERIOD';
+    let mwrAnnualized: PortfolioPerformanceCalculation['mwrAnnualized'] =
+      isMwrPerformance
+        ? { withoutCurrencyEffect: null, withCurrencyEffect: null }
+        : undefined;
 
     const [accountBalanceItems, { activities }] = await Promise.all([
       this.accountBalanceService.getAccountBalanceItems({
@@ -1401,21 +1466,28 @@ export class PortfolioService {
 
     if (accountBalanceItems.length === 0 && activities.length === 0) {
       return {
-        chart: [],
-        dateOfFirstActivity: undefined,
-        hasErrors: false,
-        performance: {
-          currentNetWorth: 0,
-          totalCashInBaseCurrency: 0,
-          currentValueInBaseCurrency: 0,
-          dividendInBaseCurrency: 0,
-          dividendPercentageWithCurrencyEffect: 0,
-          netPerformance: 0,
-          netPerformancePercentage: 0,
-          netPerformancePercentageWithCurrencyEffect: 0,
-          netPerformanceWithCurrencyEffect: 0,
-          totalInvestment: 0,
-          totalInvestmentValueWithCurrencyEffect: 0
+        mwrAnnualized,
+        response: {
+          chart: [],
+          dateOfFirstActivity: undefined,
+          hasErrors: false,
+          performance: {
+            calculationMode,
+            returnTimeBasis,
+            currentNetWorth: 0,
+            totalCashInBaseCurrency: 0,
+            currentValueInBaseCurrency: 0,
+            dividendInBaseCurrency: 0,
+            dividendPercentageWithCurrencyEffect: 0,
+            netPerformance: 0,
+            netPerformancePercentage: isMwrPerformance ? null : 0,
+            netPerformancePercentageWithCurrencyEffect: isMwrPerformance
+              ? null
+              : 0,
+            netPerformanceWithCurrencyEffect: 0,
+            totalInvestment: 0,
+            totalInvestmentValueWithCurrencyEffect: 0
+          }
         }
       };
     }
@@ -1436,11 +1508,165 @@ export class PortfolioService {
 
     const { endDate, startDate } = getIntervalFromDateRange({ dateRange });
 
-    const { chart: chartOfDateRange } =
-      await portfolioCalculator.getPerformance({
-        end: endDate,
-        start: startDate
-      });
+    let { chart: chartOfDateRange } = await portfolioCalculator.getPerformance({
+      end: endDate,
+      start: startDate
+    });
+
+    const toCivilKey = (date: Date): string => {
+      const year = String(date.getFullYear()).padStart(4, '0');
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+
+      return `${year}-${month}-${day}`;
+    };
+
+    let requestedMwrBaseline =
+      dateRange === 'max' ? chartOfDateRange[0]?.date : toCivilKey(startDate);
+
+    if (isMwrPerformance && dateRange === 'max' && requestedMwrBaseline) {
+      const inceptionCandidates: string[] = [];
+
+      for (const { date } of accountBalanceItems) {
+        if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          inceptionCandidates.push(date);
+        }
+      }
+
+      for (const { date } of activities) {
+        if (date instanceof Date && Number.isFinite(date.getTime())) {
+          inceptionCandidates.push(
+            toCivilKey(normalizeActivityAccountingDate(date))
+          );
+        }
+      }
+
+      const inceptionDate = inceptionCandidates.sort()[0];
+
+      if (inceptionDate) {
+        const opening = new Date(`${inceptionDate}T00:00:00.000Z`);
+
+        opening.setUTCDate(opening.getUTCDate() - 1);
+
+        const inceptionBaseline = opening.toISOString().slice(0, 10);
+
+        if (inceptionBaseline < requestedMwrBaseline) {
+          requestedMwrBaseline = inceptionBaseline;
+        }
+      }
+    }
+
+    let patrimonialMwrHandled = false;
+    let financialSession: DailyNavFinancialSession | undefined;
+
+    if (
+      this.getUserPerformanceCalculationType(user) ===
+        PerformanceCalculationType.MWR &&
+      chartOfDateRange.length > 0
+    ) {
+      const perimeter = resolvePortfolioMwrRequest(filters);
+
+      const unavailable = () => {
+        chartOfDateRange = chartOfDateRange.map((item) => ({
+          ...item,
+          netPerformanceInPercentage: null,
+          netPerformanceInPercentageWithCurrencyEffect: null
+        }));
+
+        patrimonialMwrHandled = true;
+      };
+
+      if (perimeter.status !== 'SUPPORTED') {
+        unavailable();
+      } else {
+        const firstDate = requestedMwrBaseline!;
+        const lastDate = chartOfDateRange.at(-1)!.date;
+
+        // Preserve the existing chart's accounting interval.
+        // Its first observation is the opening valuation.
+        const first = new Date(`${firstDate}T00:00:00.000Z`);
+
+        first.setUTCDate(first.getUTCDate() + 1);
+
+        const financialStartDate = first.toISOString().slice(0, 10);
+
+        if (financialStartDate > lastDate) {
+          unavailable();
+        } else {
+          const financialRequest = {
+            userId,
+            baseCurrency: userCurrency,
+            startDate: financialStartDate,
+            endDate: lastDate,
+            accountIds: perimeter.accountIds,
+            includeCurrencyData: true
+          };
+
+          if (groupBy === 'year') {
+            financialSession =
+              await this.dailyNavOrchestratorService.createFinancialSession(
+                financialRequest
+              );
+          }
+
+          const financial = financialSession
+            ? financialSession.calculate(financialStartDate, lastDate)
+            : await this.dailyNavOrchestratorService.calculateFinancialPerformance(
+                financialRequest
+              );
+
+          calculationMode =
+            financial.mwrPerimeter.status === 'CERTIFIED'
+              ? 'PATRIMONIAL'
+              : financial.mwrPerimeter.status === 'LEGACY'
+                ? 'LEGACY'
+                : 'UNAVAILABLE';
+          returnTimeBasis =
+            calculationMode === 'PATRIMONIAL'
+              ? 'PERIOD'
+              : calculationMode === 'LEGACY'
+                ? 'ANNUALIZED'
+                : 'UNAVAILABLE';
+          const result = calculatePortfolioMwrDualChart(
+            financial,
+            chartOfDateRange
+              .filter(({ date }) => date >= financialStartDate)
+              .map(({ date }) => date)
+          );
+
+          if (result.status === 'HANDLED') {
+            patrimonialMwrHandled = true;
+
+            const points = new Map(
+              result.points.map((point) => [point.date, point])
+            );
+            const terminalPoint = points.get(lastDate);
+            mwrAnnualized = {
+              withoutCurrencyEffect:
+                terminalPoint?.annualizedWithoutCurrencyEffect ?? null,
+              withCurrencyEffect:
+                terminalPoint?.annualizedWithCurrencyEffect ?? null
+            };
+
+            chartOfDateRange = chartOfDateRange.map((item) => {
+              const point = points.get(item.date);
+
+              return {
+                ...item,
+                netPerformanceInPercentage:
+                  item.date < financialStartDate
+                    ? null
+                    : (point?.withoutCurrencyEffect ?? null),
+                netPerformanceInPercentageWithCurrencyEffect:
+                  item.date < financialStartDate
+                    ? null
+                    : (point?.withCurrencyEffect ?? null)
+              };
+            });
+          }
+        }
+      }
+    }
 
     // An expired portfolio snapshot can end before the date range until its
     // computation in the background is complete. In this case, the performance
@@ -1461,8 +1687,10 @@ export class PortfolioService {
       dividendInBaseCurrency = 0,
       dividendInPercentageWithCurrencyEffect = 0,
       netPerformance = 0,
-      netPerformanceInPercentage = 0,
-      netPerformanceInPercentageWithCurrencyEffect = 0,
+      netPerformanceInPercentage = isMwrPerformance ? null : 0,
+      netPerformanceInPercentageWithCurrencyEffect = isMwrPerformance
+        ? null
+        : 0,
       netPerformanceWithCurrencyEffect = 0,
       netWorth,
       totalCashInBaseCurrency,
@@ -1473,8 +1701,8 @@ export class PortfolioService {
       dividendInBaseCurrency: 0,
       dividendInPercentageWithCurrencyEffect: 0,
       netPerformance: 0,
-      netPerformanceInPercentage: 0,
-      netPerformanceInPercentageWithCurrencyEffect: 0,
+      netPerformanceInPercentage: isMwrPerformance ? null : 0,
+      netPerformanceInPercentageWithCurrencyEffect: isMwrPerformance ? null : 0,
       netPerformanceWithCurrencyEffect: 0,
       netWorth: latestValues?.netWorth ?? 0,
       totalInvestment: latestValues?.totalInvestment ?? 0,
@@ -1483,35 +1711,124 @@ export class PortfolioService {
       valueWithCurrencyEffect: latestValues?.valueWithCurrencyEffect ?? 0
     };
 
-    const chart =
+    // The legacy MWR calculator returns XIRR, not a period return.
+    if (isMwrPerformance && !patrimonialMwrHandled) {
+      mwrAnnualized = {
+        withoutCurrencyEffect: netPerformanceInPercentage,
+        withCurrencyEffect: netPerformanceInPercentageWithCurrencyEffect
+      };
+    }
+
+    const annualGroupingInput =
+      patrimonialMwrHandled &&
+      requestedMwrBaseline &&
+      chartOfDateRange.length > 0 &&
+      chartOfDateRange[0].date > requestedMwrBaseline
+        ? [{ date: requestedMwrBaseline }, ...chartOfDateRange]
+        : chartOfDateRange;
+
+    let chart =
       groupBy === 'year'
         ? await this.getPerformanceByYear({
-            chartOfDateRange,
+            chartOfDateRange: annualGroupingInput,
             endDate,
             portfolioCalculator,
             startDate
           })
         : chartOfDateRange;
 
+    if (groupBy === 'year' && patrimonialMwrHandled) {
+      const perimeter = resolvePortfolioMwrRequest(filters);
+      const annualMwrChart: HistoricalDataItem[] = [];
+
+      const openingDate = requestedMwrBaseline;
+      const closingDate = chartOfDateRange.at(-1)?.date;
+
+      for (const item of chart) {
+        const annualItem = {
+          ...item,
+          netPerformanceInPercentage: null as number | null,
+          netPerformanceInPercentageWithCurrencyEffect: null as number | null
+        };
+
+        if (perimeter.status !== 'SUPPORTED' || !openingDate || !closingDate) {
+          annualMwrChart.push(annualItem);
+          continue;
+        }
+
+        const year = item.date.substring(0, 4);
+        const firstDayOfYear = `${year}-01-01`;
+        const lastDayOfYear = `${year}-12-31`;
+
+        const first = new Date(`${openingDate}T00:00:00.000Z`);
+
+        first.setUTCDate(first.getUTCDate() + 1);
+
+        const firstMeasuredDate = first.toISOString().slice(0, 10);
+
+        const annualStartDate =
+          firstMeasuredDate > firstDayOfYear
+            ? firstMeasuredDate
+            : firstDayOfYear;
+
+        const annualEndDate =
+          closingDate < lastDayOfYear ? closingDate : lastDayOfYear;
+
+        if (annualStartDate <= annualEndDate) {
+          if (!financialSession) {
+            throw new Error('Missing annual MWR financial session');
+          }
+
+          const financial = financialSession.calculate(
+            annualStartDate,
+            annualEndDate
+          );
+
+          const result = calculatePortfolioMwrDualChart(financial, [
+            annualEndDate
+          ]);
+
+          if (result.status === 'HANDLED') {
+            const point = result.points[0];
+
+            annualItem.netPerformanceInPercentage =
+              point?.withoutCurrencyEffect ?? null;
+
+            annualItem.netPerformanceInPercentageWithCurrencyEffect =
+              point?.withCurrencyEffect ?? null;
+          }
+        }
+
+        annualMwrChart.push(annualItem);
+      }
+
+      chart = annualMwrChart;
+    }
+
     return {
-      chart,
-      errors,
-      hasErrors,
-      dateOfFirstActivity: parseDate(historicalData[0]?.date),
-      performance: {
-        dividendInBaseCurrency,
-        netPerformance,
-        netPerformanceWithCurrencyEffect,
-        totalInvestment,
-        totalInvestmentValueWithCurrencyEffect,
-        currentNetWorth: netWorth,
-        totalCashInBaseCurrency: totalCashInBaseCurrency ?? 0,
-        currentValueInBaseCurrency: valueWithCurrencyEffect,
-        dividendPercentageWithCurrencyEffect:
-          dividendInPercentageWithCurrencyEffect,
-        netPerformancePercentage: netPerformanceInPercentage,
-        netPerformancePercentageWithCurrencyEffect:
-          netPerformanceInPercentageWithCurrencyEffect
+      mwrAnnualized,
+      response: {
+        chart,
+        errors,
+        hasErrors,
+        dateOfFirstActivity: parseDate(historicalData[0]?.date),
+        performance: {
+          calculationMode,
+          returnTimeBasis,
+          dividendInBaseCurrency,
+          netPerformance,
+          netPerformanceWithCurrencyEffect,
+          totalInvestment,
+          totalInvestmentValueWithCurrencyEffect,
+          currentNetWorth: netWorth,
+          totalCashInBaseCurrency: totalCashInBaseCurrency ?? 0,
+          currentValueInBaseCurrency: valueWithCurrencyEffect,
+          dividendPercentageWithCurrencyEffect:
+            dividendInPercentageWithCurrencyEffect,
+          netPerformancePercentage: netPerformanceInPercentage,
+          netPerformancePercentageWithCurrencyEffect:
+            netPerformanceInPercentageWithCurrencyEffect
+        }
       }
     };
   }
@@ -2445,7 +2762,10 @@ export class PortfolioService {
       currentValueInBaseCurrency: totalAssetsInBaseCurrency
     } = await portfolioCalculator.getSnapshot();
 
-    const { performance } = await this.getPerformance({
+    const {
+      response: { performance },
+      mwrAnnualized
+    } = await this.calculatePerformance({
       userId
     });
 
@@ -2536,18 +2856,25 @@ export class PortfolioService {
       ? differenceInDays(new Date(), dateOfFirstActivity)
       : 0;
 
-    const annualizedPerformancePercent = getAnnualizedPerformancePercent({
-      daysInMarket,
-      netPerformancePercentage: new Big(netPerformancePercentage)
-    })?.toNumber();
+    const annualizedPerformancePercent = mwrAnnualized
+      ? mwrAnnualized.withoutCurrencyEffect
+      : ((netPerformancePercentage === null
+          ? null
+          : getAnnualizedPerformancePercent({
+              daysInMarket,
+              netPerformancePercentage: new Big(netPerformancePercentage)
+            })?.toNumber()) ?? null);
 
-    const annualizedPerformancePercentWithCurrencyEffect =
-      getAnnualizedPerformancePercent({
-        daysInMarket,
-        netPerformancePercentage: new Big(
-          netPerformancePercentageWithCurrencyEffect
-        )
-      })?.toNumber();
+    const annualizedPerformancePercentWithCurrencyEffect = mwrAnnualized
+      ? mwrAnnualized.withCurrencyEffect
+      : ((netPerformancePercentageWithCurrencyEffect === null
+          ? null
+          : getAnnualizedPerformancePercent({
+              daysInMarket,
+              netPerformancePercentage: new Big(
+                netPerformancePercentageWithCurrencyEffect
+              )
+            })?.toNumber()) ?? null);
 
     return {
       accountCashInBaseCurrency: balanceInBaseCurrency,

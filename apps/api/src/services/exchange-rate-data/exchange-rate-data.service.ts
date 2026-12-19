@@ -20,7 +20,8 @@ import { DataProviderHistoricalResponse } from '@ghostfolio/common/interfaces';
 
 import { utc } from '@date-fns/utc';
 import { Injectable, Logger } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { DataSource, Prisma } from '@prisma/client';
+import { Big } from 'big.js';
 import {
   eachDayOfInterval,
   format,
@@ -30,8 +31,27 @@ import {
 } from 'date-fns';
 import { isNumber } from 'lodash-es';
 import ms from 'ms';
+import { AsyncLocalStorage } from 'node:async_hooks';
 
 import { ExchangeRatesByCurrency } from './interfaces/exchange-rate-data.interface';
+import {
+  createPortfolioResponseFxCapture,
+  PortfolioResponseFxCapture,
+  PortfolioResponseFxRateUnavailableError,
+  validatePortfolioResponseFxCapture
+} from './interfaces/portfolio-response-fx-capture.interface';
+
+interface SnapshotFxContext {
+  dependencyKey: string;
+  derivedCurrencyFactors: Readonly<Record<string, number>>;
+  exchangeRates: Readonly<Record<string, number>>;
+}
+
+interface SnapshotFxDependencies {
+  currencies: string[];
+  dataSource: DataSource;
+  key: string;
+}
 
 @Injectable()
 export class ExchangeRateDataService {
@@ -41,6 +61,26 @@ export class ExchangeRateDataService {
   private currencyPairs: DataGatheringItem[] = [];
   private derivedCurrencyFactors: { [currencyPair: string]: number } = {};
   private exchangeRates: { [currencyPair: string]: number } = {};
+  private pendingRefresh?: {
+    initialize: boolean;
+    promise: Promise<void>;
+  };
+  // Scoped rates cannot be replaced by a cron refresh during an async job.
+  private readonly snapshotFxContext =
+    new AsyncLocalStorage<SnapshotFxContext>();
+  private readonly responseFxExecution = new AsyncLocalStorage<{
+    capture: PortfolioResponseFxCapture;
+    invalidRate: boolean;
+  }>();
+  private readonly snapshotFxCache = new Map<
+    string,
+    { context: SnapshotFxContext; expiresAt: number }
+  >();
+  private readonly pendingSnapshotFx = new Map<
+    string,
+    Promise<SnapshotFxContext | undefined>
+  >();
+  private static readonly MAX_SNAPSHOT_FX_CONTEXTS = 32;
 
   public constructor(
     private readonly dataProviderService: DataProviderService,
@@ -145,113 +185,12 @@ export class ExchangeRateDataService {
     });
   }
 
-  public async initialize() {
-    this.currencies = await this.prepareCurrencies();
-    this.currencyPairs = [];
-    this.derivedCurrencyFactors = {};
-    this.exchangeRates = {};
-
-    for (const { currency, factor, rootCurrency } of DERIVED_CURRENCIES) {
-      this.derivedCurrencyFactors[`${currency}${rootCurrency}`] = 1 / factor;
-      this.derivedCurrencyFactors[`${rootCurrency}${currency}`] = factor;
-    }
-
-    for (const {
-      currency1,
-      currency2,
-      dataSource
-    } of this.prepareCurrencyPairs(this.currencies)) {
-      this.currencyPairs.push({
-        dataSource,
-        symbol: `${currency1}${currency2}`
-      });
-    }
-
-    await this.loadCurrencies();
+  public initialize(): Promise<void> {
+    return this.enqueueRefresh(true);
   }
 
-  public async loadCurrencies() {
-    const startOfUtcDateOfYesterday = getStartOfUtcDateOfYesterday();
-
-    const dateStringOfYesterday = format(
-      startOfUtcDateOfYesterday,
-      DATE_FORMAT,
-      { in: utc }
-    );
-
-    const historicalData = await this.dataProviderService.getHistorical({
-      assetProfileIdentifiers: this.currencyPairs,
-      from: startOfUtcDateOfYesterday,
-      to: startOfUtcDateOfYesterday
-    });
-
-    const quotes = await this.dataProviderService.getQuotes({
-      items: this.currencyPairs.map(({ dataSource, symbol }) => {
-        return { dataSource, symbol };
-      }),
-      requestTimeout: ms('30 seconds')
-    });
-
-    const result: {
-      [symbol: string]: { [date: string]: DataProviderHistoricalResponse };
-    } = {};
-
-    for (const { dataSource, symbol } of this.currencyPairs) {
-      const assetProfileIdentifier = getAssetProfileIdentifier({
-        dataSource,
-        symbol
-      });
-
-      if (historicalData[assetProfileIdentifier]) {
-        result[symbol] = historicalData[assetProfileIdentifier];
-      }
-
-      const quote = quotes[assetProfileIdentifier];
-
-      if (isNumber(quote?.marketPrice)) {
-        result[symbol] = {
-          [dateStringOfYesterday]: {
-            marketPrice: quote.marketPrice
-          }
-        };
-      }
-    }
-
-    const resultExtended = result;
-
-    for (const symbol of Object.keys(result)) {
-      const [currency1, currency2] = symbol.match(/.{1,3}/g) ?? [];
-      const [date] = Object.keys(result[symbol]);
-
-      // Calculate the opposite direction
-      resultExtended[`${currency2}${currency1}`] = {
-        [date]: {
-          marketPrice: 1 / result[symbol][date].marketPrice
-        }
-      };
-    }
-
-    for (const symbol of Object.keys(resultExtended)) {
-      const [currency1, currency2] = symbol.match(/.{1,3}/g) ?? [];
-
-      this.exchangeRates[symbol] =
-        resultExtended[symbol]?.[dateStringOfYesterday]?.marketPrice;
-
-      if (!this.exchangeRates[symbol]) {
-        // Not found, calculate indirectly via base currency
-        this.exchangeRates[symbol] =
-          resultExtended[`${currency1}${DEFAULT_CURRENCY}`]?.[
-            dateStringOfYesterday
-          ]?.marketPrice *
-          resultExtended[`${DEFAULT_CURRENCY}${currency2}`]?.[
-            dateStringOfYesterday
-          ]?.marketPrice;
-
-        // Calculate the opposite direction
-        this.exchangeRates[`${currency2}${currency1}`] =
-          1 / this.exchangeRates[symbol];
-      }
-    }
+  public loadCurrencies(): Promise<void> {
+    return this.enqueueRefresh(false);
   }
 
   public toCurrency(
@@ -263,21 +202,46 @@ export class ExchangeRateDataService {
       return 0;
     }
 
+    const context = this.snapshotFxContext.getStore();
+    const exchangeRates = context?.exchangeRates ?? this.exchangeRates;
     let factor: number;
 
     if (aFromCurrency === aToCurrency) {
       factor = 1;
     } else {
-      if (this.exchangeRates[`${aFromCurrency}${aToCurrency}`]) {
-        factor = this.exchangeRates[`${aFromCurrency}${aToCurrency}`];
+      if (exchangeRates[`${aFromCurrency}${aToCurrency}`]) {
+        factor = exchangeRates[`${aFromCurrency}${aToCurrency}`];
       } else {
         // Calculate indirectly via base currency
-        const factor1 =
-          this.exchangeRates[`${aFromCurrency}${DEFAULT_CURRENCY}`];
-        const factor2 = this.exchangeRates[`${DEFAULT_CURRENCY}${aToCurrency}`];
+        const factor1 = exchangeRates[`${aFromCurrency}${DEFAULT_CURRENCY}`];
+        const factor2 = exchangeRates[`${DEFAULT_CURRENCY}${aToCurrency}`];
 
         factor = factor1 * factor2;
       }
+    }
+
+    if (context) {
+      if (Number.isFinite(factor) && factor > 0) {
+        return factor * aValue;
+      }
+      const derivedFactor =
+        context.derivedCurrencyFactors[`${aFromCurrency}${aToCurrency}`];
+      if (Number.isFinite(derivedFactor) && derivedFactor > 0) {
+        return derivedFactor * aValue;
+      }
+      // A guarded response must remain uncertifiable even if an intermediate
+      // caller catches the missing current rate and supplies a fallback.
+      const execution = this.responseFxExecution.getStore();
+      if (execution) {
+        execution.invalidRate = true;
+        throw new PortfolioResponseFxRateUnavailableError(
+          `Snapshot FX rate unavailable for ${aFromCurrency}${aToCurrency}`
+        );
+      }
+      // Do not certify a snapshot that silently used a 1:1 conversion.
+      throw new Error(
+        `Snapshot FX rate unavailable for ${aFromCurrency}${aToCurrency}`
+      );
     }
 
     if (isNumber(factor) && !isNaN(factor)) {
@@ -309,8 +273,10 @@ export class ExchangeRateDataService {
       return this.toCurrency(aValue, aFromCurrency, aToCurrency);
     }
 
-    const derivedCurrencyFactor =
-      this.derivedCurrencyFactors[`${aFromCurrency}${aToCurrency}`];
+    const derivedCurrencyFactor = (this.snapshotFxContext.getStore()
+      ?.derivedCurrencyFactors ?? this.derivedCurrencyFactors)[
+      `${aFromCurrency}${aToCurrency}`
+    ];
     let factor: number | undefined;
 
     if (aFromCurrency === aToCurrency) {
@@ -393,6 +359,499 @@ export class ExchangeRateDataService {
     return undefined;
   }
 
+  /**
+   * Bind an immutable FX map to one portfolio calculation. Persistent
+   * dependency revisions are checked before and after the read-only load.
+   * The regular process-wide cron map is not modified or used as fallback.
+   * Undefined means the dependencies changed during loading; the caller
+   * must discard the job, not publish a value under a newer namespace.
+   */
+  public async withSynchronizedSnapshotRates<T>(
+    {
+      userId,
+      userCurrency,
+      ttlMs
+    }: { userId: string; userCurrency: string; ttlMs: number },
+    operation: () => Promise<T>
+  ): Promise<T | undefined> {
+    const responseCapture = this.getPortfolioResponseFxCapture();
+    if (responseCapture) {
+      if (
+        responseCapture.userId !== userId ||
+        responseCapture.userCurrency !== userCurrency
+      ) {
+        throw new Error('Portfolio response FX scope mismatch');
+      }
+      return operation();
+    }
+    const dependencies = await this.readSnapshotFxDependencies(
+      userId,
+      userCurrency
+    );
+    let context = this.snapshotFxCache.get(dependencies.key);
+    if (context && context.expiresAt <= Date.now()) {
+      this.snapshotFxCache.delete(dependencies.key);
+      context = undefined;
+    }
+
+    if (context) {
+      return this.snapshotFxContext.run(context.context, operation);
+    }
+
+    let pending = this.pendingSnapshotFx.get(dependencies.key);
+    if (!pending) {
+      const promise = this.loadSnapshotFxContext({
+        dependencies,
+        userId,
+        userCurrency,
+        ttlMs
+      });
+      this.pendingSnapshotFx.set(dependencies.key, promise);
+      const clear = () => {
+        if (this.pendingSnapshotFx.get(dependencies.key) === promise) {
+          this.pendingSnapshotFx.delete(dependencies.key);
+        }
+      };
+      void promise.then(clear, clear);
+      pending = promise;
+    }
+
+    const loaded = await pending;
+    if (!loaded) {
+      return undefined;
+    }
+    return this.snapshotFxContext.run(loaded, operation);
+  }
+
+  /** The capture is present only for the guarded response and its explicit job. */
+  public getPortfolioResponseFxCapture():
+    PortfolioResponseFxCapture | undefined {
+    return this.responseFxExecution.getStore()?.capture;
+  }
+
+  /** Freeze current FX before any financial input reads. A cache miss can hand
+   * this exact map to another process; a cache hit must match its identity.
+   * Historical exchange-rate acquisition retains its existing DB semantics.
+   */
+  public async withPortfolioResponseRates<T>(
+    scope: { userId: string; userCurrency: string; ttlMs: number },
+    operation: () => Promise<T>
+  ): Promise<T | undefined> {
+    const existing = this.getPortfolioResponseFxCapture();
+    if (existing) {
+      if (
+        existing.userId !== scope.userId ||
+        existing.userCurrency !== scope.userCurrency
+      ) {
+        throw new Error('Portfolio response FX scope mismatch');
+      }
+      return operation();
+    }
+
+    return this.withSynchronizedSnapshotRates(scope, async () => {
+      const context = this.snapshotFxContext.getStore();
+      if (!context) {
+        throw new Error('Portfolio response FX context unavailable');
+      }
+      const capture = createPortfolioResponseFxCapture({
+        ...context,
+        userId: scope.userId,
+        userCurrency: scope.userCurrency
+      });
+      return this.responseFxExecution.run(
+        { capture, invalidRate: false },
+        operation
+      );
+    });
+  }
+
+  /** Bind the capture from an internal Bull job, without fetching new quotes.
+   * The caller still checks its durable portfolio revision before publication.
+   */
+  public async withCapturedPortfolioResponseRates<T>(
+    scope: { userId: string; userCurrency: string },
+    supplied: PortfolioResponseFxCapture,
+    operation: () => Promise<T>
+  ): Promise<T | undefined> {
+    const capture = validatePortfolioResponseFxCapture(supplied);
+    if (
+      capture.userId !== scope.userId ||
+      capture.userCurrency !== scope.userCurrency
+    ) {
+      throw new Error('Portfolio response FX scope mismatch');
+    }
+    const existing = this.getPortfolioResponseFxCapture();
+    if (existing && existing.id !== capture.id) {
+      throw new Error('Portfolio response FX capture mismatch');
+    }
+    const dependencies = await this.readSnapshotFxDependencies(
+      scope.userId,
+      scope.userCurrency
+    );
+    if (dependencies.key !== capture.dependencyKey) {
+      return undefined;
+    }
+    if (existing) {
+      return operation();
+    }
+    return this.responseFxExecution.run({ capture, invalidRate: false }, () =>
+      this.snapshotFxContext.run(capture, operation)
+    );
+  }
+
+  /** Also checks the UTC accounting-day component of the dependency identity. */
+  public async isPortfolioResponseFxCurrent(): Promise<boolean> {
+    const execution = this.responseFxExecution.getStore();
+    if (!execution || execution.invalidRate) {
+      return false;
+    }
+    const { capture } = execution;
+    const dependencies = await this.readSnapshotFxDependencies(
+      capture.userId,
+      capture.userCurrency
+    );
+    return dependencies.key === capture.dependencyKey;
+  }
+
+  private async readSnapshotFxDependencies(
+    userId: string,
+    userCurrency: string
+  ): Promise<SnapshotFxDependencies> {
+    const fxDataSource =
+      this.dataProviderService.getDataSourceForExchangeRates();
+    if (!Object.values(DataSource).includes(fxDataSource)) {
+      throw new Error('Persistent snapshot FX data source unavailable');
+    }
+    const derivedRoots = JSON.stringify(
+      Object.fromEntries(
+        DERIVED_CURRENCIES.map(({ currency, rootCurrency }) => [
+          currency,
+          rootCurrency
+        ])
+      )
+    );
+
+    // Match the currency universe of PortfolioSnapshotRevisionService.
+    // Read the currency set and its revision in a single MVCC statement.
+    const [result] = await this.prismaService.$queryRaw<
+      { currencies: string[]; hasGlobal: boolean; revision: string }[]
+    >`
+      WITH profiles AS (
+        SELECT DISTINCT p."id", p."dataSource", p."symbol",
+          p."currency" AS "profileCurrency", o."currency" AS "orderCurrency"
+        FROM "Order" o JOIN "SymbolProfile" p ON p."id" = o."symbolProfileId"
+        WHERE o."userId" = ${userId}
+      ), accounts AS (
+        SELECT "id", "currency" FROM "Account" WHERE "userId" = ${userId}
+      ), native_currencies AS (
+        SELECT ${userCurrency}::text AS currency
+        UNION SELECT "profileCurrency" FROM profiles
+        UNION SELECT "orderCurrency" FROM profiles
+        UNION SELECT "currency" FROM accounts
+        UNION SELECT s."currency" FROM accounts a
+          JOIN "AccountCashState" s ON s."accountId" = a."id" AND s."userId" = ${userId}
+        UNION SELECT "transferCounterpartyCurrency" FROM "CashEvent"
+          WHERE "userId" = ${userId} AND "transferCounterpartyCurrency" IS NOT NULL
+      ), normalized_currencies AS (
+        -- Keep raw currencies too: legacy FX and activity conversion may use
+        -- their raw pairs, while historical MWR uses normalized root pairs.
+        SELECT currency FROM native_currencies
+        WHERE currency IS NOT NULL AND currency <> ''
+        UNION
+        SELECT mapping.root FROM native_currencies n
+        JOIN jsonb_each_text(${derivedRoots}::jsonb) AS mapping(derived, root)
+          ON mapping.derived = n.currency
+      ), fx_currencies AS (
+        SELECT currency FROM normalized_currencies
+        UNION SELECT ${DEFAULT_CURRENCY}::text
+          WHERE (SELECT count(*) FROM normalized_currencies) > 1
+      ), scopes AS (
+        SELECT 'global' AS scope
+        UNION SELECT portfolio_snapshot_market_scope(${fxDataSource}::text, f.currency || t.currency)
+        FROM fx_currencies f CROSS JOIN fx_currencies t
+        WHERE f.currency <> t.currency
+      )
+      SELECT
+        ARRAY(SELECT currency FROM fx_currencies ORDER BY currency) AS currencies,
+        encode(sha256(convert_to(
+          COALESCE(string_agg("token"::text, ',' ORDER BY "token"), ''),
+          'UTF8'
+        )), 'hex') AS revision,
+        count(*) FILTER (WHERE "scope" = 'global') > 0 AS "hasGlobal"
+      FROM "PortfolioSnapshotRevision"
+      WHERE "scope" IN (SELECT scope FROM scopes)
+    `;
+
+    if (
+      !result?.hasGlobal ||
+      !/^[a-f0-9]{64}$/.test(result.revision) ||
+      !Array.isArray(result.currencies) ||
+      result.currencies.length === 0
+    ) {
+      throw new Error('Persistent snapshot FX revision unavailable');
+    }
+
+    return {
+      currencies: result.currencies,
+      dataSource: fxDataSource,
+      key: JSON.stringify([
+        fxDataSource,
+        result.currencies,
+        result.revision,
+        getStartOfUtcDateOfYesterday().toISOString()
+      ])
+    };
+  }
+
+  private async loadSnapshotFxContext({
+    dependencies,
+    userId,
+    userCurrency,
+    ttlMs
+  }: {
+    dependencies: SnapshotFxDependencies;
+    userId: string;
+    userCurrency: string;
+    ttlMs: number;
+  }): Promise<SnapshotFxContext | undefined> {
+    const currencyPairs =
+      dependencies.currencies.length > 1
+        ? dependencies.currencies
+            .filter((currency) => currency !== DEFAULT_CURRENCY)
+            .map((currency) => ({
+              dataSource: dependencies.dataSource,
+              symbol: `${DEFAULT_CURRENCY}${currency}`
+            }))
+        : [];
+    const derivedCurrencyFactors: Record<string, number> = {};
+    for (const { currency, factor, rootCurrency } of DERIVED_CURRENCIES) {
+      derivedCurrencyFactors[`${currency}${rootCurrency}`] = 1 / factor;
+      derivedCurrencyFactors[`${rootCurrency}${currency}`] = factor;
+    }
+
+    // Keep the existing quote-over-yesterday-close priority and conversion
+    // arithmetic, but never reuse the previous map or the Redis quote cache.
+    const exchangeRates = await this.fetchExchangeRates(
+      currencyPairs,
+      {},
+      true
+    );
+    const current = await this.readSnapshotFxDependencies(userId, userCurrency);
+    if (current.key !== dependencies.key) {
+      return undefined;
+    }
+
+    const context: SnapshotFxContext = {
+      dependencyKey: dependencies.key,
+      derivedCurrencyFactors: Object.freeze(derivedCurrencyFactors),
+      exchangeRates: Object.freeze(exchangeRates)
+    };
+    // A partial map may still suffice for a filtered calculation, but must
+    // not suppress a new acquisition on the next job if a quote was omitted.
+    const complete = currencyPairs.every(({ symbol }) => {
+      const rate = exchangeRates[symbol];
+      return Number.isFinite(rate) && rate > 0;
+    });
+    if (complete && Number.isFinite(ttlMs) && ttlMs > 0) {
+      // Bounded by count and lifetime; no per-user unbounded retained maps.
+      if (
+        this.snapshotFxCache.size >=
+        ExchangeRateDataService.MAX_SNAPSHOT_FX_CONTEXTS
+      ) {
+        this.snapshotFxCache.delete(this.snapshotFxCache.keys().next().value);
+      }
+      this.snapshotFxCache.set(dependencies.key, {
+        context,
+        expiresAt: Date.now() + ttlMs
+      });
+    }
+    return context;
+  }
+
+  private enqueueRefresh(initialize: boolean): Promise<void> {
+    const previous = this.pendingRefresh;
+
+    // Concurrent periodic loads can share the same work. Initialization must
+    // run again if requested, since new currencies may have been introduced
+    // after an earlier initialization read the currency universe.
+    if (!initialize && previous && !previous.initialize) {
+      return previous.promise;
+    }
+
+    const predecessor = previous?.promise.catch(() => undefined);
+    const promise = (predecessor ?? Promise.resolve()).then(async () => {
+      if (initialize) {
+        const currencies = await this.prepareCurrencies();
+        const derivedCurrencyFactors: { [currencyPair: string]: number } = {};
+
+        for (const { currency, factor, rootCurrency } of DERIVED_CURRENCIES) {
+          derivedCurrencyFactors[`${currency}${rootCurrency}`] = 1 / factor;
+          derivedCurrencyFactors[`${rootCurrency}${currency}`] = factor;
+        }
+
+        const currencyPairs = this.prepareCurrencyPairs(currencies).map(
+          ({ currency1, currency2, dataSource }) => ({
+            dataSource,
+            symbol: `${currency1}${currency2}`
+          })
+        );
+        const exchangeRates = await this.fetchExchangeRates(currencyPairs);
+
+        // Publish the complete state synchronously, only after all I/O.
+        this.currencies = currencies;
+        this.currencyPairs = currencyPairs;
+        this.derivedCurrencyFactors = derivedCurrencyFactors;
+        this.exchangeRates = exchangeRates;
+      } else {
+        // Preserve the existing periodic-load fallback for absent quotes.
+        // Copy it, so even a failed refresh cannot mutate the published map.
+        this.exchangeRates = await this.fetchExchangeRates(
+          this.currencyPairs,
+          this.exchangeRates
+        );
+      }
+    });
+
+    this.pendingRefresh = { initialize, promise };
+    const clear = () => {
+      if (this.pendingRefresh?.promise === promise) {
+        this.pendingRefresh = undefined;
+      }
+    };
+    void promise.then(clear, clear);
+
+    return promise;
+  }
+
+  private async fetchExchangeRates(
+    currencyPairs: DataGatheringItem[],
+    previousRates: { [currencyPair: string]: number } = {},
+    strictSnapshot = false
+  ): Promise<{ [currencyPair: string]: number }> {
+    const exchangeRates = { ...previousRates };
+    if (strictSnapshot && currencyPairs.length === 0) {
+      return exchangeRates;
+    }
+    const startOfUtcDateOfYesterday = getStartOfUtcDateOfYesterday();
+
+    const dateStringOfYesterday = format(
+      startOfUtcDateOfYesterday,
+      DATE_FORMAT,
+      { in: utc }
+    );
+
+    const historicalData = await this.dataProviderService.getHistorical({
+      assetProfileIdentifiers: currencyPairs,
+      from: startOfUtcDateOfYesterday,
+      to: startOfUtcDateOfYesterday,
+      ...(strictSnapshot ? { throwOnError: true } : {})
+    });
+
+    const quotes = await this.dataProviderService.getQuotes({
+      items: currencyPairs.map(({ dataSource, symbol }) => {
+        return { dataSource, symbol };
+      }),
+      requestTimeout: ms('30 seconds'),
+      ...(strictSnapshot ? { useCache: false, persistResults: false } : {})
+    });
+
+    const result: {
+      [symbol: string]: { [date: string]: DataProviderHistoricalResponse };
+    } = {};
+
+    for (const { dataSource, symbol } of currencyPairs) {
+      const assetProfileIdentifier = getAssetProfileIdentifier({
+        dataSource,
+        symbol
+      });
+
+      const historical = historicalData[assetProfileIdentifier];
+      const close = historical?.[dateStringOfYesterday]?.marketPrice;
+      if (
+        historical &&
+        (!strictSnapshot || (Number.isFinite(close) && close > 0))
+      ) {
+        result[symbol] = strictSnapshot
+          ? { [dateStringOfYesterday]: { marketPrice: close } }
+          : historical;
+      }
+
+      const quote = quotes[assetProfileIdentifier];
+
+      if (
+        isNumber(quote?.marketPrice) &&
+        (!strictSnapshot ||
+          (Number.isFinite(quote.marketPrice) && quote.marketPrice > 0))
+      ) {
+        result[symbol] = {
+          [dateStringOfYesterday]: {
+            marketPrice: quote.marketPrice
+          }
+        };
+      }
+    }
+
+    // If only the persisted root close is available, use the same fixed
+    // factor as DataProviderService uses for live derived quotes.
+    if (strictSnapshot) {
+      for (const { currency, rootCurrency, factor } of DERIVED_CURRENCIES) {
+        const symbol = `${DEFAULT_CURRENCY}${currency}`;
+        const root =
+          result[`${DEFAULT_CURRENCY}${rootCurrency}`]?.[dateStringOfYesterday]
+            ?.marketPrice;
+        if (
+          currencyPairs.some((pair) => pair.symbol === symbol) &&
+          !result[symbol] &&
+          Number.isFinite(root) &&
+          root > 0
+        ) {
+          result[symbol] = {
+            [dateStringOfYesterday]: {
+              marketPrice: new Big(root).mul(factor).toNumber()
+            }
+          };
+        }
+      }
+    }
+
+    const resultExtended = result;
+
+    for (const symbol of Object.keys(result)) {
+      const [currency1, currency2] = symbol.match(/.{1,3}/g) ?? [];
+      const [date] = Object.keys(result[symbol]);
+
+      // Calculate the opposite direction
+      resultExtended[`${currency2}${currency1}`] = {
+        [date]: {
+          marketPrice: 1 / result[symbol][date].marketPrice
+        }
+      };
+    }
+
+    for (const symbol of Object.keys(resultExtended)) {
+      const [currency1, currency2] = symbol.match(/.{1,3}/g) ?? [];
+
+      exchangeRates[symbol] =
+        resultExtended[symbol]?.[dateStringOfYesterday]?.marketPrice;
+
+      if (!exchangeRates[symbol]) {
+        // Not found, calculate indirectly via base currency
+        exchangeRates[symbol] =
+          resultExtended[`${currency1}${DEFAULT_CURRENCY}`]?.[
+            dateStringOfYesterday
+          ]?.marketPrice *
+          resultExtended[`${DEFAULT_CURRENCY}${currency2}`]?.[
+            dateStringOfYesterday
+          ]?.marketPrice;
+
+        // Calculate the opposite direction
+        exchangeRates[`${currency2}${currency1}`] = 1 / exchangeRates[symbol];
+      }
+    }
+
+    return exchangeRates;
+  }
+
   private async getExchangeRates({
     currencyFrom,
     currencyTo,
@@ -423,8 +882,10 @@ export class ExchangeRateDataService {
       return factors;
     }
 
-    const derivedCurrencyFactor =
-      this.derivedCurrencyFactors[`${currencyFrom}${currencyTo}`];
+    const derivedCurrencyFactor = (this.snapshotFxContext.getStore()
+      ?.derivedCurrencyFactors ?? this.derivedCurrencyFactors)[
+      `${currencyFrom}${currencyTo}`
+    ];
 
     if (derivedCurrencyFactor) {
       for (const date of dates) {

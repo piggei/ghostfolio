@@ -1,6 +1,6 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
 import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
-import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { publishPortfolioChangeAfterCommit } from '@ghostfolio/api/events/publish-portfolio-change-after-commit';
 import { WHERE_ACCOUNT_NOT_EXCLUDED } from '@ghostfolio/api/helper/account.helper';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
@@ -99,12 +99,7 @@ export class AccountBalanceService {
         )
       : await write(this.prismaService);
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({
-        userId
-      })
-    );
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, userId);
 
     return accountBalance;
   }
@@ -133,11 +128,9 @@ export class AccountBalanceService {
           )
         : await write(this.prismaService);
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({
-        userId: where.userId as string
-      })
+    await publishPortfolioChangeAfterCommit(
+      this.eventEmitter,
+      accountBalance.userId
     );
 
     return accountBalance;

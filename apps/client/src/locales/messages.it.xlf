@@ -9159,7 +9159,7 @@
       </trans-unit>
       <trans-unit id="1230154438678955604" datatype="html">
         <source>Change</source>
-        <target state="translated">Cambia</target>
+        <target state="translated">Variazione</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/account-detail-dialog/account-detail-dialog.html</context>
           <context context-type="linenumber">86</context>
@@ -13735,6 +13735,130 @@
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
           <context context-type="linenumber">179</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1686093655826632634" datatype="html">
+        <source>Return on Investment (ROI)</source>
+        <target state="translated">Rendimento dell’investimento (ROI)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="205450331484872693" datatype="html">
+        <source>Money-Weighted Return (MWR)</source>
+        <target state="translated">Rendimento ponderato per i flussi di capitale (MWR)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3422155993729483715" datatype="html">
+        <source>Return on Average Investment (ROAI)</source>
+        <target state="translated">Rendimento sul capitale medio investito (ROAI)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4713489875713789390" datatype="html">
+        <source>Time-Weighted Return (TWR)</source>
+        <target state="translated">Rendimento ponderato per il tempo (TWR)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialCurrency" datatype="html">
+        <source>Currency</source>
+        <target state="translated">Valuta</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialLegacyMwr" datatype="html">
+        <source>Legacy MWR shows annualized returns using the existing investment boundary.</source>
+        <target state="translated">Il MWR precedente mostra rendimenti annualizzati secondo il perimetro di investimento esistente.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialMethodLabel" datatype="html">
+        <source>Calculation method</source>
+        <target state="translated">Metodo di calcolo</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialMethodMwr" datatype="html">
+        <source>MWR measures the return on the selected portfolio, including eligible cash, using external contributions and withdrawals.</source>
+        <target state="translated">Il MWR misura il rendimento del portafoglio selezionato, inclusa la liquidità ammessa nel perimetro, in base ai conferimenti e ai prelievi esterni.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialPeriod" datatype="html">
+        <source>Performance and charts show returns for the selected period. Annualized returns use a one-year basis.</source>
+        <target state="translated">Il rendimento e i grafici si riferiscono al periodo selezionato. I rendimenti annualizzati sono espressi su base annua.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialUnavailable" datatype="html">
+        <source>***** means unavailable; 0 means a measured zero. Missing chart values remain gaps.</source>
+        <target state="translated">***** indica un valore non disponibile; 0 indica uno zero misurato. I valori mancanti nei grafici restano interruzioni.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03Annualized" datatype="html">
+        <source>Annualized</source>
+        <target state="translated">Annualizzato</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.component.ts</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/holdings-table/holdings-table.component.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03OverviewUnavailable" datatype="html">
+        <source>Returns are unavailable for this period. Portfolio value and cash remain separate from this return series.</source>
+        <target state="translated">I rendimenti non sono disponibili per questo periodo. Il valore del portafoglio e la liquidità restano distinti da questa serie di rendimenti.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/home-overview/home-overview.html</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03UnknownBasis" datatype="html">
+        <source>This response does not identify a reliable return basis.</source>
+        <target state="translated">Questa risposta non identifica una base affidabile per il rendimento.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03CalendarBasis" datatype="html">
+        <source>Period return provided by the calendar endpoint. Unavailable percentages are shown as a dash.</source>
+        <target state="translated">Rendimento del periodo fornito dal servizio calendario. Le percentuali non disponibili sono indicate con un trattino.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03PartialReturn" datatype="html">
+        <source>Return for the available period</source>
+        <target state="translated">Rendimento del periodo disponibile</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">174</context>
         </context-group>
       </trans-unit>
 </body>

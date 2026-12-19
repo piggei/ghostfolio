@@ -8,7 +8,11 @@ import {
 } from '@ghostfolio/common/chart-helper';
 import { primaryColorRgb, secondaryColorRgb } from '@ghostfolio/common/config';
 import { getLocale, parseDate } from '@ghostfolio/common/helper';
-import { LineChartItem, User } from '@ghostfolio/common/interfaces';
+import {
+  LineChartItem,
+  NullableLineChartItem,
+  User
+} from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { internalRoutes } from '@ghostfolio/common/routes/routes';
 import { ColorScheme } from '@ghostfolio/common/types';
@@ -53,6 +57,8 @@ import { addIcons } from 'ionicons';
 import { arrowForwardOutline } from 'ionicons/icons';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 
+import { getBenchmarkComparisonSeries } from './benchmark-comparison-series';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
@@ -80,7 +86,8 @@ export class GfBenchmarkComparatorComponent implements OnChanges, OnDestroy {
     }
   });
 
-  public readonly performanceDataItems = input.required<LineChartItem[]>();
+  public readonly performanceDataItems =
+    input.required<NullableLineChartItem[]>();
   public readonly user = input<User>();
 
   public readonly benchmarkChanged = output<string>();
@@ -153,37 +160,29 @@ export class GfBenchmarkComparatorComponent implements OnChanges, OnDestroy {
   }
 
   private initialize() {
-    const benchmarkDataValues: Record<string, number> = {};
-
-    for (const { date, value } of this.benchmarkDataItems()) {
-      benchmarkDataValues[date] = value;
-    }
+    const series = getBenchmarkComparisonSeries(
+      this.performanceDataItems(),
+      this.benchmarkDataItems()
+    );
 
     const data: ChartData<'line'> = {
+      labels: series.dates.map((date) => parseDate(date)?.getTime() ?? null),
       datasets: [
         {
           backgroundColor: `rgb(${primaryColorRgb.r}, ${primaryColorRgb.g}, ${primaryColorRgb.b})`,
           borderColor: `rgb(${primaryColorRgb.r}, ${primaryColorRgb.g}, ${primaryColorRgb.b})`,
           borderWidth: 2,
-          data: this.performanceDataItems().map(({ date, value }) => {
-            return {
-              x: parseDate(date)?.getTime() ?? null,
-              y: value * 100
-            };
-          }),
-          label: $localize`Portfolio`
+          data: series.portfolio,
+          label: $localize`Portfolio`,
+          spanGaps: false
         },
         {
           backgroundColor: `rgb(${secondaryColorRgb.r}, ${secondaryColorRgb.g}, ${secondaryColorRgb.b})`,
           borderColor: `rgb(${secondaryColorRgb.r}, ${secondaryColorRgb.g}, ${secondaryColorRgb.b})`,
           borderWidth: 2,
-          data: this.performanceDataItems().map(({ date }) => {
-            return {
-              x: parseDate(date)?.getTime() ?? null,
-              y: benchmarkDataValues[date]
-            };
-          }),
-          label: this.benchmark()?.name ?? $localize`Benchmark`
+          data: series.benchmark,
+          label: this.benchmark()?.name ?? $localize`Benchmark`,
+          spanGaps: false
         }
       ]
     };

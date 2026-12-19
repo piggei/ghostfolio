@@ -109,6 +109,15 @@ describe('DailyNavOrchestratorService financial calculations', () => {
         }
       ],
       classificationInput,
+      mwrPerimeter: { status: 'CERTIFIED' },
+      pendingSettlementValuation: {
+        byDate: new Map([
+          [baselineDate, []],
+          [startDate, []],
+          ['2026-10-03', []]
+        ]),
+        verifiedByOrderId: new Map()
+      },
       classifications: [
         {
           date: startDate,

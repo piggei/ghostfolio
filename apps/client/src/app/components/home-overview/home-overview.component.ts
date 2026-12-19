@@ -1,3 +1,4 @@
+import { GfFinancialContextComponent } from '@ghostfolio/client/components/financial-context/financial-context.component';
 import { GfPortfolioPerformanceComponent } from '@ghostfolio/client/components/portfolio-performance/portfolio-performance.component';
 import { LayoutService } from '@ghostfolio/client/core/layout.service';
 import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
@@ -11,7 +12,7 @@ import {
 import { isCashPosition } from '@ghostfolio/common/helper';
 import {
   AssetProfileIdentifier,
-  LineChartItem,
+  NullableLineChartItem,
   PortfolioPerformance,
   PortfolioPosition,
   User
@@ -19,6 +20,7 @@ import {
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { internalRoutes } from '@ghostfolio/common/routes/routes';
 import { hasScope, scopes } from '@ghostfolio/common/scopes';
+import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 import { GfHoldingsTableComponent } from '@ghostfolio/ui/holdings-table';
 import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
 import { DataService } from '@ghostfolio/ui/services';
@@ -46,6 +48,7 @@ import { Subscription } from 'rxjs';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    GfFinancialContextComponent,
     GfHoldingsTableComponent,
     GfLineChartComponent,
     GfPortfolioPerformanceComponent,
@@ -59,13 +62,51 @@ import { Subscription } from 'rxjs';
   templateUrl: './home-overview.html'
 })
 export class GfHomeOverviewComponent implements OnInit {
+  protected readonly isMwrRequest = computed(
+    () =>
+      this.dataService.fetchInfo().isGhostfolioNg === true &&
+      this.user()?.settings?.performanceCalculationType ===
+        PerformanceCalculationType.MWR
+  );
+  protected readonly isPatrimonial = computed(
+    () =>
+      this.isMwrRequest() &&
+      this.performance()?.calculationMode === 'PATRIMONIAL' &&
+      this.performance()?.returnTimeBasis === 'PERIOD'
+  );
+  protected readonly hasPatrimonialData = signal(false);
+  protected readonly showIntroduction = computed(
+    () =>
+      !this.hasImpersonationId() &&
+      this.hasPermissionToCreateActivity() &&
+      this.user()?.activitiesCount === 0 &&
+      (!this.isMwrRequest() ||
+        (!this.isLoadingPerformance() &&
+          !this.hasPerformanceError() &&
+          !this.hasPatrimonialData()))
+  );
+  protected readonly chartUnavailable = computed(
+    () =>
+      !this.isLoadingPerformance() &&
+      !this.hasPerformanceError() &&
+      this.historicalDataItems() !== null &&
+      !this.historicalDataItems()?.some(
+        ({ value }) => typeof value === 'number' && Number.isFinite(value)
+      )
+  );
   protected readonly errors = signal<AssetProfileIdentifier[]>([]);
   protected readonly hasImpersonationId = signal(false);
-  protected readonly historicalDataItems = signal<LineChartItem[] | null>(null);
+  protected readonly historicalDataItems = signal<
+    NullableLineChartItem[] | null
+  >(null);
   protected readonly holdings = signal<PortfolioPosition[] | undefined>(
     undefined
   );
   protected readonly isLoadingPerformance = signal(true);
+  protected readonly hasPerformanceError = signal(false);
+  protected readonly hasHoldingsError = signal(false);
+  protected readonly unavailableMessage = $localize`This feature is currently unavailable.`;
+  protected readonly retryMessage = $localize`Please try again later.`;
 
   protected readonly locale = computed(() => {
     return this.user()?.settings?.locale ?? DEFAULT_LOCALE;
@@ -124,7 +165,7 @@ export class GfHomeOverviewComponent implements OnInit {
       return '%';
     }
 
-    return this.deviceType() === 'mobile'
+    return this.deviceType() === 'mobile' && !this.isPatrimonial()
       ? undefined
       : (this.user()?.settings?.baseCurrency ?? DEFAULT_CURRENCY);
   });
@@ -155,6 +196,18 @@ export class GfHomeOverviewComponent implements OnInit {
         if (state?.user) {
           this.user.set(state.user);
           this.update();
+        } else {
+          this.user.set(null);
+          this.performanceRequest?.unsubscribe();
+          this.holdingsRequest?.unsubscribe();
+          this.performance.set(null);
+          this.hasPatrimonialData.set(false);
+          this.historicalDataItems.set(null);
+          this.holdings.set(undefined);
+          this.errors.set([]);
+          this.hasPerformanceError.set(false);
+          this.hasHoldingsError.set(false);
+          this.isLoadingPerformance.set(false);
         }
       });
 
@@ -197,6 +250,7 @@ export class GfHomeOverviewComponent implements OnInit {
   private updateHoldings() {
     this.holdingsRequest?.unsubscribe();
     this.holdings.set(undefined);
+    this.hasHoldingsError.set(false);
 
     if (!this.showOverviewHoldings()) {
       return;
@@ -209,18 +263,24 @@ export class GfHomeOverviewComponent implements OnInit {
         range: userSettings?.dateRange
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ holdings }) => {
-        const baseCurrency = userSettings?.baseCurrency ?? DEFAULT_CURRENCY;
+      .subscribe({
+        next: ({ holdings }) => {
+          const baseCurrency = userSettings?.baseCurrency ?? DEFAULT_CURRENCY;
 
-        this.holdings.set(
-          holdings.filter(({ assetProfile }) => {
-            return !(
-              isCashPosition(assetProfile) &&
-              assetProfile.currency === baseCurrency &&
-              assetProfile.symbol === baseCurrency
-            );
-          })
-        );
+          this.holdings.set(
+            holdings.filter(({ assetProfile }) => {
+              return !(
+                isCashPosition(assetProfile) &&
+                assetProfile.currency === baseCurrency &&
+                assetProfile.symbol === baseCurrency
+              );
+            })
+          );
+        },
+        error: () => {
+          this.holdings.set(undefined);
+          this.hasHoldingsError.set(true);
+        }
       });
   }
 
@@ -233,6 +293,10 @@ export class GfHomeOverviewComponent implements OnInit {
 
     this.performanceRequest?.unsubscribe();
     this.historicalDataItems.set(null);
+    this.performance.set(null);
+    this.hasPatrimonialData.set(false);
+    this.errors.set([]);
+    this.hasPerformanceError.set(false);
     this.isLoadingPerformance.set(true);
 
     this.updateHoldings();
@@ -242,32 +306,51 @@ export class GfHomeOverviewComponent implements OnInit {
         range: userSettings?.dateRange ?? DEFAULT_DATE_RANGE
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ chart, errors, performance }) => {
-        this.errors.set(errors ?? []);
-        this.performance.set(performance);
+      .subscribe({
+        next: ({ chart, errors, performance }) => {
+          this.errors.set(errors ?? []);
+          this.performance.set(performance);
+          this.hasPatrimonialData.set(
+            (chart?.length ?? 0) > 0 ||
+              (Number.isFinite(performance.currentNetWorth) &&
+                performance.currentNetWorth !== 0) ||
+              (Number.isFinite(performance.totalCashInBaseCurrency) &&
+                performance.totalCashInBaseCurrency !== 0)
+          );
 
-        this.historicalDataItems.set(
-          chart?.map(
-            ({ date, netPerformanceInPercentageWithCurrencyEffect }) => {
-              return {
-                date,
-                value: (netPerformanceInPercentageWithCurrencyEffect ?? 0) * 100
-              };
-            }
-          ) ?? null
-        );
+          this.historicalDataItems.set(
+            chart?.map(
+              ({ date, netPerformanceInPercentageWithCurrencyEffect }) => {
+                return {
+                  date,
+                  value:
+                    netPerformanceInPercentageWithCurrencyEffect == null
+                      ? null
+                      : netPerformanceInPercentageWithCurrencyEffect * 100
+                };
+              }
+            ) ?? null
+          );
 
-        this.precision.set(2);
+          this.precision.set(2);
 
-        if (
-          this.deviceType() === 'mobile' &&
-          performance.currentValueInBaseCurrency >=
-            NUMERICAL_PRECISION_THRESHOLD_6_FIGURES
-        ) {
-          this.precision.set(0);
+          if (
+            this.deviceType() === 'mobile' &&
+            performance.currentValueInBaseCurrency >=
+              NUMERICAL_PRECISION_THRESHOLD_6_FIGURES
+          ) {
+            this.precision.set(0);
+          }
+
+          this.isLoadingPerformance.set(false);
+        },
+        error: () => {
+          this.performance.set(null);
+          this.historicalDataItems.set(null);
+          this.errors.set([]);
+          this.hasPerformanceError.set(true);
+          this.isLoadingPerformance.set(false);
         }
-
-        this.isLoadingPerformance.set(false);
       });
   }
 }

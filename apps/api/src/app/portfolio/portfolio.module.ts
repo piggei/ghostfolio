@@ -27,6 +27,7 @@ import { Module } from '@nestjs/common';
 import { PortfolioCalculatorFactory } from './calculator/portfolio-calculator.factory';
 import { CurrentRateService } from './current-rate.service';
 import { DailyNavOrchestratorService } from './daily-nav-orchestrator.service';
+import { PortfolioResponseRevisionInterceptor } from './portfolio-response-revision.interceptor';
 import { PortfolioController } from './portfolio.controller';
 import { PortfolioService } from './portfolio.service';
 import { RulesService } from './rules.service';
@@ -63,6 +64,7 @@ import { RulesService } from './rules.service';
     CurrentRateService,
     DailyNavOrchestratorService,
     PortfolioCalculatorFactory,
+    PortfolioResponseRevisionInterceptor,
     PortfolioService,
     RulesService
   ]

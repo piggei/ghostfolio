@@ -28,6 +28,7 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 
 import { GfEntityLogoComponent } from '../entity-logo/entity-logo.component';
 import { GfValueComponent } from '../value/value.component';
+import { isAnnualizedHolding } from './holding-return-basis';
 import { HoldingsTableItem } from './interfaces/interfaces';
 
 @Component({
@@ -63,6 +64,9 @@ export class GfHoldingsTableComponent {
   public readonly pageSize = model(Number.MAX_SAFE_INTEGER);
 
   public readonly holdingClicked = output<AssetProfileIdentifier>();
+
+  protected readonly isAnnualizedHolding = isAnnualizedHolding;
+  protected readonly annualizedLabel = $localize`:@@f03Annualized:Annualized`;
 
   protected readonly paginator = viewChild.required(MatPaginator);
   protected readonly sort = viewChild.required(MatSort);

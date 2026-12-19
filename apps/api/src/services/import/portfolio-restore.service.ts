@@ -1,5 +1,5 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
-import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { publishPortfolioChangeAfterCommit } from '@ghostfolio/api/events/publish-portfolio-change-after-commit';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import {
@@ -839,12 +839,7 @@ export class PortfolioRestoreService {
     if (!preview) {
       // Notifications and quote gathering happen after the financial transaction commits.
       // A queue failure must never make the client retry an already committed import.
-      try {
-        this.emitter.emit(
-          PortfolioChangedEvent.getName(),
-          new PortfolioChangedEvent({ userId })
-        );
-      } catch {}
+      await publishPortfolioChangeAfterCommit(this.emitter, userId);
       try {
         const selected = new Set(result.accounts.map((a) => a.sourceId));
         await this.gathering.gatherSymbols({

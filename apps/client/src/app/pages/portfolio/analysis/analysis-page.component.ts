@@ -1,4 +1,5 @@
 import { GfBenchmarkComparatorComponent } from '@ghostfolio/client/components/benchmark-comparator/benchmark-comparator.component';
+import { GfFinancialContextComponent } from '@ghostfolio/client/components/financial-context/financial-context.component';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import {
   DEFAULT_DATE_RANGE,
@@ -9,6 +10,7 @@ import { canOpenHoldingDetail } from '@ghostfolio/common/helper';
 import {
   InvestmentItem,
   LineChartItem,
+  NullableLineChartItem,
   PortfolioInvestmentsResponse,
   PortfolioPerformance,
   PortfolioPosition,
@@ -57,12 +59,13 @@ import { isNumber, keyBy, sortBy, union } from 'lodash-es';
 import ms from 'ms';
 import { DeviceDetectorService } from 'ngx-device-detector';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
-import { forkJoin } from 'rxjs';
+import { forkJoin, Subscription } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     GfBenchmarkComparatorComponent,
+    GfFinancialContextComponent,
     GfInvestmentChartComponent,
     GfPremiumIndicatorComponent,
     GfToggleComponent,
@@ -89,7 +92,7 @@ export class GfAnalysisPageComponent implements OnInit {
   protected adjustedCapitalDataItems: InvestmentItem[] = [];
   protected readonly adjustedCapitalLabel = $localize`Adjusted capital reference`;
   protected readonly benchmarks: Partial<SymbolProfile>[];
-  protected bottom3: PortfolioPosition[];
+  protected bottom3: PortfolioPosition[] | undefined;
   protected dividendsByGroup: InvestmentItem[];
   protected readonly dividendTimelineDataLabel = $localize`Dividend`;
   protected hasPermissionToReadAiPrompt: boolean;
@@ -108,26 +111,35 @@ export class GfAnalysisPageComponent implements OnInit {
     { label: $localize`Monthly`, value: 'month' },
     { label: $localize`Yearly`, value: 'year' }
   ];
-  protected performance: PortfolioPerformance;
+  protected performance: PortfolioPerformance | null = null;
+  protected hasPerformanceError = false;
+  protected hasHoldingsError = false;
+  protected readonly unavailableMessage = $localize`This feature is currently unavailable.`;
+  protected readonly retryMessage = $localize`Please try again later.`;
   protected readonly PerformanceCalculationType = PerformanceCalculationType;
   protected performanceDataItems: LineChartItem[];
-  protected performanceDataItemsInPercentage: LineChartItem[];
+  protected performanceDataItemsInPercentage: NullableLineChartItem[] = [];
   protected performancePercentagesByYear: InvestmentItem[];
   protected readonly performanceTimelineDataLabel = $localize`Net Performance`;
   protected readonly portfolioEvolutionDataLabel = $localize`Net invested capital`;
   protected precision = 2;
   protected savingsRatePerMonth: number | null | undefined;
-  protected streaks: PortfolioInvestmentsResponse['streaks'];
-  protected top3: PortfolioPosition[];
+  protected streaks: PortfolioInvestmentsResponse['streaks'] | undefined;
+  protected top3: PortfolioPosition[] | undefined;
   protected unitCurrentStreak: string;
   protected unitLongestStreak: string;
-  protected user: User;
+  protected user: User | undefined;
 
   private readonly actionsMenuButton = viewChild.required(MatMenuTrigger);
   private readonly deviceType = computed(
     () => this.deviceDetectorService.deviceInfo().deviceType
   );
   private dateOfFirstActivity: Date;
+  private performanceRequest?: Subscription;
+  private holdingsRequest?: Subscription;
+  private timelineRequest?: Subscription;
+  private yearlyRequest?: Subscription;
+  private benchmarkRequest?: Subscription;
 
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly clipboard = inject(Clipboard);
@@ -162,19 +174,44 @@ export class GfAnalysisPageComponent implements OnInit {
           this.user = state.user;
 
           this.benchmark = this.benchmarks.find(({ id }) => {
-            return id === this.user.settings?.benchmark;
+            return id === state.user.settings?.benchmark;
           });
 
           this.hasPermissionToReadAiPrompt = hasPermission(
-            this.user.permissions,
+            state.user.permissions,
             permissions.readAiPrompt
           );
 
           this.update();
+        } else {
+          this.cancelFinancialRequests();
+          this.clearFinancialData();
+          this.user = undefined;
+          this.benchmark = undefined;
+          this.hasPermissionToReadAiPrompt = false;
+          this.hasPerformanceError = false;
+          this.hasHoldingsError = false;
+          this.top3 = [];
+          this.bottom3 = [];
+          this.isLoadingInvestmentChart = false;
+          this.isLoadingBenchmarkComparator = false;
+          this.isLoadingDividendTimelineChart = false;
+          this.isLoadingInvestmentTimelineChart = false;
+          this.isLoadingPerformanceTimelineChart = false;
         }
 
         this.changeDetectorRef.markForCheck();
       });
+  }
+
+  protected get isPatrimonial(): boolean {
+    return (
+      this.dataService.fetchInfo().isGhostfolioNg === true &&
+      this.performance?.calculationMode === 'PATRIMONIAL' &&
+      this.performance?.returnTimeBasis === 'PERIOD' &&
+      this.user?.settings?.performanceCalculationType ===
+        PerformanceCalculationType.MWR
+    );
   }
 
   protected onChangeBenchmark(symbolProfileId: string) {
@@ -248,11 +285,45 @@ export class GfAnalysisPageComponent implements OnInit {
     );
   }
 
+  private cancelFinancialRequests() {
+    this.performanceRequest?.unsubscribe();
+    this.holdingsRequest?.unsubscribe();
+    this.timelineRequest?.unsubscribe();
+    this.yearlyRequest?.unsubscribe();
+    this.benchmarkRequest?.unsubscribe();
+  }
+
+  private clearFinancialData() {
+    this.performance = null;
+    this.investments = [];
+    this.performanceDataItems = [];
+    this.adjustedCapitalDataItems = [];
+    this.portfolioValueDataItems = [];
+    this.investmentsOnlyDataItems = [];
+    this.performanceDataItemsInPercentage = [];
+    this.benchmarkDataItems = [];
+    this.top3 = undefined;
+    this.bottom3 = undefined;
+    this.dividendsByGroup = [];
+    this.investmentsByGroup = [];
+    this.performancePercentagesByYear = [];
+    this.savingsRatePerMonth = undefined;
+    this.streaks = undefined;
+  }
+
   private fetchDividendsAndInvestments() {
+    this.timelineRequest?.unsubscribe();
+    if (!this.user) {
+      return;
+    }
+    this.dividendsByGroup = [];
+    this.investmentsByGroup = [];
+    this.savingsRatePerMonth = undefined;
+    this.streaks = undefined;
     this.isLoadingDividendTimelineChart = true;
     this.isLoadingInvestmentTimelineChart = true;
 
-    forkJoin({
+    this.timelineRequest = forkJoin({
       dividends: this.dataService.fetchDividends({
         filters: this.userService.getFilters(),
         groupBy: this.mode(),
@@ -265,8 +336,8 @@ export class GfAnalysisPageComponent implements OnInit {
       })
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(
-        ({
+      .subscribe({
+        next: ({
           dividends: { dividends },
           investments: { investments, savingsRate, streaks }
         }) => {
@@ -319,131 +390,158 @@ export class GfAnalysisPageComponent implements OnInit {
           this.isLoadingInvestmentTimelineChart = false;
 
           this.changeDetectorRef.markForCheck();
+        },
+        error: () => {
+          this.isLoadingDividendTimelineChart = false;
+          this.isLoadingInvestmentTimelineChart = false;
+          this.changeDetectorRef.markForCheck();
         }
-      );
+      });
   }
 
   private fetchPerformanceByYear() {
+    this.yearlyRequest?.unsubscribe();
+    this.performancePercentagesByYear = [];
     this.isLoadingPerformanceTimelineChart = true;
 
-    this.dataService
+    this.yearlyRequest = this.dataService
       .fetchPortfolioPerformance({
         filters: this.userService.getFilters(),
         groupBy: 'year',
         range: this.user?.settings?.dateRange ?? DEFAULT_DATE_RANGE
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ chart }) => {
-        this.performancePercentagesByYear = [];
+      .subscribe({
+        next: ({ chart }) => {
+          this.performancePercentagesByYear = [];
 
-        for (const {
-          date,
-          netPerformanceInPercentageWithCurrencyEffect
-        } of chart ?? []) {
-          if (isNumber(netPerformanceInPercentageWithCurrencyEffect)) {
-            this.performancePercentagesByYear.push({
-              date,
-              investment: netPerformanceInPercentageWithCurrencyEffect
-            });
+          for (const {
+            date,
+            netPerformanceInPercentageWithCurrencyEffect
+          } of chart ?? []) {
+            if (isNumber(netPerformanceInPercentageWithCurrencyEffect)) {
+              this.performancePercentagesByYear.push({
+                date,
+                investment: netPerformanceInPercentageWithCurrencyEffect
+              });
+            }
           }
+
+          this.isLoadingPerformanceTimelineChart = false;
+
+          this.changeDetectorRef.markForCheck();
+        },
+        error: () => {
+          this.isLoadingPerformanceTimelineChart = false;
+          this.changeDetectorRef.markForCheck();
         }
-
-        this.isLoadingPerformanceTimelineChart = false;
-
-        this.changeDetectorRef.markForCheck();
       });
   }
 
   private update() {
+    this.cancelFinancialRequests();
+    this.clearFinancialData();
+    this.hasPerformanceError = false;
+    this.hasHoldingsError = false;
+    this.isLoadingBenchmarkComparator = false;
+    this.isLoadingPerformanceTimelineChart = false;
     this.isLoadingInvestmentChart = true;
+    this.precision = 2;
 
-    this.dataService
+    this.performanceRequest = this.dataService
       .fetchPortfolioPerformance({
         filters: this.userService.getFilters(),
         range: this.user?.settings?.dateRange ?? DEFAULT_DATE_RANGE
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ chart, dateOfFirstActivity, performance }) => {
-        this.dateOfFirstActivity = dateOfFirstActivity ?? new Date();
+      .subscribe({
+        next: ({ chart, dateOfFirstActivity, performance }) => {
+          this.dateOfFirstActivity = dateOfFirstActivity ?? new Date();
 
-        this.investments = [];
-        this.performance = performance;
-        this.performanceDataItems = [];
-        this.adjustedCapitalDataItems = [];
-        this.portfolioValueDataItems = [];
-        this.investmentsOnlyDataItems = [];
-        this.performanceDataItemsInPercentage = [];
+          this.investments = [];
+          this.performance = performance;
+          this.performanceDataItems = [];
+          this.adjustedCapitalDataItems = [];
+          this.portfolioValueDataItems = [];
+          this.investmentsOnlyDataItems = [];
+          this.performanceDataItemsInPercentage = [];
 
-        for (const {
-          date,
-          dividendInPercentageWithCurrencyEffect,
-          netPerformanceInPercentageWithCurrencyEffect,
-          totalInvestmentValueWithCurrencyEffect,
-          netWorth,
-          netPerformanceWithCurrencyEffect,
-          totalCashInBaseCurrency,
-          valueInPercentage,
-          valueWithCurrencyEffect
-        } of chart ?? []) {
-          if (totalInvestmentValueWithCurrencyEffect !== undefined) {
-            this.investments.push({
-              date,
-              investment:
-                (netWorth ?? valueWithCurrencyEffect ?? 0) -
-                (totalCashInBaseCurrency ?? 0) -
-                (netPerformanceWithCurrencyEffect ?? 0)
-            });
-          }
+          for (const {
+            date,
+            dividendInPercentageWithCurrencyEffect,
+            netPerformanceInPercentageWithCurrencyEffect,
+            totalInvestmentValueWithCurrencyEffect,
+            netWorth,
+            netPerformanceWithCurrencyEffect,
+            totalCashInBaseCurrency,
+            valueInPercentage,
+            valueWithCurrencyEffect
+          } of chart ?? []) {
+            if (totalInvestmentValueWithCurrencyEffect !== undefined) {
+              this.investments.push({
+                date,
+                investment:
+                  (netWorth ?? valueWithCurrencyEffect ?? 0) -
+                  (totalCashInBaseCurrency ?? 0) -
+                  (netPerformanceWithCurrencyEffect ?? 0)
+              });
+            }
 
-          const value = isNumber(valueWithCurrencyEffect)
-            ? valueWithCurrencyEffect
-            : valueInPercentage;
+            const value = isNumber(valueWithCurrencyEffect)
+              ? valueWithCurrencyEffect
+              : valueInPercentage;
 
-          if (isNumber(netWorth)) {
-            this.portfolioValueDataItems.push({ date, value: netWorth });
-            this.adjustedCapitalDataItems.push({
-              date,
-              investment: netWorth - (netPerformanceWithCurrencyEffect ?? 0)
-            });
-            this.investmentsOnlyDataItems.push({
-              date,
-              value: netWorth - (totalCashInBaseCurrency ?? 0)
-            });
-          }
+            if (isNumber(netWorth)) {
+              this.portfolioValueDataItems.push({ date, value: netWorth });
+              this.adjustedCapitalDataItems.push({
+                date,
+                investment: netWorth - (netPerformanceWithCurrencyEffect ?? 0)
+              });
+              this.investmentsOnlyDataItems.push({
+                date,
+                value: netWorth - (totalCashInBaseCurrency ?? 0)
+              });
+            }
 
-          if (isNumber(value)) {
-            this.performanceDataItems.push({
-              date,
-              value
-            });
-          }
+            if (isNumber(value)) {
+              this.performanceDataItems.push({
+                date,
+                value
+              });
+            }
 
-          if (isNumber(netPerformanceInPercentageWithCurrencyEffect)) {
             this.performanceDataItemsInPercentage.push({
               date,
-              value:
-                netPerformanceInPercentageWithCurrencyEffect -
-                (dividendInPercentageWithCurrencyEffect ?? 0)
+              value: isNumber(netPerformanceInPercentageWithCurrencyEffect)
+                ? netPerformanceInPercentageWithCurrencyEffect -
+                  (dividendInPercentageWithCurrencyEffect ?? 0)
+                : null
             });
           }
+
+          if (
+            this.deviceType() === 'mobile' &&
+            performance.currentValueInBaseCurrency >=
+              NUMERICAL_PRECISION_THRESHOLD_6_FIGURES
+          ) {
+            this.precision = 0;
+          }
+
+          this.isLoadingInvestmentChart = false;
+
+          this.updateBenchmarkDataItems();
+
+          this.changeDetectorRef.markForCheck();
+        },
+        error: () => {
+          this.performance = null;
+          this.hasPerformanceError = true;
+          this.isLoadingInvestmentChart = false;
+          this.changeDetectorRef.markForCheck();
         }
-
-        if (
-          this.deviceType() === 'mobile' &&
-          this.performance.currentValueInBaseCurrency >=
-            NUMERICAL_PRECISION_THRESHOLD_6_FIGURES
-        ) {
-          this.precision = 0;
-        }
-
-        this.isLoadingInvestmentChart = false;
-
-        this.updateBenchmarkDataItems();
-
-        this.changeDetectorRef.markForCheck();
       });
 
-    this.dataService
+    this.holdingsRequest = this.dataService
       .fetchPortfolioHoldings({
         filters: [
           ...this.userService.getFilters(),
@@ -452,33 +550,41 @@ export class GfAnalysisPageComponent implements OnInit {
         range: this.user?.settings?.dateRange
       })
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ holdings }) => {
-        const holdingsSorted = sortBy(
-          holdings.filter((holding) => {
-            return (
-              canOpenHoldingDetail(holding) &&
-              isNumber(holding.netPerformancePercentWithCurrencyEffect)
-            );
-          }),
-          'netPerformancePercentWithCurrencyEffect'
-        ).reverse();
+      .subscribe({
+        next: ({ holdings }) => {
+          const holdingsSorted = sortBy(
+            holdings.filter((holding) => {
+              return (
+                canOpenHoldingDetail(holding) &&
+                isNumber(holding.netPerformancePercentWithCurrencyEffect)
+              );
+            }),
+            'netPerformancePercentWithCurrencyEffect'
+          ).reverse();
 
-        this.top3 = holdingsSorted
-          .filter(
-            ({ netPerformancePercentWithCurrencyEffect }) =>
-              netPerformancePercentWithCurrencyEffect > 0
-          )
-          .slice(0, 3);
+          this.top3 = holdingsSorted
+            .filter(
+              ({ netPerformancePercentWithCurrencyEffect }) =>
+                netPerformancePercentWithCurrencyEffect > 0
+            )
+            .slice(0, 3);
 
-        this.bottom3 = holdingsSorted
-          .filter(
-            ({ netPerformancePercentWithCurrencyEffect }) =>
-              netPerformancePercentWithCurrencyEffect < 0
-          )
-          .slice(-3)
-          .reverse();
+          this.bottom3 = holdingsSorted
+            .filter(
+              ({ netPerformancePercentWithCurrencyEffect }) =>
+                netPerformancePercentWithCurrencyEffect < 0
+            )
+            .slice(-3)
+            .reverse();
 
-        this.changeDetectorRef.markForCheck();
+          this.changeDetectorRef.markForCheck();
+        },
+        error: () => {
+          this.hasHoldingsError = true;
+          this.top3 = [];
+          this.bottom3 = [];
+          this.changeDetectorRef.markForCheck();
+        }
       });
 
     this.fetchDividendsAndInvestments();
@@ -491,18 +597,21 @@ export class GfAnalysisPageComponent implements OnInit {
   }
 
   private updateBenchmarkDataItems() {
+    this.benchmarkRequest?.unsubscribe();
     this.benchmarkDataItems = [];
+    this.isLoadingBenchmarkComparator = false;
 
-    if (this.user.settings.benchmark) {
+    const benchmarkId = this.user?.settings?.benchmark;
+    if (benchmarkId) {
       const { dataSource, symbol } =
         this.benchmarks.find(({ id }) => {
-          return id === this.user.settings.benchmark;
+          return id === benchmarkId;
         }) ?? {};
 
       if (dataSource && symbol) {
         this.isLoadingBenchmarkComparator = true;
 
-        this.dataService
+        this.benchmarkRequest = this.dataService
           .fetchBenchmarkForUser({
             dataSource,
             symbol,
@@ -511,17 +620,23 @@ export class GfAnalysisPageComponent implements OnInit {
             startDate: this.dateOfFirstActivity
           })
           .pipe(takeUntilDestroyed(this.destroyRef))
-          .subscribe(({ marketData }) => {
-            this.benchmarkDataItems = marketData.map(({ date, value }) => {
-              return {
-                date,
-                value
-              };
-            });
+          .subscribe({
+            next: ({ marketData }) => {
+              this.benchmarkDataItems = marketData.map(({ date, value }) => {
+                return {
+                  date,
+                  value
+                };
+              });
 
-            this.isLoadingBenchmarkComparator = false;
+              this.isLoadingBenchmarkComparator = false;
 
-            this.changeDetectorRef.markForCheck();
+              this.changeDetectorRef.markForCheck();
+            },
+            error: () => {
+              this.isLoadingBenchmarkComparator = false;
+              this.changeDetectorRef.markForCheck();
+            }
           });
       }
     }

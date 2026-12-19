@@ -110,12 +110,8 @@ function setup({
   );
 
   const orderFindMany = jest.fn(
-    ({
-      where
-    }: {
-      where: { userId: string; date?: unknown; id?: unknown };
-    }) => {
-      if (where.date) return Promise.resolve(candidateOrders);
+    ({ where }: { where: { userId: string; OR?: unknown; id?: unknown } }) => {
+      if (where.OR) return Promise.resolve(candidateOrders);
       if (where.id) return Promise.resolve(missingOrders);
       throw new Error('Unexpected order query');
     }
@@ -383,13 +379,39 @@ describe('DailyCashClassificationReader', () => {
       expect.objectContaining({
         where: {
           userId: 'user-a',
-          date: {
-            gte: day('2026-09-30'),
-            lt: day('2026-10-05')
-          }
+          OR: expect.arrayContaining([
+            { date: { gte: day('2026-09-30'), lt: day('2026-10-05') } },
+            expect.objectContaining({
+              date: { gte: day('2026-09-30') },
+              cashEvent: { is: { date: { lt: day('2026-10-03') } } }
+            })
+          ])
         }
       })
     );
+  });
+
+  it('recovers a future trade with a previously booked reversed settlement', async () => {
+    const future = {
+      ...order('reverse', '2026-10-10', 'reverse-cash'),
+      cashEvent: { id: 'reverse-cash', date: day('2026-10-01') }
+    };
+    const unrelated = {
+      ...order('unrelated', '2026-10-10', 'other-cash'),
+      cashEvent: { id: 'other-cash', date: day('2026-10-11') }
+    };
+    const { reader, orderFindMany } = setup({
+      accounts: [account('account-a', false, true)],
+      candidateOrders: [future, unrelated],
+      linkedEvents: [
+        event('reverse-cash', '2026-10-01', { orderId: 'reverse' })
+      ]
+    });
+    const result = await reader.read(scope);
+    expect(result.orders.map(({ id }) => id)).toEqual(['reverse']);
+    expect(result.events.map(({ id }) => id)).toEqual(['reverse-cash']);
+    expect(classifyCashEvents(result)[0].externalFlows).toBeNull();
+    expect(orderFindMany).toHaveBeenCalledTimes(1);
   });
 
   it('rejects invalid ranges before opening a transaction', async () => {

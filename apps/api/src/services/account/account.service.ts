@@ -1,5 +1,5 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
-import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { publishPortfolioChangeAfterCommit } from '@ghostfolio/api/events/publish-portfolio-change-after-commit';
 import {
   getWhereAccountBalanceNotInFuture,
   WHERE_ACCOUNT_NOT_EXCLUDED
@@ -293,12 +293,7 @@ export class AccountService {
       }
     }
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({
-        userId: account.userId
-      })
-    );
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, account.userId);
 
     return account;
   }
@@ -325,12 +320,7 @@ export class AccountService {
       throw error;
     }
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({
-        userId: account.userId
-      })
-    );
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, account.userId);
 
     return account;
   }
@@ -523,12 +513,7 @@ export class AccountService {
         )
       : await write(this.prismaService);
 
-    this.eventEmitter.emit(
-      PortfolioChangedEvent.getName(),
-      new PortfolioChangedEvent({
-        userId: account.userId
-      })
-    );
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, account.userId);
 
     return account;
   }

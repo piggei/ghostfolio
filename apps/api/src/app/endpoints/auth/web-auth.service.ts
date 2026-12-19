@@ -293,9 +293,10 @@ export class WebAuthService {
       });
 
       const portfolioSnapshotKey =
-        this.redisCacheService.getPortfolioSnapshotKey({
+        await this.redisCacheService.getCurrentPortfolioSnapshotKey({
           calculationType,
           filters,
+          userCurrency,
           userId
         });
 

@@ -2,6 +2,7 @@ import { HasPermission } from '@ghostfolio/api/decorators/has-permission.decorat
 import { Impersonation } from '@ghostfolio/api/decorators/impersonation.decorator';
 import { RequiresScope } from '@ghostfolio/api/decorators/requires-scope.decorator';
 import { isActivityInFuture } from '@ghostfolio/api/helper/activity.helper';
+import { runBestEffortInBackground } from '@ghostfolio/api/helper/best-effort-background.helper';
 import { isDataGatheringSupported } from '@ghostfolio/api/helper/data-source.helper';
 import { RedactValuesInResponseInterceptor } from '@ghostfolio/api/interceptors/redact-values-in-response/redact-values-in-response.interceptor';
 import { TransformDataSourceInRequestInterceptor } from '@ghostfolio/api/interceptors/transform-data-source-in-request/transform-data-source-in-request.interceptor';
@@ -290,16 +291,21 @@ export class ActivitiesController {
     ) {
       // Gather symbol data in the background, if the asset profile supports
       // data gathering and the date is not in the future
-      this.dataGatheringService.gatherSymbols({
-        dataGatheringItems: [
-          {
-            dataSource: activity.SymbolProfile.dataSource,
-            date: activity.date,
-            symbol: activity.SymbolProfile.symbol
-          }
-        ],
-        priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
-      });
+      void runBestEffortInBackground(
+        () =>
+          this.dataGatheringService.gatherSymbols({
+            dataGatheringItems: [
+              {
+                dataSource: activity.SymbolProfile.dataSource,
+                date: activity.date,
+                symbol: activity.SymbolProfile.symbol
+              }
+            ],
+            priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+          }),
+        'Could not enqueue historical gathering after activity creation',
+        ActivitiesController.name
+      );
     }
 
     const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([

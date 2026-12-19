@@ -48,13 +48,13 @@ interface PublicPortfolioResponseV1 {
   createdAt: Date;
   performance: {
     '1d': {
-      relativeChange: number;
+      relativeChange: number | null;
     };
     max: {
-      relativeChange: number;
+      relativeChange: number | null;
     };
     ytd: {
-      relativeChange: number;
+      relativeChange: number | null;
     };
   };
 }

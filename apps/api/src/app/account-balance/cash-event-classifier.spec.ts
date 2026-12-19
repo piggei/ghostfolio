@@ -132,6 +132,41 @@ function day(data: CashClassificationInput) {
 }
 
 describe('Verified native cash event classification', () => {
+  it.each(['BUY', 'SELL'] as const)(
+    'rejects a pending %s across the opening boundary',
+    (type) => {
+      const data = input({
+        startDate: '2026-10-03',
+        endDate: '2026-10-04',
+        orders: [order({ type })],
+        events: [event({ orderId: 'o', date: '2026-10-05' })]
+      });
+      expect(classifyCashEvents(data).map((day) => day.externalFlows)).toEqual([
+        null,
+        null
+      ]);
+      expect(
+        classifyCashEvents({ ...data, accountIds: [] }).map(
+          (day) => day.externalFlows
+        )
+      ).toEqual([[], []]);
+      expect(
+        classifyCashEvents({
+          ...data,
+          startDate: '2026-10-06',
+          endDate: '2026-10-06'
+        })[0].externalFlows
+      ).toEqual([]);
+      expect(
+        classifyCashEvents({
+          ...data,
+          events: [],
+          orders: [order({ type, cashEventId: null })]
+        }).map((day) => day.externalFlows)
+      ).toEqual([null, null]);
+    }
+  );
+
   it.each([
     ['BUY', '-508', 'internal'],
     ['SELL', '492', 'internal'],
@@ -367,6 +402,72 @@ describe('Verified native cash event classification', () => {
       day(settled('BUY', '-508', { accounts: [account('a', false)] }))
         .externalFlows
     ).toEqual([{ currency: 'EUR', amount: '508' }]);
+  });
+
+  it.each([
+    ['5', '0', '-105', '100', ['5']],
+    ['0', '3', '-100', '97', ['3']],
+    ['5', '3', '-105', '97', ['5', '3']]
+  ] as const)(
+    'separates transfer fees %s and %s from principal',
+    (leftFee, rightFee, leftNet, rightNet, costs) => {
+      const data = transfer();
+      const result = day({
+        ...data,
+        events: [
+          { ...data.events[0], fee: leftFee },
+          { ...data.events[1], fee: rightFee }
+        ]
+      });
+      expect(result.externalFlows).toEqual([{ currency: 'EUR', amount: '0' }]);
+      expect(result.coverage).toBe('verified');
+      expect(result.items[0].transferPrincipal).toEqual([
+        { currency: 'EUR', amount: '-100' },
+        { currency: 'EUR', amount: '100' }
+      ]);
+      expect(result.items[0].cashChanges.map(({ amount }) => amount)).toEqual([
+        leftNet,
+        rightNet
+      ]);
+      expect(result.items[0].costs).toEqual(
+        costs.map((amount) => ({ source: 'cashFee', currency: 'EUR', amount }))
+      );
+    }
+  );
+
+  it.each([
+    ['a', '-100', '5'],
+    ['b', '100', '3']
+  ])(
+    'counts only the included transfer fee for %s',
+    (accountId, amount, fee) => {
+      const data = transfer();
+      const result = day({
+        ...data,
+        accountIds: [accountId],
+        events: [
+          { ...data.events[0], fee: '5' },
+          { ...data.events[1], fee: '3' }
+        ]
+      });
+      expect(result.externalFlows).toEqual([{ currency: 'EUR', amount }]);
+      expect(result.items[0].costs).toEqual([
+        { source: 'cashFee', currency: 'EUR', amount: fee }
+      ]);
+    }
+  );
+
+  it('does not certify fees on an incomplete legacy transfer', () => {
+    const data = transfer();
+    expect(
+      day({
+        ...data,
+        accounts: [account(), { ...account('b', true, true), cashState: null }],
+        events: [
+          { ...data.events[0], fee: '5', transferCounterpartyMode: 'LEGACY' }
+        ]
+      }).externalFlows
+    ).toBeNull();
   });
 
   it('classifies a transfer once with both components included', () => {

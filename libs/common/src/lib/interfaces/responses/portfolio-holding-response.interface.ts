@@ -7,6 +7,7 @@ import {
 import type { Tag } from '@ghostfolio/prisma/browser';
 
 export interface PortfolioHoldingResponse {
+  returnTimeBasis?: 'PERIOD' | 'ANNUALIZED';
   activitiesCount: number;
   assetProfile: Pick<
     EnhancedAssetProfile,

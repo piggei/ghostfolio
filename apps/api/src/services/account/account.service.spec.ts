@@ -25,7 +25,7 @@ describe('AccountService', () => {
 
     beforeEach(() => {
       deleteAccountMock = jest.fn();
-      emitMock = jest.fn();
+      emitMock = jest.fn().mockResolvedValue([]);
 
       service = Object.assign(Object.create(AccountService.prototype), {
         prismaService: {
@@ -34,7 +34,7 @@ describe('AccountService', () => {
           }
         },
         eventEmitter: {
-          emit: emitMock
+          emitAsync: emitMock
         }
       }) as AccountService;
     });
@@ -73,6 +73,38 @@ describe('AccountService', () => {
       await expect(service.deleteAccount(where)).rejects.toBe(error);
 
       expect(emitMock).not.toHaveBeenCalled();
+    });
+
+    it('waits for invalidation after deletion without repeating the write', async () => {
+      let release!: () => void;
+      let started!: () => void;
+      const entered = new Promise<void>((resolve) => {
+        started = resolve;
+      });
+      emitMock.mockImplementation(() => {
+        started();
+        return new Promise<void>((resolve) => {
+          release = resolve;
+        });
+      });
+      deleteAccountMock.mockResolvedValue(account);
+      let returned = false;
+      const operation = service.deleteAccount(where).then((result) => {
+        returned = true;
+        return result;
+      });
+      await entered;
+      expect(returned).toBe(false);
+      release();
+      await expect(operation).resolves.toBe(account);
+      expect(deleteAccountMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('preserves committed deletion on notification rejection', async () => {
+      deleteAccountMock.mockResolvedValue(account);
+      emitMock.mockRejectedValue(new Error('Redis unavailable'));
+      await expect(service.deleteAccount(where)).resolves.toBe(account);
+      expect(deleteAccountMock).toHaveBeenCalledTimes(1);
     });
 
     it('emits the portfolio change event after successful deletion', async () => {

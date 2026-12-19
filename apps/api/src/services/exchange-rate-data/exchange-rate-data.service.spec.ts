@@ -1,8 +1,13 @@
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
+import { getStartOfUtcDateOfYesterday } from '@ghostfolio/common/helper';
 
 import { DataSource, Prisma } from '@prisma/client';
 
 import { ExchangeRateDataService } from './exchange-rate-data.service';
+import {
+  createPortfolioResponseFxCapture,
+  validatePortfolioResponseFxCapture
+} from './interfaces/portfolio-response-fx-capture.interface';
 
 describe('ExchangeRateDataService transaction support', () => {
   let service: ExchangeRateDataService;
@@ -269,5 +274,545 @@ describe('ExchangeRateDataService transaction support', () => {
         })
       );
     });
+  });
+});
+
+describe('ExchangeRateDataService refresh publication', () => {
+  type Quotes = Record<string, { marketPrice: number }>;
+
+  function deferred<T>() {
+    let resolve!: (value: T) => void;
+    const promise = new Promise<T>((complete) => {
+      resolve = complete;
+    });
+    return { promise, resolve };
+  }
+
+  const quote = (eur: number, chf?: number): Quotes => ({
+    'YAHOO-USDEUR': { marketPrice: eur },
+    ...(chf === undefined ? {} : { 'YAHOO-USDCHF': { marketPrice: chf } })
+  });
+
+  let service: ExchangeRateDataService;
+  let accounts: jest.Mock;
+  let getQuotes: jest.Mock;
+
+  beforeEach(async () => {
+    accounts = jest.fn().mockResolvedValue([{ currency: 'EUR' }]);
+    getQuotes = jest.fn().mockResolvedValue(quote(0.5));
+    service = new ExchangeRateDataService(
+      {
+        getDataSourceForExchangeRates: jest
+          .fn()
+          .mockReturnValue(DataSource.YAHOO),
+        getHistorical: jest.fn().mockResolvedValue({}),
+        getQuotes
+      } as never,
+      {} as never,
+      {
+        account: { findMany: accounts },
+        symbolProfile: { findMany: jest.fn().mockResolvedValue([]) }
+      } as never,
+      { getByKey: jest.fn().mockResolvedValue([]) } as never
+    );
+    await service.initialize();
+  });
+
+  it('keeps the previous complete state visible until reinitialization finishes', async () => {
+    const entered = deferred<void>();
+    const pending = deferred<Quotes>();
+    accounts.mockResolvedValue([{ currency: 'EUR' }, { currency: 'CHF' }]);
+    getQuotes.mockImplementationOnce(() => {
+      entered.resolve(undefined);
+      return pending.promise;
+    });
+
+    const refresh = service.initialize();
+    await entered.promise;
+    expect(service.getCurrencies()).not.toContain('CHF');
+    expect(service.hasCurrencyPair('USD', 'CHF')).toBe(false);
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
+    expect(service.toCurrency(100, 'EUR', 'USD')).toBe(200);
+
+    pending.resolve(quote(0.25, 2));
+    await refresh;
+    expect(service.getCurrencies()).toContain('CHF');
+    expect(service.hasCurrencyPair('USD', 'CHF')).toBe(true);
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(25);
+    expect(service.toCurrency(100, 'EUR', 'USD')).toBe(400);
+    expect(service.toCurrency(100, 'USD', 'CHF')).toBe(200);
+  });
+
+  it('coalesces overlapping periodic refreshes without exposing partial results', async () => {
+    const entered = deferred<void>();
+    const pending = deferred<Quotes>();
+    getQuotes.mockImplementationOnce(() => {
+      entered.resolve(undefined);
+      return pending.promise;
+    });
+
+    const first = service.loadCurrencies();
+    const second = service.loadCurrencies();
+    expect(first).toBe(second);
+    await entered.promise;
+    expect(getQuotes).toHaveBeenCalledTimes(2);
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
+
+    pending.resolve(quote(0.25));
+    await Promise.all([first, second]);
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(25);
+    expect(service.toCurrency(100, 'EUR', 'USD')).toBe(400);
+    expect(getQuotes).toHaveBeenCalledTimes(2);
+  });
+
+  it('serializes periodic refreshes and initialization without losing a new currency', async () => {
+    const oldEntered = deferred<void>();
+    const oldQuotes = deferred<Quotes>();
+    const newEntered = deferred<void>();
+    const newQuotes = deferred<Quotes>();
+    getQuotes
+      .mockImplementationOnce(() => {
+        oldEntered.resolve(undefined);
+        return oldQuotes.promise;
+      })
+      .mockImplementationOnce(() => {
+        newEntered.resolve(undefined);
+        return newQuotes.promise;
+      })
+      .mockResolvedValueOnce(quote(0.125, 4));
+
+    const oldRefresh = service.loadCurrencies();
+    await oldEntered.promise;
+    accounts.mockResolvedValue([{ currency: 'EUR' }, { currency: 'CHF' }]);
+    const initialize = service.initialize();
+    const nextRefresh = service.loadCurrencies();
+    expect(getQuotes).toHaveBeenCalledTimes(2);
+    expect(accounts).toHaveBeenCalledTimes(1);
+
+    oldQuotes.resolve(quote(0.25));
+    await oldRefresh;
+    await newEntered.promise;
+    expect(service.getCurrencies()).not.toContain('CHF');
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(25);
+    expect(getQuotes).toHaveBeenCalledTimes(3);
+
+    newQuotes.resolve(quote(0.5, 2));
+    await Promise.all([initialize, nextRefresh]);
+    expect(getQuotes).toHaveBeenCalledTimes(4);
+    expect(getQuotes.mock.calls[3][0].items).toContainEqual({
+      dataSource: DataSource.YAHOO,
+      symbol: 'USDCHF'
+    });
+    expect(service.getCurrencies()).toContain('CHF');
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(12.5);
+    expect(service.toCurrency(100, 'USD', 'CHF')).toBe(400);
+  });
+
+  it('preserves the published state on failure and allows a subsequent refresh', async () => {
+    const failure = new Error('synthetic quote failure');
+    accounts.mockResolvedValue([{ currency: 'EUR' }, { currency: 'CHF' }]);
+    getQuotes.mockRejectedValueOnce(failure).mockResolvedValueOnce(quote(0.25));
+
+    const rejected = service.initialize();
+    const nextRefresh = service.loadCurrencies();
+    await expect(rejected).rejects.toBe(failure);
+    await nextRefresh;
+    expect(service.getCurrencies()).not.toContain('CHF');
+    expect(service.hasCurrencyPair('USD', 'CHF')).toBe(false);
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(25);
+    expect(getQuotes.mock.calls[2][0].items).not.toContainEqual({
+      dataSource: DataSource.YAHOO,
+      symbol: 'USDCHF'
+    });
+
+    getQuotes.mockResolvedValueOnce(quote(0.5, 2));
+    await service.initialize();
+    expect(service.hasCurrencyPair('USD', 'CHF')).toBe(true);
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
+  });
+
+  it('preserves the existing periodic fallback for an omitted quote', async () => {
+    getQuotes.mockResolvedValueOnce({});
+    await service.loadCurrencies();
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
+    expect(service.toCurrency(100, 'EUR', 'USD')).toBe(200);
+  });
+});
+
+describe('Revision-scoped current FX for snapshot computation', () => {
+  const scope = { userId: 'snapshot-fx', userCurrency: 'EUR', ttlMs: 60000 };
+  const revision = (character: string, currencies = ['EUR', 'USD']) => [
+    { currencies, hasGlobal: true, revision: character.repeat(64) }
+  ];
+  const quotes = (rate: number) => ({
+    'YAHOO-USDEUR': { marketPrice: rate }
+  });
+  function deferred<T>() {
+    let resolve!: (value: T) => void;
+    const promise = new Promise<T>((complete) => {
+      resolve = complete;
+    });
+    return { promise, resolve };
+  }
+  let service: ExchangeRateDataService;
+  let query: jest.Mock;
+  let getHistorical: jest.Mock;
+  let getQuotes: jest.Mock;
+  const convert = () =>
+    service.withSynchronizedSnapshotRates(scope, async () =>
+      service.toCurrency(100, 'USD', 'EUR')
+    );
+
+  beforeEach(() => {
+    query = jest.fn().mockResolvedValue(revision('a'));
+    getHistorical = jest.fn().mockResolvedValue({});
+    getQuotes = jest.fn().mockResolvedValue(quotes(0.5));
+    service = new ExchangeRateDataService(
+      {
+        getDataSourceForExchangeRates: () => DataSource.YAHOO,
+        getHistorical,
+        getQuotes
+      } as never,
+      {} as never,
+      {
+        $queryRaw: query,
+        account: {
+          findMany: jest.fn().mockResolvedValue([{ currency: 'EUR' }])
+        },
+        symbolProfile: { findMany: jest.fn().mockResolvedValue([]) }
+      } as never,
+      { getByKey: jest.fn().mockResolvedValue([]) } as never
+    );
+  });
+
+  it('coalesces reads for one FX revision, then refreshes on a changed revision', async () => {
+    const entered = deferred<void>();
+    const pending = deferred<ReturnType<typeof quotes>>();
+    getQuotes.mockImplementationOnce(() => {
+      entered.resolve(undefined);
+      return pending.promise;
+    });
+    const first = convert();
+    await entered.promise;
+    const second = convert();
+    pending.resolve(quotes(0.5));
+    await expect(Promise.all([first, second])).resolves.toEqual([50, 50]);
+    expect(getQuotes).toHaveBeenCalledTimes(1);
+    expect(getQuotes).toHaveBeenCalledWith(
+      expect.objectContaining({
+        useCache: false,
+        persistResults: false
+      })
+    );
+    expect(getHistorical).toHaveBeenCalledWith(
+      expect.objectContaining({ throwOnError: true })
+    );
+    await expect(convert()).resolves.toBe(50);
+    expect(getQuotes).toHaveBeenCalledTimes(1);
+    query.mockResolvedValue(revision('b'));
+    getQuotes.mockResolvedValue(quotes(0.25));
+    await expect(convert()).resolves.toBe(25);
+    expect(getQuotes).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not replace a running calculation map with a newer capture or cron refresh', async () => {
+    const entered = deferred<void>();
+    const release = deferred<void>();
+    await service.initialize();
+    const running = service.withSynchronizedSnapshotRates(scope, async () => {
+      const before = service.toCurrency(100, 'USD', 'EUR');
+      entered.resolve(undefined);
+      await release.promise;
+      return [before, service.toCurrency(100, 'USD', 'EUR')];
+    });
+    await entered.promise;
+    try {
+      query.mockResolvedValue(revision('b'));
+      getQuotes.mockResolvedValue(quotes(0.25));
+      await expect(convert()).resolves.toBe(25);
+      await service.loadCurrencies();
+      expect(service.toCurrency(100, 'USD', 'EUR')).toBe(25);
+    } finally {
+      release.resolve(undefined);
+    }
+    await expect(running).resolves.toEqual([50, 50]);
+  });
+
+  it('discards the acquisition if its FX revision changes during loading', async () => {
+    query
+      .mockResolvedValueOnce(revision('a'))
+      .mockResolvedValueOnce(revision('b'));
+    query.mockResolvedValue(revision('b'));
+    const operation = jest.fn().mockResolvedValue('not publishable');
+    await expect(
+      service.withSynchronizedSnapshotRates(scope, operation)
+    ).resolves.toBeUndefined();
+    expect(operation).not.toHaveBeenCalled();
+    getQuotes.mockResolvedValue(quotes(0.25));
+    await expect(convert()).resolves.toBe(25);
+    expect(getQuotes).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects a database failure and does not fall back to a process-wide rate', async () => {
+    await service.initialize();
+    const operation = jest.fn();
+    getHistorical.mockRejectedValueOnce(new Error('database unavailable'));
+    await expect(
+      service.withSynchronizedSnapshotRates(scope, operation)
+    ).rejects.toThrow('database unavailable');
+    expect(operation).not.toHaveBeenCalled();
+    expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
+    getQuotes.mockResolvedValueOnce({});
+    await expect(convert()).rejects.toThrow(
+      'Snapshot FX rate unavailable for USDEUR'
+    );
+    getQuotes.mockResolvedValue(quotes(0.25));
+    await expect(convert()).resolves.toBe(25);
+  });
+
+  it('expires the local capture even if its persistent revision is unchanged', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1000);
+    try {
+      await expect(convert()).resolves.toBe(50);
+      now.mockReturnValue(61001);
+      getQuotes.mockResolvedValue(quotes(0.25));
+      await expect(convert()).resolves.toBe(25);
+      expect(getQuotes).toHaveBeenCalledTimes(2);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it('uses the fixed derived currency factor when only the persisted root close is available', async () => {
+    query.mockResolvedValue(revision('a', ['GBP', 'GBp', 'USD']));
+    const yesterday = getStartOfUtcDateOfYesterday().toISOString().slice(0, 10);
+    getHistorical.mockResolvedValue({
+      'YAHOO-USDGBP': { [yesterday]: { marketPrice: 0.8 } }
+    });
+    getQuotes.mockResolvedValue({});
+    const amount = await service.withSynchronizedSnapshotRates(
+      scope,
+      async () => [
+        service.toCurrency(100, 'USD', 'GBp'),
+        service.toCurrency(1, 'GBP', 'GBp')
+      ]
+    );
+    expect(amount).toEqual([8000, 100]);
+  });
+
+  it('does not fetch FX for a single-currency portfolio and retains same-currency arithmetic', async () => {
+    query.mockResolvedValue(revision('a', ['EUR']));
+    const amount = await service.withSynchronizedSnapshotRates(
+      scope,
+      async () => {
+        return service.toCurrency(100, 'EUR', 'EUR');
+      }
+    );
+    expect(amount).toBe(100);
+    expect(getHistorical).not.toHaveBeenCalled();
+    expect(getQuotes).not.toHaveBeenCalled();
+  });
+
+  it('transports an immutable current FX map to another instance without acquiring new quotes', async () => {
+    const captured = await service.withPortfolioResponseRates(
+      scope,
+      async () => {
+        expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
+        expect(
+          await service.toCurrencyAtDate(100, 'USD', 'EUR', new Date())
+        ).toBe(50);
+        return service.getPortfolioResponseFxCapture();
+      }
+    );
+    expect(captured).toBeDefined();
+    expect(service.getPortfolioResponseFxCapture()).toBeUndefined();
+    const workerQuotes = jest.fn().mockResolvedValue(quotes(0.25));
+    const worker = new ExchangeRateDataService(
+      {
+        getDataSourceForExchangeRates: () => DataSource.YAHOO,
+        getHistorical,
+        getQuotes: workerQuotes
+      } as never,
+      {} as never,
+      { $queryRaw: query } as never,
+      {} as never
+    );
+    await expect(
+      worker.withCapturedPortfolioResponseRates(
+        scope,
+        JSON.parse(JSON.stringify(captured)),
+        async () => {
+          expect(worker.getPortfolioResponseFxCapture().id).toBe(captured.id);
+          expect(
+            Object.isFrozen(
+              worker.getPortfolioResponseFxCapture().exchangeRates
+            )
+          ).toBe(true);
+          expect(await worker.isPortfolioResponseFxCurrent()).toBe(true);
+          return worker.toCurrency(100, 'USD', 'EUR');
+        }
+      )
+    ).resolves.toBe(50);
+    expect(workerQuotes).not.toHaveBeenCalled();
+    expect(worker.getPortfolioResponseFxCapture()).toBeUndefined();
+  });
+
+  it('uses the same warm capture without provider calls, but distinguishes a later spot quote at the same DB revision', async () => {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1000);
+    const capture = () =>
+      service.withPortfolioResponseRates(scope, async () =>
+        service.getPortfolioResponseFxCapture()
+      );
+    try {
+      const first = await capture();
+      expect(await capture()).toEqual(first);
+      expect(getQuotes).toHaveBeenCalledTimes(1);
+      now.mockReturnValue(61001);
+      getQuotes.mockResolvedValue(quotes(0.25));
+      const second = await capture();
+      expect(second.dependencyKey).toBe(first.dependencyKey);
+      expect(second.id).not.toBe(first.id);
+      expect(second.exchangeRates.USDEUR).toBe(0.25);
+      expect(getQuotes).toHaveBeenCalledTimes(2);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it('refuses a transported capture after a dependency revision changes or for another owner', async () => {
+    const capture = await service.withPortfolioResponseRates(scope, async () =>
+      service.getPortfolioResponseFxCapture()
+    );
+    const operation = jest.fn().mockResolvedValue(1);
+    await expect(
+      service.withCapturedPortfolioResponseRates(
+        { ...scope, userId: 'another-owner' },
+        capture,
+        operation
+      )
+    ).rejects.toThrow('scope mismatch');
+    await expect(
+      service.withCapturedPortfolioResponseRates(
+        { ...scope, userCurrency: 'CHF' },
+        capture,
+        operation
+      )
+    ).rejects.toThrow('scope mismatch');
+    query.mockResolvedValue(revision('b'));
+    await expect(
+      service.withCapturedPortfolioResponseRates(scope, capture, operation)
+    ).resolves.toBeUndefined();
+    expect(operation).not.toHaveBeenCalled();
+    expect(getQuotes).toHaveBeenCalledTimes(1);
+  });
+
+  it('reuses nested request contexts and refuses nested recalculation in another scope', async () => {
+    await service.withPortfolioResponseRates(scope, async () => {
+      const capture = service.getPortfolioResponseFxCapture();
+      await service.withPortfolioResponseRates(scope, async () => {
+        expect(service.getPortfolioResponseFxCapture()).toBe(capture);
+        expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
+      });
+      await service.withSynchronizedSnapshotRates(scope, async () => {
+        expect(service.getPortfolioResponseFxCapture()).toBe(capture);
+        expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
+      });
+      await expect(
+        service.withPortfolioResponseRates(
+          { ...scope, userId: 'other' },
+          async () => 1
+        )
+      ).rejects.toThrow('scope mismatch');
+      await expect(
+        service.withSynchronizedSnapshotRates(
+          { ...scope, userCurrency: 'GBP' },
+          async () => 1
+        )
+      ).rejects.toThrow('scope mismatch');
+      expect(getQuotes).toHaveBeenCalledTimes(1);
+    });
+    expect(service.getPortfolioResponseFxCapture()).toBeUndefined();
+  });
+
+  it('isolates overlapping guarded requests and detects a changed FX revision in the older request', async () => {
+    const entered = deferred<void>();
+    const release = deferred<void>();
+    const first = service.withPortfolioResponseRates(scope, async () => {
+      const capture = service.getPortfolioResponseFxCapture();
+      entered.resolve(undefined);
+      await release.promise;
+      expect(service.getPortfolioResponseFxCapture()).toBe(capture);
+      return [
+        service.toCurrency(100, 'USD', 'EUR'),
+        await service.isPortfolioResponseFxCurrent()
+      ];
+    });
+    await entered.promise;
+    try {
+      query.mockResolvedValue(revision('b'));
+      getQuotes.mockResolvedValue(quotes(0.25));
+      await expect(
+        service.withPortfolioResponseRates(
+          { ...scope, userId: 'other' },
+          async () => [
+            service.getPortfolioResponseFxCapture().userId,
+            service.toCurrency(100, 'USD', 'EUR'),
+            await service.isPortfolioResponseFxCurrent()
+          ]
+        )
+      ).resolves.toEqual(['other', 25, true]);
+    } finally {
+      release.resolve(undefined);
+    }
+    await expect(first).resolves.toEqual([50, false]);
+  });
+
+  it('marks a response unusable if a missing current conversion is caught by a caller', async () => {
+    await service.withPortfolioResponseRates(scope, async () => {
+      expect(() => service.toCurrency(100, 'USD', 'CHF')).toThrow(
+        'Snapshot FX rate unavailable'
+      );
+      expect(await service.isPortfolioResponseFxCurrent()).toBe(false);
+    });
+    await service.withPortfolioResponseRates(scope, async () => {
+      expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
+      expect(await service.isPortfolioResponseFxCurrent()).toBe(true);
+    });
+  });
+
+  it('rejects invalid captures and retains an order-independent content identity', () => {
+    const input = {
+      dependencyKey: 'fixture',
+      userId: scope.userId,
+      userCurrency: scope.userCurrency,
+      derivedCurrencyFactors: {},
+      exchangeRates: { USDEUR: 0.5, EURUSD: 2 }
+    };
+    const first = createPortfolioResponseFxCapture(input);
+    const second = createPortfolioResponseFxCapture({
+      ...input,
+      exchangeRates: { EURUSD: 2, USDEUR: 0.5 }
+    });
+    expect(first.id).toBe(second.id);
+    expect(
+      validatePortfolioResponseFxCapture(JSON.parse(JSON.stringify(first)))
+    ).toEqual(first);
+    expect(() =>
+      validatePortfolioResponseFxCapture({
+        ...first,
+        exchangeRates: { ...first.exchangeRates, USDEUR: 0.25 }
+      })
+    ).toThrow('capture identity');
+    for (const rate of [0, -1, NaN, Infinity, null, '0.5']) {
+      expect(() =>
+        createPortfolioResponseFxCapture({
+          ...input,
+          exchangeRates: { USDEUR: rate } as never
+        })
+      ).toThrow('Invalid portfolio response FX rate');
+    }
+    expect(
+      createPortfolioResponseFxCapture({ ...input, userId: 'other' }).id
+    ).not.toBe(first.id);
   });
 });

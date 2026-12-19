@@ -2,6 +2,7 @@ import { ConfigurationService } from '@ghostfolio/api/services/configuration/con
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { StatisticsGatheringService } from '@ghostfolio/api/services/queues/statistics-gathering/statistics-gathering.service';
+import { PortfolioSnapshotRevisionService } from '@ghostfolio/api/services/redis-cache/portfolio-snapshot-revision.service';
 import { TwitterBotService } from '@ghostfolio/api/services/twitter-bot/twitter-bot.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import {
@@ -12,7 +13,7 @@ import {
 } from '@ghostfolio/common/config';
 import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 
 @Injectable()
@@ -26,13 +27,53 @@ export class CronService {
     private readonly propertyService: PropertyService,
     private readonly statisticsGatheringService: StatisticsGatheringService,
     private readonly twitterBotService: TwitterBotService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    private readonly portfolioSnapshotRevisionService: PortfolioSnapshotRevisionService
   ) {}
 
   @Cron(CronExpression.EVERY_HOUR)
   public async runEveryHour() {
     if (this.configurationService.get('ENABLE_FEATURE_STATISTICS')) {
       await this.statisticsGatheringService.addJobsToQueue();
+    }
+  }
+
+  @Cron(CronExpression.EVERY_HOUR)
+  public async compactSharedPortfolioRevisions() {
+    if (this.configurationService.get('GHOSTFOLIO_NG') !== true) {
+      return;
+    }
+
+    try {
+      await this.portfolioSnapshotRevisionService.compactSharedScopes();
+    } catch (error) {
+      Logger.warn(
+        'Shared portfolio revision compaction failed',
+        error,
+        'CronService'
+      );
+    }
+  }
+
+  @Cron('*/5 * * * *')
+  public async recoverPendingSplitAdjustments() {
+    if (
+      this.configurationService.get('GHOSTFOLIO_NG') !== true ||
+      this.configurationService.get(
+        'ENABLE_FEATURE_SPLIT_ADJUSTMENT_COORDINATION'
+      ) !== true
+    )
+      return;
+    try {
+      if (await this.isDataGatheringEnabled()) {
+        await this.dataGatheringService.schedulePendingSplitAdjustments();
+      }
+    } catch (error) {
+      Logger.warn(
+        'Pending split adjustment recovery failed',
+        error,
+        'CronService'
+      );
     }
   }
 
@@ -47,14 +88,14 @@ export class CronService {
   @Cron(CronExpression.EVERY_DAY_AT_5PM)
   public async runEveryDayAtFivePm() {
     if (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
-      this.twitterBotService.tweetFearAndGreedIndex();
+      await this.twitterBotService.tweetFearAndGreedIndex();
     }
   }
 
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
   public async runEveryDayAtMidnight() {
     if (this.configurationService.get('ENABLE_FEATURE_SUBSCRIPTION')) {
-      this.userService.resetAnalytics();
+      await this.userService.resetAnalytics();
     }
   }
 
@@ -67,20 +108,23 @@ export class CronService {
         });
 
       await this.dataGatheringService.addJobsToQueue(
-        assetProfileIdentifiers.map(({ dataSource, symbol }) => {
-          return {
-            data: {
-              dataSource,
-              symbol
-            },
-            name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
-            opts: {
-              ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
-              jobId: getAssetProfileIdentifier({ dataSource, symbol }),
-              priority: DATA_GATHERING_QUEUE_PRIORITY_LOW
-            }
-          };
-        })
+        assetProfileIdentifiers.map(
+          ({ dataSource, expectedProfileId, symbol }) => {
+            return {
+              data: {
+                dataSource,
+                symbol,
+                ...(expectedProfileId ? { expectedProfileId } : {})
+              },
+              name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+              opts: {
+                ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
+                jobId: getAssetProfileIdentifier({ dataSource, symbol }),
+                priority: DATA_GATHERING_QUEUE_PRIORITY_LOW
+              }
+            };
+          }
+        )
       );
     }
   }

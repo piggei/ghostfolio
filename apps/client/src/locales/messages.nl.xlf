@@ -12445,27 +12445,22 @@
       <trans-unit id="ngGuidePageIntro" datatype="html">
         <source>Meet the team and learn how to use the additional features integrated into Ghostfolio-NG. This guide describes the application’s behavior, including its current limits.</source>
         <target state="translated">Maak kennis met het team en ontdek hoe je de extra functies van Ghostfolio-NG gebruikt. Deze handleiding beschrijft hoe de toepassing werkt, inclusief de huidige beperkingen.</target>
-        <target state="translated">Conoce al equipo y aprende a utilizar las funciones adicionales integradas en Ghostfolio-NG. Esta guía describe el comportamiento de la aplicación, incluidas sus limitaciones actuales.</target>
       </trans-unit>
       <trans-unit id="ngGuideRoaiDefinition" datatype="html">
         <source>ROAI divides net monetary investment performance by average invested capital. For a holding’s whole history, remaining invested cost is weighted by elapsed calendar intervals between investment activities and the terminal valuation. The portfolio sums the included holdings’ averages. For a selected date range, the calculator includes opening unrealized performance in the opening capital and counts the final valuation day in the daily average. These conventions can produce different averages in whole-history holding statistics and date-range charts. Calendar-day weighting avoids daylight-saving distortions. ROAI is neither TWR nor an annualized XIRR.</source>
         <target state="translated">ROAI deelt het netto beleggingsresultaat in geld door het gemiddeld geïnvesteerde kapitaal. Over de volledige geschiedenis van een positie wordt de resterende kostprijs gewogen naar de verstreken kalenderdagen tussen beleggingstransacties en de eindwaardering. Voor de portefeuille worden de gemiddelden van de meegenomen posities opgeteld. Voor een geselecteerde periode neemt de berekening het aanvankelijke ongerealiseerde resultaat mee in het beginkapitaal en telt de laatste waarderingsdag mee in het daggemiddelde. Daardoor kunnen gemiddelden in statistieken over de volledige positiegeschiedenis verschillen van die in grafieken over een periode. Weging op kalenderdagen voorkomt vertekening door zomer- en wintertijd. ROAI is noch TWR, noch een geannualiseerde XIRR.</target>
-        <target state="translated">ROAI divide la rentabilidad monetaria neta de las inversiones por el capital medio invertido. Para todo el historial de una posición, el coste invertido restante se pondera por los intervalos de calendario transcurridos entre operaciones y la valoración final. La cartera suma los promedios de las posiciones incluidas. Para un intervalo seleccionado, el cálculo incluye la rentabilidad no realizada inicial en el capital inicial y cuenta el día de valoración final en el promedio diario. Estas convenciones pueden producir promedios distintos entre las estadísticas históricas de posiciones y los gráficos por intervalo. La ponderación por días de calendario evita distorsiones debidas al horario de verano. ROAI no es TWR ni un XIRR anualizado.</target>
       </trans-unit>
       <trans-unit id="ngGuideTwrDefinition" datatype="html">
         <source>TWR geometrically links daily growth factors. When the preceding value is positive, the factor is (current value − net investment cash inflow + performance adjustments) ÷ preceding value; the total return is the product of factors minus one. At this investment boundary buys add capital and sells release it; same-day flows across holdings are netted. Dividends and interest are return, and fees are negative adjustments. This reduces the effect of contribution timing rather than treating new capital as a gain.</source>
         <target state="translated">TWR koppelt dagelijkse groeifactoren meetkundig aan elkaar. Als de vorige waarde positief is, is de factor (huidige waarde − netto instroom van beleggingskapitaal + resultaatcorrecties) ÷ vorige waarde; het totale rendement is het product van de factoren min één. Binnen deze beleggingsafbakening voegen aankopen kapitaal toe en maken verkopen kapitaal vrij; kasstromen van verschillende posities op dezelfde dag worden gesaldeerd. Dividend en rente tellen als rendement en kosten als negatieve correcties. Zo wordt het effect van het tijdstip van stortingen beperkt, zonder nieuw kapitaal als winst te beschouwen.</target>
-        <target state="translated">TWR encadena geométricamente los factores de crecimiento diarios. Cuando el valor anterior es positivo, el factor es (valor actual − entrada neta de capital invertido + ajustes de rentabilidad) ÷ valor anterior; la rentabilidad total es el producto de los factores menos uno. Dentro de este perímetro de inversión, las compras añaden capital y las ventas lo liberan; los flujos entre posiciones del mismo día se compensan. Los dividendos e intereses cuentan como rentabilidad y las comisiones como ajustes negativos. Esto reduce el efecto del momento de las aportaciones en lugar de tratar el capital nuevo como ganancia.</target>
       </trans-unit>
       <trans-unit id="ngGuideMwrDefinition" datatype="html">
         <source>MWR solves an annualized XIRR from dated investor cash flows and the terminal investment value. Buys are negative, sells and investment income positive, fees negative and terminal value positive. Same-day flows are combined. The solver uses actual calendar days divided by 365: a short-period MWR is still annualized. Date ranges start with a negative opening market value. Base-currency cash remains outside this investment boundary; merely depositing money into that cash account is not an investment cash flow.</source>
         <target state="translated">MWR berekent een geannualiseerde XIRR op basis van gedateerde kasstromen van de belegger en de eindwaarde van de belegging. Aankopen zijn negatief, verkopen en beleggingsinkomsten positief, kosten negatief en de eindwaarde positief. Kasstromen op dezelfde dag worden samengevoegd. De berekening gebruikt het werkelijke aantal kalenderdagen gedeeld door 365: ook MWR over een korte periode is geannualiseerd. Een geselecteerde periode begint met een negatieve openingsmarktwaarde. Liquide middelen in de basisvaluta vallen buiten deze beleggingsafbakening; geld storten op die rekening is op zichzelf geen beleggingskasstroom.</target>
-        <target state="translated">MWR resuelve una XIRR anualizada a partir de los flujos de caja fechados del inversor y del valor final de la inversión. Las compras son negativas; las ventas y los ingresos de inversión, positivos; las comisiones, negativas; y el valor final, positivo. Se combinan los flujos del mismo día. El algoritmo utiliza los días naturales reales divididos por 365: incluso el MWR de un período corto está anualizado. Los intervalos comienzan con un valor de mercado inicial negativo. El efectivo en divisa base queda fuera de este perímetro de inversión; ingresar dinero en esa cuenta de efectivo no constituye por sí solo un flujo de inversión.</target>
       </trans-unit>
       <trans-unit id="ngGuideMwrLimits" datatype="html">
         <source>An XIRR can have multiple solutions or no valid solution. This implementation starts its solver at zero and can return zero when it cannot determine a valid root or when dated flows are insufficient. A displayed zero therefore does not always prove that the investment broke even. TWR/MWR percentage routines do not explicitly deduct the Tax field in this baseline; use the monetary net result and ROAI/ROI for reviewing recorded taxes.</source>
         <target state="translated">Een XIRR kan meerdere oplossingen hebben of helemaal geen geldige oplossing. Deze implementatie begint de berekening bij nul en kan nul teruggeven wanneer geen geldige wortel kan worden gevonden of wanneer er onvoldoende gedateerde kasstromen zijn. Een weergegeven nul bewijst dus niet altijd dat de belegging quitte heeft gespeeld. De procentuele TWR/MWR-berekeningen trekken in deze versie het veld Tax niet expliciet af; gebruik het netto resultaat in geld en ROAI/ROI om geregistreerde belastingen te beoordelen.</target>
-        <target state="translated">Una XIRR puede tener varias soluciones o ninguna válida. Esta implementación inicia el cálculo en cero y puede devolver cero si no encuentra una raíz válida o si los flujos fechados son insuficientes. Por tanto, un cero mostrado no demuestra necesariamente que la inversión haya quedado en equilibrio. Las rutinas porcentuales TWR/MWR no descuentan explícitamente el campo Impuestos en esta versión; utiliza el resultado monetario neto y ROAI/ROI para revisar los impuestos registrados.</target>
       </trans-unit>
       <trans-unit id="ngGuideNoFlowsExample" datatype="html">
         <source>No external investment flows: invest 1,000 EUR, keep the same invested capital for 365 days and end with 1,100 EUR, with no income, fees, taxes or currency effects. Profit is 100 EUR; ROI and ROAI are 10%, cumulative TWR is 10% and annualized MWR is 10%.</source>
@@ -12498,47 +12493,38 @@
       <trans-unit id="ngGuideTimingExample" datatype="html">
         <source>Timing matters: invest 1,000 EUR, gain 20% over 365 days to reach 1,200, then invest another 1,000. Lose 10% over the next 365 days and finish at 1,980. TWR is 1.20 × 0.90 − 1 = +8% over both periods, about +3.92% annualized for comparison. MWR solves −1,000 − 1,000 ÷ (1 + r) + 1,980 ÷ (1 + r)² = 0 and is about −0.67% annually. More money was exposed to the losing period. The application’s cumulative TWR and annualized MWR have different time bases; compare them accordingly.</source>
         <target state="translated">Timing is belangrijk: beleg 1.000 EUR, behaal in 365 dagen 20% winst tot 1.200 en beleg daarna nog eens 1.000. Verlies in de volgende 365 dagen 10% en eindig op 1.980. De TWR is 1,20 × 0,90 − 1 = +8% over beide perioden, ter vergelijking ongeveer +3,92% op jaarbasis. De MWR lost −1.000 − 1.000 ÷ (1 + r) + 1.980 ÷ (1 + r)² = 0 op en bedraagt ongeveer −0,67% per jaar. Tijdens de verliesperiode stond meer geld bloot aan risico. De cumulatieve TWR en geannualiseerde MWR van de toepassing hebben verschillende tijdsbases; houd daar bij vergelijking rekening mee.</target>
-        <target state="translated">El momento importa: inviertes 1.000 EUR, ganas un 20 % durante 365 días hasta llegar a 1.200 y después inviertes otros 1.000. Pierdes un 10 % en los siguientes 365 días y terminas con 1.980. TWR es 1,20 × 0,90 − 1 = +8 % en ambos períodos, aproximadamente +3,92 % anualizado para comparar. MWR resuelve −1.000 − 1.000 ÷ (1 + r) + 1.980 ÷ (1 + r)² = 0 y es aproximadamente −0,67 % anual. Había más dinero expuesto durante el período de pérdidas. El TWR acumulado y el MWR anualizado de la aplicación tienen bases temporales distintas; tenlo en cuenta al compararlos.</target>
       </trans-unit>
       <trans-unit id="ngGuideDepositExample" datatype="html">
         <source>Additional contribution: invest 1,000 EUR on day 1 and another 1,000 on day 3 at unchanged prices; the final value on day 4 is 2,100 EUR. The extra money is invested, not just left in base-currency cash. Gain is 100, not 1,100. ROI uses 2,000 of capital → 5%. In the day-1-to-day-4 chart, ROAI uses (1,000 × 2 + 2,000 × 2) ÷ 4 = 1,500 → about 6.67%. The whole-history holding average uses the three elapsed days: (1,000 × 2 + 2,000 × 1) ÷ 3 ≈ 1,333.33 → 7.5%. Compare like-for-like displays. Assume no costs, income or currency effects.</source>
         <target state="translated">Extra inleg: beleg 1.000 EUR op dag 1 en nog eens 1.000 op dag 3 bij onveranderde koersen; de eindwaarde op dag 4 is 2.100 EUR. Het extra geld wordt belegd en blijft niet slechts als contant saldo in de basisvaluta staan. De winst is 100, niet 1.100. ROI gebruikt 2.000 aan kapitaal → 5%. In de grafiek van dag 1 tot dag 4 gebruikt ROAI (1.000 × 2 + 2.000 × 2) ÷ 4 = 1.500 → ongeveer 6,67%. Het gemiddelde over de volledige historie van de positie gebruikt de drie verstreken dagen: (1.000 × 2 + 2.000 × 1) ÷ 3 ≈ 1.333,33 → 7,5%. Vergelijk gelijksoortige weergaven. Ga uit van geen kosten, inkomsten of valuta-effecten.</target>
-        <target state="translated">Aportación adicional: inviertes 1.000 EUR el día 1 y otros 1.000 el día 3 con precios sin cambios; el valor final el día 4 es de 2.100 EUR. El dinero adicional se invierte, no queda simplemente en efectivo en la divisa base. La ganancia es 100, no 1.100. ROI utiliza 2.000 de capital → 5 %. En el gráfico del día 1 al 4, ROAI utiliza (1.000 × 2 + 2.000 × 2) ÷ 4 = 1.500 → aproximadamente 6,67 %. El promedio histórico completo de la posición utiliza los tres días transcurridos: (1.000 × 2 + 2.000 × 1) ÷ 3 ≈ 1.333,33 → 7,5 %. Compara visualizaciones equivalentes. Se supone que no hay costes, ingresos ni efectos de cambio.</target>
       </trans-unit>
       <trans-unit id="ngGuideBenchmarksDefinition" datatype="html">
         <source>In Analysis, choose an available benchmark in the comparator. Its line is the benchmark price change from its first available point in the portfolio range, adjusted for the benchmark currency’s change against your base currency. It is not recalculated with your deposits, fees, taxes or MWR timing, and no separate dividend reinvestment is added by the comparator. The market-data provider determines the supplied price series. For example, a price from 100 to 110 with unchanged currency gives a +10% benchmark.</source>
         <target state="translated">Kies in Analyse een beschikbare benchmark in de vergelijking. De lijn toont de koersverandering vanaf het eerste beschikbare punt binnen de portefeuilleperiode, gecorrigeerd voor de wisselkoersverandering van de benchmarkvaluta ten opzichte van uw basisvaluta. De lijn wordt niet herberekend op basis van uw stortingen, kosten, belastingen of MWR-timing; de vergelijking voegt ook geen afzonderlijke herbelegging van dividend toe. De marktdataleverancier bepaalt de aangeleverde koersreeks. Een koersstijging van 100 naar 110 bij een ongewijzigde valuta betekent bijvoorbeeld +10% voor de benchmark.</target>
-        <target state="translated">En Análisis, elige un índice de referencia disponible en el comparador. Su línea representa la variación de precio del índice desde su primer punto disponible dentro del intervalo de la cartera, ajustada por la variación de su divisa frente a tu divisa base. No se recalcula según tus depósitos, comisiones, impuestos o calendario MWR, y el comparador no añade una reinversión independiente de dividendos. El proveedor de datos de mercado determina la serie de precios disponible. Por ejemplo, pasar de 100 a 110 con divisa estable produce un índice de +10 %.</target>
       </trans-unit>
       <trans-unit id="ngGuideRestoreMap" datatype="html">
         <source>For each source account, choose a new account, an existing compatible account or Exclude. Names are not matched automatically. To restore a cash ledger use a new or empty account, or a compatible account with its financial activities already imported and no existing ledger. Include both accounts of every restored transfer.</source>
         <target state="translated">Kies voor elke bronrekening een nieuwe rekening, een bestaande compatibele rekening of Uitsluiten. Namen worden niet automatisch gekoppeld. Gebruik voor herstel van een kasboek een nieuwe of lege rekening, of een compatibele rekening waarvan de financiële transacties al zijn geïmporteerd en waarop nog geen kasboek bestaat. Neem beide rekeningen van elke te herstellen overboeking op.</target>
-        <target state="translated">Para cada cuenta de origen, elige una cuenta nueva, una cuenta existente compatible o Excluir. Los nombres no se emparejan automáticamente. Para restaurar un registro de efectivo, utiliza una cuenta nueva o vacía, o una cuenta compatible con sus operaciones financieras ya importadas y sin registro de efectivo existente. Incluye ambas cuentas de cada transferencia restaurada.</target>
       </trans-unit>
       <trans-unit id="ngGuideRestoreConfirm" datatype="html">
         <source>Review the preview and warnings before Import Data. Accounts, activities, exported custom-instrument data, tags, platforms and cash history are restored together; an error rolls back the restore. Existing data is retained. A complete JSON restore already includes cash, so do not import the same cash CSV again.</source>
         <target state="translated">Controleer het voorbeeld en de waarschuwingen voordat u Gegevens importeren kiest. Rekeningen, transacties, geëxporteerde gegevens van aangepaste instrumenten, tags, platforms en kasgeschiedenis worden samen hersteld; bij een fout wordt het herstel teruggedraaid. Bestaande gegevens blijven behouden. Een volledig JSON-herstel bevat de kasgegevens al; importeer dezelfde kas-CSV dus niet opnieuw.</target>
-        <target state="translated">Revisa la vista previa y los avisos antes de Importar datos. Las cuentas, operaciones, datos exportados de instrumentos personalizados, etiquetas, plataformas e historial de efectivo se restauran conjuntamente; un error revierte toda la restauración. Los datos existentes se conservan. Una restauración JSON completa ya incluye el efectivo, por lo que no debes importar de nuevo el mismo CSV de efectivo.</target>
       </trans-unit>
       <trans-unit id="ngGuideRestoreLimits" datatype="html">
         <source>Older exports cannot reconstruct cash history or activity links they never contained. Unmanaged legacy accounts remain unmanaged. Login credentials and server configuration are not transferred; base currency and performance method can optionally be restored only into an empty portfolio. Shared manual instruments without an owner can lack metadata or historical prices in the upstream export: verify them afterward.</source>
         <target state="translated">Oudere exports kunnen geen kasgeschiedenis of koppelingen met transacties reconstrueren die er nooit in stonden. Niet-beheerde oudere rekeningen blijven onbeheerd. Aanmeldgegevens en serverconfiguratie worden niet overgedragen; de basisvaluta en rendementsmethode kunnen optioneel alleen in een lege portefeuille worden hersteld. Gedeelde handmatige instrumenten zonder eigenaar kunnen in de oorspronkelijke export metadata of historische koersen missen: controleer ze achteraf.</target>
-        <target state="translated">Las exportaciones antiguas no pueden reconstruir historiales de efectivo ni vínculos con operaciones que nunca incluyeron. Las cuentas antiguas no gestionadas siguen sin gestionarse. No se transfieren credenciales de acceso ni configuración del servidor; la divisa base y el método de rentabilidad solo pueden restaurarse opcionalmente en una cartera vacía. Los instrumentos manuales compartidos sin propietario pueden carecer de metadatos o precios históricos en la exportación original: compruébalos después.</target>
       </trans-unit>
       <trans-unit id="ngGuideCostBasisDescription" datatype="html">
         <source>Realized performance uses the remaining cost basis when you sell part of a holding and later buy more. Example without fees: buy 10 at 100, sell 5 at 110, buy 5 at 200, then sell 10 at 210. Gross realized gain is 50 + 600 = 650. Previously sold quantities must not dilute the average cost of the remaining position. Review the holding’s activity history when reconciling this result with broker records.</source>
         <target state="translated">Het gerealiseerde rendement gebruikt de resterende kostprijs wanneer u een deel van een positie verkoopt en later bijkoopt. Voorbeeld zonder kosten: koop 10 tegen 100, verkoop 5 tegen 110, koop 5 tegen 200 en verkoop daarna 10 tegen 210. De bruto gerealiseerde winst is 50 + 600 = 650. Eerder verkochte aantallen mogen de gemiddelde kostprijs van de resterende positie niet verwateren. Controleer de transactiegeschiedenis van de positie bij het afstemmen met de gegevens van uw broker.</target>
-        <target state="translated">La rentabilidad realizada utiliza el coste restante cuando vendes parte de una posición y después compras más. Ejemplo sin comisiones: compras 10 a 100, vendes 5 a 110, compras 5 a 200 y después vendes 10 a 210. La ganancia bruta realizada es 50 + 600 = 650. Las cantidades vendidas anteriormente no deben diluir el coste medio de la posición restante. Revisa el historial de operaciones de la posición al conciliar el resultado con los datos del intermediario.</target>
       </trans-unit>
       <trans-unit id="ghostfolioNgBaseVersion" datatype="html">
         <source>based on Ghostfolio <x id="INTERPOLATION" equiv-text="{{ buildInfo.upstreamVersion }}"/></source>
         <target state="translated">gebaseerd op Ghostfolio <x id="INTERPOLATION" equiv-text="{{ buildInfo.upstreamVersion }}"/></target>
-        <target state="translated">basada en Ghostfolio <x id="INTERPOLATION" equiv-text="{{ buildInfo.upstreamVersion }}"/></target>
       </trans-unit>
       <trans-unit id="ghostfolioNgBuildVersion" datatype="html">
         <source>Build <x id="INTERPOLATION" equiv-text="{{ buildInfo.buildNumber }}"/> — based on Ghostfolio <x id="INTERPOLATION_1" equiv-text="{{ buildInfo.upstreamVersion }}"/></source>
         <target state="translated">Build <x id="INTERPOLATION" equiv-text="{{ buildInfo.buildNumber }}"/> — gebaseerd op Ghostfolio <x id="INTERPOLATION_1" equiv-text="{{ buildInfo.upstreamVersion }}"/></target>
-        <target state="translated">Compilación <x id="INTERPOLATION" equiv-text="{{ buildInfo.buildNumber }}"/> — basada en Ghostfolio <x id="INTERPOLATION_1" equiv-text="{{ buildInfo.upstreamVersion }}"/></target>
       </trans-unit>
       <trans-unit id="ngBenchmarkMwrAnnualized" datatype="html">
         <source>Activity-Matched MWR (annualized)</source>
@@ -14295,6 +14281,130 @@
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
           <context context-type="linenumber">179</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1686093655826632634" datatype="html">
+        <source>Return on Investment (ROI)</source>
+        <target state="translated">Beleggingsrendement (ROI)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="205450331484872693" datatype="html">
+        <source>Money-Weighted Return (MWR)</source>
+        <target state="translated">Geldgewogen rendement (MWR)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3422155993729483715" datatype="html">
+        <source>Return on Average Investment (ROAI)</source>
+        <target state="translated">Rendement op gemiddeld belegd vermogen (ROAI)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4713489875713789390" datatype="html">
+        <source>Time-Weighted Return (TWR)</source>
+        <target state="translated">Tijdgewogen rendement (TWR)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialCurrency" datatype="html">
+        <source>Currency</source>
+        <target state="translated">Valuta</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialLegacyMwr" datatype="html">
+        <source>Legacy MWR shows annualized returns using the existing investment boundary.</source>
+        <target state="translated">De eerdere MWR toont rendementen op jaarbasis volgens de bestaande beleggingsafbakening.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialMethodLabel" datatype="html">
+        <source>Calculation method</source>
+        <target state="translated">Berekeningsmethode</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialMethodMwr" datatype="html">
+        <source>MWR measures the return on the selected portfolio, including eligible cash, using external contributions and withdrawals.</source>
+        <target state="translated">MWR meet het rendement van de geselecteerde portefeuille, inclusief het meegetelde contante geld, op basis van externe stortingen en opnames.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialPeriod" datatype="html">
+        <source>Performance and charts show returns for the selected period. Annualized returns use a one-year basis.</source>
+        <target state="translated">De prestaties en grafieken tonen het rendement over de geselecteerde periode. Rendementen op jaarbasis zijn gebaseerd op één jaar.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialUnavailable" datatype="html">
+        <source>***** means unavailable; 0 means a measured zero. Missing chart values remain gaps.</source>
+        <target state="translated">***** betekent niet beschikbaar; 0 betekent een gemeten nulwaarde. Ontbrekende grafiekwaarden blijven onderbrekingen.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03Annualized" datatype="html">
+        <source>Annualized</source>
+        <target state="translated">Op jaarbasis</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.component.ts</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/holdings-table/holdings-table.component.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03OverviewUnavailable" datatype="html">
+        <source>Returns are unavailable for this period. Portfolio value and cash remain separate from this return series.</source>
+        <target state="translated">Voor deze periode zijn geen rendementen beschikbaar. De portefeuillewaarde en contanten blijven los van deze rendementsreeks.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/home-overview/home-overview.html</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03UnknownBasis" datatype="html">
+        <source>This response does not identify a reliable return basis.</source>
+        <target state="translated">Dit antwoord geeft geen betrouwbare rendementsbasis aan.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03CalendarBasis" datatype="html">
+        <source>Period return provided by the calendar endpoint. Unavailable percentages are shown as a dash.</source>
+        <target state="translated">Perioderendement geleverd door het kalender-eindpunt. Niet-beschikbare percentages worden als een streepje weergegeven.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03PartialReturn" datatype="html">
+        <source>Return for the available period</source>
+        <target state="translated">Rendement over de beschikbare periode</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">174</context>
         </context-group>
       </trans-unit>
 </body>

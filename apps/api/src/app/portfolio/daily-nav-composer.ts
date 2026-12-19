@@ -7,10 +7,18 @@ export interface DailyNavCashAccount {
   included: boolean;
 }
 
+/** Signed, independently verified receivables and payables, in native currency. */
+export interface DailyNavPendingSettlement {
+  currency: string;
+  amount: string | null;
+}
+
 export interface DailyNavInput {
   date: string;
   securitiesValue: string | null | undefined;
   cashAccounts: readonly DailyNavCashAccount[];
+  /** Omitted by existing callers; null means pending valuation is unavailable. */
+  pendingSettlements?: readonly DailyNavPendingSettlement[] | null;
   baseCurrency: string;
   /**
    * Verified conversion factors from each source currency to the
@@ -34,6 +42,7 @@ export type DailyNavResult =
       reason:
         | 'missing_securities_valuation'
         | 'missing_cash_balance'
+        | 'missing_pending_settlement'
         | 'missing_exchange_rate'
         | 'invalid_decimal';
     };
@@ -64,6 +73,7 @@ export function composeDailyNav({
   date,
   securitiesValue,
   cashAccounts,
+  pendingSettlements = [],
   baseCurrency,
   exchangeRates
 }: DailyNavInput): DailyNavResult {
@@ -121,6 +131,41 @@ export function composeDailyNav({
     }
 
     nav = nav.plus(balance.times(rate));
+  }
+
+  if (pendingSettlements === null) {
+    return unavailable('missing_pending_settlement');
+  }
+
+  for (const settlement of pendingSettlements) {
+    if (settlement.amount === null) {
+      return unavailable('missing_pending_settlement');
+    }
+
+    const amount = parseDecimal(settlement.amount);
+
+    if (amount === null) {
+      return unavailable('invalid_decimal');
+    }
+
+    if (settlement.currency === baseCurrency || amount.eq(0)) {
+      nav = nav.plus(amount);
+      continue;
+    }
+
+    const rateValue = exchangeRates[settlement.currency];
+
+    if (rateValue == null) {
+      return unavailable('missing_exchange_rate');
+    }
+
+    const rate = parseDecimal(rateValue);
+
+    if (rate === null || rate.lte(0)) {
+      return unavailable('invalid_decimal');
+    }
+
+    nav = nav.plus(amount.times(rate));
   }
 
   return {

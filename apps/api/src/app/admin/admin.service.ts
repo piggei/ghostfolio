@@ -16,12 +16,13 @@ import {
 } from '@ghostfolio/common/interfaces';
 import { PropertyKey } from '@ghostfolio/common/types';
 
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { DataSource, Prisma, Property } from '@prisma/client';
 import { differenceInDays } from 'date-fns';
 
 @Injectable()
 export class AdminService {
+  private readonly logger = new Logger(AdminService.name);
   public constructor(
     private readonly configurationService: ConfigurationService,
     private readonly dataProviderService: DataProviderService,
@@ -37,7 +38,9 @@ export class AdminService {
       await Promise.all([
         this.prismaService.order.count(),
         this.dataProviderService.getDataSources(),
-        this.propertyService.get(),
+        this.propertyService.get({
+          skipCache: this.propertyService.isSharedPropertyCoordinationEnabled
+        }),
         this.countUsersWithAnalytics()
       ]);
 
@@ -147,7 +150,17 @@ export class AdminService {
     if (key === PROPERTY_IS_READ_ONLY_MODE && value === 'true') {
       await this.putSetting(PROPERTY_IS_USER_SIGNUP_ENABLED, 'false');
     } else if (key === PROPERTY_CURRENCIES) {
-      await this.exchangeRateDataService.initialize();
+      if (this.propertyService.isSharedPropertyCoordinationEnabled) {
+        try {
+          await this.exchangeRateDataService.initialize();
+        } catch (error) {
+          this.logger.warn(
+            `Currency configuration committed; FX refresh failed: ${error.message}`
+          );
+        }
+      } else {
+        await this.exchangeRateDataService.initialize();
+      }
     }
 
     return response;

@@ -1,6 +1,9 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
 import { ExportService } from '@ghostfolio/api/app/endpoints/export/export.service';
+import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import {
   BrokerImportInput,
   BrokerSourceRow
@@ -32,6 +35,7 @@ describeDb('Directa import with PostgreSQL', () => {
   let prisma: PrismaService,
     cash: CashManagementService,
     service: BrokerImportService,
+    resolver: BrokerInstrumentResolver,
     userId: string,
     accountId: string,
     symbol: string;
@@ -46,41 +50,37 @@ describeDb('Directa import with PostgreSQL', () => {
     );
     await prisma.$connect();
     cash = new CashManagementService(emitter, prisma);
-    service = new BrokerImportService(
-      prisma,
-      cash,
-      {
-        resolve: async (
-          rows: BrokerSourceRow[],
-          _userId: string,
-          choices: Record<string, string>
-        ) =>
-          [...new Set(rows.map((row) => row.isin))].map((isin) => {
-            const valid = choices[isin] === symbol;
-            const candidate = {
-              key: 'YAHOO:' + symbol,
-              id: profiles.at(-1),
-              isin,
-              symbol,
-              dataSource: 'YAHOO',
-              name: 'Synthetic asset',
-              exchange: 'Synthetic market',
-              currency: 'EUR',
-              sources: ['Synthetic verified source']
-            };
-            return {
-              isin,
-              name: candidate.name,
-              status: valid ? 'CONFIRMED' : 'UNRESOLVED',
-              reason: valid ? 'UNIQUE' : 'NO_EVIDENCE',
-              affectedOperations: rows.length,
-              candidates: valid ? [candidate] : [],
-              ...(valid ? { selected: candidate.key } : {})
-            };
-          })
-      } as never,
-      emitter
-    );
+    resolver = {
+      resolve: async (
+        rows: BrokerSourceRow[],
+        _userId: string,
+        choices: Record<string, string>
+      ) =>
+        [...new Set(rows.map((row) => row.isin))].map((isin) => {
+          const valid = choices[isin] === symbol;
+          const candidate = {
+            key: 'YAHOO:' + symbol,
+            id: profiles.at(-1),
+            isin,
+            symbol,
+            dataSource: 'YAHOO',
+            name: 'Synthetic asset',
+            exchange: 'Synthetic market',
+            currency: 'EUR',
+            sources: ['Synthetic verified source']
+          };
+          return {
+            isin,
+            name: candidate.name,
+            status: valid ? 'CONFIRMED' : 'UNRESOLVED',
+            reason: valid ? 'UNIQUE' : 'NO_EVIDENCE',
+            affectedOperations: rows.length,
+            candidates: valid ? [candidate] : [],
+            ...(valid ? { selected: candidate.key } : {})
+          };
+        })
+    } as never;
+    service = new BrokerImportService(prisma, cash, resolver, emitter);
   });
   beforeEach(async () => {
     userId = randomUUID();
@@ -138,6 +138,241 @@ describeDb('Directa import with PostgreSQL', () => {
       prisma.accountBalance.count({ where: { userId } })
     ]);
   }
+  (process.env.PORTFOLIO_REVISION_INTEGRATION_TEST === '1'
+    ? describe
+    : describe.skip)('coordinated broker instrument identities', () => {
+    const coordinatedService = (
+      instruments = resolver,
+      gathering?: DataGatheringService
+    ) => {
+      const target = new URL(url);
+      if (
+        target.hostname !== '127.0.0.1' ||
+        target.port !== '5433' ||
+        target.pathname !== '/cash_test_mwr'
+      ) {
+        throw new Error(
+          'Isolated MWR PostgreSQL required for coordinated broker tests'
+        );
+      }
+      const market = new MarketDataService(prisma, {
+        get: () => true
+      } as never);
+      return {
+        market,
+        importer: new BrokerImportService(
+          prisma,
+          cash,
+          instruments,
+          emitter,
+          gathering,
+          undefined,
+          market
+        )
+      };
+    };
+
+    it('commits against the selected existing identity and preserves the cash and provenance contract', async () => {
+      const { importer } = coordinatedService();
+      const data = input();
+      const plan = await importer.run(data, userId, true);
+      expect(plan.errors).toEqual([]);
+      await expect(
+        importer.run({ ...data, digest: plan.digest }, userId, false)
+      ).resolves.toMatchObject({ restored: true });
+      expect((await counts()).slice(0, 3)).toEqual([3, 6, 10]);
+      const orders = await prisma.order.findMany({ where: { userId } });
+      expect([
+        ...new Set(orders.map((order) => order.symbolProfileId))
+      ]).toEqual([profiles.at(-1)]);
+    });
+
+    it.each(['currency', 'isin', 'owner'])(
+      'rejects a changed %s without writing orders, cash or import records',
+      async (field) => {
+        const { importer } = coordinatedService();
+        const data = input();
+        const plan = await importer.run(data, userId, true);
+        expect(plan.errors).toEqual([]);
+        const before = await counts();
+        const profileId = profiles.at(-1);
+        const otherUser = randomUUID();
+        if (field === 'owner') {
+          users.push(otherUser);
+          await prisma.user.create({ data: { id: otherUser } });
+        }
+        await prisma.symbolProfile.update({
+          where: { id: profileId },
+          data:
+            field === 'currency'
+              ? { currency: 'USD' }
+              : field === 'isin'
+                ? { isin: 'XX0000000003' }
+                : { userId: otherUser }
+        });
+        await expect(
+          importer.run({ ...data, digest: plan.digest }, userId, false)
+        ).rejects.toThrow();
+        expect(await counts()).toEqual(before);
+      }
+    );
+
+    it('rejects a metadata mutation after the preview digest has been checked and before financial writes', async () => {
+      const { market, importer } = coordinatedService();
+      const data = input();
+      const plan = await importer.run(data, userId, true);
+      expect(plan.errors).toEqual([]);
+      const before = await counts();
+      const profileId = profiles.at(-1);
+      const lock = market.lockImportedProfiles.bind(market);
+      const spy = jest
+        .spyOn(market, 'lockImportedProfiles')
+        .mockImplementationOnce(async (tx, bases, owner) => {
+          // A separate database operation commits after the transaction's
+          // earlier profile read but before its protected profile row lock.
+          await prisma.symbolProfile.update({
+            where: { id: profileId },
+            data: { currency: 'USD' }
+          });
+          return lock(tx, bases, owner);
+        });
+      try {
+        await expect(
+          importer.run({ ...data, digest: plan.digest }, userId, false)
+        ).rejects.toThrow();
+        expect(spy).toHaveBeenCalled();
+        expect(await counts()).toEqual(before);
+      } finally {
+        spy.mockRestore();
+      }
+    }, 30000);
+
+    it('creates an absent verified listing only once and schedules gathering with the committed profile id', async () => {
+      const newSymbol = `SYN-NEW-${randomUUID()}`;
+      const instruments = {
+        resolve: async (rows: BrokerSourceRow[]) =>
+          [...new Set(rows.map((row) => row.isin))].map((isin) => ({
+            isin,
+            name: 'Synthetic new listing',
+            status: 'CONFIRMED',
+            reason: 'UNIQUE',
+            affectedOperations: rows.length,
+            selected: `YAHOO:${newSymbol}`,
+            candidates: [
+              {
+                key: `YAHOO:${newSymbol}`,
+                isin,
+                symbol: newSymbol,
+                dataSource: 'YAHOO',
+                currency: 'EUR',
+                name: 'Synthetic new listing',
+                exchange: 'Synthetic market',
+                sources: ['Synthetic evidence']
+              }
+            ]
+          }))
+      } as never;
+      const gatherSymbols = jest.fn().mockResolvedValue([]);
+      const { importer } = coordinatedService(instruments, {
+        gatherSymbols
+      } as unknown as DataGatheringService);
+      const data = input({ symbols: { [ISIN]: newSymbol } });
+      try {
+        const plan = await importer.run(data, userId, true);
+        expect(plan.errors).toEqual([]);
+        expect(
+          await prisma.symbolProfile.count({
+            where: { dataSource: 'YAHOO', symbol: newSymbol }
+          })
+        ).toBe(0);
+        await importer.run({ ...data, digest: plan.digest }, userId, false);
+        const created = await prisma.symbolProfile.findUniqueOrThrow({
+          where: {
+            dataSource_symbol: { dataSource: 'YAHOO', symbol: newSymbol }
+          }
+        });
+        expect(
+          await prisma.order.count({
+            where: { userId, symbolProfileId: created.id }
+          })
+        ).toBe(3);
+        expect(gatherSymbols).toHaveBeenCalledWith(
+          expect.objectContaining({
+            dataGatheringItems: expect.arrayContaining([
+              expect.objectContaining({
+                dataSource: 'YAHOO',
+                symbol: newSymbol,
+                expectedProfileId: created.id
+              })
+            ])
+          })
+        );
+      } finally {
+        const created = await prisma.symbolProfile.findUnique({
+          where: {
+            dataSource_symbol: { dataSource: 'YAHOO', symbol: newSymbol }
+          }
+        });
+        if (created) profiles.push(created.id);
+      }
+    });
+  });
+
+  it('awaits post-commit notification without turning notification failure into a failed import', async () => {
+    const data = input();
+    const eventName = PortfolioChangedEvent.getName();
+    let release: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let notify: (count: number) => void;
+    const entered = new Promise<number>((resolve) => {
+      notify = resolve;
+    });
+    const listener = jest.fn(async (event: PortfolioChangedEvent) => {
+      const count = await prisma.brokerImportRecord.count({
+        where: { userId: event.getUserId() }
+      });
+      notify(count);
+      await gate;
+      throw new Error('synthetic notification failure');
+    });
+    emitter.on(eventName, listener);
+    let pending: ReturnType<typeof service.run> | undefined;
+    try {
+      const plan = await service.run(data, userId, true);
+      expect(plan.errors).toEqual([]);
+      expect(listener).not.toHaveBeenCalled();
+      let settled = false;
+      pending = service.run({ ...data, digest: plan.digest }, userId, false);
+      void pending.then(
+        () => {
+          settled = true;
+        },
+        () => {
+          settled = true;
+        }
+      );
+      const count = await Promise.race([
+        entered,
+        pending.then(() => {
+          throw new Error('Import returned before notification');
+        })
+      ]);
+      expect(count).toBeGreaterThan(0);
+      expect(listener).toHaveBeenCalledTimes(1);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(settled).toBe(false);
+      expect(listener.mock.calls[0][0].getUserId()).toBe(userId);
+      release();
+      await expect(pending).resolves.toMatchObject({ restored: true });
+    } finally {
+      release();
+      emitter.off(eventName, listener);
+      await pending?.catch(() => undefined);
+    }
+  }, 30000);
+
   it('keeps IBKR preview and rejected execution completely read-only with a real profile catalog', async () => {
     const isin = 'US0378331005';
     const before = async () => ({

@@ -17,8 +17,8 @@ jest.mock('@ghostfolio/client/services/user/user.service', () => ({
 describe('PortfolioRestoreDialog modes', () => {
   const backup = {
     accounts: [
-      { id: 'source-1', name: 'Broker', currency: 'EUR' },
-      { id: 'source-2', name: 'Cash', currency: 'EUR' }
+      { id: 'source-1', name: 'Broker', currency: 'EUR', platformId: null },
+      { id: 'source-2', name: 'Cash', currency: 'EUR', platformId: null }
     ],
     activities: []
   };

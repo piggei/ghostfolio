@@ -1,5 +1,5 @@
 import { environment } from '@ghostfolio/api/environments/environment';
-import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { publishPortfolioChangeAfterCommit } from '@ghostfolio/api/events/publish-portfolio-change-after-commit';
 import { getSupportedLanguageCode } from '@ghostfolio/api/helper/language.helper';
 import { getRandomString } from '@ghostfolio/api/helper/string.helper';
 import { getXRayRulesSettings } from '@ghostfolio/api/models/rules/rule-settings';
@@ -7,6 +7,11 @@ import { ActivitiesService } from '@ghostfolio/api/services/activities/activitie
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { I18nService } from '@ghostfolio/api/services/i18n/i18n.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import {
+  lockSharedProperties,
+  putSharedProperty,
+  readBenchmarkProperty
+} from '@ghostfolio/api/services/property/property-coordination';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { SubscriptionService } from '@ghostfolio/api/services/subscription/subscription.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
@@ -16,6 +21,7 @@ import {
   DEFAULT_LOCALE,
   DELETE_OWN_USER_PERIOD,
   PROPERTY_API_KEY_GHOSTFOLIO,
+  PROPERTY_BENCHMARKS,
   PROPERTY_IS_READ_ONLY_MODE,
   PROPERTY_MAX_DAILY_REQUESTS,
   PROPERTY_REFERRAL_PARTNERS,
@@ -43,10 +49,16 @@ import { getScopesOfAccess } from '@ghostfolio/common/scopes';
 import { UserWithSettings } from '@ghostfolio/common/types';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
-import { Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectThrottlerStorage, ThrottlerStorage } from '@nestjs/throttler';
-import { Prisma, RequestClient, Role, User } from '@prisma/client';
+import {
+  Prisma,
+  RequestClient,
+  Role,
+  SymbolProfile,
+  User
+} from '@prisma/client';
 import { addMilliseconds, differenceInDays, isBefore, subDays } from 'date-fns';
 import { isNil, without } from 'lodash-es';
 import { createHmac } from 'node:crypto';
@@ -661,6 +673,15 @@ export class UserService {
   }
 
   public async deleteUser(where: Prisma.UserWhereUniqueInput): Promise<User> {
+    if (
+      this.configurationService?.get('GHOSTFOLIO_NG') === true &&
+      this.configurationService?.get(
+        'ENABLE_FEATURE_SPLIT_ADJUSTMENT_COORDINATION'
+      ) === true
+    ) {
+      return this.deleteCoordinatedUser(where);
+    }
+
     try {
       await this.prismaService.access.deleteMany({
         where: { OR: [{ granteeUserId: where.id }, { userId: where.id }] }
@@ -700,6 +721,150 @@ export class UserService {
     return this.prismaService.user.delete({
       where
     });
+  }
+
+  /** Delete the entire owner, not a series of independently committed
+   * financial mutations. Keep public assets and other users' assets intact.
+   * The market -> shared property -> row lock order matches coordinated
+   * profile removal and merge. No provider, cache or queue IO in the tx. */
+  private async deleteCoordinatedUser(
+    where: Prisma.UserWhereUniqueInput
+  ): Promise<User> {
+    const deleted = await this.prismaService.$transaction(
+      async (prisma) => {
+        const { id: userId } = await prisma.user.findUniqueOrThrow({
+          where,
+          select: { id: true }
+        });
+        const profiles = await prisma.symbolProfile.findMany({
+          where: { userId },
+          select: { id: true, dataSource: true, symbol: true }
+        });
+        const identifiers = profiles.map(({ dataSource, symbol }) => ({
+          dataSource,
+          symbol
+        }));
+        if (identifiers.length) {
+          const [result] = await prisma.$queryRaw<{ locked: boolean }[]>`
+          SELECT portfolio_snapshot_lock_market_basis(${JSON.stringify(identifiers)}::jsonb) AS locked
+        `;
+          if (!result?.locked)
+            throw new ConflictException('Private asset basis lock unavailable');
+          await lockSharedProperties(prisma);
+        }
+
+        // Lock the owner before re-reading the set. A concurrent new FK to the
+        // user must finish before this lock or wait until deletion commits.
+        // Do not acquire a new market lock after the shared property/row locks.
+        const owners = await prisma.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "User" WHERE "id" = ${userId} FOR UPDATE
+      `;
+        if (
+          owners.length !== 1 ||
+          (await prisma.user.findUniqueOrThrow({ where, select: { id: true } }))
+            .id !== userId
+        ) {
+          throw new ConflictException(
+            'The user changed; reload before deleting'
+          );
+        }
+        const current = await prisma.$queryRaw<
+          Pick<SymbolProfile, 'id' | 'dataSource' | 'symbol'>[]
+        >`
+        SELECT "id", "dataSource"::text AS "dataSource", "symbol"
+        FROM "SymbolProfile" WHERE "userId" = ${userId} ORDER BY "id" FOR UPDATE
+      `;
+        const originalById = new Map(
+          profiles.map((profile) => [profile.id, profile])
+        );
+        if (
+          current.length !== profiles.length ||
+          current.some((profile) => {
+            const original = originalById.get(profile.id);
+            return (
+              original?.dataSource !== profile.dataSource ||
+              original.symbol !== profile.symbol
+            );
+          })
+        ) {
+          throw new ConflictException(
+            'Private assets changed; reload before deleting the user'
+          );
+        }
+
+        // Lock remaining owned parents before checking cross-owner references.
+        // A malformed cross-owner order/event/tag must not be deleted or
+        // detached from another user's financial data by a cascade.
+        await prisma.$queryRaw`SELECT "id" FROM "Account" WHERE "userId" = ${userId} ORDER BY "id" FOR UPDATE`;
+        await prisma.$queryRaw`SELECT "id" FROM "Order" WHERE "userId" = ${userId} ORDER BY "id" FOR UPDATE`;
+        await prisma.$queryRaw`SELECT "id" FROM "Tag" WHERE "userId" = ${userId} ORDER BY "id" FOR UPDATE`;
+        const ids = current.map(({ id }) => id);
+        const foreignOrders = await prisma.order.count({
+          where: {
+            userId: { not: userId },
+            OR: [
+              { symbolProfileId: { in: ids } },
+              { accountUserId: userId, accountId: { not: null } }
+            ]
+          }
+        });
+        const foreignEvents = await prisma.cashEvent.count({
+          where: {
+            userId: { not: userId },
+            order: { is: { userId } }
+          }
+        });
+        const foreignTags = await prisma.tag.count({
+          where: {
+            userId,
+            OR: [
+              { activities: { some: { userId: { not: userId } } } },
+              { accounts: { some: { userId: { not: userId } } } }
+            ]
+          }
+        });
+        if (foreignOrders || foreignEvents || foreignTags) {
+          throw new ConflictException(
+            'The user owns data referenced by another portfolio'
+          );
+        }
+
+        // CashEvent has a RESTRICT reference to a transfer counterparty
+        // account. Remove events and orders before the owned accounts cascade.
+        await prisma.cashEvent.deleteMany({ where: { userId } });
+        await prisma.order.deleteMany({ where: { userId } });
+        if (identifiers.length) {
+          const benchmarks = await readBenchmarkProperty(prisma);
+          const ownedIds = new Set(ids);
+          const remaining = benchmarks.filter(
+            ({ symbolProfileId }) => !ownedIds.has(symbolProfileId)
+          );
+          if (remaining.length !== benchmarks.length) {
+            await putSharedProperty(prisma, {
+              key: PROPERTY_BENCHMARKS,
+              value: JSON.stringify(remaining)
+            });
+          }
+          await prisma.marketData.deleteMany({ where: { OR: identifiers } });
+          // This token deliberately outlives the cascaded SymbolProfile, even
+          // for an empty series or a split which is currently pending.
+          await prisma.$queryRaw`
+          SELECT portfolio_snapshot_rotate_market_series(${JSON.stringify(identifiers)}::jsonb)::text AS rotated
+        `;
+        }
+        // PostgreSQL cascades the remaining owned rows (including profiles,
+        // split metadata, settings, devices, accounts and access grants).
+        return prisma.user.delete({ where: { id: userId } });
+      },
+      {
+        isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+        timeout: 30000
+      }
+    );
+
+    this.propertyService.invalidateCache();
+    await publishPortfolioChangeAfterCommit(this.eventEmitter, deleted.id);
+    return deleted;
   }
 
   public async resetAnalytics() {
@@ -804,12 +969,7 @@ export class UserService {
     });
 
     if (emitPortfolioChangedEvent) {
-      this.eventEmitter.emit(
-        PortfolioChangedEvent.getName(),
-        new PortfolioChangedEvent({
-          userId
-        })
-      );
+      await publishPortfolioChangeAfterCommit(this.eventEmitter, userId);
     }
 
     return settings;

@@ -2,26 +2,12 @@ import { CASH_MOVEMENT_CLASSIFICATIONS } from '@ghostfolio/common/interfaces';
 import type { CashMovementClassification } from '@ghostfolio/common/interfaces';
 
 import { Big } from 'big.js';
-import { isISO4217CurrencyCode } from 'class-validator';
 
-function matchesSettledAmount(
-  expected: string,
-  actual: string,
-  currency: string
-): boolean {
-  if (!isISO4217CurrencyCode(currency)) {
-    return new Big(expected).eq(actual);
-  }
+import { matchesSettledAmount } from './cash-settlement-amount';
+import { buildPendingSettlementIndex } from './pending-settlement-index';
+import type { VerifiedPendingSettlement } from './pending-settlement-index';
 
-  const fractionDigits = new Intl.NumberFormat('en', {
-    currency,
-    style: 'currency'
-  }).resolvedOptions().maximumFractionDigits;
-
-  return new Big(expected)
-    .round(fractionDigits, Big.roundHalfUp)
-    .eq(new Big(actual).round(fractionDigits, Big.roundHalfUp));
-}
+export { matchesSettledAmount } from './cash-settlement-amount';
 
 /** Narrow database-reader contract. Decimal/Float fields are serialized as
  * decimal strings; Order.date is normalized to NG's accounting civil date.
@@ -114,6 +100,8 @@ export interface CashClassificationItem {
   };
   /** Diagnostic cash legs; never added to NAV by the classifier. */
   cashChanges: (NativeAmount & { accountId: string })[];
+  /** Verified transfer principal, excluding explicit ledger fees. */
+  transferPrincipal?: NativeAmount[];
   /** Native components, including explicit zeros; null means unknown. */
   externalFlows: NativeAmount[] | null;
   costs: {
@@ -136,6 +124,23 @@ export interface DailyCashClassification {
   items: CashClassificationItem[];
 }
 
+/** Only managed securities trades can carry an unsettled position forward.
+ * Orders predating ledger opening are not evidence of a missing settlement.
+ */
+export function isPendingSecuritiesTrade(
+  order: Pick<ClassificationOrder, 'type' | 'date'>,
+  openingDate: string | undefined,
+  settlementDate: string | undefined,
+  startDate: string
+): boolean {
+  return (
+    (order.type === 'BUY' || order.type === 'SELL') &&
+    openingDate !== undefined &&
+    order.date >= openingDate &&
+    (settlementDate === undefined || settlementDate >= startDate)
+  );
+}
+
 /** Classifies persisted relationships only. No FX, ledger replay or inferred
  * manual causals. Available totals are native flows, not reporting-currency PnL.
  * An empty flow array is a certified zero; null is unavailable. Coverage must
@@ -143,8 +148,143 @@ export interface DailyCashClassification {
  * Opening records are initial holdings, not capital flows; NAV baseline
  * availability must still be checked by the caller using the cash projection.
  */
+/** A reversed managed trade affects every day from cash booking through trade. */
+export function isReversedSecuritiesSettlement(
+  order: Pick<ClassificationOrder, 'type' | 'date'>,
+  openingDate: string | undefined,
+  settlementDate: string | undefined,
+  startDate: string,
+  endDate: string
+): boolean {
+  return (
+    (order.type === 'BUY' || order.type === 'SELL') &&
+    openingDate !== undefined &&
+    order.date >= openingDate &&
+    settlementDate !== undefined &&
+    settlementDate < order.date &&
+    settlementDate <= endDate &&
+    order.date >= startDate
+  );
+}
+
 export function classifyCashEvents(
   input: CashClassificationInput
+): DailyCashClassification[] {
+  return classifyCashEventsInternal(input, new Map());
+}
+
+export interface CashPendingSettlementValuation {
+  byDate: ReadonlyMap<string, NativeAmount[] | null>;
+  verifiedByOrderId: ReadonlyMap<string, VerifiedPendingSettlement>;
+}
+
+/** Opt-in only for callers that value the pending component in every NAV.
+ * The ordinary cash classifier deliberately keeps its fail-closed contract.
+ */
+export function classifyCashEventsForValuation(
+  input: CashClassificationInput,
+  allowDeferredSettlements: boolean
+): {
+  classifications: DailyCashClassification[];
+  pendingSettlementValuation: CashPendingSettlementValuation;
+} {
+  const index = buildPendingSettlementIndex(input);
+  const verifiedByOrderId = new Map(
+    (allowDeferredSettlements ? index.verified : []).map((entry) => [
+      entry.orderId,
+      entry
+    ])
+  );
+  const rejected = new Set([
+    ...index.rejectedOrderIds,
+    ...index.verified
+      .filter(({ orderId }) => !verifiedByOrderId.has(orderId))
+      .map(({ orderId }) => orderId)
+  ]);
+  const orders = new Map(input.orders.map((order) => [order.id, order]));
+  const relatedEvents = new Map<string, ClassificationCashEvent[]>();
+  for (const event of input.events) {
+    if (event.orderId !== null && rejected.has(event.orderId)) {
+      const entries = relatedEvents.get(event.orderId) ?? [];
+      entries.push(event);
+      relatedEvents.set(event.orderId, entries);
+    }
+  }
+
+  // Unknown is not zero. Mark the known affected interval inclusively;
+  // without a unique matching cash leg there is no verified end date.
+  const blockedDeltas = new Map<string, number>();
+  const addDelta = (date: string, delta: number) => {
+    blockedDeltas.set(date, (blockedDeltas.get(date) ?? 0) + delta);
+  };
+  for (const id of rejected) {
+    const order = orders.get(id);
+    if (!order) throw new TypeError('Missing rejected settlement order');
+    const related = relatedEvents.get(id) ?? [];
+    const linked =
+      related.length === 1 &&
+      related[0].id === order.cashEventId &&
+      related[0].accountId === order.accountId
+        ? related[0]
+        : undefined;
+    const earliest = related.reduce(
+      (date, event) => (event.date < date ? event.date : date),
+      order.date
+    );
+    const first = earliest < input.startDate ? input.startDate : earliest;
+    const latest = linked
+      ? linked.date > order.date
+        ? linked.date
+        : order.date
+      : input.endDate;
+    const last = latest > input.endDate ? input.endDate : latest;
+    if (first > last) continue;
+    addDelta(first, 1);
+    if (last < input.endDate) {
+      const next = civilDate(last);
+      next.setUTCDate(next.getUTCDate() + 1);
+      addDelta(next.toISOString().slice(0, 10), -1);
+    }
+  }
+
+  const byDate = new Map<string, NativeAmount[] | null>();
+  let blocked = 0;
+  const classifications = classifyCashEventsInternal(
+    input,
+    verifiedByOrderId
+  ).map((day): DailyCashClassification => {
+    blocked += blockedDeltas.get(day.date) ?? 0;
+    const pendingUnavailable =
+      blocked > 0 ||
+      day.items.some(({ issues }) =>
+        issues.includes('ORDER_SETTLEMENT_PENDING_OR_MISSING')
+      );
+    byDate.set(
+      day.date,
+      pendingUnavailable
+        ? null
+        : allowDeferredSettlements
+          ? (index.byDate.get(day.date) ?? null)
+          : []
+    );
+    if (byDate.get(day.date) !== null) return day;
+    return {
+      ...day,
+      classification: 'unclassified',
+      coverage: 'unavailable',
+      externalFlows: null
+    };
+  });
+
+  return {
+    classifications,
+    pendingSettlementValuation: { byDate, verifiedByOrderId }
+  };
+}
+
+function classifyCashEventsInternal(
+  input: CashClassificationInput,
+  verifiedDeferredOrders: ReadonlyMap<string, VerifiedPendingSettlement>
 ): DailyCashClassification[] {
   const start = civilDate(input.startDate);
   const end = civilDate(input.endDate);
@@ -370,7 +510,8 @@ export function classifyCashEvents(
       order.accountUserId !== input.userId ||
       order.accountId !== event.accountId ||
       order.cashEventId !== event.id ||
-      order.date !== event.date ||
+      (order.date !== event.date &&
+        verifiedDeferredOrders.get(order.id)?.settlementDate !== event.date) ||
       !decimal(event.fee).eq(0)
     ) {
       fail(result, 'ORDER_RELATIONSHIP_MISMATCH');
@@ -381,18 +522,10 @@ export function classifyCashEvents(
       continue;
     }
     const orderCurrency = order.currency ?? order.symbolCurrency;
-    result.costs.push(
-      {
-        source: 'orderFee',
-        currency: orderCurrency,
-        amount: decimal(order.fee).toFixed()
-      },
-      {
-        source: 'orderTax',
-        currency: orderCurrency,
-        amount: decimal(order.tax).toFixed()
-      }
-    );
+    // Deferred costs are recognized at negotiation, not again at settlement.
+    if (order.date === event.date) {
+      result.costs.push(...orderCosts(order, orderCurrency));
+    }
     if (
       [order.quantity, order.unitPrice, order.fee, order.tax].some((value) =>
         decimal(value).lt(0)
@@ -455,10 +588,7 @@ export function classifyCashEvents(
       if (
         group.some(
           (event) =>
-            !validEvent(event) ||
-            event.type !== 'MOVEMENT' ||
-            event.orderId ||
-            !decimal(event.fee).eq(0)
+            !validEvent(event) || event.type !== 'MOVEMENT' || event.orderId
         ) ||
         group.some((event) => event.date !== date)
       ) {
@@ -480,6 +610,20 @@ export function classifyCashEvents(
           fail(result, 'TRANSFER_METADATA_CONFLICT');
           continue;
         }
+        result.transferPrincipal = group.map((event) => ({
+          currency: ledgerCurrency(event.accountId),
+          amount: decimal(event.value).toFixed()
+        }));
+        result.costs = group
+          .filter(
+            (event) =>
+              cashIncluded(event.accountId) && !decimal(event.fee).eq(0)
+          )
+          .map((event) => ({
+            source: 'cashFee',
+            currency: ledgerCurrency(event.accountId),
+            amount: decimal(event.fee).toFixed()
+          }));
         result.externalFlows = group
           .filter((event) => cashIncluded(event.accountId))
           .map((event) => ({
@@ -492,6 +636,7 @@ export function classifyCashEvents(
         const event = group[0];
         const other = accounts.get(event.transferCounterpartyAccountId ?? '');
         if (
+          !decimal(event.fee).eq(0) ||
           !other ||
           other.id === event.accountId ||
           event.transferCounterpartyMode !== 'LEGACY' ||
@@ -530,6 +675,20 @@ export function classifyCashEvents(
     }
   }
 
+  function orderCosts(
+    order: ClassificationOrder,
+    currency: string
+  ): CashClassificationItem['costs'] {
+    return [
+      { source: 'orderFee', currency, amount: decimal(order.fee).toFixed() },
+      { source: 'orderTax', currency, amount: decimal(order.tax).toFixed() }
+    ];
+  }
+
+  const classifiedOrderIds = new Set(
+    items.flatMap((entry) => entry.sources.orderIds)
+  );
+
   for (const order of input.orders) {
     if (
       !inRange(order.date) ||
@@ -537,10 +696,26 @@ export function classifyCashEvents(
     )
       continue;
     const event = order.cashEventId ? events.get(order.cashEventId) : undefined;
+    const deferred = verifiedDeferredOrders.get(order.id);
+    if (deferred && event) {
+      const result = item(
+        order.date,
+        'internal',
+        [deferred.accountId],
+        [],
+        order
+      );
+      // The persisted cash event is evidence, not a cash leg on trade day.
+      result.sources.cashEventIds = [event.id];
+      result.costs = orderCosts(order, deferred.currency);
+      result.externalFlows = [{ currency: deferred.currency, amount: '0' }];
+      items.push(result);
+      continue;
+    }
     if (
       event?.orderId !== order.id ||
       event.date !== order.date ||
-      !items.some((entry) => entry.sources.orderIds.includes(order.id))
+      !classifiedOrderIds.has(order.id)
     ) {
       items.push(
         fail(
@@ -557,12 +732,79 @@ export function classifyCashEvents(
     }
   }
 
-  return Array.from(days(start, end), (date) => {
-    const dailyItems = items
-      .filter((entry) => entry.date === date)
-      .sort((a, b) =>
-        JSON.stringify(a.sources).localeCompare(JSON.stringify(b.sources))
+  // A trade changes holdings before its cash leg is booked. Until a
+  // receivable/payable is represented in NAV, do not certify that gap.
+  for (const order of input.orders) {
+    if (!order.accountId || !included(order.accountId)) continue;
+    if (verifiedDeferredOrders.has(order.id)) continue;
+    const event = order.cashEventId ? events.get(order.cashEventId) : undefined;
+    const settlementDate = event?.orderId === order.id ? event.date : undefined;
+    if (
+      settlementDate !== undefined &&
+      isReversedSecuritiesSettlement(
+        order,
+        accounts.get(order.accountId)?.cashState?.openingDate,
+        settlementDate,
+        input.startDate,
+        input.endDate
+      )
+    ) {
+      const first =
+        settlementDate < input.startDate ? input.startDate : settlementDate;
+      const last = order.date > input.endDate ? input.endDate : order.date;
+      for (const date of days(civilDate(first), civilDate(last))) {
+        items.push(
+          fail(
+            item(date, 'unavailable', [order.accountId], [], order),
+            'ORDER_SETTLEMENT_PENDING_OR_MISSING'
+          )
+        );
+      }
+      continue;
+    }
+    if (
+      !isPendingSecuritiesTrade(
+        order,
+        accounts.get(order.accountId)?.cashState?.openingDate,
+        settlementDate,
+        input.startDate
+      ) ||
+      (settlementDate !== undefined && settlementDate <= order.date)
+    )
+      continue;
+
+    const first = order.date < input.startDate ? input.startDate : order.date;
+    const last =
+      settlementDate && settlementDate < input.endDate
+        ? settlementDate
+        : input.endDate;
+    for (const date of days(civilDate(first), civilDate(last))) {
+      if (date === order.date) continue;
+      items.push(
+        fail(
+          item(date, 'unavailable', [order.accountId], [], order),
+          'ORDER_SETTLEMENT_PENDING_OR_MISSING'
+        )
       );
+    }
+  }
+
+  const itemsByDate = new Map<string, CashClassificationItem[]>();
+
+  for (const entry of items) {
+    const dailyItems = itemsByDate.get(entry.date);
+
+    if (dailyItems) {
+      dailyItems.push(entry);
+    } else {
+      itemsByDate.set(entry.date, [entry]);
+    }
+  }
+
+  return Array.from(days(start, end), (date) => {
+    const dailyItems = (itemsByDate.get(date) ?? []).sort((a, b) =>
+      JSON.stringify(a.sources).localeCompare(JSON.stringify(b.sources))
+    );
     const classification = dailyItems.some(
       (entry) => entry.classification === 'unclassified'
     )

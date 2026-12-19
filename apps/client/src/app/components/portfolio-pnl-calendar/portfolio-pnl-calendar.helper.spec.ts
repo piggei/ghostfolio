@@ -547,6 +547,78 @@ describe('PnL chart points', () => {
     ]);
   });
 
+  it('starts cumulative PnL at an explicitly certified opening only', () => {
+    const points = getPnlChartPoints({
+      startDate: '2026-11-17',
+      endDate: '2026-11-21',
+      certifiedOpeningDate: '2026-11-18',
+      days: [
+        { date: '2026-11-18', amount: 0 },
+        { date: '2026-11-19', amount: 100 },
+        { date: '2026-11-20', amount: 0 },
+        { date: '2026-11-21', amount: 0 }
+      ]
+    });
+    expect(points.map(({ daily }) => daily)).toEqual([null, 0, 100, 0, 0]);
+    expect(points.map(({ cumulative }) => cumulative)).toEqual([
+      null,
+      0,
+      100,
+      100,
+      100
+    ]);
+  });
+
+  it('does not recover cumulative PnL after a gap at or after certified opening', () => {
+    for (const days of [
+      [{ date: '2026-11-19', amount: 100 }],
+      [
+        { date: '2026-11-18', amount: 0 },
+        { date: '2026-11-20', amount: 100 }
+      ]
+    ]) {
+      const points = getPnlChartPoints({
+        startDate: '2026-11-17',
+        endDate: '2026-11-20',
+        certifiedOpeningDate: '2026-11-18',
+        days
+      });
+      expect(points.at(-1)?.cumulative).toBeNull();
+    }
+  });
+
+  it('does not trust an absent or invalid opening certificate', () => {
+    for (const certifiedOpeningDate of [
+      undefined,
+      '2026-11-16',
+      '2026-11-20',
+      '2026-02-30',
+      'not-a-date'
+    ]) {
+      const points = getPnlChartPoints({
+        startDate: '2026-11-17',
+        endDate: '2026-11-19',
+        certifiedOpeningDate,
+        days: [{ date: '2026-11-19', amount: 100 }]
+      });
+      expect(points.at(-1)?.cumulative).toBeNull();
+    }
+  });
+
+  it('does not discard a real earlier daily observation for a contradictory certificate', () => {
+    const points = getPnlChartPoints({
+      startDate: '2026-11-17',
+      endDate: '2026-11-19',
+      certifiedOpeningDate: '2026-11-18',
+      days: [
+        { date: '2026-11-17', amount: 5 },
+        { date: '2026-11-18', amount: 0 },
+        { date: '2026-11-19', amount: 100 }
+      ]
+    });
+    expect(points.map(({ cumulative }) => cumulative)).toEqual([5, 5, 105]);
+  });
+
   it('returns an empty series for an empty interval', () => {
     expect(
       getPnlChartPoints({

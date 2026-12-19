@@ -1,0 +1,43 @@
+<div
+  class="small text-body-secondary mt-2 text-center"
+  data-testid="financial-context"
+>
+  <p class="mb-1">
+    <span i18n="@@ngFinancialMethodLabel">Calculation method</span>:
+    {{ methodLabel() }}
+  </p>
+  @if (patrimonial()) {
+    <p class="mb-1" i18n="@@ngFinancialMethodMwr">
+      MWR measures the return on the selected portfolio, including eligible
+      cash, using external contributions and withdrawals.
+    </p>
+  }
+  @if (
+    method() === 'MWR' &&
+    !patrimonial() &&
+    (returnTimeBasis() !== 'ANNUALIZED' || calculationMode() !== 'LEGACY')
+  ) {
+    <p class="mb-1" i18n="@@f03UnknownBasis">
+      This response does not identify a reliable return basis.
+    </p>
+  } @else if (method() === 'MWR' && !patrimonial()) {
+    <p class="mb-1" i18n="@@ngFinancialLegacyMwr">
+      Legacy MWR shows annualized returns using the existing investment
+      boundary.
+    </p>
+  } @else {
+    <p class="mb-1" i18n="@@ngFinancialPeriod">
+      Performance and charts show returns for the selected period. Annualized
+      returns use a one-year basis.
+    </p>
+  }
+  <p class="mb-1" i18n="@@ngFinancialUnavailable">
+    ***** means unavailable; 0 means a measured zero. Missing chart values
+    remain gaps.
+  </p>
+  @if (currency()) {
+    <p class="mb-0">
+      <span i18n="@@ngFinancialCurrency">Currency</span>: {{ currency() }}
+    </p>
+  }
+</div>

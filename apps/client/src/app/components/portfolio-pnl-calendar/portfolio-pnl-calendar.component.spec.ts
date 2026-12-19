@@ -31,10 +31,14 @@ describe('Shared PnL calendar and chart data', () => {
     }))
   };
 
-  function setup(showDetails = true, renderTemplate = false) {
+  function setup(
+    showDetails = true,
+    renderTemplate = false,
+    dailyResponse = response
+  ) {
     const fetchPortfolioDailyPerformance = jest
       .fn()
-      .mockReturnValue(of(response));
+      .mockReturnValue(of(dailyResponse));
     const fetchPortfolioCalendarPercentages = jest.fn().mockReturnValue(of([]));
     TestBed.configureTestingModule({
       imports: [GfPortfolioPnlCalendarComponent],
@@ -91,6 +95,40 @@ describe('Shared PnL calendar and chart data', () => {
     ]);
     expect(component['chartPoints']().at(-1)?.cumulative).toBe(2);
     expect(component['periodTotal']()).toBe(2);
+  });
+
+  it('uses the opening certificate only from the active daily response', () => {
+    const certified = {
+      certifiedOpeningDate: '2024-01-02',
+      days: response.days.slice(1)
+    };
+    const { component, fetchPortfolioDailyPerformance, update } = setup(
+      true,
+      false,
+      certified
+    );
+    expect(component['chartPoints']().slice(0, 2)).toEqual([
+      { date: '2024-01-01', daily: null, cumulative: null },
+      { date: '2024-01-02', daily: 2, cumulative: 2 }
+    ]);
+    expect(component['chartPoints']().at(-1)?.cumulative).toBe(2);
+    expect(component['hasChartGap']()).toBe(false);
+    // A different request cannot inherit the certificate from the calendar.
+    fetchPortfolioDailyPerformance.mockReturnValueOnce(
+      of({ days: certified.days })
+    );
+    component['setChartRange']('custom');
+    component['customStart'].set('2024-01-01');
+    component['customEnd'].set('2024-01-03');
+    update();
+    expect(component['chartPoints']().at(-1)?.cumulative).toBeNull();
+    expect(component['hasChartGap']()).toBe(true);
+    // A new independent response can certify its own interval.
+    fetchPortfolioDailyPerformance.mockReturnValueOnce(of(certified));
+    component['customEnd'].set('2024-01-04');
+    update();
+    expect(component['chartPoints']().at(-1)?.cumulative).toBe(2);
+    expect(component['hasChartGap']()).toBe(false);
   });
 
   it('keeps monetary charts when the authorized user switches to percentages', () => {
@@ -279,5 +317,189 @@ describe('Shared PnL calendar and chart data', () => {
     fixture.componentRef.setInput('showDetails', false);
     update();
     expect(root.querySelector('.pnl-chart-section')).toBeNull();
+  });
+  it('keeps certified opening-day money zero and percentage unavailable, then displays a separate backend partial month', () => {
+    const opening = {
+      ...response,
+      certifiedOpeningDate: '2024-01-02',
+      days: response.days.map((row, i) => ({
+        ...row,
+        pnl:
+          i === 0
+            ? { status: 'unavailable', dailyPnl: undefined }
+            : { status: 'available', dailyPnl: '0' }
+      }))
+    };
+    const { component, fetchPortfolioCalendarPercentages, update } = setup(
+      true,
+      false,
+      opening as typeof response
+    );
+    fetchPortfolioCalendarPercentages.mockImplementation(
+      (periods: { startDate: string; endDate: string }[]) =>
+        of(
+          periods.map((period) => ({
+            ...period,
+            percentage:
+              period.startDate === '2024-01-02' &&
+              period.endDate === '2024-01-31'
+                ? 10.877155447179398
+                : undefined
+          }))
+        )
+    );
+    component['setUnit']('percentage');
+    update();
+    update();
+    expect(component['periodTotal']()).toBeUndefined();
+    expect(component['chartPoints']()[1].daily).toBe(0);
+    expect(
+      component['getValue']({ startDate: '2024-01-02', endDate: '2024-01-02' })
+    ).toBeUndefined();
+    expect(component['partialReturn']()?.percentage).toBe(10.877155447179398);
+    expect(component['partialReturn']()?.request).toMatchObject({
+      startDate: '2024-01-02',
+      endDate: '2024-01-31'
+    });
+  });
+  it.each([undefined, '2024-02-31', '2023-12-31', '2024-02-01'])(
+    'does not request partial returns with missing or invalid certification %s',
+    (opening) => {
+      const daily = { ...response, certifiedOpeningDate: opening };
+      const { component, fetchPortfolioCalendarPercentages, update } = setup(
+        true,
+        false,
+        daily
+      );
+      fetchPortfolioCalendarPercentages.mockImplementation(
+        (periods: { startDate: string; endDate: string }[]) =>
+          of(periods.map((period) => ({ ...period, percentage: undefined })))
+      );
+      component['setUnit']('percentage');
+      update();
+      update();
+      expect(component['partialReturn']()).toBeNull();
+      expect(component['partialRequest']()).toBeNull();
+    }
+  );
+  it('cancels a partial-period response after changing the visible month', () => {
+    const daily = {
+      ...response,
+      certifiedOpeningDate: '2024-01-02',
+      days: response.days.map((row, i) => ({
+        ...row,
+        pnl:
+          i === 0
+            ? { status: 'unavailable', dailyPnl: undefined }
+            : { status: 'available', dailyPnl: '0' }
+      }))
+    } as typeof response;
+    const { component, fetchPortfolioCalendarPercentages, update } = setup(
+      true,
+      false,
+      daily
+    );
+    const pending = new Subject<
+      { startDate: string; endDate: string; percentage?: number }[]
+    >();
+    let calls = 0;
+    fetchPortfolioCalendarPercentages.mockImplementation(
+      (periods: { startDate: string; endDate: string }[]) => {
+        calls++;
+        return calls === 1
+          ? of(periods.map((period) => ({ ...period, percentage: undefined })))
+          : pending;
+      }
+    );
+    component['setUnit']('percentage');
+    update();
+    update();
+    component['navigate'](1);
+    update();
+    pending.next([
+      { startDate: '2024-01-02', endDate: '2024-01-31', percentage: 99 }
+    ]);
+    update();
+    expect(component['partialReturn']()).toBeNull();
+  });
+  it('does not reuse a certificate when a new chart/filter context has the same dates', () => {
+    const daily = { ...response, certifiedOpeningDate: '2024-01-01' };
+    const { component, fixture, fetchPortfolioDailyPerformance, update } =
+      setup(true, false, daily);
+    fetchPortfolioDailyPerformance.mockReturnValueOnce(of({ ...response }));
+    fixture.componentRef.setInput(
+      'chart',
+      chart.map((point) => ({ ...point }))
+    );
+    update();
+    expect(component['partialRequest']()).toBeNull();
+  });
+  it('reproduces fixture C opening, measured zero, November monthly unavailability and exact partial interval', () => {
+    const days = Array.from({ length: 14 }, (_, i) => ({
+      date: `2026-11-${17 + i}`,
+      pnl:
+        i === 0
+          ? { status: 'unavailable', dailyPnl: undefined }
+          : { status: 'available', dailyPnl: i === 13 ? '100' : '0' }
+    }));
+    const daily = { certifiedOpeningDate: '2026-11-18', days };
+    const { component, fixture, fetchPortfolioCalendarPercentages, update } =
+      setup(true, false, daily as typeof response);
+    fixture.componentRef.setInput(
+      'chart',
+      days.map(({ date }) => ({ date, netPerformanceWithCurrencyEffect: 0 }))
+    );
+    component['referenceDate'].set(new Date(2026, 10, 1));
+    fetchPortfolioCalendarPercentages.mockImplementation(
+      (periods: { startDate: string; endDate: string }[]) =>
+        of(
+          periods.map((period) => ({
+            ...period,
+            percentage:
+              period.startDate === '2026-11-18' &&
+              period.endDate === '2026-11-30'
+                ? 10.877155447179398
+                : period.startDate === '2026-11-19' &&
+                    period.endDate === '2026-11-19'
+                  ? 0
+                  : period.startDate === '2026-11-30' &&
+                      period.endDate === '2026-11-30'
+                    ? 10
+                    : undefined
+          }))
+        )
+    );
+    component['setUnit']('percentage');
+    update();
+    update();
+    expect(component['periodTotal']()).toBeUndefined();
+    expect(
+      component['getValue']({ startDate: '2026-11-18', endDate: '2026-11-18' })
+    ).toBeUndefined();
+    expect(
+      component['getValue']({ startDate: '2026-11-19', endDate: '2026-11-19' })
+    ).toBe(0);
+    expect(
+      component['getValue']({ startDate: '2026-11-30', endDate: '2026-11-30' })
+    ).toBe(10);
+    expect(
+      component['chartPoints']().find((p) => p.date === '2026-11-17')?.daily
+    ).toBeNull();
+    expect(
+      component['chartPoints']().find((p) => p.date === '2026-11-18')?.daily
+    ).toBe(0);
+    expect(component['partialReturn']()?.request).toMatchObject({
+      startDate: '2026-11-18',
+      endDate: '2026-11-30'
+    });
+    expect(component['partialReturn']()?.percentage).toBe(10.877155447179398);
+    component['setView']('monthly');
+    update();
+    update();
+    expect(component['periodTotal']()).toBeUndefined();
+    expect(component['partialReturn']()?.request).toMatchObject({
+      startDate: '2026-11-18',
+      endDate: '2026-11-30'
+    });
   });
 });

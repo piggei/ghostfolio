@@ -1,4 +1,5 @@
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { requiredTestValue } from '@ghostfolio/client/testing/required-test-value';
 import { BrokerImportPreview } from '@ghostfolio/common/interfaces/broker-import.interface';
 import { DataService } from '@ghostfolio/ui/services';
 
@@ -112,7 +113,7 @@ describe('Directa preview dialog', () => {
     component.plan.set(plan());
     component.confirmed = true;
     component.invalidate();
-    expect(component.plan().digest).toBe('');
+    expect(requiredTestValue(component.plan()).digest).toBe('');
     expect(component.confirmed).toBe(false);
   });
   it('does not turn a committed import into a retry when refreshing the profile fails', async () => {
@@ -216,7 +217,7 @@ describe('Directa preview dialog', () => {
     component.csv = '';
     component.includeOperation('P1', false);
     expect(component.excluded).toEqual(['P1']);
-    expect(component.plan().digest).toBe('');
+    expect(requiredTestValue(component.plan()).digest).toBe('');
     expect(component.confirmed).toBe(false);
     expect(component.confirmNegativeBalance).toBe(false);
   });

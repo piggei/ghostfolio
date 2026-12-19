@@ -35,7 +35,7 @@ describe('Portfolio snapshot background refresh', () => {
   let queue: { addJobToQueue: jest.Mock; getJob: jest.Mock };
   let quotes: { getValues: jest.Mock };
   let fx: { getExchangeRatesByCurrency: jest.Mock };
-  let redis: { get: jest.Mock; getPortfolioSnapshotKey: jest.Mock };
+  let redis: { get: jest.Mock; getCurrentPortfolioSnapshotKey: jest.Mock };
   let errorLog: jest.SpyInstance;
 
   const create = (calculationType = PerformanceCalculationType.ROI) =>
@@ -72,7 +72,9 @@ describe('Portfolio snapshot background refresh', () => {
           portfolioSnapshot: snapshot
         })
       ),
-      getPortfolioSnapshotKey: jest.fn().mockReturnValue('refresh-test-key')
+      getCurrentPortfolioSnapshotKey: jest
+        .fn()
+        .mockReturnValue('refresh-test-key')
     };
     factory = new PortfolioCalculatorFactory(
       { get: () => 365 } as never,

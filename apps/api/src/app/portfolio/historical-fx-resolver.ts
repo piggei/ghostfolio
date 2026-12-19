@@ -1,6 +1,7 @@
 import { Big } from 'big.js';
 
 import {
+  HistoricalCloseLookup,
   HistoricalCloseObservation,
   resolveHistoricalClose
 } from './historical-close-resolver';
@@ -12,6 +13,7 @@ FxBig.DP = FX_DECIMAL_PLACES;
 FxBig.RM = FxBig.roundHalfUp;
 
 export interface HistoricalFxInput {
+  lookup?: HistoricalCloseLookup;
   date: string;
   fromCurrency: string;
   toCurrency: string;
@@ -114,7 +116,8 @@ function resolveFxLeg({
   toCurrency,
   date,
   maxAgeDays,
-  observationsByPair
+  observationsByPair,
+  lookup
 }: HistoricalFxInput): ResolvedFx | null {
   if (fromCurrency === toCurrency) {
     return { rate: new FxBig(1), sources: [] };
@@ -130,7 +133,8 @@ function resolveFxLeg({
     const result = resolveHistoricalClose({
       date,
       maxAgeDays,
-      observations: observationsByPair[pair] ?? []
+      observations: observationsByPair[pair] ?? [],
+      lookup
     });
 
     if (result.status === 'unavailable') {
@@ -170,7 +174,8 @@ export function resolveHistoricalFx({
   fromCurrency,
   toCurrency,
   maxAgeDays,
-  observationsByPair
+  observationsByPair,
+  lookup
 }: HistoricalFxInput): HistoricalFxResult {
   // Validate the date and policy even for identity conversions.
   resolveHistoricalClose({
@@ -191,7 +196,8 @@ export function resolveHistoricalFx({
     fromCurrency: from.rootCurrency,
     toCurrency: to.rootCurrency,
     maxAgeDays,
-    observationsByPair
+    observationsByPair,
+    lookup
   };
 
   let resolved = resolveFxLeg(input);

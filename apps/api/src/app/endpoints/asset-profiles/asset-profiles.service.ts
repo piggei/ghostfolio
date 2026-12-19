@@ -1,4 +1,4 @@
-import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { publishPortfolioChangeAfterCommit } from '@ghostfolio/api/events/publish-portfolio-change-after-commit';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile-split/asset-profile-split.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
@@ -6,6 +6,10 @@ import { DataProviderService } from '@ghostfolio/api/services/data-provider/data
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import {
+  lockSharedProperties,
+  readBenchmarkProperty
+} from '@ghostfolio/api/services/property/property-coordination';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
@@ -138,18 +142,26 @@ export class AssetProfilesService {
     numerator: number;
     symbolProfileId: string;
   } & AssetProfileIdentifier) {
-    const assetProfileSplit = await this.assetProfileSplitService.upsert({
-      date,
-      denominator,
-      numerator,
-      symbolProfileId
-    });
+    this.assertSplitAdjustmentSupported(dataSource);
+    const split = { date, denominator, numerator, symbolProfileId };
+    const assetProfileSplit = this.marketDataService.isSplitCoordinationEnabled
+      ? await this.marketDataService.withSplitProfileMutation({
+          identifier: { dataSource, symbol },
+          symbolProfileId,
+          write: (transaction) =>
+            this.assetProfileSplitService.upsert({ ...split, transaction })
+        })
+      : await this.assetProfileSplitService.upsert(split);
 
-    await this.gatherSymbolAndEmitPortfolioChangedEvents({
-      dataSource,
-      symbol,
-      symbolProfileId
-    });
+    if (this.marketDataService.isSplitCoordinationEnabled) {
+      await this.scheduleSplitAdjustmentAfterCommit(symbolProfileId);
+    } else {
+      await this.gatherSymbolAndEmitPortfolioChangedEvents({
+        dataSource,
+        symbol,
+        symbolProfileId
+      });
+    }
 
     return assetProfileSplit;
   }
@@ -158,6 +170,10 @@ export class AssetProfilesService {
     dataSource,
     symbol
   }: AssetProfileIdentifier) {
+    if (this.marketDataService.isSplitCoordinationEnabled) {
+      return this.deleteCoordinatedProfileData({ dataSource, symbol });
+    }
+
     const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
       { dataSource, symbol }
     ]);
@@ -221,20 +237,63 @@ export class AssetProfilesService {
     id: string;
     symbolProfileId: string;
   } & AssetProfileIdentifier) {
-    const isDeleted = await this.assetProfileSplitService.deleteById({
-      id,
-      symbolProfileId
-    });
+    this.assertSplitAdjustmentSupported(dataSource);
+    const split = { id, symbolProfileId };
+    const isDeleted = this.marketDataService.isSplitCoordinationEnabled
+      ? await this.marketDataService.withSplitProfileMutation({
+          identifier: { dataSource, symbol },
+          symbolProfileId,
+          write: (transaction) =>
+            this.assetProfileSplitService.deleteById({ ...split, transaction })
+        })
+      : await this.assetProfileSplitService.deleteById(split);
 
     if (!isDeleted) {
       throw new NotFoundException();
     }
 
-    await this.gatherSymbolAndEmitPortfolioChangedEvents({
-      dataSource,
-      symbol,
-      symbolProfileId
-    });
+    if (this.marketDataService.isSplitCoordinationEnabled) {
+      await this.scheduleSplitAdjustmentAfterCommit(symbolProfileId);
+    } else {
+      await this.gatherSymbolAndEmitPortfolioChangedEvents({
+        dataSource,
+        symbol,
+        symbolProfileId
+      });
+    }
+  }
+
+  private assertSplitAdjustmentSupported(dataSource: DataSource): void {
+    if (
+      this.marketDataService.isSplitCoordinationEnabled &&
+      (dataSource === 'MANUAL' || dataSource === 'RAPID_API')
+    ) {
+      throw new BadRequestException(
+        'Split adjustment requires a supported historical data provider'
+      );
+    }
+  }
+
+  private async scheduleSplitAdjustmentAfterCommit(
+    symbolProfileId: string
+  ): Promise<void> {
+    try {
+      const jobs =
+        await this.dataGatheringService.schedulePendingSplitAdjustments({
+          symbolProfileId
+        });
+      if (jobs.length) {
+        void Promise.all(jobs.map((job) => job.finished()))
+          .then(() => this.emitPortfolioChangedEvents(symbolProfileId))
+          .catch((error) =>
+            this.logger.error('Split adjustment did not complete', error)
+          );
+      }
+    } catch (error) {
+      // The split is already committed. Do not misreport a failed enqueue as
+      // a failed mutation; persistent recovery will reschedule it.
+      this.logger.error('Could not schedule committed split adjustment', error);
+    }
   }
 
   /**
@@ -671,73 +730,171 @@ export class AssetProfilesService {
       );
     }
 
-    const marketDataItems = await this.prismaService.marketData.findMany({
-      select: {
-        date: true,
-        isCarriedForward: true,
-        marketPrice: true,
-        state: true
-      },
-      where: {
-        dataSource: sourceAssetProfileIdentifier.dataSource,
-        symbol: sourceAssetProfileIdentifier.symbol
-      }
-    });
-
-    const operations: Prisma.PrismaPromise<unknown>[] = [
-      this.prismaService.order.updateMany({
-        data: { symbolProfileId: targetAssetProfile.id },
-        where: { symbolProfileId: sourceAssetProfile.id }
-      }),
-      this.prismaService.symbolProfile.update({
-        data: {
-          watchedBy: {
-            connect: sourceAssetProfile.watchedBy.map(({ id }) => {
-              return { id };
-            })
-          }
+    const buildMergeOperations = async (
+      prisma: Prisma.TransactionClient,
+      source: NonNullable<typeof sourceAssetProfile>
+    ) => {
+      const marketDataItems = await prisma.marketData.findMany({
+        select: {
+          date: true,
+          isCarriedForward: true,
+          marketPrice: true,
+          state: true
         },
-        where: { id: targetAssetProfile.id }
-      }),
-      this.prismaService.marketData.createMany({
-        data: marketDataItems.map(
-          ({ date, isCarriedForward, marketPrice, state }) => {
-            return {
-              date,
-              isCarriedForward,
-              marketPrice,
-              state,
-              dataSource: targetAssetProfileIdentifier.dataSource,
-              symbol: targetAssetProfileIdentifier.symbol
-            };
-          }
-        ),
-        skipDuplicates: true
-      }),
-      // The market data has no relation to the asset profile and is therefore
-      // not deleted in cascade
-      this.prismaService.marketData.deleteMany({
         where: {
           dataSource: sourceAssetProfileIdentifier.dataSource,
           symbol: sourceAssetProfileIdentifier.symbol
         }
-      }),
-      this.prismaService.symbolProfile.delete({
-        where: { id: sourceAssetProfile.id }
-      })
-    ];
+      });
+
+      const operations: Prisma.PrismaPromise<unknown>[] = [
+        prisma.order.updateMany({
+          data: { symbolProfileId: targetAssetProfile.id },
+          where: { symbolProfileId: sourceAssetProfile.id }
+        }),
+        prisma.symbolProfile.update({
+          data: {
+            watchedBy: {
+              connect: source.watchedBy.map(({ id }) => {
+                return { id };
+              })
+            }
+          },
+          where: { id: targetAssetProfile.id }
+        }),
+        prisma.marketData.createMany({
+          data: marketDataItems.map(
+            ({ date, isCarriedForward, marketPrice, state }) => {
+              return {
+                date,
+                isCarriedForward,
+                marketPrice,
+                state,
+                dataSource: targetAssetProfileIdentifier.dataSource,
+                symbol: targetAssetProfileIdentifier.symbol
+              };
+            }
+          ),
+          skipDuplicates: true
+        }),
+        // The market data has no relation to the asset profile and is therefore
+        // not deleted in cascade
+        prisma.marketData.deleteMany({
+          where: {
+            dataSource: sourceAssetProfileIdentifier.dataSource,
+            symbol: sourceAssetProfileIdentifier.symbol
+          }
+        }),
+        prisma.symbolProfile.delete({
+          where: { id: sourceAssetProfile.id }
+        })
+      ];
+      return operations;
+    };
 
     const mergeDescription = `${getAssetProfileIdentifier(
       sourceAssetProfileIdentifier
     )} into ${getAssetProfileIdentifier(targetAssetProfileIdentifier)}`;
 
     try {
-      await this.prismaService.$transaction(operations);
+      if (this.marketDataService.isSplitCoordinationEnabled) {
+        const identifiers = [
+          sourceAssetProfileIdentifier,
+          targetAssetProfileIdentifier
+        ];
+        const fence =
+          await this.marketDataService.captureSplitWriteFence(identifiers);
+        const expected = new Map([
+          [
+            getAssetProfileIdentifier(sourceAssetProfileIdentifier),
+            sourceAssetProfile.id
+          ],
+          [
+            getAssetProfileIdentifier(targetAssetProfileIdentifier),
+            targetAssetProfile.id
+          ]
+        ]);
+        if (
+          fence.length !== 2 ||
+          fence.some(
+            (basis) =>
+              basis.profileId !== expected.get(getAssetProfileIdentifier(basis))
+          )
+        ) {
+          throw new ConflictException(
+            'The asset profiles changed; reload them before merging'
+          );
+        }
+        await this.marketDataService.withSplitWriteFences({
+          identifiers,
+          fence,
+          write: async (prisma) => {
+            await lockSharedProperties(prisma);
+            if (
+              (await readBenchmarkProperty(prisma)).some(
+                ({ symbolProfileId }) =>
+                  symbolProfileId === sourceAssetProfile.id
+              )
+            ) {
+              throw new ConflictException(
+                'The source asset profile is a benchmark; remove the benchmark before merging'
+              );
+            }
+            // Re-read the profiles and split counts after locking both market
+            // identities. In particular, never copy a history read before a
+            // concurrent split was created or deleted.
+            const source = await prisma.symbolProfile.findUniqueOrThrow({
+              include: { watchedBy: { select: { id: true } } },
+              where: { id: sourceAssetProfile.id }
+            });
+            const target = await prisma.symbolProfile.findUniqueOrThrow({
+              where: { id: targetAssetProfile.id }
+            });
+            if (
+              getAssetProfileIdentifier(source) !==
+                getAssetProfileIdentifier(sourceAssetProfileIdentifier) ||
+              getAssetProfileIdentifier(target) !==
+                getAssetProfileIdentifier(targetAssetProfileIdentifier) ||
+              source.currency !== target.currency ||
+              source.userId !== target.userId ||
+              (await prisma.assetProfileSplit.count({
+                where: { symbolProfileId: { in: [source.id, target.id] } }
+              })) !== 0
+            ) {
+              throw new ConflictException(
+                'The asset profiles or splits changed; reload them before merging'
+              );
+            }
+            for (const operation of await buildMergeOperations(
+              prisma,
+              source
+            )) {
+              await operation;
+            }
+            // Both the retired identity and the authoritative merged history
+            // must reject acquisitions which predate this transaction.
+            await this.marketDataService.rotateMarketSeriesBasis(
+              prisma,
+              identifiers
+            );
+          }
+        });
+      } else {
+        const operations = await buildMergeOperations(
+          this.prismaService,
+          sourceAssetProfile
+        );
+        await this.prismaService.$transaction(operations);
+      }
     } catch (error) {
       this.logger.error(
         `Could not merge the asset profile ${mergeDescription}`,
         error.stack
       );
+
+      if (error instanceof ConflictException) {
+        throw error;
+      }
 
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         throw new ConflictException(
@@ -827,6 +984,14 @@ export class AssetProfilesService {
         dataSource: newDataSource as DataSource,
         symbol: newSymbol as string
       };
+
+      if (this.marketDataService.isSplitCoordinationEnabled) {
+        return this.changeCoordinatedAssetProfileIdentifier({
+          source: { dataSource, symbol },
+          target: newAssetProfileIdentifier,
+          isConversionToManualDataSource
+        });
+      }
 
       const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
         newAssetProfileIdentifier
@@ -937,6 +1102,48 @@ export class AssetProfilesService {
         )
       };
 
+      if (this.marketDataService.isSplitCoordinationEnabled) {
+        const identifier = { dataSource, symbol };
+        const fence = await this.marketDataService.captureSplitWriteFence([
+          identifier
+        ]);
+        const profileId = fence[0]?.profileId;
+        if (!profileId) {
+          throw new NotFoundException('The asset profile does not exist');
+        }
+
+        return this.marketDataService.withSplitWriteFence({
+          identifier,
+          fence,
+          write: async (prisma) => {
+            await this.marketDataService.lockCoordinatedProfile(
+              prisma,
+              profileId,
+              identifier
+            );
+            // This branch edits metadata only; identity changes have their
+            // own coordinated path above.
+            const data = { ...updatedSymbolProfile };
+            delete data.dataSource;
+            delete data.symbol;
+            await prisma.symbolProfile.update({
+              where: { id: profileId },
+              data
+            });
+            const [updated] = await this.symbolProfileService.getSymbolProfiles(
+              [identifier],
+              prisma
+            );
+            if (updated?.id !== profileId) {
+              throw new ConflictException(
+                'The updated asset profile could not be verified'
+              );
+            }
+            return updated;
+          }
+        });
+      }
+
       await this.symbolProfileService.updateSymbolProfile(
         {
           dataSource,
@@ -954,6 +1161,137 @@ export class AssetProfilesService {
         ]);
 
       return updatedAssetProfile;
+    }
+  }
+
+  private async changeCoordinatedAssetProfileIdentifier({
+    source,
+    target,
+    isConversionToManualDataSource
+  }: {
+    source: AssetProfileIdentifier;
+    target: AssetProfileIdentifier;
+    isConversionToManualDataSource: boolean;
+  }): Promise<EnhancedAssetProfile> {
+    const identifiers = [source, target];
+    const fence =
+      await this.marketDataService.captureSplitWriteFence(identifiers);
+    const sourceBasis = fence.find(
+      (basis) =>
+        getAssetProfileIdentifier(basis) === getAssetProfileIdentifier(source)
+    );
+    const targetBasis = fence.find(
+      (basis) =>
+        getAssetProfileIdentifier(basis) === getAssetProfileIdentifier(target)
+    );
+    const profileId = sourceBasis?.profileId;
+    if (!profileId) {
+      throw new NotFoundException('The asset profile does not exist');
+    }
+    if (targetBasis?.profileId !== null) {
+      throw new ConflictException(
+        'The destination asset profile already exists'
+      );
+    }
+
+    return this.marketDataService.withSplitWriteFences({
+      identifiers,
+      fence,
+      write: async (prisma) => {
+        await this.marketDataService.lockCoordinatedProfile(
+          prisma,
+          profileId,
+          source
+        );
+        const profile = await prisma.symbolProfile.findUniqueOrThrow({
+          where: { id: profileId },
+          include: { assetProfileOverrides: true }
+        });
+        // Moving a split-bearing instrument between provider identities needs
+        // an explicit historical migration. Never implicitly certify it, and
+        // never strand a pending generation on an unsupported provider.
+        if (
+          await prisma.assetProfileSplit.count({
+            where: { symbolProfileId: profileId }
+          })
+        ) {
+          throw new ConflictException(
+            'An asset profile with recorded splits requires an explicit identity migration'
+          );
+        }
+        // MarketData has no FK to SymbolProfile. An orphan destination series
+        // is not safe to merge into the renamed instrument, even without a
+        // date collision. The destination must be empty.
+        if (
+          await prisma.marketData.findFirst({
+            where: target,
+            select: { id: true }
+          })
+        ) {
+          throw new ConflictException(
+            'The destination already contains market data'
+          );
+        }
+        const data: Prisma.SymbolProfileUpdateInput = { ...target };
+        if (isConversionToManualDataSource) {
+          const merged = applyAssetProfileOverrides(
+            profile,
+            profile.assetProfileOverrides
+          );
+          Object.assign(data, {
+            assetClass: merged.assetClass,
+            assetSubClass: merged.assetSubClass,
+            countries: merged.countries ?? undefined,
+            holdings: merged.holdings ?? undefined,
+            name: merged.name,
+            sectors: merged.sectors ?? undefined,
+            url: merged.url
+          });
+          await prisma.assetProfileOverrides.deleteMany({
+            where: { symbolProfileId: profileId }
+          });
+        }
+        await prisma.symbolProfile.update({ where: { id: profileId }, data });
+        await prisma.marketData.updateMany({ where: source, data: target });
+        await this.marketDataService.rotateReadyMarketBasis(prisma, profileId);
+        await this.marketDataService.rotateMarketSeriesBasis(
+          prisma,
+          identifiers
+        );
+        const [updated] = await this.symbolProfileService.getSymbolProfiles(
+          [target],
+          prisma
+        );
+        if (updated?.id !== profileId) {
+          throw new ConflictException(
+            'The renamed asset profile could not be verified'
+          );
+        }
+        return updated;
+      }
+    });
+  }
+
+  private async deleteCoordinatedProfileData(
+    identifier: AssetProfileIdentifier
+  ): Promise<void> {
+    const removedCustomCurrency =
+      await this.marketDataService.deleteCoordinatedProfileData({
+        identifier,
+        allowCustomCurrencyRemoval: true
+      });
+    if (removedCustomCurrency) {
+      // The durable deletion has committed. A failing derived-data refresh
+      // must not turn it into an apparent failure that invites a retry.
+      this.propertyService.invalidateCache();
+      try {
+        await this.exchangeRateDataService.initialize();
+      } catch (error) {
+        this.logger.error(
+          'Custom currency deleted but FX refresh failed',
+          error
+        );
+      }
     }
   }
 
@@ -1012,10 +1350,7 @@ export class AssetProfilesService {
       await this.activitiesService.getUserIdsBySymbolProfileId(symbolProfileId);
 
     for (const userId of userIds) {
-      this.eventEmitter.emit(
-        PortfolioChangedEvent.getName(),
-        new PortfolioChangedEvent({ userId })
-      );
+      await publishPortfolioChangeAfterCommit(this.eventEmitter, userId);
     }
   }
 

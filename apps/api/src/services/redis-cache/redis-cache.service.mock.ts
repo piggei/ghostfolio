@@ -21,6 +21,15 @@ export const RedisCacheServiceMock = {
 
     return `portfolio-snapshot-${userId}-v2-${calculationType}${filtersHash && filtersHash > 0 ? `-${filtersHash}` : ''}`;
   },
+  getCurrentPortfolioSnapshotKey: async (scope: {
+    calculationType: PerformanceCalculationType;
+    filters?: Filter[];
+    userCurrency: string;
+    userId: string;
+    withHiddenCash?: boolean;
+  }): Promise<string> => {
+    return `${RedisCacheServiceMock.getPortfolioSnapshotKey(scope)}-${scope.userCurrency}${scope.withHiddenCash ? '-cash-all' : ''}`;
+  },
   reset: () => {
     RedisCacheServiceMock.cache.clear();
   },

@@ -201,7 +201,7 @@ describe('CashManagementService', () => {
       const harness = funded();
       const fx = { toCurrencyAtDate: jest.fn().mockResolvedValue(59.2) };
       const service = new CashManagementService(
-        { emit: harness.emit } as never,
+        { emitAsync: harness.emit } as never,
         harness.prisma as never,
         fx as never
       );
@@ -1350,6 +1350,41 @@ describe('CashManagementService', () => {
       expectPublished(harness);
     });
 
+    it('waits for post-commit invalidation before resolving a cash write', async () => {
+      const harness = createHarness(reconciledState());
+      const notified = deferred();
+      const invalidated = deferred();
+      harness.emit.mockImplementation(async () => {
+        notified.resolve();
+        await invalidated.promise;
+        return [true];
+      });
+      const completed = jest.fn();
+      const operation = invoke(harness, 'create').then((result) => {
+        completed();
+        return result;
+      });
+      await notified.promise;
+      expect(harness.getState().revision).toBe(4);
+      expect(completed).not.toHaveBeenCalled();
+      invalidated.resolve();
+      await expect(operation).resolves.toMatchObject({ revision: 4 });
+      expect(completed).toHaveBeenCalledTimes(1);
+      expect(harness.prisma.$transaction).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not retry a committed cash write if async notification rejects', async () => {
+      const harness = createHarness(reconciledState());
+      jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      harness.emit.mockRejectedValue(prismaError('P2034'));
+      await expect(invoke(harness, 'create')).resolves.toMatchObject({
+        revision: 4
+      });
+      expect(harness.prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(harness.tx.cashEvent.create).toHaveBeenCalledTimes(1);
+      expect(harness.emit).toHaveBeenCalledTimes(1);
+    });
+
     it('does not emit when commit rejects after the transaction callback finishes', async () => {
       const harness = createHarness(reconciledState());
       const error = new Error('Commit failed');
@@ -1513,7 +1548,7 @@ describe('CashManagementService', () => {
 function createHarness(initialState: StoredState | null) {
   let state = copyState(initialState);
   let eventNumber = 0;
-  const emit = jest.fn();
+  const emit = jest.fn().mockResolvedValue([]);
   const tx = {
     $queryRaw: jest
       .fn()
@@ -1643,7 +1678,7 @@ function createHarness(initialState: StoredState | null) {
     getState: () => copyState(state),
     prisma,
     service: new CashManagementService(
-      { emit } as unknown as EventEmitter2,
+      { emitAsync: emit } as unknown as EventEmitter2,
       prisma as unknown as PrismaService
     ),
     tx

@@ -8,7 +8,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DeviceDetectorService } from 'ngx-device-detector';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 
 import { GfHomeOverviewComponent } from './home-overview.component';
 
@@ -51,7 +51,11 @@ describe('Home overview visibility and optional requests', () => {
         },
         {
           provide: DataService,
-          useValue: { fetchPortfolioHoldings, fetchPortfolioPerformance }
+          useValue: {
+            fetchInfo: () => ({ isGhostfolioNg: false }),
+            fetchPortfolioHoldings,
+            fetchPortfolioPerformance
+          }
         },
         {
           provide: DeviceDetectorService,
@@ -141,5 +145,50 @@ describe('Home overview visibility and optional requests', () => {
     expect(component['showOverviewHoldings']()).toBe(false);
     expect(component['holdings']()).toBeUndefined();
     expect(fetchPortfolioPerformance).toHaveBeenCalledTimes(1);
+  });
+
+  it('clears prior performance and stops loading on a 503, then recovers', () => {
+    const { component, reload, fetchPortfolioPerformance } = setup();
+    expect(component['performance']()).toEqual(response.performance);
+    fetchPortfolioPerformance.mockReturnValueOnce(
+      throwError(() => ({ status: 503 }))
+    );
+    reload.next();
+    expect(component['performance']()).toBeNull();
+    expect(component['historicalDataItems']()).toBeNull();
+    expect(component['hasPerformanceError']()).toBe(true);
+    expect(component['isLoadingPerformance']()).toBe(false);
+    reload.next();
+    expect(component['performance']()).toEqual(response.performance);
+    expect(component['hasPerformanceError']()).toBe(false);
+  });
+
+  it('does not expose late results from an older request after a failed refresh', () => {
+    const { component, reload, fetchPortfolioPerformance } = setup();
+    const stale = new Subject<typeof response>();
+    fetchPortfolioPerformance.mockReturnValueOnce(stale);
+    reload.next();
+    expect(component['performance']()).toBeNull();
+    expect(component['isLoadingPerformance']()).toBe(true);
+    fetchPortfolioPerformance.mockReturnValueOnce(
+      throwError(() => ({ status: 503 }))
+    );
+    reload.next();
+    stale.next(response);
+    expect(component['performance']()).toBeNull();
+    expect(component['isLoadingPerformance']()).toBe(false);
+  });
+
+  it('distinguishes unavailable holdings from an empty successful result', () => {
+    const { component, reload, fetchPortfolioHoldings } = setup();
+    fetchPortfolioHoldings.mockReturnValueOnce(
+      throwError(() => ({ status: 503 }))
+    );
+    reload.next();
+    expect(component['hasHoldingsError']()).toBe(true);
+    expect(component['holdings']()).toBeUndefined();
+    reload.next();
+    expect(component['hasHoldingsError']()).toBe(false);
+    expect(component['holdings']()).toEqual([]);
   });
 });

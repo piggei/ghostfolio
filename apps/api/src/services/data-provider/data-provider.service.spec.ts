@@ -248,3 +248,435 @@ describe('DataProviderService', () => {
     });
   });
 });
+
+describe('Read-only quote and strict historical acquisition', () => {
+  it('propagates a PostgreSQL failure only for an explicitly strict historical read', async () => {
+    const failure = new Error('synthetic historical read failure');
+    const service = new DataProviderService(
+      {} as never,
+      [],
+      {} as never,
+      { $queryRaw: jest.fn().mockRejectedValue(failure) } as never,
+      {} as never,
+      {} as never
+    );
+    const date = new Date('2026-01-02T00:00:00Z');
+    const input = {
+      assetProfileIdentifiers: [
+        { dataSource: DataSource.YAHOO, symbol: 'USDEUR' }
+      ],
+      from: date,
+      to: date
+    };
+    await expect(service.getHistorical(input)).resolves.toEqual({});
+    await expect(
+      service.getHistorical({ ...input, throwOnError: true })
+    ).rejects.toBe(failure);
+  });
+
+  it('versions quote cache entries and fences ordinary intraday writes by split basis', async () => {
+    const identifier = { dataSource: DataSource.YAHOO, symbol: 'AAPL' };
+    const basis = {
+      ...identifier,
+      profileId: 'p',
+      generation: 'g1',
+      seriesGeneration: null,
+      pending: false
+    };
+    const getQuotes = jest.fn().mockResolvedValue({
+      AAPL: {
+        currency: 'USD',
+        dataSource: DataSource.YAHOO,
+        marketPrice: 42,
+        marketState: 'open'
+      }
+    });
+    const redis = {
+      get: jest.fn().mockResolvedValue(undefined),
+      set: jest.fn(),
+      getQuoteKey: jest.fn().mockReturnValue('quote-AAPL')
+    };
+    const market = {
+      isSplitCoordinationEnabled: true,
+      captureSplitWriteFence: jest.fn().mockResolvedValue([basis]),
+      updateMany: jest.fn()
+    };
+    const provider = {
+      getName: () => DataSource.YAHOO,
+      getDataProviderInfo: () => ({ isPremium: false }),
+      getQuotes
+    } as never;
+    const service = new DataProviderService(
+      { get: jest.fn() } as never,
+      [provider],
+      market as never,
+      {} as never,
+      {} as never,
+      redis as never
+    );
+    await service.getQuotes({ items: [identifier] });
+    expect(redis.get).toHaveBeenCalledWith(
+      'quote-AAPL-split-basis-p-g1-series-none'
+    );
+    expect(redis.set).toHaveBeenCalledWith(
+      'quote-AAPL-split-basis-p-g1-series-none',
+      expect.any(String),
+      undefined
+    );
+    expect(getQuotes).toHaveBeenCalledWith(
+      expect.objectContaining({ useCache: false })
+    );
+    expect(market.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ writeFence: [basis], skipSuperseded: true })
+    );
+    redis.get.mockClear();
+    redis.set.mockClear();
+    market.updateMany.mockClear();
+    const pending = { ...basis, generation: 'g2', pending: true };
+    market.captureSplitWriteFence.mockResolvedValue([pending]);
+    await service.getQuotes({ items: [identifier] });
+    expect(redis.get).not.toHaveBeenCalled();
+    expect(redis.set).not.toHaveBeenCalled();
+    expect(market.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ writeFence: [pending], skipSuperseded: true })
+    );
+  });
+
+  it('versions profile-free quote caches and bypasses provider caches after a series rotation', async () => {
+    const identifier = { dataSource: DataSource.YAHOO, symbol: 'USDEUR' };
+    const basis = {
+      ...identifier,
+      profileId: null,
+      generation: null,
+      seriesGeneration: 'series-a',
+      pending: false
+    };
+    const getQuotes = jest.fn().mockResolvedValue({
+      USDEUR: {
+        currency: 'EUR',
+        dataSource: DataSource.YAHOO,
+        marketPrice: 0.9,
+        marketState: 'open'
+      }
+    });
+    const redis = {
+      get: jest.fn().mockResolvedValue(undefined),
+      set: jest.fn(),
+      getQuoteKey: jest.fn().mockReturnValue('quote-USDEUR')
+    };
+    const market = {
+      isSplitCoordinationEnabled: true,
+      captureSplitWriteFence: jest.fn().mockResolvedValue([basis]),
+      updateMany: jest.fn()
+    };
+    const provider = {
+      getName: () => DataSource.YAHOO,
+      getDataProviderInfo: () => ({ isPremium: false }),
+      getQuotes
+    } as never;
+    const service = new DataProviderService(
+      { get: jest.fn() } as never,
+      [provider],
+      market as never,
+      {} as never,
+      {} as never,
+      redis as never
+    );
+    await service.getQuotes({ items: [identifier] });
+    expect(redis.get).toHaveBeenCalledWith(
+      'quote-USDEUR-split-basis-none-none-series-series-a'
+    );
+    expect(redis.set).toHaveBeenCalledWith(
+      'quote-USDEUR-split-basis-none-none-series-series-a',
+      expect.any(String),
+      undefined
+    );
+    expect(getQuotes).toHaveBeenCalledWith(
+      expect.objectContaining({ useCache: false })
+    );
+    const next = { ...basis, seriesGeneration: 'series-b' };
+    market.captureSplitWriteFence.mockResolvedValue([next]);
+    await service.getQuotes({ items: [identifier] });
+    expect(redis.get).toHaveBeenLastCalledWith(
+      'quote-USDEUR-split-basis-none-none-series-series-b'
+    );
+    expect(market.updateMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({ writeFence: [next] })
+    );
+  });
+
+  it('includes the root generation in the derived quote cache key without changing the root key format', async () => {
+    const root = { dataSource: DataSource.YAHOO, symbol: 'USDGBP' };
+    const derived = { ...root, symbol: 'USDGBp' };
+    const basis = (identifier: typeof root, seriesGeneration: string) => ({
+      ...identifier,
+      profileId: null,
+      generation: null,
+      seriesGeneration,
+      pending: false
+    });
+    const first = basis(root, 'root-a');
+    const second = basis(root, 'root-b');
+    const child = basis(derived, 'child-a');
+    const getQuotes = jest.fn().mockResolvedValue({
+      USDGBP: {
+        currency: 'GBP',
+        dataSource: DataSource.YAHOO,
+        marketPrice: 0.8,
+        marketState: 'open'
+      }
+    });
+    const redis = {
+      get: jest.fn().mockResolvedValue(undefined),
+      set: jest.fn(),
+      getQuoteKey: jest.fn(({ symbol }) => `quote-${symbol}`)
+    };
+    const market = {
+      isSplitCoordinationEnabled: true,
+      captureSplitWriteFence: jest.fn().mockResolvedValue([first, child]),
+      updateMany: jest.fn()
+    };
+    const provider = {
+      getName: () => DataSource.YAHOO,
+      getDataProviderInfo: () => ({ isPremium: false }),
+      getQuotes
+    } as never;
+    const service = new DataProviderService(
+      { get: jest.fn() } as never,
+      [provider],
+      market as never,
+      {} as never,
+      {} as never,
+      redis as never
+    );
+    const id = getAssetProfileIdentifier(derived);
+    expect(
+      (await service.getQuotes({ items: [root, derived] }))[id].marketPrice
+    ).toBe(80);
+    expect(redis.set).toHaveBeenCalledWith(
+      'quote-USDGBp-split-basis-none-none-series-child-a-root-split-basis-none-none-series-root-a',
+      expect.any(String),
+      undefined
+    );
+    expect(redis.set).toHaveBeenCalledWith(
+      'quote-USDGBP-split-basis-none-none-series-root-a',
+      expect.any(String),
+      undefined
+    );
+    market.captureSplitWriteFence.mockResolvedValue([second, child]);
+    await service.getQuotes({ items: [root, derived] });
+    expect(redis.get).toHaveBeenCalledWith(
+      'quote-USDGBp-split-basis-none-none-series-child-a-root-split-basis-none-none-series-root-b'
+    );
+    expect(market.updateMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        writeFence: [second, child],
+        includeDerivedDependencies: true,
+        skipSuperseded: true
+      })
+    );
+  });
+
+  it('does not publish quote cache keys with a missing or pending root basis', async () => {
+    const root = { dataSource: DataSource.YAHOO, symbol: 'USDGBP' };
+    const derived = { ...root, symbol: 'USDGBp' };
+    const rootBasis = {
+      ...root,
+      profileId: null,
+      generation: null,
+      seriesGeneration: 'root-generation',
+      pending: false
+    };
+    const childBasis = {
+      ...rootBasis,
+      ...derived,
+      seriesGeneration: 'child-generation'
+    };
+    const getQuotes = jest.fn().mockResolvedValue({
+      USDGBP: {
+        currency: 'GBP',
+        dataSource: DataSource.YAHOO,
+        marketPrice: 0.8,
+        marketState: 'open'
+      }
+    });
+    const redis = {
+      get: jest.fn().mockResolvedValue(undefined),
+      set: jest.fn(),
+      getQuoteKey: jest.fn(({ symbol }) => `quote-${symbol}`)
+    };
+    const market = {
+      isSplitCoordinationEnabled: true,
+      captureSplitWriteFence: jest.fn(),
+      updateMany: jest.fn()
+    };
+    const service = new DataProviderService(
+      { get: jest.fn() } as never,
+      [
+        {
+          getName: () => DataSource.YAHOO,
+          getDataProviderInfo: () => ({ isPremium: false }),
+          getQuotes
+        } as never
+      ],
+      market as never,
+      {} as never,
+      {} as never,
+      redis as never
+    );
+    for (const fence of [
+      [],
+      [childBasis],
+      [childBasis, { ...rootBasis, pending: true }]
+    ]) {
+      market.captureSplitWriteFence.mockResolvedValue(fence);
+      await service.getQuotes({ items: [derived] });
+      expect(market.updateMany).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          writeFence: fence,
+          includeDerivedDependencies: true,
+          skipSuperseded: true
+        })
+      );
+    }
+    expect(redis.get).not.toHaveBeenCalled();
+    expect(redis.set).not.toHaveBeenCalled();
+  });
+
+  it('reacquires the root of a derived cache miss instead of reusing a root quote from an older child generation', async () => {
+    const root = { dataSource: DataSource.YAHOO, symbol: 'USDGBP' };
+    const derived = { ...root, symbol: 'USDGBp' };
+    const rootBasis = {
+      ...root,
+      profileId: null,
+      generation: null,
+      seriesGeneration: null,
+      pending: false
+    };
+    const childBasis = {
+      ...rootBasis,
+      ...derived,
+      seriesGeneration: 'child-new'
+    };
+    const quote = {
+      currency: 'GBP',
+      dataSource: DataSource.YAHOO,
+      marketPrice: 0.8,
+      marketState: 'open'
+    };
+    const getQuotes = jest.fn().mockResolvedValue({ USDGBP: quote });
+    const redis = {
+      get: jest.fn(async (key: string) =>
+        key.startsWith('quote-USDGBP-')
+          ? JSON.stringify({ ...quote, marketPrice: 0.7 })
+          : undefined
+      ),
+      set: jest.fn(),
+      getQuoteKey: jest.fn(({ symbol }) => `quote-${symbol}`)
+    };
+    const market = {
+      isSplitCoordinationEnabled: true,
+      captureSplitWriteFence: jest
+        .fn()
+        .mockResolvedValue([rootBasis, childBasis]),
+      updateMany: jest.fn()
+    };
+    const provider = {
+      getName: () => DataSource.YAHOO,
+      getDataProviderInfo: () => ({ isPremium: false }),
+      getQuotes
+    } as never;
+    const service = new DataProviderService(
+      { get: jest.fn() } as never,
+      [provider],
+      market as never,
+      {} as never,
+      {} as never,
+      redis as never
+    );
+    expect(
+      (await service.getQuotes({ items: [root, derived] }))[
+        getAssetProfileIdentifier(derived)
+      ].marketPrice
+    ).toBe(80);
+    expect(getQuotes).toHaveBeenCalledWith(
+      expect.objectContaining({ symbols: ['USDGBP'], useCache: false })
+    );
+    expect(
+      (await service.getQuotes({ items: [derived] }))[
+        getAssetProfileIdentifier(derived)
+      ].marketPrice
+    ).toBe(80);
+    expect(getQuotes).toHaveBeenCalledTimes(2);
+    expect(market.captureSplitWriteFence).toHaveBeenLastCalledWith(
+      expect.arrayContaining([root, derived])
+    );
+  });
+
+  it('bypasses Redis and does not write normal or derived quotes or intraday rows in read-only mode', async () => {
+    const getQuotes = jest.fn().mockResolvedValue({
+      USDGBP: {
+        currency: 'GBP',
+        dataSource: DataSource.YAHOO,
+        marketPrice: 0.8,
+        marketState: 'open'
+      }
+    });
+    const redis = {
+      get: jest.fn(),
+      set: jest.fn(),
+      getQuoteKey: jest.fn(
+        ({ symbol }: { symbol: string }) => `quote-${symbol}`
+      )
+    };
+    const market = {
+      isSplitCoordinationEnabled: false,
+      updateMany: jest.fn()
+    };
+    const provider = {
+      getName: () => DataSource.YAHOO,
+      getDataProviderInfo: () => ({ isPremium: false }),
+      getQuotes
+    } as never;
+    const service = new DataProviderService(
+      { get: jest.fn() } as never,
+      [provider],
+      market as never,
+      {} as never,
+      {} as never,
+      redis as never
+    );
+    const result = await service.getQuotes({
+      items: [{ dataSource: DataSource.YAHOO, symbol: 'USDGBP' }],
+      useCache: false,
+      persistResults: false
+    });
+    expect(getQuotes).toHaveBeenCalledWith(
+      expect.objectContaining({ useCache: false, symbols: ['USDGBP'] })
+    );
+    expect(result['YAHOO-USDGBP'].marketPrice).toBe(0.8);
+    expect(result['YAHOO-USDGBp'].marketPrice).toBe(80);
+    expect(redis.get).not.toHaveBeenCalled();
+    expect(redis.set).not.toHaveBeenCalled();
+    expect(redis.getQuoteKey).not.toHaveBeenCalled();
+    expect(market.updateMany).not.toHaveBeenCalled();
+
+    // The existing gathering path keeps its write-through behavior.
+    await service.getQuotes({
+      items: [{ dataSource: DataSource.YAHOO, symbol: 'USDGBP' }],
+      useCache: false
+    });
+    expect(redis.set).toHaveBeenCalledTimes(2);
+    expect(redis.set).toHaveBeenCalledWith(
+      'quote-USDGBP',
+      expect.any(String),
+      undefined
+    );
+    expect(redis.set).toHaveBeenCalledWith(
+      'quote-USDGBp',
+      expect.any(String),
+      undefined
+    );
+    expect(market.updateMany).toHaveBeenCalledTimes(1);
+  });
+});

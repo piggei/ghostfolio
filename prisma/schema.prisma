@@ -273,6 +273,40 @@ model Platform {
   @@index([name])
 }
 
+/// Transactional cache revision markers. No foreign key: deleted user scopes
+/// retain a tombstone until their metadata is explicitly maintained.
+model PortfolioSnapshotRevision {
+  scope         String
+  transactionId String
+  token         String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  @@id([scope, transactionId])
+}
+
+/// Durable generation of a split adjustment, independent of marker compaction.
+model PortfolioSplitAdjustment {
+  changedAt       DateTime      @default(now())
+  generation      String        @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lastAttemptAt   DateTime?
+  pending         Boolean       @default(true)
+  symbolProfile   SymbolProfile @relation(fields: [symbolProfileId], onDelete: Cascade, onUpdate: Cascade, references: [id])
+  symbolProfileId String        @id
+
+  @@index([pending, changedAt])
+  @@index([pending, lastAttemptAt])
+}
+
+/// Identity tombstone for a provider/symbol, including series with no profile.
+/// Do not cascade or compact this token with snapshot revision markers.
+model PortfolioMarketSeriesGeneration {
+  changedAt  DateTime @default(now())
+  dataSource String
+  generation String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  symbol     String
+
+  @@id([dataSource, symbol])
+}
+
 model Property {
   key   String @id
   value String
@@ -286,35 +320,36 @@ model Settings {
 }
 
 model SymbolProfile {
-  activities             Order[]
-  assetClass             AssetClass?
-  assetProfileOverrides  AssetProfileOverrides?
-  assetProfileSplits     AssetProfileSplit[]
-  assetSubClass          AssetSubClass?
-  comment                String?
-  countries              Json?
-  createdAt              DateTime               @default(now())
-  currency               String
-  cusip                  String?
-  dataGatheringFrequency DataGatheringFrequency @default(DAILY)
-  dataSource             DataSource
-  figi                   String?
-  figiComposite          String?
-  figiShareClass         String?
-  holdings               Json?                  @default("[]")
-  id                     String                 @id @default(uuid())
-  isActive               Boolean                @default(true)
-  isin                   String?
-  name                   String?
-  scraperConfiguration   Json?
-  sectors                Json?
-  symbol                 String
-  symbolMapping          Json?
-  updatedAt              DateTime               @updatedAt
-  url                    String?
-  user                   User?                  @relation(fields: [userId], onDelete: Cascade, references: [id])
-  userId                 String?
-  watchedBy              User[]                 @relation("UserWatchlist")
+  activities               Order[]
+  assetClass               AssetClass?
+  assetProfileOverrides    AssetProfileOverrides?
+  assetProfileSplits       AssetProfileSplit[]
+  assetSubClass            AssetSubClass?
+  comment                  String?
+  countries                Json?
+  createdAt                DateTime               @default(now())
+  currency                 String
+  cusip                    String?
+  dataGatheringFrequency   DataGatheringFrequency @default(DAILY)
+  dataSource               DataSource
+  figi                     String?
+  figiComposite            String?
+  figiShareClass           String?
+  holdings                 Json?                  @default("[]")
+  id                       String                 @id @default(uuid())
+  isActive                 Boolean                @default(true)
+  isin                     String?
+  name                     String?
+  portfolioSplitAdjustment PortfolioSplitAdjustment?
+  scraperConfiguration     Json?
+  sectors                  Json?
+  symbol                   String
+  symbolMapping            Json?
+  updatedAt                DateTime               @updatedAt
+  url                      String?
+  user                     User?                  @relation(fields: [userId], onDelete: Cascade, references: [id])
+  userId                   String?
+  watchedBy                User[]                 @relation("UserWatchlist")
 
   @@unique([dataSource, symbol])
   @@index([assetClass])

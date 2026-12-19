@@ -1,6 +1,7 @@
 import { Big } from 'big.js';
 
 import {
+  HistoricalCloseLookup,
   HistoricalCloseObservation,
   HistoricalCloseResult,
   resolveHistoricalClose
@@ -45,10 +46,12 @@ export type DailySecuritiesValuationResult =
 export function calculateDailySecuritiesValuation({
   date,
   items,
-  maxAgeDays
+  maxAgeDays,
+  lookup
 }: {
   date: string;
   items: readonly SecuritiesValuationItem[];
+  lookup?: HistoricalCloseLookup;
   maxAgeDays: number;
 }): DailySecuritiesValuationResult {
   const values = new Map<string, Big>();
@@ -72,7 +75,8 @@ export function calculateDailySecuritiesValuation({
     const resolved = resolveHistoricalClose({
       date,
       observations,
-      maxAgeDays
+      maxAgeDays,
+      lookup
     });
 
     if (resolved.status === 'unavailable') {

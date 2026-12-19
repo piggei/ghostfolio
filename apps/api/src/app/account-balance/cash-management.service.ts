@@ -232,7 +232,7 @@ export class CashManagementService {
       (transaction, account) =>
         this.importCsvInTransaction(scope, data, transaction, account)
     );
-    this.publishChange(scope.userId);
+    await this.publishChange(scope.userId);
     return result;
   }
 
@@ -420,7 +420,7 @@ export class CashManagementService {
         timeout: 15000
       }
     );
-    if (!previewOnly) this.publishChange(userId);
+    if (!previewOnly) await this.publishChange(userId);
     return result;
   }
 
@@ -917,7 +917,7 @@ export class CashManagementService {
       }
     );
 
-    this.publishChange(userId);
+    await this.publishChange(userId);
 
     return result;
   }
@@ -1136,7 +1136,7 @@ export class CashManagementService {
       }
     );
 
-    this.publishChange(userId);
+    await this.publishChange(userId);
 
     return result;
   }
@@ -1227,7 +1227,7 @@ export class CashManagementService {
       }
     );
 
-    this.publishChange(userId);
+    await this.publishChange(userId);
 
     return result;
   }
@@ -1283,7 +1283,7 @@ export class CashManagementService {
       }
     );
 
-    this.publishChange(userId);
+    await this.publishChange(userId);
 
     return result;
   }
@@ -1444,7 +1444,7 @@ export class CashManagementService {
     await this.inAccountTransaction(scope, (transaction, account) =>
       this.restoreInTransaction(scope, snapshot, orderIds, transaction, account)
     );
-    this.publishChange(scope.userId);
+    await this.publishChange(scope.userId);
   }
 
   /** Shares the caller's transaction so a portfolio restore cannot leave half a ledger. */
@@ -1560,7 +1560,7 @@ export class CashManagementService {
         return this.updatePreferencesInTransaction(transaction, account, scope);
       }
     );
-    this.publishChange(scope.userId);
+    await this.publishChange(scope.userId);
     return result;
   }
 
@@ -1930,7 +1930,7 @@ export class CashManagementService {
         }
       }
     );
-    this.publishChange(userId);
+    await this.publishChange(userId);
   }
 
   private async orderAmount(
@@ -2234,9 +2234,9 @@ export class CashManagementService {
     return value.toFixed();
   }
 
-  private publishChange(userId: string): void {
+  private async publishChange(userId: string): Promise<void> {
     try {
-      this.eventEmitter.emit(
+      await this.eventEmitter.emitAsync(
         PortfolioChangedEvent.getName(),
         new PortfolioChangedEvent({ userId })
       );

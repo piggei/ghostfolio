@@ -115,13 +115,13 @@ export class SymbolProfileService {
   }: {
     names: string[];
     userId: string;
-  }): Promise<Pick<SymbolProfile, 'name' | 'symbol'>[]> {
+  }): Promise<Pick<SymbolProfile, 'id' | 'name' | 'symbol'>[]> {
     if (names.length === 0) {
       return [];
     }
 
     return this.prismaService.symbolProfile.findMany({
-      select: { name: true, symbol: true },
+      select: { id: true, name: true, symbol: true },
       where: {
         userId,
         dataSource: DataSource.MANUAL,

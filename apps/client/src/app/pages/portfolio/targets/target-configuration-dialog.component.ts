@@ -106,7 +106,7 @@ export class GfTargetConfigurationDialogComponent {
     this.updateChartData();
   }
 
-  protected updateAllocation(assetClass: AssetClass, percent: number) {
+  protected updateAllocation(assetClass: AssetClass, percent: number | null) {
     this.profile = {
       ...this.profile,
       presetId: undefined,
@@ -119,7 +119,7 @@ export class GfTargetConfigurationDialogComponent {
     this.updateChartData();
   }
 
-  protected updateTolerance(percent: number) {
+  protected updateTolerance(percent: number | null) {
     this.profile = {
       ...this.profile,
       tolerance: percent == null ? NaN : Number(percent) / 100

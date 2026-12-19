@@ -1,3 +1,4 @@
+import { requiredTestValue } from '@ghostfolio/client/testing/required-test-value';
 import { BrokerReportPreview } from '@ghostfolio/common/interfaces/broker-report.interface';
 
 import { provideHttpClient } from '@angular/common/http';
@@ -155,9 +156,11 @@ describe('IBKR preview-only interface', () => {
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelectorAll('details')).toHaveLength(100);
     expect(page.textContent).not.toContain('Evidence-100');
-    Array.from(page.querySelectorAll('button'))
-      .find((button) => button.textContent.trim() === 'Next')
-      .click();
+    requiredTestValue(
+      Array.from(page.querySelectorAll('button')).find(
+        (button) => button.textContent.trim() === 'Next'
+      )
+    ).click();
     fixture.detectChanges();
     expect(page.querySelectorAll('details')).toHaveLength(1);
     expect(page.textContent).toContain('Evidence-100');
@@ -265,9 +268,9 @@ describe('IBKR preview-only interface', () => {
   });
   it('does not start discovery when closed before file decoding completes', async () => {
     const fixture = TestBed.createComponent(GfIbkrFlexPreviewComponent);
-    let finish: (value: ArrayBuffer) => void;
+    const pendingDecode: { finish?: (value: ArrayBuffer) => void } = {};
     const buffer = new Promise<ArrayBuffer>((resolve) => {
-      finish = resolve;
+      pendingDecode.finish = resolve;
     });
     const pending = fixture.componentInstance.readFile({
       target: {
@@ -275,7 +278,7 @@ describe('IBKR preview-only interface', () => {
       }
     } as unknown as Event);
     fixture.componentInstance.close();
-    finish(new Uint8Array([65]).buffer);
+    requiredTestValue(pendingDecode.finish)(new Uint8Array([65]).buffer);
     await pending;
     TestBed.inject(HttpTestingController).expectNone(
       '/api/v1/import/broker/preview'

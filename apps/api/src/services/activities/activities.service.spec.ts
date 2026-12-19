@@ -1,3 +1,4 @@
+import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
 import {
   activityDummyData,
   assetProfileDummyData
@@ -10,7 +11,10 @@ import { AssetProfileSplitService } from '@ghostfolio/api/services/asset-profile
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
-import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import {
+  ImportProfileBasis,
+  MarketDataService
+} from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
@@ -22,10 +26,14 @@ import {
   INVESTMENT_ACTIVITY_TYPES,
   NON_INVESTMENT_ACTIVITY_TYPES
 } from '@ghostfolio/common/config';
-import { parseDate } from '@ghostfolio/common/helper';
+import {
+  getAssetProfileIdentifier,
+  parseDate
+} from '@ghostfolio/common/helper';
 import { Activity, Filter } from '@ghostfolio/common/interfaces';
 import { AccountWithBalance, DateRange } from '@ghostfolio/common/types';
 
+import { ConflictException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import {
   AssetClass,
@@ -58,6 +66,296 @@ describe('ActivitiesService', () => {
     });
   });
 
+  describe('coordinated post-commit activity cleanup', () => {
+    const userId = 'cleanup-user';
+    const profile = {
+      id: 'cleanup-profile',
+      dataSource: DataSource.YAHOO,
+      symbol: 'REV-CLEANUP',
+      activitiesCount: 0,
+      watchedByCount: 0
+    };
+
+    it('returns the committed deletion and still notifies when profile cleanup fails', async () => {
+      const order = { id: 'order', userId, symbolProfileId: profile.id };
+      const deleteOrder = jest.fn().mockResolvedValue(order);
+      const cleanup = jest
+        .fn()
+        .mockRejectedValue(new Error('synthetic cleanup outage'));
+      const emitAsync = jest.fn().mockResolvedValue([]);
+      const service = createActivitiesService({
+        prismaService: { order: { delete: deleteOrder } } as never,
+        symbolProfileService: {
+          getSymbolProfilesByIds: jest.fn().mockResolvedValue([profile])
+        } as never,
+        marketDataService: {
+          isSplitCoordinationEnabled: true,
+          deleteCoordinatedProfileData: cleanup
+        } as never,
+        eventEmitter: { emitAsync } as never
+      });
+      await expect(service.deleteActivity({ id: order.id })).resolves.toBe(
+        order
+      );
+      expect(cleanup).toHaveBeenCalledWith({
+        identifier: { dataSource: profile.dataSource, symbol: profile.symbol },
+        expectedProfileId: profile.id
+      });
+      expect(deleteOrder.mock.invocationCallOrder[0]).toBeLessThan(
+        cleanup.mock.invocationCallOrder[0]
+      );
+      expect(emitAsync).toHaveBeenCalledTimes(1);
+    });
+
+    it('continues independent batch cleanup and returns the committed count', async () => {
+      const other = {
+        ...profile,
+        id: 'cleanup-other',
+        symbol: 'REV-CLEANUP-OTHER'
+      };
+      const cleanup = jest
+        .fn()
+        .mockRejectedValueOnce(new Error('synthetic cleanup outage'))
+        .mockResolvedValueOnce(false);
+      const deleteMany = jest.fn().mockResolvedValue({ count: 2 });
+      const emitAsync = jest.fn().mockResolvedValue([]);
+      const service = createActivitiesService({
+        prismaService: {
+          order: {
+            findMany: jest
+              .fn()
+              .mockResolvedValue(
+                [profile, other].map(({ id }) => ({ symbolProfileId: id }))
+              ),
+            deleteMany
+          }
+        } as never,
+        symbolProfileService: {
+          getSymbolProfilesByIds: jest.fn().mockResolvedValue([profile, other])
+        } as never,
+        marketDataService: {
+          isSplitCoordinationEnabled: true,
+          deleteCoordinatedProfileData: cleanup
+        } as never,
+        eventEmitter: { emitAsync } as never
+      });
+      await expect(service.deleteActivities({ userId })).resolves.toBe(2);
+      expect(cleanup).toHaveBeenCalledTimes(2);
+      expect(
+        cleanup.mock.calls.map(([args]) => args.expectedProfileId)
+      ).toEqual([profile.id, other.id]);
+      expect(deleteMany.mock.invocationCallOrder[0]).toBeLessThan(
+        cleanup.mock.invocationCallOrder[0]
+      );
+      expect(emitAsync).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('coordinated imported activities', () => {
+    const basis: ImportProfileBasis = {
+      dataSource: DataSource.MANUAL,
+      symbol: 'GF_COPX',
+      profileId: 'selected-profile',
+      generation: null,
+      seriesGeneration: null,
+      pending: false,
+      profileCurrency: 'USD',
+      profileIsin: null,
+      profileName: 'Synthetic asset',
+      profileUserId: null
+    };
+    function setup() {
+      const profile = {
+        id: basis.profileId,
+        dataSource: basis.dataSource,
+        symbol: basis.symbol,
+        currency: 'USD',
+        userId: null
+      };
+      const create = jest.fn().mockResolvedValue({
+        userId: 'user-id',
+        symbolProfileId: profile.id,
+        SymbolProfile: profile
+      });
+      const tx = { order: { create } };
+      const lockImportedProfiles = jest
+        .fn()
+        .mockResolvedValue(
+          new Map([[getAssetProfileIdentifier(basis), profile]])
+        );
+      const captureImportProfileBases = jest.fn().mockResolvedValue([basis]);
+      const synchronizeOrder = jest.fn();
+      const runInAccounts = jest.fn(async (_scope, write) => write(tx));
+      const service = createActivitiesService({
+        marketDataService: {
+          isSplitCoordinationEnabled: true,
+          lockImportedProfiles,
+          captureImportProfileBases
+        } as unknown as MarketDataService,
+        cashManagementService: {
+          runInAccounts,
+          synchronizeOrder
+        } as unknown as CashManagementService,
+        dataGatheringService: {
+          addJobToQueue: jest.fn()
+        } as unknown as DataGatheringService,
+        eventEmitter: {
+          emit: jest.fn(),
+          emitAsync: jest.fn().mockResolvedValue([])
+        } as unknown as EventEmitter2,
+        tagService: { validateTagIds: jest.fn() } as unknown as TagService
+      });
+      const input: Parameters<ActivitiesService['createActivity']>[0] = {
+        accountId: 'account-id',
+        currency: 'USD',
+        date: parseRequiredDate('2026-10-01'),
+        fee: 0,
+        quantity: 1,
+        type: 'BUY',
+        unitPrice: 100,
+        userId: 'user-id',
+        user: { connect: { id: 'user-id' } },
+        SymbolProfile: {
+          connectOrCreate: {
+            create: {
+              dataSource: basis.dataSource,
+              symbol: basis.symbol,
+              currency: 'USD'
+            },
+            where: {
+              dataSource_symbol: {
+                dataSource: basis.dataSource,
+                symbol: basis.symbol
+              }
+            }
+          }
+        },
+        expectedImportProfile: basis
+      };
+      return {
+        service,
+        input,
+        create,
+        tx,
+        lockImportedProfiles,
+        captureImportProfileBases,
+        runInAccounts,
+        synchronizeOrder
+      };
+    }
+
+    it('connects a selected MANUAL clone by persistent id inside the cash transaction', async () => {
+      const {
+        service,
+        input,
+        create,
+        tx,
+        lockImportedProfiles,
+        captureImportProfileBases,
+        synchronizeOrder
+      } = setup();
+      const activity = await service.createActivity(input);
+      expect(lockImportedProfiles).toHaveBeenCalledWith(tx, [basis], 'user-id');
+      expect(create.mock.calls[0][0].data.SymbolProfile).toEqual({
+        connect: { id: basis.profileId }
+      });
+      expect(create.mock.calls[0][0].data).not.toHaveProperty('currency');
+      expect(synchronizeOrder.mock.calls[0][0]).toBe(tx);
+      expect(lockImportedProfiles.mock.invocationCallOrder[0]).toBeLessThan(
+        create.mock.invocationCallOrder[0]
+      );
+      expect(create.mock.invocationCallOrder[0]).toBeLessThan(
+        synchronizeOrder.mock.invocationCallOrder[0]
+      );
+      expect(captureImportProfileBases).toHaveBeenCalledWith(
+        [{ dataSource: basis.dataSource, symbol: basis.symbol }],
+        tx
+      );
+      expect(activity.importedProfileBasis).toEqual(basis);
+    });
+
+    it('rejects a stale selection before creating either an order or a cash event', async () => {
+      const { service, input, create, lockImportedProfiles, synchronizeOrder } =
+        setup();
+      lockImportedProfiles.mockRejectedValue(
+        new ConflictException('superseded profile')
+      );
+      await expect(service.createActivity(input)).rejects.toThrow(
+        'superseded profile'
+      );
+      expect(create).not.toHaveBeenCalled();
+      expect(synchronizeOrder).not.toHaveBeenCalled();
+    });
+
+    it('creates an intentional MANUAL destination for a non-investment provider-labelled activity', async () => {
+      const {
+        service,
+        input,
+        create,
+        tx,
+        lockImportedProfiles,
+        captureImportProfileBases
+      } = setup();
+      const source = { dataSource: DataSource.YAHOO, symbol: 'AAPL' };
+      input.type = 'FEE';
+      input.expectedImportProfile = { ...basis, ...source };
+      input.SymbolProfile.connectOrCreate = {
+        create: { ...source, currency: 'USD' },
+        where: { dataSource_symbol: source }
+      };
+      let destination: ImportProfileBasis;
+      captureImportProfileBases.mockImplementation(
+        async (identifiers, transaction) => {
+          if (!transaction) {
+            destination = {
+              ...basis,
+              ...identifiers[0],
+              profileId: null,
+              profileCurrency: null,
+              profileName: null,
+              profileUserId: null
+            };
+            return [destination];
+          }
+          return [
+            {
+              ...destination,
+              profileId: 'new-profile',
+              profileCurrency: 'USD',
+              profileName: 'AAPL',
+              profileUserId: 'user-id'
+            }
+          ];
+        }
+      );
+      lockImportedProfiles.mockImplementation(
+        async (_transaction, [selected]) =>
+          new Map([[getAssetProfileIdentifier(selected), null]])
+      );
+      create.mockImplementation(async ({ data }) => ({
+        userId: 'user-id',
+        symbolProfileId: 'new-profile',
+        SymbolProfile: { ...data.SymbolProfile.create, id: 'new-profile' }
+      }));
+      const result = await service.createActivity(input);
+      const connection = create.mock.calls[0][0].data.SymbolProfile;
+      expect(connection).not.toHaveProperty('connect');
+      expect(connection.create.dataSource).toBe(DataSource.MANUAL);
+      expect(isUUID(connection.create.symbol)).toBe(true);
+      expect(lockImportedProfiles).toHaveBeenCalledWith(
+        tx,
+        [
+          expect.objectContaining({
+            dataSource: DataSource.MANUAL,
+            profileId: null
+          })
+        ],
+        'user-id'
+      );
+      expect(result.importedProfileBasis.profileId).toBe('new-profile');
+    });
+  });
+
   describe('createActivity', () => {
     it('creates a custom asset profile with a UUID if no asset profile exists for a symbol with the prefix', async () => {
       const assetProfile = await getCreatedAssetProfile({ symbol: 'GF_COPX' });
@@ -83,67 +381,94 @@ describe('ActivitiesService', () => {
       expect(assetProfile.symbol).toBe(symbol);
     });
 
-    it('retains the completed asset profile job for the duration of the cooldown', async () => {
-      const addJobToQueue = jest.fn();
+    it.each([false, true])(
+      'retains the completed asset profile job for the duration of the cooldown (coordinated=%s)',
+      async (coordinated) => {
+        const addJobToQueue = jest.fn();
+        const create = jest.fn().mockResolvedValue({
+          SymbolProfile: {
+            id: 'profile-id',
+            currency: 'USD',
+            dataSource: DataSource.YAHOO,
+            symbol: 'VT'
+          },
+          userId: 'user-id'
+        });
+        if (coordinated)
+          addJobToQueue.mockRejectedValue(
+            new Error('queue unavailable after commit')
+          );
 
-      const service = createActivitiesService({
-        dataGatheringService: {
-          addJobToQueue
-        } as unknown as DataGatheringService,
-        eventEmitter: { emit: jest.fn() } as unknown as EventEmitter2,
-        prismaService: {
-          order: {
-            create: jest.fn().mockResolvedValue({
-              SymbolProfile: {
+        const service = createActivitiesService({
+          marketDataService: {
+            isSplitCoordinationEnabled: coordinated
+          } as MarketDataService,
+          dataGatheringService: {
+            addJobToQueue
+          } as unknown as DataGatheringService,
+          eventEmitter: {
+            emit: jest.fn(),
+            emitAsync: jest.fn().mockResolvedValue([])
+          } as unknown as EventEmitter2,
+          prismaService: {
+            order: {
+              create
+            },
+            symbolProfile: { findUnique: jest.fn().mockResolvedValue(null) }
+          } as unknown as PrismaService,
+          tagService: { validateTagIds: jest.fn() } as unknown as TagService
+        });
+
+        await service.createActivity({
+          currency: 'USD',
+          date: parseRequiredDate('2026-10-01'),
+          fee: 0,
+          quantity: 1,
+          SymbolProfile: {
+            connectOrCreate: {
+              create: {
                 currency: 'USD',
                 dataSource: DataSource.YAHOO,
                 symbol: 'VT'
               },
-              userId: 'user-id'
-            })
-          },
-          symbolProfile: { findUnique: jest.fn().mockResolvedValue(null) }
-        } as unknown as PrismaService,
-        tagService: { validateTagIds: jest.fn() } as unknown as TagService
-      });
-
-      await service.createActivity({
-        currency: 'USD',
-        date: parseRequiredDate('2026-10-01'),
-        fee: 0,
-        quantity: 1,
-        SymbolProfile: {
-          connectOrCreate: {
-            create: {
-              currency: 'USD',
-              dataSource: DataSource.YAHOO,
-              symbol: 'VT'
-            },
-            where: {
-              dataSource_symbol: {
-                dataSource: DataSource.YAHOO,
-                symbol: 'VT'
+              where: {
+                dataSource_symbol: {
+                  dataSource: DataSource.YAHOO,
+                  symbol: 'VT'
+                }
               }
             }
-          }
-        },
-        type: 'BUY',
-        unitPrice: 100,
-        user: { connect: { id: 'user-id' } },
-        userId: 'user-id'
-      });
+          },
+          type: 'BUY',
+          unitPrice: 100,
+          user: { connect: { id: 'user-id' } },
+          userId: 'user-id'
+        });
 
-      expect(addJobToQueue).toHaveBeenCalledWith(
-        expect.objectContaining({
-          name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
-          opts: expect.objectContaining({
-            removeOnComplete: {
-              age: GATHER_ASSET_PROFILE_COOLDOWN_IN_MS / 1000
-            }
+        if (coordinated) {
+          expect(create.mock.invocationCallOrder[0]).toBeLessThan(
+            addJobToQueue.mock.invocationCallOrder[0]
+          );
+          expect(addJobToQueue.mock.calls[0][0].data.expectedProfileId).toBe(
+            'profile-id'
+          );
+        } else {
+          expect(addJobToQueue.mock.invocationCallOrder[0]).toBeLessThan(
+            create.mock.invocationCallOrder[0]
+          );
+        }
+        expect(addJobToQueue).toHaveBeenCalledWith(
+          expect.objectContaining({
+            name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+            opts: expect.objectContaining({
+              removeOnComplete: {
+                age: GATHER_ASSET_PROFILE_COOLDOWN_IN_MS / 1000
+              }
+            })
           })
-        })
-      );
-    });
+        );
+      }
+    );
 
     it('does not store the currency if it is the currency of the existing asset profile', async () => {
       const data = await getCreatedActivityData({
@@ -235,7 +560,10 @@ describe('ActivitiesService', () => {
         dataGatheringService: {
           addJobToQueue: jest.fn()
         } as unknown as DataGatheringService,
-        eventEmitter: { emit: jest.fn() } as unknown as EventEmitter2,
+        eventEmitter: {
+          emit: jest.fn(),
+          emitAsync: jest.fn().mockResolvedValue([])
+        } as unknown as EventEmitter2,
         prismaService: {
           order: { create },
           symbolProfile: { findUnique }
@@ -320,7 +648,8 @@ describe('ActivitiesService', () => {
           } as unknown as DataGatheringService,
           null,
           {
-            emit: jest.fn()
+            emit: jest.fn(),
+            emitAsync: jest.fn().mockResolvedValue([])
           } as unknown as EventEmitter2,
           null,
           null,
@@ -392,7 +721,10 @@ describe('ActivitiesService', () => {
       });
 
       const service = createActivitiesService({
-        eventEmitter: { emit: jest.fn() } as unknown as EventEmitter2,
+        eventEmitter: {
+          emit: jest.fn(),
+          emitAsync: jest.fn().mockResolvedValue([])
+        } as unknown as EventEmitter2,
         prismaService: {
           order: { create },
           symbolProfile: {
@@ -1468,7 +1800,10 @@ describe('ActivitiesService', () => {
         null,
         null,
         null,
-        { emit: jest.fn() } as unknown as EventEmitter2,
+        {
+          emit: jest.fn(),
+          emitAsync: jest.fn().mockResolvedValue([])
+        } as unknown as EventEmitter2,
         null,
         null,
         {
@@ -1598,7 +1933,7 @@ describe('ActivitiesService', () => {
           null,
           null,
           null,
-          { emit } as unknown as EventEmitter2,
+          { emitAsync: emit } as unknown as EventEmitter2,
           null,
           null,
           {
@@ -1777,7 +2112,7 @@ describe('ActivitiesService', () => {
         null,
         null,
         null,
-        { emit } as unknown as EventEmitter2,
+        { emitAsync: emit } as unknown as EventEmitter2,
         null,
         null,
         {
@@ -1899,7 +2234,10 @@ describe('ActivitiesService', () => {
         dataGatheringService: {
           gatherSymbols: jest.fn()
         } as unknown as DataGatheringService,
-        eventEmitter: { emit: jest.fn() } as unknown as EventEmitter2,
+        eventEmitter: {
+          emit: jest.fn(),
+          emitAsync: jest.fn().mockResolvedValue([])
+        } as unknown as EventEmitter2,
         prismaService: {
           order: {
             update,
@@ -1969,7 +2307,8 @@ function createActivitiesService({
   marketDataService = {} as MarketDataService,
   prismaService = {} as PrismaService,
   symbolProfileService = {} as SymbolProfileService,
-  tagService = {} as TagService
+  tagService = {} as TagService,
+  cashManagementService
 }: {
   accountBalanceService?: AccountBalanceService;
   accountService?: AccountService;
@@ -1983,6 +2322,7 @@ function createActivitiesService({
   prismaService?: PrismaService;
   symbolProfileService?: SymbolProfileService;
   tagService?: TagService;
+  cashManagementService?: CashManagementService;
 } = {}) {
   return new ActivitiesService(
     accountBalanceService,
@@ -1996,7 +2336,8 @@ function createActivitiesService({
     marketDataService,
     prismaService,
     symbolProfileService,
-    tagService
+    tagService,
+    cashManagementService
   );
 }
 

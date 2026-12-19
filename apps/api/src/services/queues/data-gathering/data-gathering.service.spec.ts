@@ -6,6 +6,7 @@ import { MarketDataService } from '@ghostfolio/api/services/market-data/market-d
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import {
   DATA_GATHERING_QUEUE_PRIORITY_HIGH,
+  GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
   GATHER_HISTORICAL_MARKET_DATA_COOLDOWN_IN_MS
 } from '@ghostfolio/common/config';
 import { parseDate } from '@ghostfolio/common/helper';
@@ -17,11 +18,24 @@ jest.mock('@ghostfolio/api/services/fetch/fetch.service', () => ({
 }));
 
 describe('DataGatheringService', () => {
-  let dataGatheringQueue: { addBulk: jest.Mock; clean: jest.Mock };
+  let dataGatheringQueue: {
+    add: jest.Mock;
+    addBulk: jest.Mock;
+    clean: jest.Mock;
+    getJob: jest.Mock;
+  };
   let dataGatheringService: DataGatheringService;
+  let marketDataService: {
+    isSplitCoordinationEnabled: boolean;
+    captureSplitWriteFence: jest.Mock;
+    withSplitWriteFence: jest.Mock;
+    lockCoordinatedProfile: jest.Mock;
+    updateMany: jest.Mock;
+  };
   let dataProviderService: {
     getAssetProfiles: jest.Mock;
     getHistoricalRaw: jest.Mock;
+    getQuotes: jest.Mock;
   };
   let prismaService: {
     marketData: { groupBy: jest.Mock; upsert: jest.Mock };
@@ -31,12 +45,15 @@ describe('DataGatheringService', () => {
 
   beforeEach(() => {
     dataGatheringQueue = {
+      add: jest.fn().mockResolvedValue({}),
       addBulk: jest.fn().mockResolvedValue([]),
-      clean: jest.fn().mockResolvedValue([])
+      clean: jest.fn().mockResolvedValue([]),
+      getJob: jest.fn()
     };
     dataProviderService = {
       getAssetProfiles: jest.fn(),
-      getHistoricalRaw: jest.fn()
+      getHistoricalRaw: jest.fn(),
+      getQuotes: jest.fn()
     };
     prismaService = {
       marketData: {
@@ -51,12 +68,19 @@ describe('DataGatheringService', () => {
       getSymbolProfiles: jest.fn().mockResolvedValue([])
     };
 
+    marketDataService = {
+      isSplitCoordinationEnabled: false,
+      captureSplitWriteFence: jest.fn(),
+      withSplitWriteFence: jest.fn(),
+      lockCoordinatedProfile: jest.fn(),
+      updateMany: jest.fn()
+    };
     dataGatheringService = new DataGatheringService(
       [],
       dataGatheringQueue as any,
       dataProviderService as any,
-      {} as ExchangeRateDataService,
-      {} as MarketDataService,
+      { loadCurrencies: jest.fn() } as unknown as ExchangeRateDataService,
+      marketDataService as unknown as MarketDataService,
       prismaService as any,
       {} as PropertyService,
       symbolProfileService as any
@@ -65,6 +89,216 @@ describe('DataGatheringService', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  describe('coordinated gathering jobs', () => {
+    const identifier = { dataSource: 'YAHOO' as const, symbol: 'AAPL' };
+    const basis = {
+      ...identifier,
+      profileId: 'p',
+      generation: null,
+      seriesGeneration: null,
+      pending: false
+    };
+    beforeEach(() => {
+      marketDataService.isSplitCoordinationEnabled = true;
+      marketDataService.captureSplitWriteFence.mockResolvedValue([basis]);
+    });
+
+    it('binds queue payloads and cooldown keys to the persisted basis', async () => {
+      const job = {
+        name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+        data: { ...identifier, expectedProfileId: 'p' },
+        opts: { jobId: 'YAHOO-AAPL', removeOnComplete: true }
+      };
+      await dataGatheringService.addJobsToQueue([job]);
+      await dataGatheringService.addJobsToQueue([job]);
+      marketDataService.captureSplitWriteFence.mockResolvedValue([
+        { ...basis, seriesGeneration: 'next' }
+      ]);
+      await dataGatheringService.addJobsToQueue([job]);
+      const jobs = dataGatheringQueue.addBulk.mock.calls.map(
+        ([batch]) => batch[0]
+      );
+      expect(jobs[0].data).toEqual({ ...identifier, writeFence: [basis] });
+      expect(jobs[0].opts.jobId).toBe(jobs[1].opts.jobId);
+      expect(jobs[0].opts.jobId).not.toBe(jobs[2].opts.jobId);
+      expect(jobs[0].opts.removeOnComplete).toBe(true);
+    });
+
+    it('does not enqueue metadata for missing or replaced profiles', async () => {
+      const job = {
+        name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+        data: { ...identifier, expectedProfileId: 'p' }
+      };
+      marketDataService.captureSplitWriteFence.mockResolvedValue([
+        { ...basis, profileId: null }
+      ]);
+      await dataGatheringService.addJobsToQueue([job]);
+      marketDataService.captureSplitWriteFence.mockResolvedValue([
+        { ...basis, profileId: 'replacement' }
+      ]);
+      await dataGatheringService.addJobsToQueue([job]);
+      expect(dataGatheringQueue.addBulk).not.toHaveBeenCalled();
+    });
+
+    it('keeps split jobs separate and binds ordinary profile-free historical jobs', async () => {
+      const item = { ...identifier, date: parseRequiredDate('2026-08-01') };
+      const fx = { ...basis, profileId: null };
+      marketDataService.captureSplitWriteFence.mockResolvedValue([fx]);
+      await dataGatheringService.gatherSymbols({
+        dataGatheringItems: [item],
+        priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+      });
+      await dataGatheringService.gatherSplitAdjustment({
+        ...item,
+        generation: 'split-generation',
+        symbolProfileId: 'p'
+      });
+      const [ordinary, split] = dataGatheringQueue.addBulk.mock.calls.map(
+        ([batch]) => batch[0]
+      );
+      expect(ordinary.data.writeFence).toEqual([fx]);
+      expect(split.data).not.toHaveProperty('writeFence');
+      expect(split.data.splitAdjustment).toEqual({
+        generation: 'split-generation',
+        symbolProfileId: 'p'
+      });
+      expect(marketDataService.captureSplitWriteFence).toHaveBeenCalledTimes(1);
+    });
+
+    it('removes the currently identified cooldown job using the Bull source suffix', async () => {
+      const opts = { jobId: 'YAHOO-AAPL' };
+      await dataGatheringService.addJobToQueue({
+        data: identifier,
+        name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+        opts
+      });
+      const [name, data, storedOpts] = dataGatheringQueue.add.mock.calls[0];
+      expect(name).toBe(GATHER_ASSET_PROFILE_PROCESS_JOB_NAME);
+      expect(data.writeFence).toEqual([basis]);
+      const remove = jest.fn();
+      dataGatheringQueue.getJob.mockResolvedValue({ remove });
+      await dataGatheringService.removeAssetProfileJobFromQueue(identifier);
+      expect(dataGatheringQueue.getJob).toHaveBeenCalledWith(
+        `${storedOpts.jobId}:YAHOO`
+      );
+      expect(remove).toHaveBeenCalledTimes(1);
+    });
+
+    it('never rebinds a supplied stale fence to the new generation', async () => {
+      marketDataService.captureSplitWriteFence.mockResolvedValue([
+        { ...basis, seriesGeneration: 'next' }
+      ]);
+      const item = {
+        ...identifier,
+        date: parseRequiredDate('2026-08-01'),
+        writeFence: [basis]
+      };
+      await expect(
+        dataGatheringService.gatherSymbols({
+          dataGatheringItems: [item],
+          priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+        })
+      ).resolves.toEqual([]);
+      expect(dataGatheringQueue.addBulk).not.toHaveBeenCalled();
+    });
+
+    it('binds a derived historical job and its cooldown to the root identity', async () => {
+      const derived = { ...basis, symbol: 'USDGBp', profileId: null };
+      const root = { ...derived, symbol: 'USDGBP' };
+      const item = {
+        dataSource: derived.dataSource,
+        symbol: derived.symbol,
+        date: parseRequiredDate('2026-08-01')
+      };
+      const enqueue = () =>
+        dataGatheringService.gatherSymbols({
+          dataGatheringItems: [item],
+          priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+        });
+      marketDataService.captureSplitWriteFence.mockResolvedValue([
+        root,
+        derived
+      ]);
+      await enqueue();
+      await enqueue();
+      marketDataService.captureSplitWriteFence.mockResolvedValue([
+        { ...root, seriesGeneration: 'next' },
+        derived
+      ]);
+      await enqueue();
+      const jobs = dataGatheringQueue.addBulk.mock.calls.map(
+        ([batch]) => batch[0]
+      );
+      expect(jobs[0].data.writeFence).toEqual([derived, root]);
+      expect(jobs[0].opts.jobId).toBe(jobs[1].opts.jobId);
+      expect(jobs[0].opts.jobId).not.toBe(jobs[2].opts.jobId);
+      await expect(
+        dataGatheringService.gatherSymbols({
+          dataGatheringItems: [{ ...item, writeFence: [derived, root] }],
+          priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+        })
+      ).resolves.toEqual([]);
+      expect(dataGatheringQueue.addBulk).toHaveBeenCalledTimes(3);
+    });
+
+    it('does not enqueue jobs with an incomplete or pending captured basis', async () => {
+      const derived = { ...basis, symbol: 'USDGBp', profileId: null };
+      const root = { ...derived, symbol: 'USDGBP' };
+      const item = {
+        dataSource: derived.dataSource,
+        symbol: derived.symbol,
+        date: parseRequiredDate('2026-08-01')
+      };
+      for (const fence of [
+        [],
+        [derived],
+        [root],
+        [derived, { ...root, pending: true }]
+      ]) {
+        marketDataService.captureSplitWriteFence.mockResolvedValue(fence);
+        await expect(
+          dataGatheringService.gatherSymbols({
+            dataGatheringItems: [item],
+            priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+          })
+        ).resolves.toEqual([]);
+      }
+      await expect(
+        dataGatheringService.addJobsToQueue([
+          {
+            name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+            data: identifier
+          }
+        ])
+      ).resolves.toEqual([]);
+      expect(dataGatheringQueue.addBulk).not.toHaveBeenCalled();
+    });
+
+    it('updates only the original profile id under its write fence', async () => {
+      const update = jest.fn();
+      marketDataService.withSplitWriteFence.mockImplementation(({ write }) =>
+        write({ symbolProfile: { update } })
+      );
+      dataProviderService.getAssetProfiles.mockResolvedValue({
+        AAPL: { ...identifier, name: 'Updated' }
+      });
+      await dataGatheringService.gatherAssetProfiles([identifier], [basis]);
+      expect(marketDataService.withSplitWriteFence).toHaveBeenCalledWith(
+        expect.objectContaining({ identifier, fence: [basis] })
+      );
+      expect(marketDataService.lockCoordinatedProfile).toHaveBeenCalledWith(
+        expect.anything(),
+        'p',
+        identifier
+      );
+      expect(update).toHaveBeenCalledWith({
+        where: { id: 'p' },
+        data: expect.objectContaining({ name: 'Updated' })
+      });
+      expect(prismaService.symbolProfile.upsert).not.toHaveBeenCalled();
+    });
   });
 
   describe('gatherAssetProfiles', () => {
@@ -900,6 +1134,44 @@ describe('DataGatheringService', () => {
     });
   });
 
+  describe('gatherSplitAdjustment', () => {
+    it('separates ordinary jobs and distinct split generations', async () => {
+      const item = {
+        dataSource: 'YAHOO' as const,
+        date: parseDate('2026-08-01'),
+        symbol: 'AAPL'
+      };
+      const first = {
+        generation: 'c501e2c3-b19f-4e16-a26d-cf9712871043',
+        symbolProfileId: 'profile-a'
+      };
+      const second = {
+        ...first,
+        generation: 'd501e2c3-b19f-4e16-a26d-cf9712871043'
+      };
+      await dataGatheringService.gatherSymbols({
+        dataGatheringItems: [item],
+        priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+      });
+      await dataGatheringService.gatherSplitAdjustment({ ...item, ...first });
+      await dataGatheringService.gatherSplitAdjustment({ ...item, ...second });
+      await dataGatheringService.gatherSplitAdjustment({ ...item, ...first });
+      const jobs = dataGatheringQueue.addBulk.mock.calls.map(
+        ([batch]) => batch[0]
+      );
+      expect(new Set(jobs.slice(0, 3).map(({ opts }) => opts.jobId)).size).toBe(
+        3
+      );
+      expect(jobs[1].opts.jobId).toBe(jobs[3].opts.jobId);
+      expect(jobs[1].data).toEqual({
+        ...item,
+        force: true,
+        splitAdjustment: first
+      });
+      expect(jobs[0].data).not.toHaveProperty('splitAdjustment');
+    });
+  });
+
   describe('gatherSymbols', () => {
     it('does not apply the cooldown to a manually triggered gathering', async () => {
       await dataGatheringService.gatherSymbols({
@@ -917,6 +1189,67 @@ describe('DataGatheringService', () => {
 
       expect(jobs[0].opts.removeOnComplete).toBe(true);
     });
+  });
+
+  it('captures the hourly batch basis before fetching and skips only superseded writes', async () => {
+    marketDataService.isSplitCoordinationEnabled = true;
+    const identifier = { dataSource: 'YAHOO' as const, symbol: 'AAPL' };
+    const fence = [
+      { ...identifier, profileId: 'p', generation: 'g', pending: false }
+    ];
+    jest
+      .spyOn(dataGatheringService as any, 'getHourlyAssetProfileIdentifiers')
+      .mockResolvedValue([identifier]);
+    marketDataService.captureSplitWriteFence.mockResolvedValue(fence);
+    dataProviderService.getQuotes.mockResolvedValue({
+      'YAHOO-AAPL': { marketPrice: 42 }
+    });
+    await dataGatheringService.gatherHourlyMarketData();
+    expect(
+      marketDataService.captureSplitWriteFence.mock.invocationCallOrder[0]
+    ).toBeLessThan(dataProviderService.getQuotes.mock.invocationCallOrder[0]);
+    expect(marketDataService.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        writeFence: fence,
+        skipSuperseded: true,
+        data: [
+          expect.objectContaining({
+            ...identifier,
+            marketPrice: 42,
+            state: 'INTRADAY'
+          })
+        ]
+      })
+    );
+  });
+
+  it('routes a single-date provider write through its captured split fence', async () => {
+    marketDataService.isSplitCoordinationEnabled = true;
+    const identifier = { dataSource: 'YAHOO' as const, symbol: 'AAPL' };
+    const fence = [
+      { ...identifier, profileId: 'p', generation: 'g', pending: false }
+    ];
+    marketDataService.captureSplitWriteFence.mockResolvedValue(fence);
+    dataProviderService.getHistoricalRaw.mockResolvedValue({
+      'YAHOO-AAPL': { '2026-08-23': { marketPrice: 42 } }
+    });
+    marketDataService.withSplitWriteFence.mockRejectedValue(
+      new Error('Superseded split basis')
+    );
+    await expect(
+      dataGatheringService.gatherSymbolForDate({
+        ...identifier,
+        date: parseRequiredDate('2026-08-23')
+      })
+    ).resolves.toBeUndefined();
+    expect(marketDataService.withSplitWriteFence).toHaveBeenCalledWith(
+      expect.objectContaining({
+        identifier,
+        fence,
+        write: expect.any(Function)
+      })
+    );
+    expect(prismaService.marketData.upsert).not.toHaveBeenCalled();
   });
 
   describe('gatherSymbolForDate', () => {

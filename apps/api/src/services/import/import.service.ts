@@ -1,5 +1,6 @@
 import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { getTagsWithDraftTag } from '@ghostfolio/api/helper/activity.helper';
+import { runBestEffortInBackground } from '@ghostfolio/api/helper/best-effort-background.helper';
 import { getMaskedGhostfolioDataSource } from '@ghostfolio/api/helper/data-source.helper';
 import { AccountService } from '@ghostfolio/api/services/account/account.service';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
@@ -7,7 +8,10 @@ import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
-import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import {
+  ImportProfileBasis,
+  MarketDataService
+} from '@ghostfolio/api/services/market-data/market-data.service';
 import { PlatformService } from '@ghostfolio/api/services/platform/platform.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
@@ -385,6 +389,45 @@ export class ImportService {
       }
     }
 
+    const coordinated =
+      !isDryRun && this.marketDataService.isSplitCoordinationEnabled;
+    const importBases = new Map<string, ImportProfileBasis>();
+    const rememberBases = async (identifiers: AssetProfileIdentifier[]) => {
+      const missing = uniqBy(identifiers, getAssetProfileIdentifier).filter(
+        (identifier) => !importBases.has(getAssetProfileIdentifier(identifier))
+      );
+      if (!missing.length) return;
+      for (const basis of await this.marketDataService.captureImportProfileBases(
+        missing
+      )) {
+        importBases.set(getAssetProfileIdentifier(basis), basis);
+      }
+      if (
+        missing.some(
+          (identifier) =>
+            !importBases.has(getAssetProfileIdentifier(identifier))
+        )
+      ) {
+        throw new ImportValidationError(
+          'The selected asset profile could not be verified'
+        );
+      }
+    };
+    const basisFor = (identifier: AssetProfileIdentifier) => {
+      const basis = importBases.get(getAssetProfileIdentifier(identifier));
+      if (!basis)
+        throw new ImportValidationError('Missing imported asset profile basis');
+      return basis;
+    };
+    if (coordinated) {
+      await rememberBases(
+        [...(assetProfilesWithMarketDataDto ?? []), ...activitiesDto].flatMap(
+          ({ dataSource, symbol }) =>
+            dataSource && symbol ? [{ dataSource, symbol }] : []
+        )
+      );
+    }
+
     if (platformsDto?.length) {
       const canCreatePlatform = hasPermission(
         user.permissions,
@@ -652,31 +695,49 @@ export class ImportService {
 
       const [existingAssetProfiles, existingCustomAssetProfilesOfUser] =
         await Promise.all([
-          this.symbolProfileService.getSymbolProfiles(
-            assetProfilesWithMarketDataDto.map(({ dataSource, symbol }) => {
-              return { dataSource, symbol };
-            })
-          ),
+          coordinated
+            ? Promise.resolve([])
+            : this.symbolProfileService.getSymbolProfiles(
+                assetProfilesWithMarketDataDto.map(({ dataSource, symbol }) => {
+                  return { dataSource, symbol };
+                })
+              ),
           this.symbolProfileService.getCustomSymbolProfilesByNames({
             names: customAssetProfileNames,
             userId: user.id
           })
         ]);
 
+      if (coordinated) {
+        await rememberBases(
+          existingCustomAssetProfilesOfUser.map(({ symbol }) => ({
+            dataSource: DataSource.MANUAL,
+            symbol
+          }))
+        );
+      }
       for (const assetProfileWithMarketData of assetProfilesWithMarketDataDto) {
         let assetProfileToCreate: Prisma.SymbolProfileCreateInput | undefined;
         let symbol = assetProfileWithMarketData.symbol;
 
         // Check if there is any existing asset profile
-        const existingAssetProfile = existingAssetProfiles.find(
-          (assetProfile) => {
-            return (
-              assetProfile.dataSource ===
-                assetProfileWithMarketData.dataSource &&
-              assetProfile.symbol === assetProfileWithMarketData.symbol
-            );
-          }
-        );
+        const originalBasis = coordinated
+          ? basisFor(assetProfileWithMarketData)
+          : undefined;
+        const existingAssetProfile = originalBasis
+          ? originalBasis.profileId
+            ? {
+                id: originalBasis.profileId,
+                userId: originalBasis.profileUserId
+              }
+            : undefined
+          : existingAssetProfiles.find((assetProfile) => {
+              return (
+                assetProfile.dataSource ===
+                  assetProfileWithMarketData.dataSource &&
+                assetProfile.symbol === assetProfileWithMarketData.symbol
+              );
+            });
 
         // If there is no asset profile or if the asset profile belongs to a
         // different user, then reuse the custom asset profile of the user or
@@ -699,6 +760,18 @@ export class ImportService {
           if (existingCustomAssetProfileOfUser) {
             // Reuse the custom asset profile of the user instead of creating a duplicate
             symbol = existingCustomAssetProfileOfUser.symbol;
+            if (coordinated) {
+              const basis = basisFor({ dataSource: DataSource.MANUAL, symbol });
+              if (
+                basis.profileId !== existingCustomAssetProfileOfUser.id ||
+                basis.profileUserId !== user.id ||
+                basis.profileName !== existingCustomAssetProfileOfUser.name
+              ) {
+                throw new ImportValidationError(
+                  'The selected custom asset profile changed. Import again.'
+                );
+              }
+            }
           } else {
             const assetProfile: CreateAssetProfileDto = omit(
               assetProfileWithMarketData,
@@ -777,16 +850,35 @@ export class ImportService {
             } else {
               // Create the new asset profile and its market data later, once it
               // is known which activities are imported
+              if (coordinated) {
+                await rememberBases([assetProfileToCreate]);
+                if (basisFor(assetProfileToCreate).profileId !== null) {
+                  throw new ImportValidationError(
+                    'The destination asset profile already exists. Import again.'
+                  );
+                }
+              }
               assetProfilesToCreate.push({
                 marketDataObjects,
                 assetProfile: assetProfileToCreate
               });
             }
           } else {
-            // Insert or update market data
-            await this.marketDataService.updateMany({
-              data: marketDataObjects
-            });
+            // Do not recapture a new generation for a previously selected profile.
+            if (coordinated) {
+              await this.marketDataService.updateImportedPrices({
+                basis: basisFor({
+                  dataSource: assetProfileWithMarketData.dataSource,
+                  symbol
+                }),
+                data: marketDataObjects,
+                userId: user.id
+              });
+            } else {
+              await this.marketDataService.updateMany({
+                data: marketDataObjects
+              });
+            }
           }
         }
       }
@@ -811,6 +903,13 @@ export class ImportService {
       }
     }
 
+    if (coordinated) {
+      await rememberBases(
+        activitiesDto.flatMap(({ dataSource, symbol }) =>
+          dataSource && symbol ? [{ dataSource, symbol }] : []
+        )
+      );
+    }
     const assetProfiles = await this.dataProviderService.validateActivities({
       activitiesDto,
       assetProfilesWithMarketDataDto,
@@ -819,6 +918,21 @@ export class ImportService {
       userId: user.id
     });
 
+    if (coordinated) {
+      await rememberBases(
+        activitiesDto.flatMap(({ dataSource, symbol }) => {
+          if (!dataSource || !symbol) return [];
+          const resolved =
+            assetProfiles[getAssetProfileIdentifier({ dataSource, symbol })];
+          return [
+            {
+              dataSource: resolved?.dataSource ?? dataSource,
+              symbol: resolved?.symbol ?? symbol
+            }
+          ];
+        })
+      );
+    }
     const activitiesExtendedWithErrors = await this.extendActivitiesWithErrors({
       activitiesDto,
       userCurrency,
@@ -911,9 +1025,22 @@ export class ImportService {
         activities: activitiesExtendedWithErrors,
         assetProfiles: assetProfilesToCreate
       })) {
-        await this.symbolProfileService.add(assetProfile);
-
-        await this.marketDataService.updateMany({ data: marketDataObjects });
+        if (coordinated) {
+          const createdBasis =
+            await this.marketDataService.createImportedProfile({
+              assetProfile,
+              data: marketDataObjects,
+              basis: basisFor(assetProfile),
+              userId: user.id
+            });
+          importBases.set(
+            getAssetProfileIdentifier(createdBasis),
+            createdBasis
+          );
+        } else {
+          await this.symbolProfileService.add(assetProfile);
+          await this.marketDataService.updateMany({ data: marketDataObjects });
+        }
       }
     }
 
@@ -1006,8 +1133,12 @@ export class ImportService {
             ? customAssetProfileSymbols[assetProfileIdentifier]
             : undefined;
 
+        // A non-investment activity may intentionally have produced a MANUAL
+        // profile. Subsequent activities must link to that exact destination.
         const dataSource =
-          assetProfile.dataSource ?? activity.assetProfile.dataSource;
+          coordinated && customAssetProfileSymbol
+            ? DataSource.MANUAL
+            : (assetProfile.dataSource ?? activity.assetProfile.dataSource);
         const name = assetProfile.name;
         const symbol =
           customAssetProfileSymbol ??
@@ -1020,40 +1151,44 @@ export class ImportService {
           );
         }
 
-        const createdActivity = await this.activitiesService.createActivity({
-          comment,
-          currency,
-          date,
-          fee,
-          quantity,
-          tax,
-          type,
-          unitPrice,
-          accountId: validatedAccount?.id,
-          SymbolProfile: {
-            connectOrCreate: {
-              create: {
-                dataSource,
-                name,
-                symbol,
-                currency: assetProfile.currency,
-                userId: dataSource === 'MANUAL' ? user.id : undefined
-              },
-              where: {
-                dataSource_symbol: {
+        const { importedProfileBasis, ...createdActivity } =
+          await this.activitiesService.createActivity({
+            comment,
+            currency,
+            date,
+            fee,
+            quantity,
+            tax,
+            type,
+            unitPrice,
+            accountId: validatedAccount?.id,
+            ...(coordinated
+              ? { expectedImportProfile: basisFor({ dataSource, symbol }) }
+              : {}),
+            SymbolProfile: {
+              connectOrCreate: {
+                create: {
                   dataSource,
-                  symbol
+                  name,
+                  symbol,
+                  currency: assetProfile.currency,
+                  userId: dataSource === 'MANUAL' ? user.id : undefined
+                },
+                where: {
+                  dataSource_symbol: {
+                    dataSource,
+                    symbol
+                  }
                 }
               }
-            }
-          },
-          tags: validatedTags.map(({ id }) => {
-            return { id };
-          }),
-          updateAccountBalance: false,
-          user: { connect: { id: user.id } },
-          userId: user.id
-        });
+            },
+            tags: validatedTags.map(({ id }) => {
+              return { id };
+            }),
+            updateAccountBalance: false,
+            user: { connect: { id: user.id } },
+            userId: user.id
+          });
 
         if (createdActivity.SymbolProfile.dataSource === DataSource.MANUAL) {
           customAssetProfileSymbols[assetProfileIdentifier] =
@@ -1066,6 +1201,24 @@ export class ImportService {
           };
         }
 
+        if (coordinated) {
+          if (
+            importedProfileBasis?.profileId !== createdActivity.SymbolProfile.id
+          ) {
+            throw new ImportValidationError(
+              'The imported asset profile could not be verified'
+            );
+          }
+          importBases.set(
+            getAssetProfileIdentifier(importedProfileBasis),
+            importedProfileBasis
+          );
+          assetProfile = {
+            ...assetProfile,
+            dataSource: importedProfileBasis.dataSource,
+            symbol: importedProfileBasis.symbol
+          };
+        }
         order = createdActivity;
       }
 
@@ -1102,16 +1255,24 @@ export class ImportService {
         });
       });
 
-      this.dataGatheringService.gatherSymbols({
-        dataGatheringItems: uniqueActivities.map(({ assetProfile, date }) => {
-          return {
-            date,
-            dataSource: assetProfile.dataSource,
-            symbol: assetProfile.symbol
-          };
-        }),
-        priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
-      });
+      void runBestEffortInBackground(
+        () =>
+          this.dataGatheringService.gatherSymbols({
+            dataGatheringItems: uniqueActivities.map(
+              ({ assetProfile, date, symbolProfileId }) => {
+                return {
+                  date,
+                  dataSource: assetProfile.dataSource,
+                  symbol: assetProfile.symbol,
+                  ...(coordinated ? { expectedProfileId: symbolProfileId } : {})
+                };
+              }
+            ),
+            priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH
+          }),
+        'Could not enqueue historical gathering after import',
+        ImportService.name
+      );
     }
 
     return activities;

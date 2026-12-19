@@ -1,9 +1,11 @@
 import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { requiredTestValue } from '@ghostfolio/client/testing/required-test-value';
 import { TAG_ID_EXCLUDE_FROM_ANALYSIS } from '@ghostfolio/common/config';
 import {
   AccountsResponse,
   PortfolioDetails,
+  PortfolioSummary,
   User
 } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
@@ -60,7 +62,7 @@ function makeUser(): User {
   } as User;
 }
 
-function makeDetails(): PortfolioDetails {
+function makeDetails(): PortfolioDetails & { summary: PortfolioSummary } {
   return {
     accounts: {
       one: {
@@ -70,21 +72,47 @@ function makeDetails(): PortfolioDetails {
         valueInBaseCurrency: 100
       }
     },
+    createdAt: new Date('2026-01-01T00:00:00Z'),
     holdings: [],
+    platforms: {},
     summary: {
       accountCashInBaseCurrency: 100,
+      activityCount: 0,
+      annualizedPerformancePercent: null,
+      annualizedPerformancePercentWithCurrencyEffect: null,
       cash: 100,
-      emergencyFund: { cash: 0 },
+      currentNetWorth: 100,
+      currentValueInBaseCurrency: 0,
+      dividendInBaseCurrency: 0,
+      dividendYieldPercent: 0,
+      dividendYieldPercentWithCurrencyEffect: 0,
+      emergencyFund: { assets: 0, cash: 0, total: 0 },
+      excludedAccountsAndActivities: 0,
+      fees: 0,
       filteredValueInBaseCurrency: 0,
-      liabilitiesInBaseCurrency: 0
+      fireWealth: { today: { valueInBaseCurrency: 100 } },
+      grossPerformance: 0,
+      grossPerformanceWithCurrencyEffect: 0,
+      interestInBaseCurrency: 0,
+      liabilitiesInBaseCurrency: 0,
+      netPerformance: 0,
+      netPerformancePercentage: null,
+      netPerformancePercentageWithCurrencyEffect: null,
+      netPerformanceWithCurrencyEffect: 0,
+      totalAssetsInBaseCurrency: 100,
+      totalBuy: 0,
+      totalCashInBaseCurrency: 100,
+      totalInvestment: 0,
+      totalInvestmentValueWithCurrencyEffect: 0,
+      totalSell: 0
     }
-  } as PortfolioDetails;
+  };
 }
 
 describe('Portfolio Targets page requests and persistence', () => {
   let component: GfTargetsPageComponent;
   let dialog: { open: jest.Mock };
-  let state: BehaviorSubject<{ user: User }>;
+  let state: BehaviorSubject<{ user: User | undefined }>;
   let impersonation: BehaviorSubject<string | null>;
   let afterClosed: Subject<ReturnType<typeof createDefaultPortfolioTarget>>;
   let dataService: {
@@ -94,7 +122,9 @@ describe('Portfolio Targets page requests and persistence', () => {
   };
 
   beforeEach(() => {
-    state = new BehaviorSubject({ user: makeUser() });
+    state = new BehaviorSubject<{ user: User | undefined }>({
+      user: makeUser()
+    });
     impersonation = new BehaviorSubject(null);
     afterClosed = new Subject();
     dialog = { open: jest.fn(() => ({ afterClosed: () => afterClosed })) };
@@ -224,8 +254,10 @@ describe('Portfolio Targets page requests and persistence', () => {
       filters: [{ type: 'ACCOUNT', id: 'one' }]
     });
     expect(
-      (fixture.nativeElement as HTMLElement).querySelector(
-        '.row.mb-3 > .col-md-4'
+      requiredTestValue(
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '.row.mb-3 > .col-md-4'
+        )
       ).textContent
     ).toContain('250.00');
     expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
@@ -243,7 +275,7 @@ describe('Portfolio Targets page requests and persistence', () => {
     expect(dataService.fetchPortfolioDetails).toHaveBeenLastCalledWith({
       filters: [{ type: 'ACCOUNT', id: 'one' }]
     });
-    expect(component['profile'].id).toBe('global');
+    expect(requiredTestValue(component['profile']).id).toBe('global');
   });
 
   it('falls back to the global portfolio when an account disappears or is excluded', () => {
@@ -262,7 +294,7 @@ describe('Portfolio Targets page requests and persistence', () => {
     component['changeAccount']('one');
     component['changeAccount']('');
     stale.next({ ...makeDetails(), holdings: [], accounts: {} });
-    expect(component['result'].status).toBe('ready');
+    expect(requiredTestValue(component['result']).status).toBe('ready');
   });
 
   it('clears financial data and cancels pending requests on impersonation', () => {
@@ -321,7 +353,7 @@ describe('Portfolio Targets page requests and persistence', () => {
     expect(component['hasSaveError']).toBe(true);
     expect(component['hasError']).toBe(false);
     expect(component['isSaving']).toBe(false);
-    expect(component['result'].status).toBe('ready');
+    expect(requiredTestValue(component['result']).status).toBe('ready');
     component['openConfiguration']();
     expect(dialog.open).toHaveBeenLastCalledWith(
       expect.anything(),
@@ -367,8 +399,8 @@ describe('Portfolio Targets page requests and persistence', () => {
     );
     component['changeAccount']('');
     expect(component['hasError']).toBe(false);
-    expect(component['result'].status).toBe('unsupported');
-    expect(component['result'].rows).toEqual([]);
+    expect(requiredTestValue(component['result']).status).toBe('unsupported');
+    expect(requiredTestValue(component['result']).rows).toEqual([]);
   });
 
   it('shows no allocation when an older backend omits independent cash', () => {
@@ -376,7 +408,7 @@ describe('Portfolio Targets page requests and persistence', () => {
     delete details.summary.accountCashInBaseCurrency;
     dataService.fetchPortfolioDetails.mockReturnValue(of(details));
     component['changeAccount']('');
-    expect(component['result'].status).toBe('unavailable');
-    expect(component['result'].rows).toEqual([]);
+    expect(requiredTestValue(component['result']).status).toBe('unavailable');
+    expect(requiredTestValue(component['result']).rows).toEqual([]);
   });
 });

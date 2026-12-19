@@ -3,6 +3,10 @@ import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
+import {
+  isPendingSecuritiesTrade,
+  isReversedSecuritiesSettlement
+} from './cash-event-classifier';
 import type { CashClassificationInput } from './cash-event-classifier';
 import {
   mapClassificationAccount,
@@ -16,7 +20,7 @@ import {
 
 const ORDER_INCLUDE = {
   SymbolProfile: { select: { currency: true } },
-  cashEvent: { select: { id: true } }
+  cashEvent: { select: { id: true, date: true } }
 } as const;
 
 type ReaderScope = Pick<
@@ -76,13 +80,37 @@ export class DailyCashClassificationReader {
       }
     });
 
+    const managedOpeningDates = new Map(
+      accounts.flatMap(({ id, cashState }) =>
+        cashState
+          ? [[id, cashState.openingDate.toISOString().slice(0, 10)] as const]
+          : []
+      )
+    );
+
     const candidateOrders = await transaction.order.findMany({
       where: {
         userId,
-        date: {
-          gte: bounds.orderFrom,
-          lt: bounds.orderUntil
-        }
+        OR: [
+          { date: { gte: bounds.orderFrom, lt: bounds.orderUntil } },
+          {
+            date: { lt: bounds.orderUntil },
+            accountId: { in: [...managedOpeningDates.keys()] },
+            type: { in: ['BUY', 'SELL'] },
+            OR: [
+              { cashEvent: { is: null } },
+              { cashEvent: { is: { date: { gte: bounds.cashFrom } } } }
+            ]
+          },
+          {
+            // Future trades only if their cash leg is already booked.
+            // The civil-date filter below removes false positives at TZ margins.
+            date: { gte: bounds.orderFrom },
+            accountId: { in: [...managedOpeningDates.keys()] },
+            type: { in: ['BUY', 'SELL'] },
+            cashEvent: { is: { date: { lt: bounds.cashUntil } } }
+          }
+        ]
       },
       include: ORDER_INCLUDE
     });
@@ -92,7 +120,23 @@ export class DailyCashClassificationReader {
         .filter((order) => {
           const date = orderAccountingDate(order.date);
 
-          return date >= startDate && date <= endDate;
+          return (
+            (date >= startDate && date <= endDate) ||
+            isReversedSecuritiesSettlement(
+              { type: order.type, date },
+              managedOpeningDates.get(order.accountId ?? ''),
+              order.cashEvent?.date?.toISOString().slice(0, 10),
+              startDate,
+              endDate
+            ) ||
+            (date < startDate &&
+              isPendingSecuritiesTrade(
+                { type: order.type, date },
+                managedOpeningDates.get(order.accountId ?? ''),
+                order.cashEvent?.date?.toISOString().slice(0, 10),
+                startDate
+              ))
+          );
         })
         .map((order) => [order.id, order])
     );

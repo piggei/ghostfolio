@@ -3,7 +3,56 @@ import { PerformanceCalculationType } from '@ghostfolio/common/types/performance
 import { BadRequestException } from '@nestjs/common';
 
 import { MwrPortfolioCalculator } from './calculator/mwr/portfolio-calculator';
+import type { DailyNavFinancialResult } from './daily-nav-orchestrator.service';
 import { PortfolioService } from './portfolio.service';
+
+function financialFixture(): DailyNavFinancialResult {
+  return {
+    mwrPerimeter: { status: 'CERTIFIED' },
+    baselineNav: {
+      date: '2026-01-01',
+      status: 'available',
+      nav: '1000'
+    },
+    accounts: [
+      {
+        accountId: 'managed-account',
+        source: 'managed',
+        included: true
+      }
+    ],
+    externalFlows: [
+      { date: '2026-01-02', externalNetFlows: '0' },
+      { date: '2026-01-03', externalNetFlows: '500' },
+      { date: '2026-01-04', externalNetFlows: '0' },
+      { date: '2026-01-05', externalNetFlows: '-300' }
+    ],
+    performance: {
+      userId: 'test-user',
+      baseCurrency: 'EUR',
+      startDate: '2026-01-02',
+      endDate: '2026-01-05',
+      maxAgeDays: 7,
+      days: [
+        ['2026-01-02', '1010', '10'],
+        ['2026-01-03', '1510', '0'],
+        ['2026-01-04', '1525.1', '15.1'],
+        ['2026-01-05', '1225.1', '0']
+      ].map(([date, nav, dailyPnl]) => ({
+        date,
+        nav: {
+          date,
+          status: 'available' as const,
+          nav
+        },
+        pnl: {
+          status: 'available' as const,
+          dailyPnl
+        }
+      }))
+    }
+  };
+}
 
 describe('Portfolio calendar performance service integration', () => {
   const userId = 'synthetic-user';
@@ -58,6 +107,15 @@ describe('Portfolio calendar performance service integration', () => {
           })
         : { getPerformance, getSnapshot };
 
+    const calculateFinancialPerformance = jest.fn<
+      Promise<DailyNavFinancialResult>,
+      [unknown]
+    >();
+
+    calculateFinancialPerformance.mockResolvedValue({
+      mwrPerimeter: { status: 'LEGACY' }
+    } as DailyNavFinancialResult);
+
     const createCalculator = jest.fn(() => calculator);
     const getAccountBalanceItems = jest.fn(async () => []);
     const getActivitiesForPortfolioCalculator = jest.fn(async () => ({
@@ -74,6 +132,9 @@ describe('Portfolio calendar performance service integration', () => {
       accountBalanceService: { getAccountBalanceItems },
       activitiesService: { getActivitiesForPortfolioCalculator },
       calculatorFactory: { createCalculator },
+      dailyNavOrchestratorService: {
+        calculateFinancialPerformance
+      },
       userService: { user: getUser }
     }) as PortfolioService;
 
@@ -86,6 +147,7 @@ describe('Portfolio calendar performance service integration', () => {
     return {
       service,
       createCalculator,
+      calculateFinancialPerformance,
       getPerformance,
       getCalendarPeriodReturn,
       getSnapshot,
@@ -160,6 +222,143 @@ describe('Portfolio calendar performance service integration', () => {
         calculationType: method
       })
     );
+  });
+
+  it('uses patrimonial MWR for certified portfolios', async () => {
+    const {
+      service,
+      calculateFinancialPerformance,
+      createCalculator,
+      getAccountBalanceItems,
+      getActivitiesForPortfolioCalculator
+    } = setup({ method: PerformanceCalculationType.MWR });
+
+    calculateFinancialPerformance.mockResolvedValue(financialFixture());
+
+    const periods = [
+      period('2026-01-02'),
+      period('2026-01-03'),
+      period('2026-01-04'),
+      period('2026-01-05')
+    ];
+
+    const results = await service.getCalendarPerformancePercentages({
+      userId,
+      periods
+    });
+
+    expect(results).toHaveLength(4);
+
+    const expected = [1, 0, 1, 0];
+
+    results.forEach((result, index) => {
+      expect(result.percentage).toBeCloseTo(expected[index], 8);
+    });
+
+    expect(calculateFinancialPerformance).toHaveBeenCalledTimes(1);
+
+    expect(calculateFinancialPerformance).toHaveBeenCalledWith({
+      userId,
+      baseCurrency: 'EUR',
+      startDate: '2026-01-02',
+      endDate: '2026-01-05'
+    });
+
+    expect(createCalculator).not.toHaveBeenCalled();
+    expect(getAccountBalanceItems).not.toHaveBeenCalled();
+    expect(getActivitiesForPortfolioCalculator).not.toHaveBeenCalled();
+  });
+
+  it('does not fall back when managed external flows are missing', async () => {
+    const { service, calculateFinancialPerformance, createCalculator } = setup({
+      method: PerformanceCalculationType.MWR
+    });
+
+    const financial = financialFixture();
+
+    financial.externalFlows[1].externalNetFlows = null;
+
+    calculateFinancialPerformance.mockResolvedValue(financial);
+
+    const results = await service.getCalendarPerformancePercentages({
+      userId,
+      periods: [period('2026-01-02'), period('2026-01-03')]
+    });
+
+    expect(results[0].percentage).toBeCloseTo(1, 8);
+
+    expect(results[1]).toEqual(period('2026-01-03'));
+
+    expect(createCalculator).not.toHaveBeenCalled();
+  });
+
+  it('does not silently fall back for mixed portfolios', async () => {
+    const { service, calculateFinancialPerformance, createCalculator } = setup({
+      method: PerformanceCalculationType.MWR
+    });
+
+    const financial = financialFixture();
+
+    financial.mwrPerimeter = {
+      status: 'UNSUPPORTED',
+      reason: 'MIXED_CASH'
+    };
+
+    calculateFinancialPerformance.mockResolvedValue(financial);
+
+    const periods = [period('2026-01-02'), period('2026-01-03')];
+
+    expect(
+      await service.getCalendarPerformancePercentages({
+        userId,
+        periods
+      })
+    ).toEqual(periods);
+
+    expect(createCalculator).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    PerformanceCalculationType.ROI,
+    PerformanceCalculationType.ROAI,
+    PerformanceCalculationType.TWR
+  ])('does not invoke Daily NAV for %s', async (method) => {
+    const { service, calculateFinancialPerformance, createCalculator } = setup({
+      method
+    });
+
+    expect(
+      await service.getCalendarPerformancePercentages({
+        userId,
+        periods: [period('2026-01-02')]
+      })
+    ).toEqual([{ ...period('2026-01-02'), percentage: 12.5 }]);
+
+    expect(calculateFinancialPerformance).not.toHaveBeenCalled();
+
+    expect(createCalculator).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves explicit legacy MWR compatibility', async () => {
+    const {
+      service,
+      calculateFinancialPerformance,
+      createCalculator,
+      getCalendarPeriodReturn
+    } = setup({ method: PerformanceCalculationType.MWR });
+
+    expect(
+      await service.getCalendarPerformancePercentages({
+        userId,
+        periods: [period('2026-01-02')]
+      })
+    ).toEqual([{ ...period('2026-01-02'), percentage: 1 }]);
+
+    expect(calculateFinancialPerformance).toHaveBeenCalledTimes(1);
+
+    expect(createCalculator).toHaveBeenCalledTimes(1);
+
+    expect(getCalendarPeriodReturn).toHaveBeenCalledTimes(1);
   });
 
   it('uses the dedicated MWR period return', async () => {

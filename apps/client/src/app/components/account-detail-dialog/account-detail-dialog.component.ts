@@ -57,7 +57,7 @@ import {
 } from 'ionicons/icons';
 import { isNumber } from 'lodash-es';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
-import { filter, finalize, forkJoin } from 'rxjs';
+import { filter, finalize, forkJoin, Subscription } from 'rxjs';
 
 import { GfCashManagementComponent } from '../cash-management/cash-management.component';
 import {
@@ -107,11 +107,14 @@ export class GfAccountDetailDialogComponent implements OnInit {
   protected interestInBaseCurrencyPrecision = 2;
   protected isLoading = true;
   protected isLoadingChart: boolean;
+  protected hasChartError = false;
+  protected readonly unavailableMessage = $localize`This feature is currently unavailable.`;
+  protected readonly retryMessage = $localize`Please try again later.`;
   protected readonly isSubmitting = signal(false);
   protected name: string | null;
-  protected netPerformancePercentageWithCurrencyEffect: number;
+  protected netPerformancePercentageWithCurrencyEffect: number | null = null;
   protected netPerformancePercentageWithCurrencyEffectPrecision = 2;
-  protected netPerformanceWithCurrencyEffect: number;
+  protected netPerformanceWithCurrencyEffect: number | null = null;
   protected netPerformanceWithCurrencyEffectPrecision = 2;
   protected pageIndex = 0;
   protected pageSize = DEFAULT_PAGE_SIZE;
@@ -125,6 +128,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
 
   protected readonly data = inject<AccountDetailDialogParams>(MAT_DIALOG_DATA);
 
+  private chartRequest?: Subscription;
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly dataService = inject(DataService);
   private readonly destroyRef = inject(DestroyRef);
@@ -362,9 +366,16 @@ export class GfAccountDetailDialogComponent implements OnInit {
   }
 
   private fetchChart() {
+    this.chartRequest?.unsubscribe();
     this.isLoadingChart = true;
+    this.hasChartError = false;
+    this.historicalDataItems = [];
+    this.netPerformancePercentageWithCurrencyEffect = null;
+    this.netPerformanceWithCurrencyEffect = null;
+    this.netPerformancePercentageWithCurrencyEffectPrecision = 2;
+    this.netPerformanceWithCurrencyEffectPrecision = 2;
 
-    forkJoin({
+    this.chartRequest = forkJoin({
       accountBalances: this.dataService
         .fetchAccountBalances(this.data.accountId)
         .pipe(takeUntilDestroyed(this.destroyRef)),
@@ -382,6 +393,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
         .pipe(takeUntilDestroyed(this.destroyRef))
     }).subscribe({
       error: () => {
+        this.hasChartError = true;
         this.isLoadingChart = false;
 
         this.changeDetectorRef.markForCheck();
@@ -399,6 +411,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
 
         if (
           this.data.deviceType === 'mobile' &&
+          this.netPerformancePercentageWithCurrencyEffect !== null &&
           this.netPerformancePercentageWithCurrencyEffect >=
             NUMERICAL_PRECISION_THRESHOLD_3_FIGURES
         ) {
@@ -410,6 +423,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
 
         if (
           this.data.deviceType === 'mobile' &&
+          this.netPerformanceWithCurrencyEffect !== null &&
           this.netPerformanceWithCurrencyEffect >=
             NUMERICAL_PRECISION_THRESHOLD_4_FIGURES
         ) {

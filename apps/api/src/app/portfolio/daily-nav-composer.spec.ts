@@ -276,3 +276,113 @@ describe('Daily NAV composer edge cases', () => {
     });
   });
 });
+
+describe('Daily NAV pending settlement composition', () => {
+  const base = {
+    date: '2026-01-01',
+    baseCurrency: 'EUR',
+    exchangeRates: { USD: '0.9' }
+  };
+
+  it.each([
+    ['BUY before settlement', '100', '1000', '-102', '998'],
+    ['BUY after settlement', '100', '898', '0', '998'],
+    ['SELL before settlement', '0', '900', '98', '998'],
+    ['SELL after settlement', '0', '998', '0', '998'],
+    ['BUY with price gain', '110', '1000', '-102', '1008']
+  ])(
+    'values %s without changing ledger balances',
+    (_, securitiesValue, balance, amount, nav) => {
+      const cashAccounts = [
+        { accountId: 'cash', currency: 'EUR', balance, included: true }
+      ];
+      const pendingSettlements = [{ currency: 'EUR', amount }];
+      expect(
+        composeDailyNav({
+          ...base,
+          securitiesValue,
+          cashAccounts,
+          pendingSettlements
+        })
+      ).toEqual({
+        date: base.date,
+        status: 'available',
+        nav
+      });
+      expect(cashAccounts[0].balance).toBe(balance);
+      expect(pendingSettlements[0].amount).toBe(amount);
+    }
+  );
+
+  it('converts signed native amounts without rounding', () => {
+    expect(
+      composeDailyNav({
+        ...base,
+        securitiesValue: '1000',
+        cashAccounts: [],
+        pendingSettlements: [
+          { currency: 'USD', amount: '-100.123456789012345678' },
+          { currency: 'EUR', amount: '2' }
+        ]
+      })
+    ).toMatchObject({ status: 'available', nav: '911.8888888898888888898' });
+  });
+
+  it.each<{
+    pendingSettlements: Parameters<
+      typeof composeDailyNav
+    >[0]['pendingSettlements'];
+  }>([
+    { pendingSettlements: null },
+    {
+      pendingSettlements: [{ currency: 'EUR', amount: null }]
+    }
+  ])(
+    'rejects unknown pending valuation $pendingSettlements',
+    ({ pendingSettlements }) => {
+      expect(
+        composeDailyNav({
+          ...base,
+          securitiesValue: '1000',
+          cashAccounts: [],
+          pendingSettlements
+        })
+      ).toMatchObject({
+        status: 'unavailable',
+        nav: null,
+        reason: 'missing_pending_settlement'
+      });
+    }
+  );
+
+  it('does not assume FX parity for a nonzero payable', () => {
+    expect(
+      composeDailyNav({
+        ...base,
+        exchangeRates: {},
+        securitiesValue: '1000',
+        cashAccounts: [],
+        pendingSettlements: [{ currency: 'USD', amount: '-100' }]
+      })
+    ).toMatchObject({
+      status: 'unavailable',
+      nav: null,
+      reason: 'missing_exchange_rate'
+    });
+  });
+
+  it('rejects an invalid pending amount', () => {
+    expect(
+      composeDailyNav({
+        ...base,
+        securitiesValue: '1000',
+        cashAccounts: [],
+        pendingSettlements: [{ currency: 'EUR', amount: 'NaN' }]
+      })
+    ).toMatchObject({
+      status: 'unavailable',
+      nav: null,
+      reason: 'invalid_decimal'
+    });
+  });
+});

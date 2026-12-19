@@ -321,7 +321,9 @@ export class PortfolioTableService {
       {
         align: 'right',
         getValue: ({ netPerformancePercentage }) => {
-          return getPercentage(netPerformancePercentage);
+          return netPerformancePercentage === null
+            ? 'N/A'
+            : getPercentage(netPerformancePercentage);
         },
         name: 'Asset Performance in Percentage'
       },
@@ -331,6 +333,13 @@ export class PortfolioTableService {
           netPerformancePercentage,
           netPerformancePercentageWithCurrencyEffect
         }) => {
+          if (
+            netPerformancePercentage === null ||
+            netPerformancePercentageWithCurrencyEffect === null
+          ) {
+            return 'N/A';
+          }
+
           const currencyPerformancePercentage = getPercentage(
             netPerformancePercentageWithCurrencyEffect -
               netPerformancePercentage
@@ -345,7 +354,9 @@ export class PortfolioTableService {
       {
         align: 'right',
         getValue: ({ netPerformancePercentageWithCurrencyEffect }) => {
-          return getPercentage(netPerformancePercentageWithCurrencyEffect);
+          return netPerformancePercentageWithCurrencyEffect === null
+            ? 'N/A'
+            : getPercentage(netPerformancePercentageWithCurrencyEffect);
         },
         name: 'Net Performance in Percentage'
       }

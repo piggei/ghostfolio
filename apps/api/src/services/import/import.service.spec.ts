@@ -5,7 +5,10 @@ import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
-import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import {
+  ImportProfileBasis,
+  MarketDataService
+} from '@ghostfolio/api/services/market-data/market-data.service';
 import { PlatformService } from '@ghostfolio/api/services/platform/platform.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
@@ -40,6 +43,17 @@ describe('ImportService', () => {
   let getActivities: jest.Mock;
   let importService: ImportService;
   let updateManyMarketData: jest.Mock;
+  let captureImportProfileBases: jest.Mock;
+  let createImportedProfile: jest.Mock;
+  let updateImportedPrices: jest.Mock;
+  let getCustomSymbolProfilesByNames: jest.Mock;
+  let marketData: {
+    isSplitCoordinationEnabled: boolean;
+    captureImportProfileBases: jest.Mock;
+    createImportedProfile: jest.Mock;
+    updateImportedPrices: jest.Mock;
+    updateMany: jest.Mock;
+  };
 
   beforeEach(() => {
     const configuration = {
@@ -55,6 +69,17 @@ describe('ImportService', () => {
     gatherSymbols = jest.fn();
     getActivities = jest.fn().mockResolvedValue({ activities: [], count: 0 });
     updateManyMarketData = jest.fn();
+    captureImportProfileBases = jest.fn();
+    createImportedProfile = jest.fn();
+    updateImportedPrices = jest.fn();
+    getCustomSymbolProfilesByNames = jest.fn().mockResolvedValue([]);
+    marketData = {
+      isSplitCoordinationEnabled: false,
+      captureImportProfileBases,
+      createImportedProfile,
+      updateImportedPrices,
+      updateMany: updateManyMarketData
+    };
 
     const validateActivities = jest.fn(
       ({ activitiesDto }: { activitiesDto: CreateOrderDto[] }) => {
@@ -102,20 +127,230 @@ describe('ImportService', () => {
       {
         toCurrencyAtDate: jest.fn().mockResolvedValue(0)
       } as unknown as ExchangeRateDataService,
-      { updateMany: updateManyMarketData } as unknown as MarketDataService,
+      marketData as unknown as MarketDataService,
       {
         getPlatforms: jest.fn().mockResolvedValue([])
       } as unknown as PlatformService,
       {} as PortfolioService,
       {
         add: addSymbolProfile,
-        getCustomSymbolProfilesByNames: jest.fn().mockResolvedValue([]),
+        getCustomSymbolProfilesByNames,
         getSymbolProfiles: jest.fn().mockResolvedValue([])
       } as unknown as SymbolProfileService,
       {
         getTagsForUser: jest.fn().mockResolvedValue([])
       } as unknown as TagService
     );
+  });
+
+  describe('coordinated import profile identity', () => {
+    const absent = (
+      identifier: AssetProfileIdentifier
+    ): ImportProfileBasis => ({
+      ...identifier,
+      profileId: null,
+      generation: null,
+      seriesGeneration: null,
+      pending: false,
+      profileCurrency: null,
+      profileIsin: null,
+      profileName: null,
+      profileUserId: null
+    });
+    const existing = (
+      identifier: AssetProfileIdentifier,
+      id = 'persisted-profile'
+    ): ImportProfileBasis => ({
+      ...absent(identifier),
+      profileId: id,
+      profileCurrency: 'USD',
+      profileName: 'Imported asset',
+      profileUserId:
+        identifier.dataSource === DataSource.MANUAL ? 'user-id' : null
+    });
+    const activityDto = (
+      identifier: AssetProfileIdentifier,
+      date = '2024-01-01T00:00:00.000Z',
+      type: CreateOrderDto['type'] = 'BUY'
+    ) => createActivityDto({ ...identifier, date, type });
+    const created = (basis: ImportProfileBasis, date: Date, type: string) => ({
+      date,
+      type,
+      symbolProfileId: basis.profileId,
+      SymbolProfile: {
+        id: basis.profileId,
+        dataSource: basis.dataSource,
+        symbol: basis.symbol
+      },
+      importedProfileBasis: basis
+    });
+    beforeEach(() => {
+      marketData.isSplitCoordinationEnabled = true;
+      createActivity.mockImplementation(
+        async ({ expectedImportProfile, date, type }) =>
+          created(expectedImportProfile, date, type)
+      );
+    });
+
+    it('retains the original profile selection for every row and the background acquisition', async () => {
+      const identifier = { dataSource: DataSource.YAHOO, symbol: 'AAPL' };
+      const basis = existing(identifier);
+      captureImportProfileBases.mockResolvedValue([basis]);
+      await importActivities({
+        activitiesDto: [
+          activityDto(identifier),
+          activityDto(identifier, '2024-01-02T00:00:00.000Z')
+        ]
+      });
+      expect(captureImportProfileBases).toHaveBeenCalledTimes(1);
+      expect(createActivity).toHaveBeenCalledTimes(2);
+      for (const [activity] of createActivity.mock.calls)
+        expect(activity.expectedImportProfile).toEqual(basis);
+      expect(gatherSymbols.mock.calls[0][0].dataGatheringItems).toEqual([
+        expect.objectContaining({
+          ...identifier,
+          expectedProfileId: basis.profileId
+        })
+      ]);
+    });
+
+    it('creates a MANUAL profile and initial prices together, then uses the committed identity', async () => {
+      const identifier = {
+        dataSource: DataSource.MANUAL,
+        symbol: CUSTOM_ASSET_PROFILE_SYMBOL
+      };
+      const original = absent(identifier);
+      const committed = existing(identifier);
+      captureImportProfileBases.mockResolvedValue([original]);
+      createImportedProfile.mockResolvedValue(committed);
+      await importActivities({
+        activitiesDto: [activityDto(identifier)],
+        assetProfilesWithMarketDataDto: [
+          {
+            ...identifier,
+            currency: 'USD',
+            name: 'Imported asset',
+            marketData: [{ date: '2024-01-01', marketPrice: 42 }]
+          }
+        ]
+      });
+      expect(createImportedProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          basis: original,
+          userId: 'user-id',
+          data: [expect.objectContaining({ ...identifier, marketPrice: 42 })]
+        })
+      );
+      expect(addSymbolProfile).not.toHaveBeenCalled();
+      expect(updateManyMarketData).not.toHaveBeenCalled();
+      expect(createActivity.mock.calls[0][0].expectedImportProfile).toEqual(
+        committed
+      );
+    });
+
+    it('reuses a custom profile selected by name without rebinding its symbol', async () => {
+      const source = { dataSource: DataSource.MANUAL, symbol: 'GF_COPX' };
+      const target = {
+        dataSource: DataSource.MANUAL,
+        symbol: CUSTOM_ASSET_PROFILE_SYMBOL
+      };
+      const basis = existing(target);
+      getCustomSymbolProfilesByNames.mockResolvedValue([
+        { id: basis.profileId, symbol: target.symbol, name: basis.profileName }
+      ]);
+      captureImportProfileBases.mockImplementation(
+        async (identifiers: AssetProfileIdentifier[]) =>
+          identifiers.map((identifier) =>
+            identifier.symbol === target.symbol ? basis : absent(identifier)
+          )
+      );
+      await importActivities({
+        activitiesDto: [activityDto(source)],
+        assetProfilesWithMarketDataDto: [
+          {
+            ...source,
+            currency: 'USD',
+            name: basis.profileName,
+            marketData: [{ date: '2024-01-01', marketPrice: 42 }]
+          }
+        ]
+      });
+      expect(updateImportedPrices).toHaveBeenCalledWith(
+        expect.objectContaining({ basis })
+      );
+      expect(createImportedProfile).not.toHaveBeenCalled();
+      expect(createActivity.mock.calls[0][0].expectedImportProfile).toEqual(
+        basis
+      );
+    });
+
+    it('rejects a name-selected profile replaced before its basis is captured', async () => {
+      const source = { dataSource: DataSource.MANUAL, symbol: 'GF_COPX' };
+      const target = {
+        dataSource: DataSource.MANUAL,
+        symbol: CUSTOM_ASSET_PROFILE_SYMBOL
+      };
+      const replacement = existing(target, 'replacement');
+      getCustomSymbolProfilesByNames.mockResolvedValue([
+        {
+          id: 'selected-old-id',
+          symbol: target.symbol,
+          name: replacement.profileName
+        }
+      ]);
+      captureImportProfileBases.mockImplementation(
+        async (identifiers: AssetProfileIdentifier[]) =>
+          identifiers.map((identifier) =>
+            identifier.symbol === target.symbol
+              ? replacement
+              : absent(identifier)
+          )
+      );
+      await expect(
+        importActivities({
+          activitiesDto: [activityDto(source)],
+          assetProfilesWithMarketDataDto: [
+            {
+              ...source,
+              currency: 'USD',
+              name: replacement.profileName,
+              marketData: []
+            }
+          ]
+        })
+      ).rejects.toThrow('selected custom asset profile changed');
+      expect(updateImportedPrices).not.toHaveBeenCalled();
+      expect(createActivity).not.toHaveBeenCalled();
+    });
+
+    it('preserves the MANUAL destination produced by a provider-labelled non-investment activity', async () => {
+      const source = { dataSource: DataSource.YAHOO, symbol: 'AAPL' };
+      const target = {
+        dataSource: DataSource.MANUAL,
+        symbol: CUSTOM_ASSET_PROFILE_SYMBOL
+      };
+      const sourceBasis = existing(source);
+      const committed = existing(target);
+      captureImportProfileBases.mockResolvedValue([sourceBasis]);
+      createActivity.mockImplementationOnce(async ({ date, type }) =>
+        created(committed, date, type)
+      );
+      await importActivities({
+        activitiesDto: [
+          activityDto(source, '2024-01-01T00:00:00.000Z', 'FEE'),
+          activityDto(source, '2024-01-02T00:00:00.000Z', 'FEE')
+        ]
+      });
+      expect(createActivity.mock.calls[0][0].expectedImportProfile).toEqual(
+        sourceBasis
+      );
+      expect(createActivity.mock.calls[1][0].expectedImportProfile).toEqual(
+        committed
+      );
+      expect(
+        createActivity.mock.calls[1][0].SymbolProfile.connectOrCreate.create
+      ).toMatchObject(target);
+    });
   });
 
   describe('getDividends', () => {

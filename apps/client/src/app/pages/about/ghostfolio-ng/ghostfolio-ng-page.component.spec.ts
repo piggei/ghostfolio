@@ -1,5 +1,6 @@
 import { AuthGuard } from '@ghostfolio/client/core/auth.guard';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { requiredTestValue } from '@ghostfolio/client/testing/required-test-value';
 import { publicRoutes } from '@ghostfolio/common/routes/routes';
 import { GfPageTabsComponent } from '@ghostfolio/ui/page-tabs';
 import { DataService } from '@ghostfolio/ui/services';
@@ -33,8 +34,10 @@ jest.mock('ionicons/icons', () => ({
 @Component({ template: '<p data-testid="unavailable">Unavailable</p>' })
 class UnavailableComponent {}
 
-const guideRoute = routes[0].children.find(
-  ({ path }) => path === publicRoutes.about.subRoutes.ghostfolioNg.path
+const guideRoute = requiredTestValue(
+  requiredTestValue(routes[0].children).find(
+    ({ path }) => path === publicRoutes.about.subRoutes.ghostfolioNg.path
+  )
 );
 const chapterIds = [
   'team',
@@ -93,7 +96,7 @@ describe('Ghostfolio-NG guide', () => {
       '/about/ghostfolio-ng',
       GfGhostfolioNgPageComponent
     );
-    return { harness, page: harness.routeNativeElement };
+    return { harness, page: requiredTestValue(harness.routeNativeElement) };
   }
 
   it('retains the parent authentication convention and uses an NG-only route gate', () => {
@@ -108,8 +111,12 @@ describe('Ghostfolio-NG guide', () => {
       isGhostfolioNg = flag;
       const harness = await RouterTestingHarness.create();
       await harness.navigateByUrl('/about/ghostfolio-ng', UnavailableComponent);
-      expect(harness.routeNativeElement.querySelector('img')).toBeNull();
-      expect(harness.routeNativeElement.textContent).toContain('Unavailable');
+      expect(
+        requiredTestValue(harness.routeNativeElement).querySelector('img')
+      ).toBeNull();
+      expect(
+        requiredTestValue(harness.routeNativeElement).textContent
+      ).toContain('Unavailable');
     }
   );
 
@@ -117,7 +124,9 @@ describe('Ghostfolio-NG guide', () => {
     const { page } = await renderGuide();
     const sections = Array.from(page.querySelectorAll('section'));
     expect(sections.map(({ id }) => id)).toEqual(chapterIds);
-    expect(page.querySelector('h1').textContent).toBe('Ghostfolio-NG');
+    expect(requiredTestValue(page.querySelector('h1')).textContent).toBe(
+      'Ghostfolio-NG'
+    );
     for (const section of sections) {
       expect(section.querySelectorAll('p, li').length).toBeGreaterThanOrEqual(
         4
@@ -144,13 +153,15 @@ describe('Ghostfolio-NG guide', () => {
       expect(page.querySelector(link.hash)).not.toBeNull();
     }
 
-    const cashTarget = page.querySelector<HTMLElement>('#cash-management');
+    const cashTarget = requiredTestValue(
+      page.querySelector<HTMLElement>('#cash-management')
+    );
     const cashScroll = jest.fn();
     cashTarget.scrollIntoView = cashScroll;
 
-    page
-      .querySelector<HTMLAnchorElement>('nav a[fragment="cash-management"]')
-      .click();
+    requiredTestValue(
+      page.querySelector<HTMLAnchorElement>('nav a[fragment="cash-management"]')
+    ).click();
 
     await harness.fixture.whenStable();
 
@@ -159,13 +170,15 @@ describe('Ghostfolio-NG guide', () => {
       block: 'start'
     });
 
-    const chaptersTarget = page.querySelector<HTMLElement>('#chapters');
+    const chaptersTarget = requiredTestValue(
+      page.querySelector<HTMLElement>('#chapters')
+    );
     const chaptersScroll = jest.fn();
     chaptersTarget.scrollIntoView = chaptersScroll;
 
-    page
-      .querySelector<HTMLAnchorElement>('section > a[fragment="chapters"]')
-      .click();
+    requiredTestValue(
+      page.querySelector<HTMLAnchorElement>('section > a[fragment="chapters"]')
+    ).click();
 
     await harness.fixture.whenStable();
 
@@ -180,7 +193,7 @@ describe('Ghostfolio-NG guide', () => {
 
   it('uses the approved responsive team image and identifies both AI assistants', async () => {
     const { page } = await renderGuide();
-    const image = page.querySelector('img');
+    const image = requiredTestValue(page.querySelector('img'));
     expect(image.getAttribute('src')).toBe(
       '../assets/images/ghostfolio-ng-team.webp'
     );
@@ -209,7 +222,7 @@ describe('Ghostfolio-NG guide', () => {
 
   it('explains cash import, tax and return limitations rather than promising unsupported behavior', async () => {
     const { page } = await renderGuide();
-    expect(page.querySelector('pre').textContent).toContain(
+    expect(requiredTestValue(page.querySelector('pre')).textContent).toContain(
       '2026-10-03;RECONCILIATION;880;EUR;0;3;balance-1'
     );
     expect(page.textContent).toContain(
@@ -221,7 +234,9 @@ describe('Ghostfolio-NG guide', () => {
     );
     expect(page.textContent).toContain('no explicit tax adjustment');
     expect(
-      page.querySelector('#tax-management').textContent.replace(/\s+/g, ' ')
+      requiredTestValue(
+        page.querySelector('#tax-management')
+      ).textContent.replace(/\s+/g, ' ')
     ).toContain(
       'Changing Tax to 20 updates the same linked movement to 80 EUR'
     );
@@ -230,9 +245,9 @@ describe('Ghostfolio-NG guide', () => {
 
   it('documents the Directa path, explicit choices and unresolved cases', async () => {
     const { page } = await renderGuide();
-    const chapter = page
-      .querySelector('#broker-import')
-      .textContent.replace(/\s+/g, ' ');
+    const chapter = requiredTestValue(
+      page.querySelector('#broker-import')
+    ).textContent.replace(/\s+/g, ' ');
     for (const text of [
       'three-dot menu next to Import Data',
       'UTF-8 CSV with semicolon separators and twelve columns',
@@ -248,11 +263,13 @@ describe('Ghostfolio-NG guide', () => {
       'Proposed upstream in PR #8491'
     ])
       expect(chapter).toContain(text);
-    const target = page.querySelector<HTMLElement>('#broker-import');
+    const target = requiredTestValue(
+      page.querySelector<HTMLElement>('#broker-import')
+    );
     target.scrollIntoView = jest.fn();
-    page
-      .querySelector<HTMLAnchorElement>('nav a[fragment="broker-import"]')
-      .click();
+    requiredTestValue(
+      page.querySelector<HTMLAnchorElement>('nav a[fragment="broker-import"]')
+    ).click();
     await Promise.resolve();
     expect(target.scrollIntoView).toHaveBeenCalled();
   });

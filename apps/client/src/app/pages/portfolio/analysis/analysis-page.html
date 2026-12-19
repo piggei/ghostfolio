@@ -64,6 +64,22 @@
     </div>
   </div>
 
+  @if (hasPerformanceError || hasHoldingsError) {
+    <p class="text-body-secondary" role="status">
+      {{ unavailableMessage }} {{ retryMessage }}
+    </p>
+  }
+  <gf-financial-context
+    [calculationMode]="performance?.calculationMode"
+    [currency]="
+      user?.settings?.isRestrictedView || user?.settings?.viewMode === 'ZEN'
+        ? undefined
+        : user?.settings?.baseCurrency
+    "
+    [method]="user?.settings?.performanceCalculationType"
+    [patrimonial]="isPatrimonial"
+    [returnTimeBasis]="performance?.returnTimeBasis"
+  />
   <div class="mb-5 row">
     <div class="col-lg-4 mb-3 mb-lg-0">
       <mat-card appearance="outlined">
@@ -89,9 +105,11 @@
               [locale]="user?.settings?.locale"
               [unit]="user?.settings?.baseCurrency"
               [value]="
-                (performance?.currentNetWorth ??
-                  performance?.currentValueInBaseCurrency ??
-                  0) - (performance?.totalCashInBaseCurrency ?? 0)
+                performance == null
+                  ? null
+                  : (performance.currentNetWorth ??
+                      performance.currentValueInBaseCurrency) -
+                    (performance.totalCashInBaseCurrency ?? 0)
               "
             />
           </div>
@@ -219,7 +237,7 @@
                 [locale]="user?.settings?.locale"
                 [unit]="user?.settings?.baseCurrency"
                 [value]="
-                  performance?.netPerformance === null
+                  performance?.netPerformance == null
                     ? null
                     : performance?.netPerformanceWithCurrencyEffect -
                       performance?.netPerformance
@@ -240,7 +258,9 @@
                 [isPercent]="true"
                 [locale]="user?.settings?.locale"
                 [value]="
-                  performance?.netPerformancePercentage === null
+                  performance?.netPerformancePercentage == null ||
+                  performance?.netPerformancePercentageWithCurrencyEffect ==
+                    null
                     ? null
                     : performance?.netPerformancePercentageWithCurrencyEffect -
                       performance?.netPerformancePercentage

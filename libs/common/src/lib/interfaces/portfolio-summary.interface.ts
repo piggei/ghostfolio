@@ -11,8 +11,8 @@ export interface PortfolioSummary extends PortfolioPerformance {
    */
   accountCashInBaseCurrency?: number | null;
   activityCount: number;
-  annualizedPerformancePercent: number;
-  annualizedPerformancePercentWithCurrencyEffect: number;
+  annualizedPerformancePercent: number | null;
+  annualizedPerformancePercentWithCurrencyEffect: number | null;
   cash: number;
   dateOfFirstActivity?: Date;
   dividendYieldPercent: number;

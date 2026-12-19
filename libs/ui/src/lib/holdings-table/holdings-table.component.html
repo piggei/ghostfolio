@@ -206,6 +206,11 @@
             [locale]="locale()"
             [value]="element.netPerformancePercentWithCurrencyEffect"
           />
+          @if (isAnnualizedHolding(element)) {
+            <small class="ms-1 text-body-secondary">{{
+              annualizedLabel
+            }}</small>
+          }
         </div>
       </td>
     </ng-container>

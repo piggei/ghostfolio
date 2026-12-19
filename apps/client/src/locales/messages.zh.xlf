@@ -14299,6 +14299,130 @@
           <context context-type="linenumber">179</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1686093655826632634" datatype="html">
+        <source>Return on Investment (ROI)</source>
+        <target state="translated">投资回报率（ROI）</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="205450331484872693" datatype="html">
+        <source>Money-Weighted Return (MWR)</source>
+        <target state="translated">资金加权回报率（MWR）</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3422155993729483715" datatype="html">
+        <source>Return on Average Investment (ROAI)</source>
+        <target state="translated">平均投资额回报率（ROAI）</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4713489875713789390" datatype="html">
+        <source>Time-Weighted Return (TWR)</source>
+        <target state="translated">时间加权回报率（TWR）</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.component.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialCurrency" datatype="html">
+        <source>Currency</source>
+        <target state="translated">币种</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialLegacyMwr" datatype="html">
+        <source>Legacy MWR shows annualized returns using the existing investment boundary.</source>
+        <target state="translated">旧版 MWR 按现有投资范围显示年化回报率。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialMethodLabel" datatype="html">
+        <source>Calculation method</source>
+        <target state="translated">计算方法</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialMethodMwr" datatype="html">
+        <source>MWR measures the return on the selected portfolio, including eligible cash, using external contributions and withdrawals.</source>
+        <target state="translated">MWR 根据外部存入和提取的资金，衡量所选投资组合（包括符合纳入条件的现金）的回报率。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialPeriod" datatype="html">
+        <source>Performance and charts show returns for the selected period. Annualized returns use a one-year basis.</source>
+        <target state="translated">业绩和图表显示所选期间的回报率。年化回报率以一年为基准。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngFinancialUnavailable" datatype="html">
+        <source>***** means unavailable; 0 means a measured zero. Missing chart values remain gaps.</source>
+        <target state="translated">***** 表示不可用；0 表示实际测得的零值。图表中的缺失值保留为空缺。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03Annualized" datatype="html">
+        <source>Annualized</source>
+        <target state="translated">年化</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.component.ts</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/holdings-table/holdings-table.component.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03OverviewUnavailable" datatype="html">
+        <source>Returns are unavailable for this period. Portfolio value and cash remain separate from this return series.</source>
+        <target state="translated">此期间的回报率不可用。投资组合价值和现金与此回报率序列保持分离。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/home-overview/home-overview.html</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03UnknownBasis" datatype="html">
+        <source>This response does not identify a reliable return basis.</source>
+        <target state="translated">此响应未明确可靠的回报率计算基准。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03CalendarBasis" datatype="html">
+        <source>Period return provided by the calendar endpoint. Unavailable percentages are shown as a dash.</source>
+        <target state="translated">由日历接口提供的期间回报率。不可用的百分比显示为短横线。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">181</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="f03PartialReturn" datatype="html">
+        <source>Return for the available period</source>
+        <target state="translated">可用期间的回报率</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">174</context>
+        </context-group>
+      </trans-unit>
 </body>
   </file>
 </xliff>

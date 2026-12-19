@@ -92,6 +92,9 @@
                   Performance
                 }
               </gf-value>
+              @if (returnTimeBasis === 'ANNUALIZED') {
+                <small class="text-body-secondary">{{ annualizedLabel }}</small>
+              }
             </div>
             <div class="col-6 mb-3">
               <gf-value

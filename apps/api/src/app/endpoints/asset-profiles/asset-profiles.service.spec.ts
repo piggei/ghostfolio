@@ -27,7 +27,20 @@ describe('AssetProfilesService', () => {
   let findMany: jest.Mock;
   let finished: jest.Mock;
   let gatherSymbol: jest.Mock;
+  let schedulePendingSplitAdjustments: jest.Mock;
+  let marketDataService: {
+    isSplitCoordinationEnabled: boolean;
+    deleteMany: jest.Mock;
+    getLatest: jest.Mock;
+    withSplitProfileMutation: jest.Mock;
+    deleteCoordinatedProfileData: jest.Mock;
+    captureSplitWriteFence: jest.Mock;
+    withSplitWriteFence: jest.Mock;
+    lockCoordinatedProfile: jest.Mock;
+  };
   let getBenchmarkAssetProfiles: jest.Mock;
+  let invalidatePropertyCache: jest.Mock;
+  let initializeFx: jest.Mock;
   let getByKey: jest.Mock;
   let getSymbolProfiles: jest.Mock;
   let getUserIdsBySymbolProfileId: jest.Mock;
@@ -41,6 +54,19 @@ describe('AssetProfilesService', () => {
     findMany = jest.fn();
     finished = jest.fn().mockResolvedValue(undefined);
     gatherSymbol = jest.fn().mockResolvedValue([{ finished }]);
+    schedulePendingSplitAdjustments = jest.fn().mockResolvedValue([]);
+    marketDataService = {
+      isSplitCoordinationEnabled: false,
+      deleteMany,
+      getLatest: jest.fn().mockResolvedValue(undefined),
+      withSplitProfileMutation: jest.fn(({ write }) => write({})),
+      deleteCoordinatedProfileData: jest.fn(),
+      captureSplitWriteFence: jest.fn(),
+      withSplitWriteFence: jest.fn(),
+      lockCoordinatedProfile: jest.fn()
+    };
+    invalidatePropertyCache = jest.fn();
+    initializeFx = jest.fn().mockResolvedValue(undefined);
     getBenchmarkAssetProfiles = jest.fn().mockResolvedValue([]);
     getByKey = jest.fn().mockResolvedValue([]);
     getSymbolProfiles = jest.fn().mockResolvedValue([]);
@@ -54,18 +80,18 @@ describe('AssetProfilesService', () => {
         upsert
       } as unknown as AssetProfileSplitService,
       { getBenchmarkAssetProfiles } as unknown as BenchmarkService,
-      { gatherSymbol } as unknown as DataGatheringService,
+      {
+        gatherSymbol,
+        schedulePendingSplitAdjustments
+      } as unknown as DataGatheringService,
       {
         getDataProvider: jest.fn().mockReturnValue({
           getDataProviderInfo: jest.fn()
         })
       } as unknown as DataProviderService,
-      { emit } as unknown as EventEmitter2,
-      {} as ExchangeRateDataService,
-      {
-        deleteMany,
-        getLatest: jest.fn().mockResolvedValue(undefined)
-      } as unknown as MarketDataService,
+      { emitAsync: emit } as unknown as EventEmitter2,
+      { initialize: initializeFx } as unknown as ExchangeRateDataService,
+      marketDataService as unknown as MarketDataService,
       {
         marketData: {
           count: jest.fn().mockResolvedValue(0)
@@ -75,12 +101,102 @@ describe('AssetProfilesService', () => {
           count: jest.fn().mockResolvedValue(0)
         }
       } as unknown as PrismaService,
-      { getByKey } as unknown as PropertyService,
+      {
+        getByKey,
+        invalidateCache: invalidatePropertyCache
+      } as unknown as PropertyService,
       {
         getSymbolProfiles,
+        getAssetProfileUpdateInput: jest.fn().mockReturnValue({}),
         delete: deleteSymbolProfile
       } as unknown as SymbolProfileService
     );
+  });
+
+  describe('coordinated split mutations', () => {
+    const data = {
+      dataSource: DataSource.YAHOO,
+      date: new Date('2024-06-15T00:00:00Z'),
+      denominator: 1,
+      numerator: 2,
+      symbol: 'AAPL',
+      symbolProfileId: 'p'
+    };
+
+    beforeEach(() => {
+      marketDataService.isSplitCoordinationEnabled = true;
+    });
+
+    it('schedules the committed generation without using the ordinary refresh', async () => {
+      const split = {} as AssetProfileSplit;
+      upsert.mockResolvedValue(split);
+      schedulePendingSplitAdjustments.mockResolvedValue([{ finished }]);
+      await expect(assetProfilesService.createSplit(data)).resolves.toBe(split);
+      expect(upsert.mock.invocationCallOrder[0]).toBeLessThan(
+        schedulePendingSplitAdjustments.mock.invocationCallOrder[0]
+      );
+      expect(marketDataService.withSplitProfileMutation).toHaveBeenCalledWith({
+        identifier: { dataSource: data.dataSource, symbol: data.symbol },
+        symbolProfileId: 'p',
+        write: expect.any(Function)
+      });
+      expect(upsert).toHaveBeenCalledWith(
+        expect.objectContaining({ symbolProfileId: 'p', transaction: {} })
+      );
+      expect(schedulePendingSplitAdjustments).toHaveBeenCalledWith({
+        symbolProfileId: 'p'
+      });
+      expect(gatherSymbol).not.toHaveBeenCalled();
+    });
+
+    it('does not report a committed split as failed after a queue outage', async () => {
+      const split = {} as AssetProfileSplit;
+      upsert.mockResolvedValue(split);
+      schedulePendingSplitAdjustments.mockRejectedValue(
+        new Error('synthetic queue outage')
+      );
+      await expect(assetProfilesService.createSplit(data)).resolves.toBe(split);
+      expect(gatherSymbol).not.toHaveBeenCalled();
+      expect(emit).not.toHaveBeenCalled();
+    });
+
+    it('rejects unsupported manual mutations before writing a split', async () => {
+      await expect(
+        assetProfilesService.createSplit({
+          ...data,
+          dataSource: DataSource.MANUAL
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        assetProfilesService.deleteSplit({
+          dataSource: DataSource.RAPID_API,
+          id: 's',
+          symbol: data.symbol,
+          symbolProfileId: 'p'
+        })
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(upsert).not.toHaveBeenCalled();
+      expect(deleteById).not.toHaveBeenCalled();
+    });
+
+    it('schedules a new generation after deleting a supported split', async () => {
+      deleteById.mockResolvedValue(true);
+      await assetProfilesService.deleteSplit({
+        dataSource: data.dataSource,
+        id: 's',
+        symbol: data.symbol,
+        symbolProfileId: 'p'
+      });
+      expect(deleteById).toHaveBeenCalledWith({
+        id: 's',
+        symbolProfileId: 'p',
+        transaction: {}
+      });
+      expect(schedulePendingSplitAdjustments).toHaveBeenCalledWith({
+        symbolProfileId: 'p'
+      });
+      expect(gatherSymbol).not.toHaveBeenCalled();
+    });
   });
 
   describe('createSplit', () => {
@@ -164,6 +280,35 @@ describe('AssetProfilesService', () => {
         'user-1'
       ]);
     });
+  });
+
+  it('awaits immediate invalidations for all affected users before gathering', async () => {
+    let release: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    getUserIdsBySymbolProfileId.mockResolvedValue(['user-1', 'user-2']);
+    emit.mockImplementationOnce(() => gate);
+    const pending =
+      assetProfilesService.gatherSymbolAndEmitPortfolioChangedEvents({
+        dataSource: DataSource.YAHOO,
+        symbol: 'AAPL',
+        symbolProfileId: 'profile-id',
+        withImmediateInvalidation: true
+      });
+    try {
+      await flushPendingPromises();
+      expect(emit).toHaveBeenCalledTimes(1);
+      expect(gatherSymbol).not.toHaveBeenCalled();
+    } finally {
+      release();
+      await pending;
+    }
+    await flushPendingPromises();
+    expect(
+      emit.mock.calls.slice(0, 2).map(([, event]) => event.getUserId())
+    ).toEqual(['user-1', 'user-2']);
+    expect(gatherSymbol).toHaveBeenCalledTimes(1);
   });
 
   describe('getAssetProfiles', () => {
@@ -252,6 +397,31 @@ describe('AssetProfilesService', () => {
       }
     );
 
+    it('does not misreport a committed custom currency removal when FX refresh fails', async () => {
+      marketDataService.isSplitCoordinationEnabled = true;
+      marketDataService.deleteCoordinatedProfileData.mockResolvedValue(true);
+      initializeFx.mockRejectedValue(new Error('synthetic FX refresh failure'));
+      await expect(
+        assetProfilesService.deleteProfileData(assetProfileIdentifier)
+      ).resolves.toBeUndefined();
+      expect(
+        marketDataService.deleteCoordinatedProfileData
+      ).toHaveBeenCalledWith({
+        identifier: assetProfileIdentifier,
+        allowCustomCurrencyRemoval: true
+      });
+      expect(invalidatePropertyCache).toHaveBeenCalledTimes(1);
+      expect(initializeFx).toHaveBeenCalledTimes(1);
+      expect(
+        marketDataService.deleteCoordinatedProfileData.mock
+          .invocationCallOrder[0]
+      ).toBeLessThan(invalidatePropertyCache.mock.invocationCallOrder[0]);
+      expect(invalidatePropertyCache.mock.invocationCallOrder[0]).toBeLessThan(
+        initializeFx.mock.invocationCallOrder[0]
+      );
+      expect(deleteMany).not.toHaveBeenCalled();
+    });
+
     it('deletes an asset profile that can be deleted', async () => {
       getSymbolProfiles.mockResolvedValue([
         {
@@ -319,6 +489,97 @@ describe('AssetProfilesService', () => {
   });
 
   describe('patchAssetProfileData', () => {
+    describe('coordinated ordinary metadata edits', () => {
+      const identifier = { dataSource: DataSource.YAHOO, symbol: 'AAPL' };
+      const fence = [
+        {
+          ...identifier,
+          profileId: 'original',
+          generation: null,
+          seriesGeneration: null,
+          pending: false
+        }
+      ];
+      const update = jest.fn();
+      const transaction = { symbolProfile: { update } };
+
+      beforeEach(() => {
+        update.mockReset();
+        marketDataService.isSplitCoordinationEnabled = true;
+        marketDataService.captureSplitWriteFence.mockResolvedValue(fence);
+        marketDataService.withSplitWriteFence.mockImplementation(({ write }) =>
+          write(transaction)
+        );
+        getSymbolProfiles.mockResolvedValue([
+          { ...identifier, id: 'original' }
+        ]);
+      });
+
+      it('writes and reads ordinary metadata by the fenced profile identity', async () => {
+        await expect(
+          assetProfilesService.patchAssetProfileData(identifier, {
+            comment: 'edited'
+          })
+        ).resolves.toMatchObject({ id: 'original' });
+        expect(marketDataService.withSplitWriteFence).toHaveBeenCalledWith({
+          identifier,
+          fence,
+          write: expect.any(Function)
+        });
+        expect(marketDataService.lockCoordinatedProfile).toHaveBeenCalledWith(
+          transaction,
+          'original',
+          identifier
+        );
+        expect(update).toHaveBeenCalledWith({
+          where: { id: 'original' },
+          data: expect.objectContaining({ comment: 'edited' })
+        });
+        expect(update.mock.calls[0][0].data).not.toHaveProperty('symbol');
+        expect(update.mock.calls[0][0].data).not.toHaveProperty('dataSource');
+        expect(getSymbolProfiles).toHaveBeenCalledWith(
+          [identifier],
+          transaction
+        );
+      });
+
+      it('does not edit metadata when the captured profile is missing', async () => {
+        marketDataService.captureSplitWriteFence.mockResolvedValue([
+          { ...fence[0], profileId: null }
+        ]);
+        await expect(
+          assetProfilesService.patchAssetProfileData(identifier, {
+            comment: 'edited'
+          })
+        ).rejects.toMatchObject({ status: 404 });
+        expect(marketDataService.withSplitWriteFence).not.toHaveBeenCalled();
+        expect(update).not.toHaveBeenCalled();
+      });
+
+      it('does not edit metadata when the market fence is superseded', async () => {
+        marketDataService.withSplitWriteFence.mockRejectedValue(
+          new Error('superseded')
+        );
+        await expect(
+          assetProfilesService.patchAssetProfileData(identifier, {
+            comment: 'edited'
+          })
+        ).rejects.toThrow('superseded');
+        expect(update).not.toHaveBeenCalled();
+      });
+
+      it('rejects an inconsistent final metadata read inside the transaction', async () => {
+        getSymbolProfiles.mockResolvedValue([
+          { ...identifier, id: 'replacement' }
+        ]);
+        await expect(
+          assetProfilesService.patchAssetProfileData(identifier, {
+            comment: 'edited'
+          })
+        ).rejects.toMatchObject({ status: 409 });
+      });
+    });
+
     it('throws ConflictException when an asset profile with the new identifier exists already', async () => {
       getSymbolProfiles.mockResolvedValue([
         { dataSource: DataSource.FINANCIAL_MODELING_PREP, symbol: 'AAPL' }

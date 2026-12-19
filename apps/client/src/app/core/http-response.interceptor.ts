@@ -97,6 +97,22 @@ export class HttpResponseInterceptor implements HttpInterceptor {
               this.router.navigate(publicRoutes.pricing.routerLink);
             });
           }
+        } else if (error.status === StatusCodes.SERVICE_UNAVAILABLE) {
+          if (!this.snackBarRef) {
+            const snackBarRef = this.snackBar.open(
+              $localize`This feature is currently unavailable.` +
+                ' ' +
+                $localize`Please try again later.`,
+              undefined,
+              { duration: ms('6 seconds') }
+            );
+            this.snackBarRef = snackBarRef;
+            snackBarRef.afterDismissed().subscribe(() => {
+              if (this.snackBarRef === snackBarRef) {
+                this.snackBarRef = undefined;
+              }
+            });
+          }
         } else if (error.status === StatusCodes.INTERNAL_SERVER_ERROR) {
           if (!this.snackBarRef) {
             this.snackBarRef = this.snackBar.open(

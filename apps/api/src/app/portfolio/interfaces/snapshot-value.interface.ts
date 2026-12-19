@@ -5,5 +5,6 @@ import { PortfolioSnapshotCalculationContext } from './snapshot-calculation-cont
 export interface PortfolioSnapshotValue {
   calculationContext?: PortfolioSnapshotCalculationContext;
   expiration: number;
+  fxContextId?: string;
   portfolioSnapshot: PortfolioSnapshot;
 }

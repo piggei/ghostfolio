@@ -3091,6 +3091,9 @@
       },
       "ngShowPnlCalendarHint": {
         "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      },
+      "1230154438678955604": {
+        "reason": "D06-12: monetary noun Change in holdings, account detail and treemap means Variazione. Verified the three source contexts; action verbs and unrelated occurrences remain unchanged."
       }
     },
     "ja": {
@@ -7382,6 +7385,70 @@
     "ngPnlAvailabilityLegend": {
       "sha256": "d0e08a106bb9f64f94184350ef91276e135c2d65ea7cff02807f310aae427ede",
       "reason": "New active, localized message for the dedicated PnL page and its monetary charts."
+    },
+    "1686093655826632634": {
+      "sha256": "43a5d5f631be2561e6c5971b9387c71c307caa6d22ec1f5b31bceab17329a7f2",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "205450331484872693": {
+      "sha256": "7c6b6aa36a5ce054be7ff7fe94a49ad28e63d72ea72fb9aae830ab343dd8556c",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "3422155993729483715": {
+      "sha256": "6f77f8509b5fe2481ae294ce1552d0bd741fc1cb75b6d00bb4e4ff597eec36eb",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "4713489875713789390": {
+      "sha256": "ecfd67d069ddb1a491e8981b8167feb7d2d4d0d14be5a5c42706e3380b3e655d",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "ngFinancialCurrency": {
+      "sha256": "ffefe73f10a74bf7ffc4b40afa070fda48470cbe2d8e504431cc0b92c235ed61",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "ngFinancialLegacyMwr": {
+      "sha256": "ce5654648a19f56da1d861e4750351dd5c8fef6269438dcfcf39230c2f6ffb2f",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "ngFinancialMethodLabel": {
+      "sha256": "b27c7634e9fd23962a539084f94ec6a58a5ed7197546bb4ee878480ed2e748db",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "ngFinancialMethodMwr": {
+      "sha256": "2488368e7b88723ca195a9eeefdbf33cc7f8e25694a39487e56254d04194e8a8",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "ngFinancialPeriod": {
+      "sha256": "160041a8df754f023106da0fe725c08febabf823632b0310a0a89ccc27d3e42e",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "ngFinancialUnavailable": {
+      "sha256": "bc810a2d88451b5d75e479870f1686fd1a91e26fba072b5bc8f6521f48ba1eb5",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "ngGuideChartsDescription": {
+      "sha256": "6a6b686aaa5f4638bd21ef8c59b4dc881171e22b90179e4625a2b41bd4969964",
+      "reason": "F02-C/D: exact Angular-extracted financial presentation source addition; preserves all unrelated source units."
+    },
+    "f03Annualized": {
+      "sha256": "a2a4e7667e689aa7200a8f064ac66a7269f45583c7111a694b0b0207bce15002",
+      "reason": "F03 GUI consolidation: exact Angular-extracted presentation message; no financial formula or unrelated source unit changes."
+    },
+    "f03OverviewUnavailable": {
+      "sha256": "1a4c1536d4f44910ebd3ad90b88c5e78462218fd80ca7a32f6f0ea15f83e5a59",
+      "reason": "F03 GUI consolidation: exact Angular-extracted presentation message; no financial formula or unrelated source unit changes."
+    },
+    "f03UnknownBasis": {
+      "sha256": "8b675f1a90cb34fd776a9e6c7d86ece3af62891a262d7a85ae0a1d594e83ecac",
+      "reason": "F03 GUI consolidation: exact Angular-extracted presentation message; no financial formula or unrelated source unit changes."
+    },
+    "f03CalendarBasis": {
+      "sha256": "942dc5c0951f057205b401bc1b1977b45dbc4bcaf1f77370237a7b2dc181d89e",
+      "reason": "F03 GUI consolidation: exact Angular-extracted presentation message; no financial formula or unrelated source unit changes."
+    },
+    "f03PartialReturn": {
+      "sha256": "46e1246241d5157953974052a21e5279c71dc86410d542ec7d155a5e05308aa6",
+      "reason": "F03 GUI consolidation: exact Angular-extracted presentation message; no financial formula or unrelated source unit changes."
     }
   },
   "source_corrections": {
@@ -7494,6 +7561,16 @@
       "before_sha256": "fb2a111e3d113e2b613c3016e8a06914aacc44d680c559a7e43d6d1600e3afad",
       "after_sha256": "d4e707f9f107ec60122444a2838ff5d67bbf2f33ee4a32d5a84f7edd0ff64de7",
       "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+    },
+    "ngGuideCalendar": {
+      "before_sha256": "ad2c8823e40cba81b63e597a75ba8ed9d6cf22774d1e51ef97e5a012750c6155",
+      "after_sha256": "d51c2e5b49eb37d19d1cec9ae6a4050f92ec56a05c8e20d236267842574f9478",
+      "reason": "F02-D: synchronize the English PnL guide with the current template and the already qualified translations; exact identifier preserved."
+    },
+    "ngGuideCalendarIntro": {
+      "before_sha256": "f4df7e80c4ac4f8bcf50668466cca0938f6da38e6a930ed0d5cb55f7aa7b1912",
+      "after_sha256": "3c1e468279f77571b48584046113981ba4da943248e2f253af60aa0d0814466c",
+      "reason": "F02-D: synchronize the English PnL guide with the current template and the already qualified translations; exact identifier preserved."
     }
   },
   "unit_corrections": {
@@ -14258,6 +14335,14 @@
       "consumer_path": "libs/ui/src/lib/account-balances/account-balances.component.ts",
       "consumer_marker": "title: $localize`Do you really want to delete this account balance?`",
       "reason": "Live localization call in the exported UI library component, outside the current client application graph. Retain for library consumers; the client extractor only traverses imported application code."
+    },
+    "146032589680248904": {
+      "classification": "retained-obsolete",
+      "source": "Period return calculated using Ghostfolio ROAI (return on average investment). Unavailable percentages are shown as a dash.",
+      "source_context_sha256": "b1e531d26834252d54359109f244b3ad2653286363eca5c9fa0253a97e478035",
+      "consumer": "none; retained historical calendar description",
+      "evidence": "apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html",
+      "reason": "D06-01 removes the inaccurate unconditional ROAI attribution. Preserve the historical catalog entry; the live calendar uses a mathematically neutral endpoint description."
     }
   }
 }

@@ -4,6 +4,7 @@ import {
 } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
 import { PortfolioSnapshotCalculationContext } from '@ghostfolio/api/app/portfolio/interfaces/snapshot-calculation-context.interface';
+import { createPortfolioResponseFxCapture } from '@ghostfolio/api/services/exchange-rate-data/interfaces/portfolio-response-fx-capture.interface';
 import { parseDate } from '@ghostfolio/common/helper';
 import { Activity } from '@ghostfolio/common/interfaces';
 import { PortfolioSnapshot } from '@ghostfolio/common/models';
@@ -49,7 +50,11 @@ describe('Portfolio snapshot calculation context', () => {
   let factory: PortfolioCalculatorFactory;
   let args: Parameters<PortfolioCalculatorFactory['createCalculator']>[0];
   let quotes: { getValues: jest.Mock };
-  let fx: { getExchangeRatesByCurrency: jest.Mock };
+  let fx: {
+    getExchangeRatesByCurrency: jest.Mock;
+    getPortfolioResponseFxCapture: jest.Mock;
+  };
+  let keyForScope: jest.Mock;
   let queue: { addJobToQueue: jest.Mock; getJob: jest.Mock };
 
   const payload = (
@@ -104,7 +109,11 @@ describe('Portfolio snapshot calculation context', () => {
         ]
       })
     };
-    fx = { getExchangeRatesByCurrency: jest.fn().mockResolvedValue(rates) };
+    fx = {
+      getExchangeRatesByCurrency: jest.fn().mockResolvedValue(rates),
+      getPortfolioResponseFxCapture: jest.fn()
+    };
+    keyForScope = jest.fn().mockReturnValue('context-test');
     queue = {
       addJobToQueue: jest.fn().mockResolvedValue(undefined),
       getJob: jest.fn().mockResolvedValue({
@@ -119,7 +128,7 @@ describe('Portfolio snapshot calculation context', () => {
       fx as never,
       queue as never,
       {
-        getPortfolioSnapshotKey: () => 'context-test',
+        getCurrentPortfolioSnapshotKey: keyForScope,
         get: async () => value
       } as never
     );
@@ -244,6 +253,103 @@ describe('Portfolio snapshot calculation context', () => {
     expect(queue.addJobToQueue).toHaveBeenCalledTimes(1);
     expect(queue.getJob).not.toHaveBeenCalled();
     expect(fx.getExchangeRatesByCurrency).not.toHaveBeenCalled();
+  });
+
+  const capture = () =>
+    createPortfolioResponseFxCapture({
+      dependencyKey: 'fixture',
+      userId: 'context-test',
+      userCurrency: 'EUR',
+      derivedCurrencyFactors: {},
+      exchangeRates: { USDEUR: 0.5, EURUSD: 2 }
+    });
+
+  it('accepts a warm snapshot only for the exact response FX capture without recomputation', async () => {
+    const active = capture();
+    fx.getPortfolioResponseFxCapture.mockReturnValue(active);
+    value = JSON.stringify({
+      calculationContext: context,
+      fxContextId: active.id,
+      expiration: Date.now() + 60000,
+      portfolioSnapshot: snapshot
+    });
+    const calculator = factory.createCalculator(args);
+    await calculator.getSnapshot();
+    expect(calculator.getCalculationContext()).toEqual(context);
+    expect(keyForScope).toHaveBeenCalledWith(
+      expect.objectContaining({ fxContextId: active.id })
+    );
+    expect(queue.addJobToQueue).not.toHaveBeenCalled();
+    expect(quotes.getValues).not.toHaveBeenCalled();
+    expect(fx.getExchangeRatesByCurrency).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, 'different-context'])(
+    'rebuilds a snapshot with an absent or different FX capture: %s',
+    async (fxContextId) => {
+      const active = capture();
+      fx.getPortfolioResponseFxCapture.mockReturnValue(active);
+      value = JSON.stringify({
+        calculationContext: context,
+        fxContextId,
+        expiration: Date.now() + 60000,
+        portfolioSnapshot: snapshot
+      });
+      queue.getJob.mockResolvedValueOnce({
+        finished: async () => {
+          value = JSON.stringify({
+            calculationContext: context,
+            fxContextId: active.id,
+            expiration: Date.now() + 60000,
+            portfolioSnapshot: snapshot
+          });
+        }
+      });
+      const calculator = factory.createCalculator(args);
+      await calculator.getSnapshot();
+      expect(queue.addJobToQueue).toHaveBeenCalledTimes(1);
+      expect(queue.addJobToQueue).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ fxContext: active })
+        })
+      );
+      expect(keyForScope).toHaveBeenCalledWith(
+        expect.objectContaining({ fxContextId: active.id })
+      );
+      expect(calculator.getCalculationContext()).toEqual(context);
+    }
+  );
+
+  it('passes the captured FX map to background refresh of a matching expired snapshot', async () => {
+    const active = capture();
+    fx.getPortfolioResponseFxCapture.mockReturnValue(active);
+    value = JSON.stringify({
+      calculationContext: context,
+      fxContextId: active.id,
+      expiration: Date.now() - 1,
+      portfolioSnapshot: snapshot
+    });
+    await factory.createCalculator(args).getSnapshot();
+    expect(queue.addJobToQueue).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ fxContext: active })
+      })
+    );
+    expect(queue.getJob).not.toHaveBeenCalled();
+  });
+
+  it('refuses a different owner or currency even for a direct calculation', () => {
+    fx.getPortfolioResponseFxCapture.mockReturnValue(capture());
+    expect(() =>
+      factory.createCalculator({ ...args, userId: 'different-user' })
+    ).toThrow('Portfolio response FX scope mismatch');
+    expect(() =>
+      factory.createCalculator({
+        ...args,
+        currency: 'USD',
+        usePortfolioSnapshotCache: false
+      })
+    ).toThrow('Portfolio response FX scope mismatch');
   });
 
   it('accepts an empty context for a portfolio with no investments', async () => {

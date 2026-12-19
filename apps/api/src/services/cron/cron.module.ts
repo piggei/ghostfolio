@@ -6,6 +6,8 @@ import { DataGatheringQueueModule } from '@ghostfolio/api/services/queues/data-g
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { StatisticsGatheringQueueModule } from '@ghostfolio/api/services/queues/statistics-gathering/statistics-gathering.module';
 import { StatisticsGatheringService } from '@ghostfolio/api/services/queues/statistics-gathering/statistics-gathering.service';
+import { PortfolioSnapshotRevisionService } from '@ghostfolio/api/services/redis-cache/portfolio-snapshot-revision.service';
+import { RedisCacheModule } from '@ghostfolio/api/services/redis-cache/redis-cache.module';
 import { TwitterBotModule } from '@ghostfolio/api/services/twitter-bot/twitter-bot.module';
 import { TwitterBotService } from '@ghostfolio/api/services/twitter-bot/twitter-bot.service';
 import { UserModule } from '@ghostfolio/api/services/user/user.module';
@@ -20,6 +22,7 @@ import { CronService } from './cron.service';
     ConfigurationModule,
     DataGatheringQueueModule,
     PropertyModule,
+    RedisCacheModule,
     StatisticsGatheringQueueModule,
     TwitterBotModule,
     UserModule
@@ -32,7 +35,8 @@ import { CronService } from './cron.service';
         PropertyService,
         StatisticsGatheringService,
         TwitterBotService,
-        UserService
+        UserService,
+        PortfolioSnapshotRevisionService
       ],
       provide: CronService,
       useFactory: (
@@ -41,7 +45,8 @@ import { CronService } from './cron.service';
         propertyService: PropertyService,
         statisticsGatheringService: StatisticsGatheringService,
         twitterBotService: TwitterBotService,
-        userService: UserService
+        userService: UserService,
+        portfolioSnapshotRevisionService: PortfolioSnapshotRevisionService
       ) => {
         if (!configurationService.get('ENABLE_FEATURE_CRON')) {
           Logger.log('Scheduled cron jobs are disabled', 'CronService');
@@ -55,7 +60,8 @@ import { CronService } from './cron.service';
           propertyService,
           statisticsGatheringService,
           twitterBotService,
-          userService
+          userService,
+          portfolioSnapshotRevisionService
         );
       }
     }

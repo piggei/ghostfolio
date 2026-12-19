@@ -30,6 +30,16 @@ import {
   type PnlCalendarPeriod
 } from './portfolio-pnl-calendar.helper';
 
+interface PartialCalendarRequest {
+  startDate: string;
+  endDate: string;
+  context: HistoricalDataItem[];
+}
+interface CalendarPercentage {
+  startDate: string;
+  endDate: string;
+  percentage?: number;
+}
 type CalendarView = 'daily' | 'weekly' | 'monthly' | 'last30';
 type CalendarUnit = 'currency' | 'percentage';
 
@@ -274,6 +284,7 @@ export class GfPortfolioPnlCalendarComponent {
   private readonly dailyPnl = signal<{
     period: { startDate: string; endDate: string };
     amounts: Map<string, number | undefined> | null;
+    certifiedOpeningDate?: string;
   } | null>(null);
   private readonly percentages = signal<Map<string, number> | null>(null);
 
@@ -332,6 +343,7 @@ export class GfPortfolioPnlCalendarComponent {
   private readonly independentPnl = signal<{
     period: { startDate: string; endDate: string };
     amounts: Map<string, number | undefined> | null;
+    certifiedOpeningDate?: string;
   } | null>(null);
 
   private readonly chartRequest = computed(() =>
@@ -360,6 +372,7 @@ export class GfPortfolioPnlCalendarComponent {
     }
     return getPnlChartPoints({
       ...period,
+      certifiedOpeningDate: this.chartResult()?.certifiedOpeningDate,
       days: [...amounts.entries()].map(([date, amount]) => ({ date, amount }))
     });
   });
@@ -386,9 +399,20 @@ export class GfPortfolioPnlCalendarComponent {
       (!this.chartRequest() || this.chartResult()?.amounts === null)
   );
 
-  protected readonly hasChartGap = computed(() =>
-    this.chartPoints().some(({ daily }) => daily === null)
-  );
+  protected readonly hasChartGap = computed(() => {
+    const points = this.chartPoints();
+    const firstCumulative = points.findIndex(
+      ({ cumulative }) => cumulative !== null
+    );
+
+    // A proven pre-opening prefix remains unavailable but does not
+    // invalidate cumulative PnL. The existing gap note applies only when
+    // an unavailable observation actually invalidates the cumulative series.
+    return points.some(
+      ({ daily }, index) =>
+        daily === null && (firstCumulative === -1 || index >= firstCumulative)
+    );
+  });
 
   private readonly percentageRequest = computed(() => {
     if (
@@ -425,6 +449,85 @@ export class GfPortfolioPnlCalendarComponent {
     return periods;
   });
 
+  private readonly percentagePeriods = signal<Set<string>>(new Set());
+  private readonly partialRequest = computed<PartialCalendarRequest | null>(
+    () => {
+      const context = this.chart();
+      const daily = this.dailyPnl();
+      const current = this.dailyPnlRequest();
+      if (
+        !context ||
+        !this.showDetails() ||
+        this.effectiveUnit() !== 'percentage' ||
+        !['daily', 'weekly', 'monthly'].includes(this.view()) ||
+        !current ||
+        daily?.period !== current ||
+        !daily.amounts
+      )
+        return null;
+      const opening = daily.certifiedOpeningDate;
+      if (!opening || !/^\d{4}-\d{2}-\d{2}$/.test(opening)) return null;
+      const parsed = new Date(`${opening}T00:00:00Z`);
+      if (
+        !Number.isFinite(parsed.getTime()) ||
+        parsed.toISOString().slice(0, 10) !== opening
+      )
+        return null;
+      const date = this.referenceDate();
+      if (
+        this.view() === 'monthly' &&
+        parsed.getUTCFullYear() !== date.getFullYear()
+      )
+        return null;
+      const month =
+        this.view() === 'monthly' ? parsed.getUTCMonth() : date.getMonth();
+      const startDate = this.toDateKey(date.getFullYear(), month, 1);
+      const monthEnd = addCalendarDays(
+        this.toDateKey(date.getFullYear(), month + 1, 1),
+        -1
+      );
+      const endDate = monthEnd > this.today ? this.today : monthEnd;
+      const key = `${startDate}|${endDate}`;
+      if (
+        !this.percentagePeriods().has(key) ||
+        this.percentages()?.has(key) ||
+        opening <= startDate ||
+        opening > endDate ||
+        opening < current.startDate ||
+        opening > current.endDate ||
+        daily.amounts.get(opening) !== 0
+      )
+        return null;
+      if (
+        [...daily.amounts.entries()].some(
+          ([day, amount]) =>
+            day < current.startDate ||
+            day > current.endDate ||
+            (day < opening && amount !== undefined)
+        )
+      )
+        return null;
+      return { startDate: opening, endDate, context };
+    }
+  );
+  private readonly partialResult = signal<{
+    request: PartialCalendarRequest;
+    percentage: number;
+  } | null>(null);
+  protected readonly partialReturn = computed(() => {
+    const result = this.partialResult();
+    return result?.request === this.partialRequest() ? result : null;
+  });
+  protected readonly partialRangeLabel = computed(() => {
+    const result = this.partialReturn();
+    const formatter = new Intl.DateTimeFormat(this.locale(), {
+      dateStyle: 'medium',
+      timeZone: 'UTC'
+    });
+    return result
+      ? `${formatter.format(new Date(result.request.startDate + 'T00:00:00Z'))} – ${formatter.format(new Date(result.request.endDate + 'T00:00:00Z'))}`
+      : '';
+  });
   public constructor() {
     toObservable(this.dailyPnlRequest)
       .pipe(
@@ -456,6 +559,7 @@ export class GfPortfolioPnlCalendarComponent {
 
         this.dailyPnl.set({
           period: result.period,
+          certifiedOpeningDate: result.response.certifiedOpeningDate,
           amounts: new Map(
             result.response.days.map(({ date, pnl }) => {
               if (pnl.status !== 'available') {
@@ -496,6 +600,7 @@ export class GfPortfolioPnlCalendarComponent {
         }
         this.independentPnl.set({
           period: result.period,
+          certifiedOpeningDate: result.response?.certifiedOpeningDate,
           amounts: result.response
             ? new Map(
                 result.response.days.map(({ date, pnl }) => {
@@ -515,15 +620,33 @@ export class GfPortfolioPnlCalendarComponent {
       .pipe(
         switchMap((periods) => {
           this.percentages.set(null);
+          this.percentagePeriods.set(new Set());
           return periods?.length
-            ? this.dataService
-                .fetchPortfolioCalendarPercentages(periods)
-                .pipe(catchError(() => of([])))
-            : of([]);
+            ? this.dataService.fetchPortfolioCalendarPercentages(periods).pipe(
+                map((results) => ({ request: periods, results })),
+                catchError(() =>
+                  of({ request: periods, results: [] as CalendarPercentage[] })
+                )
+              )
+            : of({ request: periods, results: [] as CalendarPercentage[] });
         }),
         takeUntilDestroyed()
       )
-      .subscribe((results) => {
+      .subscribe(({ request, results }) => {
+        if (request !== this.percentageRequest()) return;
+        const requested = new Set(
+          (request ?? []).map(
+            ({ startDate, endDate }) => `${startDate}|${endDate}`
+          )
+        );
+        results = results.filter(({ startDate, endDate }) =>
+          requested.has(`${startDate}|${endDate}`)
+        );
+        this.percentagePeriods.set(
+          new Set(
+            results.map(({ startDate, endDate }) => `${startDate}|${endDate}`)
+          )
+        );
         this.percentages.set(
           new Map(
             results.flatMap(({ startDate, endDate, percentage }) =>
@@ -533,6 +656,38 @@ export class GfPortfolioPnlCalendarComponent {
             )
           )
         );
+      });
+    toObservable(this.partialRequest)
+      .pipe(
+        switchMap((request) => {
+          this.partialResult.set(null);
+          return request
+            ? this.dataService
+                .fetchPortfolioCalendarPercentages([
+                  { startDate: request.startDate, endDate: request.endDate }
+                ])
+                .pipe(
+                  map((results) => ({ request, results })),
+                  catchError(() =>
+                    of({ request, results: [] as CalendarPercentage[] })
+                  )
+                )
+            : of(null);
+        }),
+        takeUntilDestroyed()
+      )
+      .subscribe((result) => {
+        if (result === null) return;
+        if (result.request !== this.partialRequest()) return;
+        const matching = result.results.filter(
+          (row) =>
+            row.startDate === result.request.startDate &&
+            row.endDate === result.request.endDate
+        );
+        const percentage =
+          matching.length === 1 ? matching[0].percentage : undefined;
+        if (typeof percentage === 'number' && Number.isFinite(percentage))
+          this.partialResult.set({ request: result.request, percentage });
       });
   }
 

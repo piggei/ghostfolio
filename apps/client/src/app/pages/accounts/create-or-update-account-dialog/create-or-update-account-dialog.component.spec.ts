@@ -1,5 +1,6 @@
 import { ImpersonationStorageService } from '@ghostfolio/client/services/impersonation-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import { requiredTestValue } from '@ghostfolio/client/testing/required-test-value';
 import { scopes } from '@ghostfolio/common/scopes';
 import { GfCurrencySelectorComponent } from '@ghostfolio/ui/currency-selector';
 import { DataService } from '@ghostfolio/ui/services';
@@ -98,8 +99,8 @@ async function create(
   fixture.detectChanges();
   const form = fixture.componentInstance['accountForm'];
   const change = (field: string, value: unknown) => {
-    form.get(field).setValue(value);
-    form.get(field).markAsDirty();
+    requiredTestValue(form.get(field)).setValue(value);
+    requiredTestValue(form.get(field)).markAsDirty();
     fixture.detectChanges();
   };
   return {
@@ -113,8 +114,10 @@ async function create(
 describe('Account dialog cash preferences', () => {
   it('shows the existing cash labels and defaults without activating anything on open or cancel', async () => {
     const { fixture, form, close } = await create();
-    expect(form.get('defaultUpdateCash').value).toBe(false);
-    expect(form.get('includeCashInPortfolio').value).toBe(true);
+    expect(requiredTestValue(form.get('defaultUpdateCash')).value).toBe(false);
+    expect(requiredTestValue(form.get('includeCashInPortfolio')).value).toBe(
+      true
+    );
     expect(fixture.nativeElement.textContent).toContain(
       'Update Cash Balance by default for new activities'
     );
@@ -159,9 +162,11 @@ describe('Account dialog cash preferences', () => {
   });
   it('loads stored values and the currency lock, then sends an explicit false without changing the other flag', async () => {
     const { form, change, close, save } = await create({ managed: true });
-    expect(form.get('currency').disabled).toBe(true);
-    expect(form.get('defaultUpdateCash').value).toBe(true);
-    expect(form.get('includeCashInPortfolio').value).toBe(false);
+    expect(requiredTestValue(form.get('currency')).disabled).toBe(true);
+    expect(requiredTestValue(form.get('defaultUpdateCash')).value).toBe(true);
+    expect(requiredTestValue(form.get('includeCashInPortfolio')).value).toBe(
+      false
+    );
     change('defaultUpdateCash', false);
     await save();
     expect(close).toHaveBeenCalledWith(

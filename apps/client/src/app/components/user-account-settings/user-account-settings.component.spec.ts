@@ -2,6 +2,7 @@ import { ImpersonationStorageService } from '@ghostfolio/client/services/imperso
 import { SettingsStorageService } from '@ghostfolio/client/services/settings-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
+import { requiredTestValue } from '@ghostfolio/client/testing/required-test-value';
 import { UserSettings } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
@@ -121,7 +122,8 @@ describe('NG benchmark settings selector', () => {
   }
 
   it('hides NG methods in the standard distribution', async () => {
-    const { select } = await create(false);
+    const { select: selection } = await create(false);
+    const select = requiredTestValue(selection);
     expect(select.options.map(({ value }) => value)).toEqual([
       'TRADITIONAL',
       'ACTIVITY_MATCHED_ROI',
@@ -132,7 +134,8 @@ describe('NG benchmark settings selector', () => {
   it.each([undefined, false])(
     'shows financial selectors without the legacy flag (%s)',
     async (experimental) => {
-      const { fixture, select } = await create(true, experimental);
+      const { fixture, select: selection } = await create(true, experimental);
+      const select = requiredTestValue(selection);
       expect(select.options.map(({ value }) => value)).toEqual([
         'TRADITIONAL',
         'ACTIVITY_MATCHED_ROI',
@@ -209,7 +212,13 @@ describe('NG benchmark settings selector', () => {
   });
 
   it('shows annualized MWR and cumulative TWR only in NG without changing portfolio performance', async () => {
-    const { fixture, select, user, putUserSetting } = await create(true);
+    const {
+      fixture,
+      select: selection,
+      user,
+      putUserSetting
+    } = await create(true);
+    const select = requiredTestValue(selection);
     expect(select.options.map(({ value }) => value)).toEqual([
       'TRADITIONAL',
       'ACTIVITY_MATCHED_ROI',
@@ -218,12 +227,14 @@ describe('NG benchmark settings selector', () => {
       'ACTIVITY_MATCHED_TWR'
     ]);
     expect(
-      select.options.find(({ value }) => value === 'ACTIVITY_MATCHED_MWR')
-        .viewValue
+      requiredTestValue(
+        select.options.find(({ value }) => value === 'ACTIVITY_MATCHED_MWR')
+      ).viewValue
     ).toContain('annualized');
     expect(
-      select.options.find(({ value }) => value === 'ACTIVITY_MATCHED_TWR')
-        .viewValue
+      requiredTestValue(
+        select.options.find(({ value }) => value === 'ACTIVITY_MATCHED_TWR')
+      ).viewValue
     ).toContain('cumulative');
     select.selectionChange.emit({
       source: select,

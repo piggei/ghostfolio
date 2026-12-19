@@ -523,10 +523,12 @@ describe('PortfolioCalculator (ROI)', () => {
       'calculationMetadata'
     );
 
-    const portfolioSnapshotKey = RedisCacheServiceMock.getPortfolioSnapshotKey({
-      calculationType: PerformanceCalculationType.ROI,
-      userId: userDummyData.id
-    });
+    const portfolioSnapshotKey =
+      await RedisCacheServiceMock.getCurrentPortfolioSnapshotKey({
+        calculationType: PerformanceCalculationType.ROI,
+        userCurrency: 'CHF',
+        userId: userDummyData.id
+      });
 
     await RedisCacheServiceMock.set(
       portfolioSnapshotKey,

@@ -7,8 +7,8 @@ export interface HistoricalDataItem {
   investmentValueWithCurrencyEffect?: number;
   marketPrice?: number;
   netPerformance?: number;
-  netPerformanceInPercentage?: number;
-  netPerformanceInPercentageWithCurrencyEffect?: number;
+  netPerformanceInPercentage?: number | null;
+  netPerformanceInPercentageWithCurrencyEffect?: number | null;
   netPerformanceWithCurrencyEffect?: number;
   netWorth?: number;
   netWorthInPercentage?: number;

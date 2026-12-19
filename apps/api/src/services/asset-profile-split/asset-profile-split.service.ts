@@ -15,12 +15,15 @@ export class AssetProfileSplitService {
    */
   public async deleteById({
     id,
-    symbolProfileId
+    symbolProfileId,
+    transaction
   }: {
     id: string;
     symbolProfileId: string;
+    transaction?: Prisma.TransactionClient;
   }) {
-    const { count } = await this.prismaService.assetProfileSplit.deleteMany({
+    const prisma = transaction ?? this.prismaService;
+    const { count } = await prisma.assetProfileSplit.deleteMany({
       where: {
         id,
         symbolProfileId
@@ -87,16 +90,19 @@ export class AssetProfileSplitService {
     date,
     denominator,
     numerator,
-    symbolProfileId
+    symbolProfileId,
+    transaction
   }: {
     date: Date;
     denominator: number;
     numerator: number;
     symbolProfileId: string;
+    transaction?: Prisma.TransactionClient;
   }): Promise<AssetProfileSplit> {
     const dateOfSplit = resetHours(date);
+    const prisma = transaction ?? this.prismaService;
 
-    return this.prismaService.assetProfileSplit.upsert({
+    return prisma.assetProfileSplit.upsert({
       create: {
         denominator,
         numerator,

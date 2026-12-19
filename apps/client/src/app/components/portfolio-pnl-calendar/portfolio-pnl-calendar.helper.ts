@@ -113,8 +113,8 @@ export function getPnlCalendarDays(
       previous.netPerformanceWithCurrencyEffect
     );
     const percentagePoints = differenceOrUndefined(
-      current.netPerformanceInPercentageWithCurrencyEffect,
-      previous.netPerformanceInPercentageWithCurrencyEffect
+      current.netPerformanceInPercentageWithCurrencyEffect ?? undefined,
+      previous.netPerformanceInPercentageWithCurrencyEffect ?? undefined
     );
 
     if (amount !== undefined || percentagePoints !== undefined) {
@@ -284,25 +284,52 @@ export interface PnlChartPoint {
 /**
  * Monetary PnL is additive. Missing days invalidate subsequent cumulative
  * values, but do not prevent displaying later available daily observations.
+ * A server-certified zero opening is the only permitted exception for the
+ * pre-opening prefix; the missing observations themselves remain unavailable.
  * The caller supplies the same elapsed range used for the daily request.
  */
 export function getPnlChartPoints({
   days,
   startDate,
-  endDate
+  endDate,
+  certifiedOpeningDate
 }: {
   days: PnlCalendarDay[];
   startDate: string;
   endDate: string;
+  certifiedOpeningDate?: string;
 }): PnlChartPoint[] {
   const amounts = new Map(days.map(({ date, amount }) => [date, amount]));
   const points: PnlChartPoint[] = [];
+  // Ignore absent, malformed, out-of-range or contradictory certificates.
+  // Never infer inception from the first observed daily amount.
+  const opening =
+    typeof certifiedOpeningDate === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(certifiedOpeningDate) &&
+    Number.isFinite(Date.parse(certifiedOpeningDate)) &&
+    new Date(certifiedOpeningDate).toISOString().slice(0, 10) ===
+      certifiedOpeningDate &&
+    certifiedOpeningDate >= startDate &&
+    certifiedOpeningDate <= endDate &&
+    !days.some(
+      ({ date, amount }) =>
+        date >= startDate &&
+        date < certifiedOpeningDate &&
+        typeof amount === 'number' &&
+        Number.isFinite(amount)
+    )
+      ? certifiedOpeningDate
+      : undefined;
   let cumulative: number | null = 0;
 
   for (let date = startDate; date <= endDate; date = addCalendarDays(date, 1)) {
     const amount = amounts.get(date);
     const daily =
       typeof amount === 'number' && Number.isFinite(amount) ? amount : null;
+    if (opening && date < opening) {
+      points.push({ date, daily, cumulative: null });
+      continue;
+    }
     cumulative =
       cumulative === null || daily === null ? null : cumulative + daily;
     points.push({ date, daily, cumulative });

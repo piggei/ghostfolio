@@ -1,5 +1,54 @@
 import { Big } from 'big.js';
 
+import { prepareXirrNormalization } from './xirr-exact-normalization';
+
+/**
+ * Request-local cache of exact Big normalization results.
+ * Bounded to avoid retaining an unbounded monetary history.
+ */
+export class XirrNormalizationCache {
+  private readonly values = new Map<string, number>();
+  private scaleKey: string | undefined;
+  private normalizer: ((value: Big) => number) | undefined;
+
+  public normalize(value: Big, scale: Big): number {
+    if (
+      Big.strict ||
+      value.constructor !== Big ||
+      scale.constructor !== Big ||
+      value.eq(0) ||
+      scale.eq(0)
+    ) {
+      return value.div(scale).toNumber();
+    }
+
+    const scaleKey = `${Big.DP}:${Big.RM}:${Big.strict}:${scale.toString()}`;
+
+    if (this.scaleKey !== scaleKey) {
+      this.values.clear();
+      this.scaleKey = scaleKey;
+      this.normalizer = prepareXirrNormalization(scale);
+    }
+
+    const key = value.toString();
+    const cached = this.values.get(key);
+
+    if (cached !== undefined) {
+      return cached;
+    }
+
+    const normalized = this.normalizer
+      ? this.normalizer(value)
+      : value.div(scale).toNumber();
+
+    if (this.values.size < 8192) {
+      this.values.set(key, normalized);
+    }
+
+    return normalized;
+  }
+}
+
 export interface XirrFlow {
   day: number;
   value: Big;
@@ -15,7 +64,9 @@ export interface XirrResult {
  */
 export function calculatePreparedXirr(
   flows: readonly XirrFlow[],
-  terminal?: XirrFlow
+  terminal?: XirrFlow,
+  normalizationCache?: XirrNormalizationCache,
+  options?: { allowHighPositiveTwoFlowRate?: boolean }
 ): XirrResult {
   const last = flows.at(-1);
   let combined = terminal;
@@ -54,7 +105,9 @@ export function calculatePreparedXirr(
     if (!flow.value.eq(0))
       normalizedCashFlows.push({
         exponent: (flow.day - firstDay!) / 365,
-        value: flow.value.div(scale).toNumber()
+        value: normalizationCache
+          ? normalizationCache.normalize(flow.value, scale)
+          : flow.value.div(scale).toNumber()
       });
   }
   const calculated = (rate: number): XirrResult => ({
@@ -142,6 +195,39 @@ export function calculatePreparedXirr(
     !Number.isFinite(upperValue) ||
     Math.sign(lowerValue) === Math.sign(upperValue)
   ) {
+    // A short interval can have a finite, very large annualized rate.
+    // Newton may stop on a small derivative and the legacy bracket may
+    // not reach that root. For exactly two nonzero dated cash flows the
+    // opposite-sign equation has a unique closed-form solution. Preserve
+    // the existing solver (and multiple-root selection) in all other cases.
+    if (
+      options?.allowHighPositiveTwoFlowRate &&
+      normalizedCashFlows.length === 2
+    ) {
+      const [first, second] = normalizedCashFlows;
+
+      if (
+        first.exponent === 0 &&
+        Number.isFinite(second.exponent) &&
+        second.exponent > 0 &&
+        first.value !== 0 &&
+        second.value !== 0 &&
+        Math.sign(first.value) !== Math.sign(second.value)
+      ) {
+        const logRatio =
+          Math.log(Math.abs(second.value)) - Math.log(Math.abs(first.value));
+        const rate = Math.expm1(logRatio / second.exponent);
+
+        if (
+          Number.isFinite(rate) &&
+          rate > upperRate &&
+          Math.abs(calculateXnpv(rate)) < 1e-14
+        ) {
+          return calculated(rate);
+        }
+      }
+    }
+
     return { status: 'UNDEFINED', rate: 0 };
   }
 
@@ -174,7 +260,8 @@ export function calculateXirr(
   cashFlows: readonly { date: string; value: Big }[],
   difference: (date: string, origin: string) => number = (date, origin) =>
     (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${origin}T00:00:00Z`)) /
-    86400000
+    86400000,
+  options?: { allowHighPositiveTwoFlowRate?: boolean }
 ): XirrResult {
   const byDate = new Map<string, Big>();
   for (const { date, value } of cashFlows)
@@ -189,6 +276,9 @@ export function calculateXirr(
     prepared.map(({ date, value }) => ({
       day: difference(date, prepared[0].date),
       value
-    }))
+    })),
+    undefined,
+    undefined,
+    options
   );
 }

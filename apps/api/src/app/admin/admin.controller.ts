@@ -94,7 +94,7 @@ export class AdminController {
   @Post('gather')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async gatherRecentMarketData(): Promise<void> {
-    this.dataGatheringService.gatherRecentMarketData();
+    await this.dataGatheringService.gatherRecentMarketData();
   }
 
   @HasPermission(permissions.accessAdminControl)
@@ -105,23 +105,26 @@ export class AdminController {
       await this.dataGatheringService.getActiveAssetProfileIdentifiers();
 
     await this.dataGatheringService.addJobsToQueue(
-      assetProfileIdentifiers.map(({ dataSource, symbol }) => {
-        return {
-          data: {
-            dataSource,
-            symbol
-          },
-          name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
-          opts: {
-            ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
-            jobId: getAssetProfileIdentifier({ dataSource, symbol }),
-            priority: DATA_GATHERING_QUEUE_PRIORITY_MEDIUM
-          }
-        };
-      })
+      assetProfileIdentifiers.map(
+        ({ dataSource, expectedProfileId, symbol }) => {
+          return {
+            data: {
+              dataSource,
+              symbol,
+              ...(expectedProfileId ? { expectedProfileId } : {})
+            },
+            name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+            opts: {
+              ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
+              jobId: getAssetProfileIdentifier({ dataSource, symbol }),
+              priority: DATA_GATHERING_QUEUE_PRIORITY_MEDIUM
+            }
+          };
+        }
+      )
     );
 
-    this.dataGatheringService.gatherMax();
+    await this.dataGatheringService.gatherMax();
   }
 
   @HasPermission(permissions.accessAdminControl)
@@ -132,20 +135,23 @@ export class AdminController {
       await this.dataGatheringService.getActiveAssetProfileIdentifiers();
 
     await this.dataGatheringService.addJobsToQueue(
-      assetProfileIdentifiers.map(({ dataSource, symbol }) => {
-        return {
-          data: {
-            dataSource,
-            symbol
-          },
-          name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
-          opts: {
-            ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
-            jobId: getAssetProfileIdentifier({ dataSource, symbol }),
-            priority: DATA_GATHERING_QUEUE_PRIORITY_MEDIUM
-          }
-        };
-      })
+      assetProfileIdentifiers.map(
+        ({ dataSource, expectedProfileId, symbol }) => {
+          return {
+            data: {
+              dataSource,
+              symbol,
+              ...(expectedProfileId ? { expectedProfileId } : {})
+            },
+            name: GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
+            opts: {
+              ...GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
+              jobId: getAssetProfileIdentifier({ dataSource, symbol }),
+              priority: DATA_GATHERING_QUEUE_PRIORITY_MEDIUM
+            }
+          };
+        }
+      )
     );
   }
 
@@ -192,7 +198,7 @@ export class AdminController {
       date = startDate;
     }
 
-    this.dataGatheringService.gatherSymbol({
+    await this.dataGatheringService.gatherSymbol({
       dataSource,
       date,
       symbol

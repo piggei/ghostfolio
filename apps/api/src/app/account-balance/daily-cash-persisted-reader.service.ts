@@ -9,7 +9,10 @@ import {
   projectDailyCashBalances,
   type DailyCashBalance
 } from './daily-cash-balance-projection';
-import { getDailyCashReaderBounds } from './daily-cash-reader-dates';
+import {
+  getDailyCashReaderBounds,
+  orderAccountingDate
+} from './daily-cash-reader-dates';
 import {
   projectDailyManagedCash,
   type DailyManagedCashSnapshot
@@ -29,6 +32,10 @@ export interface DailyCashPersistedResult {
   startDate: string;
   endDate: string;
   accounts: DailyCashPersistedAccount[];
+  /** Explicit zero opening shared by every included managed account, with
+   * no persisted pre-opening history. A start-of-day boundary, not a balance
+   * observation for an earlier calendar day. */
+  certifiedZeroOpeningDate?: string;
 }
 
 interface ReaderScope {
@@ -120,6 +127,91 @@ export class DailyCashPersistedReader {
         }
       }
     });
+
+    // Only the opening boundary of an entirely new, explicitly zero-funded
+    // perimeter is eligible. Do not query or infer historical cash for other
+    // requests. All evidence is acquired in the same RepeatableRead snapshot.
+    let certifiedZeroOpeningDate: string | undefined;
+    const opening = accounts[0]?.cashState?.openingDate;
+
+    if (opening) {
+      const openingDate = civilDate(opening);
+      if (
+        startDate < openingDate &&
+        openingDate <= endDate &&
+        accounts.every(
+          ({ currency, cashState }) =>
+            cashState !== null &&
+            cashState.isAutomaticOpening === false &&
+            cashState.includeCashInPortfolio === true &&
+            currency === cashState.currency &&
+            civilDate(cashState.openingDate) === openingDate &&
+            new Big(cashState.openingBalance.toString()).eq(0) &&
+            cashState.events.every(({ date }) => civilDate(date) >= openingDate)
+        )
+      ) {
+        const selectedIds = accounts.map(({ id }) => id);
+        const previousBalance = await transaction.accountBalance.findFirst({
+          where: {
+            userId,
+            accountId: { in: selectedIds },
+            OR: [
+              { date: { lt: opening } },
+              { date: opening, isCashManagementProjection: false }
+            ]
+          },
+          select: { id: true }
+        });
+
+        if (!previousBalance) {
+          // Include all historical orders, even those excluded from securities
+          // valuation, and unresolved account assignments. Near midnight the
+          // raw Order.date is not necessarily its accounting civil date.
+          const orderScope: Prisma.OrderWhereInput = {
+            OR: [
+              { userId, accountId: { in: selectedIds } },
+              { accountUserId: userId, accountId: { in: selectedIds } },
+              {
+                userId,
+                OR: [{ accountId: null }, { accountUserId: null }]
+              }
+            ]
+          };
+          const openingBounds = getDailyCashReaderBounds({
+            startDate: openingDate,
+            endDate: openingDate
+          });
+          const olderOrder = await transaction.order.findFirst({
+            where: {
+              ...orderScope,
+              date: { lt: openingBounds.orderFrom }
+            },
+            select: { id: true }
+          });
+
+          if (!olderOrder) {
+            const boundaryOrders = await transaction.order.findMany({
+              where: {
+                ...orderScope,
+                date: {
+                  gte: openingBounds.orderFrom,
+                  lt: openingBounds.orderUntil
+                }
+              },
+              select: { date: true }
+            });
+
+            if (
+              !boundaryOrders.some(
+                ({ date }) => orderAccountingDate(date) < openingDate
+              )
+            ) {
+              certifiedZeroOpeningDate = openingDate;
+            }
+          }
+        }
+      }
+    }
 
     const legacyAccounts = accounts.filter(
       ({ cashState }) => cashState === null
@@ -274,7 +366,10 @@ export class DailyCashPersistedReader {
       userId,
       startDate,
       endDate,
-      accounts: result
+      accounts: result,
+      ...(certifiedZeroOpeningDate === undefined
+        ? {}
+        : { certifiedZeroOpeningDate })
     };
   }
 }

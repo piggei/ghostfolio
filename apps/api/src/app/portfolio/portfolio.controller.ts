@@ -67,6 +67,7 @@ import { GetDividendsDto } from './get-dividends.dto';
 import { GetHoldingsDto } from './get-holdings.dto';
 import { GetInvestmentsDto } from './get-investments.dto';
 import { GetPerformanceDto } from './get-performance.dto';
+import { PortfolioResponseRevisionInterceptor } from './portfolio-response-revision.interceptor';
 import { PortfolioService } from './portfolio.service';
 import { UpdateHoldingTagsDto } from './update-holding-tags.dto';
 
@@ -86,6 +87,7 @@ export class PortfolioController {
   @UseInterceptors(RedactValuesInResponseInterceptor)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
+  @UseInterceptors(PortfolioResponseRevisionInterceptor)
   public async getDetails(
     @Impersonation()
     { scopes: impersonationScopes, userId }: ImpersonationContext,
@@ -304,6 +306,7 @@ export class PortfolioController {
   @Get('dividends')
   @RequiresScope(scopes.portfolioRead)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
+  @UseInterceptors(PortfolioResponseRevisionInterceptor)
   public async getDividends(
     @Impersonation()
     { scopes: impersonationScopes, userId, userSettings }: ImpersonationContext,
@@ -378,6 +381,7 @@ export class PortfolioController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
   @RequiresScope(scopes.portfolioRead)
+  @UseInterceptors(PortfolioResponseRevisionInterceptor)
   public async getHolding(
     @Impersonation() { userId }: ImpersonationContext,
     @Param('dataSource', new ParseEnumPipe(DataSource))
@@ -406,6 +410,7 @@ export class PortfolioController {
   @UseInterceptors(RedactValuesInResponseInterceptor)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
+  @UseInterceptors(PortfolioResponseRevisionInterceptor)
   public async getHoldings(
     @Impersonation() { userId }: ImpersonationContext,
     @Query()
@@ -442,6 +447,7 @@ export class PortfolioController {
   @Get('investments')
   @RequiresScope(scopes.portfolioRead)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
+  @UseInterceptors(PortfolioResponseRevisionInterceptor)
   public async getInvestments(
     @Impersonation()
     { scopes: impersonationScopes, userId }: ImpersonationContext,
@@ -515,6 +521,7 @@ export class PortfolioController {
   @HttpCode(HttpStatus.OK)
   @RequiresScope(scopes.portfolioRead)
   @Version('2')
+  @UseInterceptors(PortfolioResponseRevisionInterceptor)
   public async getCalendarPerformance(
     @Impersonation()
     { scopes: impersonationScopes, userId }: ImpersonationContext,
@@ -539,6 +546,7 @@ export class PortfolioController {
   @HttpCode(HttpStatus.OK)
   @RequiresScope(scopes.portfolioRead)
   @Version('2')
+  @UseInterceptors(PortfolioResponseRevisionInterceptor)
   public async getDailyPerformance(
     @Impersonation()
     { scopes: impersonationScopes, userId, userSettings }: ImpersonationContext,
@@ -569,6 +577,7 @@ export class PortfolioController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
   @Version('2')
+  @UseInterceptors(PortfolioResponseRevisionInterceptor)
   public async getPerformanceV2(
     @Impersonation()
     { scopes: impersonationScopes, userId }: ImpersonationContext,
@@ -686,6 +695,7 @@ export class PortfolioController {
 
   @Get('report')
   @RequiresScope(scopes.portfolioRead)
+  @UseInterceptors(PortfolioResponseRevisionInterceptor)
   public async getReport(
     @Impersonation()
     { scopes: impersonationScopes, userId }: ImpersonationContext

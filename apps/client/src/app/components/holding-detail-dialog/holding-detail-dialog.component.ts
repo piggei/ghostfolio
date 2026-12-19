@@ -177,6 +177,8 @@ export class GfHoldingDetailDialogComponent implements OnInit {
   protected marketPriceMin: number;
   protected marketPriceMinPrecision = 2;
   protected marketPricePrecision = 2;
+  protected returnTimeBasis?: 'PERIOD' | 'ANNUALIZED';
+  protected readonly annualizedLabel = $localize`:@@f03Annualized:Annualized`;
   protected netPerformancePercentWithCurrencyEffect: number | undefined;
   protected netPerformancePercentWithCurrencyEffectPrecision = 2;
   protected netPerformanceWithCurrencyEffect: number | undefined;
@@ -337,6 +339,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
           marketPriceMax,
           marketPriceMin,
           netPerformancePercentWithCurrencyEffect,
+          returnTimeBasis,
           netPerformanceWithCurrencyEffect,
           quantity,
           tags,
@@ -442,6 +445,7 @@ export class GfHoldingDetailDialogComponent implements OnInit {
             this.marketPricePrecision = 0;
           }
 
+          this.returnTimeBasis = returnTimeBasis;
           this.netPerformancePercentWithCurrencyEffect =
             netPerformancePercentWithCurrencyEffect;
 

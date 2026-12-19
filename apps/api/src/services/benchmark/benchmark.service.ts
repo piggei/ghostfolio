@@ -1,6 +1,11 @@
+import { runBestEffortInBackground } from '@ghostfolio/api/helper/best-effort-background.helper';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import {
+  readBenchmarkProperty,
+  putSharedProperty
+} from '@ghostfolio/api/services/property/property-coordination';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
@@ -20,14 +25,24 @@ import {
   EnhancedAssetProfile
 } from '@ghostfolio/common/interfaces';
 
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException
+} from '@nestjs/common';
 import { SymbolProfile } from '@prisma/client';
 import { Big } from 'big.js';
 import { addHours, isPast, subDays } from 'date-fns';
 import { round, uniqBy } from 'lodash-es';
 import ms from 'ms';
+import { createHash } from 'node:crypto';
 
 import { BenchmarkValue } from './interfaces/benchmark-value.interface';
+
+type BenchmarkAssetProfile = Pick<
+  EnhancedAssetProfile,
+  'dataSource' | 'id' | 'name' | 'symbol'
+>;
 
 @Injectable()
 export class BenchmarkService {
@@ -83,6 +98,9 @@ export class BenchmarkService {
     enableSharing = false,
     useCache = true
   } = {}): Promise<BenchmarkResponse['benchmarks']> {
+    if (this.marketDataService.isSplitCoordinationEnabled) {
+      return this.getCoordinatedBenchmarks({ enableSharing, useCache });
+    }
     if (useCache) {
       try {
         const cachedBenchmarkValue = await this.redisCacheService.get(
@@ -96,9 +114,14 @@ export class BenchmarkService {
           this.logger.debug('Fetched benchmarks from cache');
 
           if (isPast(new Date(expiration))) {
-            this.calculateAndCacheBenchmarks({
-              enableSharing
-            });
+            void runBestEffortInBackground(
+              () =>
+                this.calculateAndCacheBenchmarks({
+                  enableSharing
+                }),
+              'Could not refresh cached benchmarks',
+              BenchmarkService.name
+            );
           }
 
           return benchmarks;
@@ -109,16 +132,88 @@ export class BenchmarkService {
     return this.calculateAndCacheBenchmarks({ enableSharing });
   }
 
+  /** Use a bounded, versioned cache. A late publication can only write the
+   * old identity; it cannot repopulate the namespace of a committed property
+   * mutation. The actual profile list also distinguishes sharing and rename.
+   * No property lock is held during provider or Redis calls. */
+  private async captureBenchmarkBasis(enableSharing: boolean) {
+    const [row] = await this.prismaService.$queryRaw<
+      { revision: string; present: boolean }[]
+    >`
+      SELECT encode(sha256(convert_to(COALESCE(string_agg("token"::text, ',' ORDER BY "token"), ''), 'UTF8')), 'hex') AS revision,
+        count(*) > 0 AS present
+      FROM "PortfolioSnapshotRevision" WHERE "scope" = 'global'
+    `;
+    if (!row?.present || !/^[a-f0-9]{64}$/.test(row.revision)) {
+      throw new ServiceUnavailableException('Benchmark revision unavailable');
+    }
+    const profiles = await this.getBenchmarkAssetProfiles({ enableSharing });
+    const identity = [...profiles]
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .map(({ dataSource, id, name, symbol }) => [
+        id,
+        dataSource,
+        symbol,
+        name
+      ]);
+    const key = `${this.CACHE_KEY_BENCHMARKS}:coordinated:v1:${createHash(
+      'sha256'
+    )
+      .update(JSON.stringify([row.revision, enableSharing, identity]))
+      .digest('hex')}`;
+    return { key, profiles };
+  }
+
+  private async getCoordinatedBenchmarks({
+    enableSharing,
+    useCache
+  }: {
+    enableSharing: boolean;
+    useCache: boolean;
+  }): Promise<BenchmarkResponse['benchmarks']> {
+    const basis = await this.captureBenchmarkBasis(enableSharing);
+    let benchmarks: BenchmarkResponse['benchmarks'] | undefined;
+    if (useCache) {
+      try {
+        const value = await this.redisCacheService.get(basis.key);
+        if (value) {
+          const parsed = JSON.parse(value) as BenchmarkValue;
+          if (
+            Array.isArray(parsed.benchmarks) &&
+            Number.isFinite(parsed.expiration) &&
+            !isPast(new Date(parsed.expiration))
+          ) {
+            benchmarks = parsed.benchmarks;
+          }
+        }
+      } catch {
+        /* Redis failure is a cache miss. */
+      }
+    }
+    if (!benchmarks) {
+      benchmarks = await this.calculateAndCacheBenchmarks({
+        enableSharing,
+        capturedProfiles: basis.profiles,
+        coordinatedCacheKey: basis.key
+      });
+    }
+    if ((await this.captureBenchmarkBasis(enableSharing)).key !== basis.key) {
+      throw new ServiceUnavailableException(
+        'Benchmark configuration changed during request'
+      );
+    }
+    return benchmarks;
+  }
+
   public async getBenchmarkAssetProfiles({
     enableSharing = false
-  } = {}): Promise<
-    Pick<EnhancedAssetProfile, 'dataSource' | 'id' | 'name' | 'symbol'>[]
-  > {
-    const symbolProfileIds: string[] = (
-      (await this.propertyService.getByKey<BenchmarkProperty[]>(
-        PROPERTY_BENCHMARKS
-      )) ?? []
-    )
+  } = {}): Promise<BenchmarkAssetProfile[]> {
+    const benchmarks = this.marketDataService.isSplitCoordinationEnabled
+      ? await readBenchmarkProperty(this.prismaService)
+      : ((await this.propertyService.getByKey<BenchmarkProperty[]>(
+          PROPERTY_BENCHMARKS
+        )) ?? []);
+    const symbolProfileIds: string[] = benchmarks
       .filter((benchmark) => {
         if (enableSharing) {
           return benchmark.enableSharing;
@@ -151,6 +246,9 @@ export class BenchmarkService {
     dataSource,
     symbol
   }: AssetProfileIdentifier): Promise<Partial<SymbolProfile> | null> {
+    if (this.marketDataService.isSplitCoordinationEnabled) {
+      return this.mutateCoordinatedBenchmark({ dataSource, symbol }, true);
+    }
     const assetProfile = await this.prismaService.symbolProfile.findFirst({
       where: {
         dataSource,
@@ -180,6 +278,9 @@ export class BenchmarkService {
     dataSource,
     symbol
   }: AssetProfileIdentifier): Promise<Partial<SymbolProfile> | null> {
+    if (this.marketDataService.isSplitCoordinationEnabled) {
+      return this.mutateCoordinatedBenchmark({ dataSource, symbol }, false);
+    }
     const assetProfile = await this.prismaService.symbolProfile.findFirst({
       where: {
         dataSource,
@@ -205,6 +306,49 @@ export class BenchmarkService {
       id: assetProfile.id,
       name: assetProfile.name
     };
+  }
+
+  private async mutateCoordinatedBenchmark(
+    { dataSource, symbol }: AssetProfileIdentifier,
+    add: boolean
+  ): Promise<Partial<SymbolProfile> | null> {
+    const result = await this.propertyService.withSharedPropertyTransaction(
+      async (prisma) => {
+        const assetProfile = await prisma.symbolProfile.findUnique({
+          where: { dataSource_symbol: { dataSource, symbol } }
+        });
+        if (!assetProfile) return null;
+        const benchmarks = await readBenchmarkProperty(prisma);
+        const updated = add
+          ? uniqBy(
+              [...benchmarks, { symbolProfileId: assetProfile.id }],
+              'symbolProfileId'
+            )
+          : benchmarks.filter(
+              ({ symbolProfileId }) => symbolProfileId !== assetProfile.id
+            );
+        await putSharedProperty(prisma, {
+          key: PROPERTY_BENCHMARKS,
+          value: JSON.stringify(updated)
+        });
+        return {
+          dataSource,
+          symbol,
+          id: assetProfile.id,
+          name: assetProfile.name
+        };
+      }
+    );
+    if (result) {
+      try {
+        await this.redisCacheService.remove(this.CACHE_KEY_BENCHMARKS);
+      } catch (error) {
+        this.logger.warn(
+          `Benchmark mutation committed; cache cleanup failed: ${error.message}`
+        );
+      }
+    }
+    return result;
   }
 
   public getMarketCondition(
@@ -236,13 +380,19 @@ export class BenchmarkService {
   }
 
   private async calculateAndCacheBenchmarks({
-    enableSharing = false
+    enableSharing = false,
+    capturedProfiles,
+    coordinatedCacheKey
+  }: {
+    enableSharing?: boolean;
+    capturedProfiles?: BenchmarkAssetProfile[];
+    coordinatedCacheKey?: string;
   }): Promise<BenchmarkResponse['benchmarks']> {
     this.logger.debug('Calculate benchmarks');
 
-    const benchmarkAssetProfiles = await this.getBenchmarkAssetProfiles({
-      enableSharing
-    });
+    const benchmarkAssetProfiles =
+      capturedProfiles ??
+      (await this.getBenchmarkAssetProfiles({ enableSharing }));
 
     const promisesAllTimeHighs: ReturnType<
       typeof this.marketDataService.getMax
@@ -310,23 +460,41 @@ export class BenchmarkService {
       };
     });
 
-    if (!enableSharing && storeInCache) {
+    if (storeInCache && (coordinatedCacheKey || !enableSharing)) {
       const expiration = addHours(new Date(), 2);
-
-      await this.redisCacheService.set(
-        this.CACHE_KEY_BENCHMARKS,
-        JSON.stringify({
-          benchmarks,
-          expiration: expiration.getTime()
-        } as BenchmarkValue),
-        CACHE_TTL_INFINITE
-      );
+      const value = JSON.stringify({
+        benchmarks,
+        expiration: expiration.getTime()
+      } as BenchmarkValue);
+      if (coordinatedCacheKey) {
+        try {
+          // Bound the lifetime of obsolete identities and separate sharing.
+          await this.redisCacheService.set(
+            coordinatedCacheKey,
+            value,
+            ms('2 hours')
+          );
+        } catch (error) {
+          this.logger.warn(
+            `Benchmark cache publication failed: ${error.message}`
+          );
+        }
+      } else {
+        await this.redisCacheService.set(
+          this.CACHE_KEY_BENCHMARKS,
+          value,
+          CACHE_TTL_INFINITE
+        );
+      }
     }
 
     return benchmarks;
   }
 
   private async getBenchmarksProperty(): Promise<BenchmarkProperty[]> {
+    if (this.marketDataService.isSplitCoordinationEnabled) {
+      return readBenchmarkProperty(this.prismaService);
+    }
     return (
       (await this.propertyService.getByKey<BenchmarkProperty[]>(
         PROPERTY_BENCHMARKS,

@@ -23,8 +23,9 @@ import { IonIcon } from '@ionic/angular/standalone';
 import { CountUp } from 'countup.js';
 import { addIcons } from 'ionicons';
 import { timeOutline } from 'ionicons/icons';
-import { isNumber } from 'lodash-es';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
+
+import { resolvePerformanceValue } from './portfolio-performance-value';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,47 +56,37 @@ export class GfPortfolioPerformanceComponent {
   public constructor() {
     addIcons({ timeOutline });
 
-    effect(() => {
+    effect((onCleanup) => {
+      const element = this.value().nativeElement;
       if (this.isLoading()) {
-        if (this.value().nativeElement) {
-          this.value().nativeElement.innerHTML = '';
-        }
-      } else {
-        const performance = this.performance();
-
-        if (isNumber(performance?.currentValueInBaseCurrency)) {
-          new CountUp(
-            'value',
-            this.includeCash() === undefined
-              ? performance.currentValueInBaseCurrency
-              : this.includeCash()
-                ? (performance.currentNetWorth ??
-                  performance.currentValueInBaseCurrency)
-                : (performance.currentNetWorth ??
-                    performance.currentValueInBaseCurrency) -
-                  (performance.totalCashInBaseCurrency ?? 0),
-            {
-              decimal: getNumberFormatDecimal(this.locale()),
-              decimalPlaces: this.precision(),
-              duration: 1,
-              separator: getNumberFormatGroup(this.locale())
-            }
-          ).start();
-        } else if (this.showDetails() === false && performance) {
-          new CountUp(
-            'value',
-            performance.netPerformancePercentageWithCurrencyEffect * 100,
-            {
-              decimal: getNumberFormatDecimal(this.locale()),
-              decimalPlaces: 2,
-              duration: 1,
-              separator: getNumberFormatGroup(this.locale())
-            }
-          ).start();
-        } else {
-          this.value().nativeElement.innerHTML = '*****';
-        }
+        element.textContent = '';
+        return;
       }
+
+      const performance = this.performance();
+      let precision = this.precision();
+
+      const value = resolvePerformanceValue(performance, {
+        showDetails: this.showDetails(),
+        includeCash: this.includeCash()
+      });
+      if (!this.showDetails()) {
+        precision = 2;
+      }
+
+      if (value === null || !Number.isFinite(value)) {
+        element.textContent = '*****';
+        return;
+      }
+
+      const animation = new CountUp(element, value, {
+        decimal: getNumberFormatDecimal(this.locale()),
+        decimalPlaces: precision,
+        duration: 1,
+        separator: getNumberFormatGroup(this.locale())
+      });
+      onCleanup(() => animation.reset());
+      animation.start();
     });
   }
 

@@ -1,6 +1,9 @@
 import { Big } from 'big.js';
 
-import { selectDailySecuritiesHoldings } from './daily-securities-holdings';
+import {
+  DailySecuritiesHoldingsLookup,
+  selectDailySecuritiesHoldings
+} from './daily-securities-holdings';
 import type { HoldingBalance } from './interfaces/holding-balance.interface';
 import type { HoldingBalancesAtDate } from './interfaces/holding-balances-at-date.interface';
 
@@ -141,5 +144,162 @@ describe('Daily securities holdings selector', () => {
         history: []
       })
     ).toThrow(RangeError);
+  });
+
+  describe('Indexed holdings equivalence', () => {
+    it('preserves the first snapshot on duplicate dates', () => {
+      const history = [
+        snapshot('2026-10-02', [holding('AAA', '2')]),
+        snapshot('2026-10-01', [holding('AAA', '1')]),
+        snapshot('2026-10-02', [holding('AAA', '99')])
+      ];
+
+      const input = {
+        date: '2026-10-02',
+        history
+      };
+
+      const indexed = selectDailySecuritiesHoldings({
+        ...input,
+        lookup: new DailySecuritiesHoldingsLookup()
+      });
+
+      expect(indexed).toEqual(selectDailySecuritiesHoldings(input));
+
+      expect(indexed.holdings[0].quantity.toFixed()).toBe('2');
+    });
+
+    it('preserves empty and future-only histories', () => {
+      const lookup = new DailySecuritiesHoldingsLookup();
+
+      for (const history of [
+        [],
+        [snapshot('2026-10-02', [holding('AAA', '2')])]
+      ]) {
+        const input = {
+          date: '2026-10-01',
+          history
+        };
+
+        expect(selectDailySecuritiesHoldings({ ...input, lookup })).toEqual(
+          selectDailySecuritiesHoldings(input)
+        );
+      }
+    });
+
+    it('preserves empty positions and filtering rules', () => {
+      const lookup = new DailySecuritiesHoldingsLookup();
+
+      const history = [
+        snapshot('2026-10-01', [
+          holding('CASH', '100', { assetSubClass: 'CASH' }),
+          holding('ZERO', '0'),
+          holding('SHORT', '-2.5'),
+          holding('HIDDEN', '5', { includeInHoldings: false })
+        ]),
+        snapshot('2026-10-02', [])
+      ];
+
+      for (const date of ['2026-10-01', '2026-10-02']) {
+        const input = { date, history };
+
+        expect(selectDailySecuritiesHoldings({ ...input, lookup })).toEqual(
+          selectDailySecuritiesHoldings(input)
+        );
+      }
+    });
+
+    it('rejects invalid snapshots even after the requested date', () => {
+      const input = {
+        date: '2026-01-01',
+        history: [
+          snapshot('2026-01-01', [holding('AAA', '2')]),
+          snapshot('2026-02-30', [])
+        ]
+      };
+
+      expect(() => selectDailySecuritiesHoldings(input)).toThrow(RangeError);
+
+      expect(() =>
+        selectDailySecuritiesHoldings({
+          ...input,
+          lookup: new DailySecuritiesHoldingsLookup()
+        })
+      ).toThrow(RangeError);
+    });
+
+    it('rejects invalid requested dates after preparing an index', () => {
+      const lookup = new DailySecuritiesHoldingsLookup();
+
+      const history = [snapshot('2026-01-01', [holding('AAA', '2')])];
+
+      selectDailySecuritiesHoldings({
+        date: '2026-01-01',
+        history,
+        lookup
+      });
+
+      expect(() =>
+        selectDailySecuritiesHoldings({
+          date: '2026-02-30',
+          history,
+          lookup
+        })
+      ).toThrow(RangeError);
+    });
+
+    it('matches a deterministic twenty-year holdings history', () => {
+      const civilDate = (offset: number) => {
+        const date = new Date('2000-01-01T00:00:00.000Z');
+
+        date.setUTCDate(date.getUTCDate() + offset);
+
+        return date.toISOString().slice(0, 10);
+      };
+
+      const history = Array.from({ length: 7305 }, (_, index) =>
+        snapshot(civilDate(index), [holding('AAA', String((index % 97) - 20))])
+      ).reverse();
+
+      const lookup = new DailySecuritiesHoldingsLookup();
+      const original = JSON.stringify(history);
+
+      for (let offset = 0; offset < 7305; offset += 37) {
+        const input = {
+          date: civilDate(offset),
+          history
+        };
+
+        expect(selectDailySecuritiesHoldings({ ...input, lookup })).toEqual(
+          selectDailySecuritiesHoldings(input)
+        );
+      }
+
+      expect(JSON.stringify(history)).toBe(original);
+    });
+
+    it('supports out-of-order queries and isolated histories', () => {
+      const lookup = new DailySecuritiesHoldingsLookup();
+
+      for (const quantity of ['1', '2', '3']) {
+        const history = [
+          snapshot('2026-10-01', [holding('AAA', quantity)]),
+          snapshot('2026-10-02', [holding('AAA', '100')])
+        ];
+
+        for (const date of [
+          '2026-10-03',
+          '2026-09-30',
+          '2026-10-01',
+          '2026-10-02'
+        ]) {
+          const input = { date, history };
+
+          expect(selectDailySecuritiesHoldings({ ...input, lookup })).toEqual(
+            selectDailySecuritiesHoldings(input)
+          );
+        }
+      }
+    });
   });
 });

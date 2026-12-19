@@ -1,8 +1,10 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
-import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { publishPortfolioChangeAfterCommit } from '@ghostfolio/api/events/publish-portfolio-change-after-commit';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { DATA_GATHERING_QUEUE_PRIORITY_HIGH } from '@ghostfolio/common/config';
+import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 import {
   BrokerDiagnostic,
   BrokerResolutionStatus,
@@ -100,7 +102,8 @@ export class BrokerImportService {
     private readonly instruments: BrokerInstrumentResolver,
     private readonly emitter: EventEmitter2,
     @Optional() private readonly gathering?: DataGatheringService,
-    @Optional() private readonly ibkrPreview?: IbkrFlexPreviewService
+    @Optional() private readonly ibkrPreview?: IbkrFlexPreviewService,
+    @Optional() private readonly marketData?: MarketDataService
   ) {}
   async run(
     input: BrokerImportInput,
@@ -159,7 +162,25 @@ export class BrokerImportService {
       userId,
       input.symbols ?? {}
     );
-    const result = await this.cash.runInAccounts(
+    const coordinated = this.marketData?.isSplitCoordinationEnabled === true;
+    // Capture the resolved targets once, outside the retry loop. A retry must
+    // never adopt a replacement profile or a newer generation.
+    const bases = coordinated
+      ? await this.marketData.captureImportProfileBases(
+          resolutions.flatMap((item) => {
+            const selected = item.candidates.find(
+              (candidate) => candidate.key === item.selected
+            );
+            return selected
+              ? [{ dataSource: selected.dataSource, symbol: selected.symbol }]
+              : [];
+          })
+        )
+      : [];
+    const importBases = new Map(
+      bases.map((basis) => [getAssetProfileIdentifier(basis), basis])
+    );
+    const { plan: result, committedProfileIds } = await this.cash.runInAccounts(
       { accountIds: [input.accountId], userId },
       async (tx, accounts) => {
         const account = accounts[0];
@@ -486,6 +507,24 @@ export class BrokerImportService {
               profile.dataSource === chosen.dataSource &&
               profile.symbol === chosen.symbol
           );
+          const basis = importBases.get(getAssetProfileIdentifier(chosen));
+          if (
+            coordinated &&
+            (!basis ||
+              basis.pending ||
+              basis.profileId !== (chosen.id ?? null) ||
+              (basis.profileId !== null &&
+                (basis.profileCurrency !== chosen.currency ||
+                  (basis.profileIsin && basis.profileIsin !== chosen.isin) ||
+                  (basis.profileUserId !== null &&
+                    basis.profileUserId !== userId))))
+          ) {
+            fail(
+              op.primary,
+              'The stored instrument conflicts with its verified listing. Preview again.'
+            );
+            continue;
+          }
           if (
             chosen.id &&
             (current?.id !== chosen.id ||
@@ -735,6 +774,15 @@ export class BrokerImportService {
           records,
           orders,
           profiles,
+          ...(coordinated
+            ? {
+                importBases: [...bases].sort((a, b) =>
+                  getAssetProfileIdentifier(a).localeCompare(
+                    getAssetProfileIdentifier(b)
+                  )
+                )
+              }
+            : {}),
           resolutions: resolutions.map((item) => ({
             isin: item.isin,
             status: item.status,
@@ -859,7 +907,10 @@ export class BrokerImportService {
             (item) => item.status === 'UNRESOLVED'
           ).length
         };
-        if (preview) return plan;
+        // This map is local to each transaction attempt and is only returned
+        // to the caller if the financial transaction commits.
+        const committedProfileIds = new Map<string, string>();
+        if (preview) return { plan, committedProfileIds };
         if (input.digest !== plan.digest)
           throw new ConflictException(
             'The source, destination or choices changed. Preview again.'
@@ -868,47 +919,125 @@ export class BrokerImportService {
           throw new BadRequestException(
             'The broker preview contains unresolved errors.'
           );
+        const plannedProfiles = new Map<string, Profile>();
+        if (coordinated) {
+          for (const op of importable) {
+            if (!op.profile) continue;
+            const key = getAssetProfileIdentifier(op.profile);
+            const previous = plannedProfiles.get(key);
+            if (
+              previous &&
+              (previous.id !== op.profile.id ||
+                previous.currency !== op.profile.currency ||
+                previous.isin !== op.profile.isin)
+            ) {
+              throw new ConflictException(
+                'Conflicting imported instrument identities. Preview again.'
+              );
+            }
+            plannedProfiles.set(key, op.profile);
+          }
+        }
+        const lockedProfiles = coordinated
+          ? await this.marketData.lockImportedProfiles(
+              tx,
+              [...plannedProfiles.keys()].map((key) => {
+                const basis = importBases.get(key);
+                if (!basis)
+                  throw new ConflictException(
+                    'Missing broker instrument basis. Preview again.'
+                  );
+                return basis;
+              }),
+              userId
+            )
+          : undefined;
         for (const op of importable)
           if (op.profile) {
+            const profileKey = getAssetProfileIdentifier(op.profile);
             let profileId = op.profile.id;
-            if (
-              profileId &&
-              !profiles.find((profile) => profile.id === profileId)?.isin
-            )
-              await tx.symbolProfile.update({
-                where: { id: profileId },
-                data: { isin: op.profile.isin }
-              });
-            if (!profileId) {
-              const p = await tx.symbolProfile.upsert({
-                where: {
-                  dataSource_symbol: {
-                    dataSource: op.profile.dataSource,
-                    symbol: op.profile.symbol
-                  }
-                },
-                create: {
-                  dataSource: op.profile.dataSource,
-                  symbol: op.profile.symbol,
-                  isin: op.profile.isin,
-                  currency: op.profile.currency,
-                  name: op.profile.name,
-                  assetClass: op.profile.assetClass,
-                  assetSubClass: op.profile.assetSubClass
-                },
-                update: {}
-              });
-              if (!p.isin && p.currency === op.profile.currency)
+            if (lockedProfiles) {
+              const committedId = committedProfileIds.get(profileKey);
+              if (committedId) {
+                profileId = committedId;
+              } else {
+                const current = lockedProfiles.get(profileKey);
+                if (
+                  current === undefined ||
+                  (current?.id ?? '') !== op.profile.id ||
+                  (current &&
+                    (current.currency !== op.profile.currency ||
+                      (current.isin && current.isin !== op.profile.isin) ||
+                      (current.userId !== null && current.userId !== userId)))
+                ) {
+                  throw new ConflictException(
+                    'The instrument identity changed. Preview again.'
+                  );
+                }
+                const profile =
+                  current ??
+                  (await tx.symbolProfile.create({
+                    data: {
+                      dataSource: op.profile.dataSource,
+                      symbol: op.profile.symbol,
+                      isin: op.profile.isin,
+                      currency: op.profile.currency,
+                      name: op.profile.name,
+                      assetClass: op.profile.assetClass,
+                      assetSubClass: op.profile.assetSubClass
+                    }
+                  }));
+                if (current && !current.isin) {
+                  await tx.symbolProfile.update({
+                    where: { id: current.id },
+                    data: { isin: op.profile.isin }
+                  });
+                }
+                profileId = profile.id;
+                committedProfileIds.set(profileKey, profileId);
+              }
+            } else {
+              if (
+                profileId &&
+                !profiles.find((profile) => profile.id === profileId)?.isin
+              )
                 await tx.symbolProfile.update({
-                  where: { id: p.id },
+                  where: { id: profileId },
                   data: { isin: op.profile.isin }
                 });
-              if (
-                (p.isin && p.isin !== op.profile.isin) ||
-                p.currency !== op.profile.currency
-              )
-                throw new ConflictException('The instrument identity changed.');
-              profileId = p.id;
+              if (!profileId) {
+                const p = await tx.symbolProfile.upsert({
+                  where: {
+                    dataSource_symbol: {
+                      dataSource: op.profile.dataSource,
+                      symbol: op.profile.symbol
+                    }
+                  },
+                  create: {
+                    dataSource: op.profile.dataSource,
+                    symbol: op.profile.symbol,
+                    isin: op.profile.isin,
+                    currency: op.profile.currency,
+                    name: op.profile.name,
+                    assetClass: op.profile.assetClass,
+                    assetSubClass: op.profile.assetSubClass
+                  },
+                  update: {}
+                });
+                if (!p.isin && p.currency === op.profile.currency)
+                  await tx.symbolProfile.update({
+                    where: { id: p.id },
+                    data: { isin: op.profile.isin }
+                  });
+                if (
+                  (p.isin && p.isin !== op.profile.isin) ||
+                  p.currency !== op.profile.currency
+                )
+                  throw new ConflictException(
+                    'The instrument identity changed.'
+                  );
+                profileId = p.id;
+              }
             }
             const quantity =
               op.primary.kind === 'DIVIDEND'
@@ -979,15 +1108,13 @@ export class BrokerImportService {
               }
             });
         }
-        return { ...plan, restored: true };
+        return { plan: { ...plan, restored: true }, committedProfileIds };
       },
       Prisma.TransactionIsolationLevel.Serializable
     );
-    if (!preview && result.operations.length)
-      this.emitter.emit(
-        PortfolioChangedEvent.getName(),
-        new PortfolioChangedEvent({ userId })
-      );
+    if (!preview && result.operations.length) {
+      await publishPortfolioChangeAfterCommit(this.emitter, userId);
+    }
     if (!preview && this.gathering) {
       const items = result.operations
         .filter((op) =>
@@ -999,7 +1126,19 @@ export class BrokerImportService {
               )
           )
         )
-        .map((op) => ({ dataSource: 'YAHOO' as const, symbol: op.symbol! }));
+        .flatMap((op) => {
+          const identifier = {
+            dataSource: 'YAHOO' as const,
+            symbol: op.symbol!
+          };
+          const expectedProfileId = committedProfileIds.get(
+            getAssetProfileIdentifier(identifier)
+          );
+          if (coordinated && !expectedProfileId) return [];
+          return [
+            { ...identifier, ...(coordinated ? { expectedProfileId } : {}) }
+          ];
+        });
       if (items.length)
         void this.gathering
           .gatherSymbols({
