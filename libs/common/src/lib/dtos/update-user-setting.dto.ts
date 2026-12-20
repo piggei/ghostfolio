@@ -1,4 +1,4 @@
-import {
+import type {
   PortfolioTargetsSettings,
   XRayRulesSettings
 } from '@ghostfolio/common/interfaces';

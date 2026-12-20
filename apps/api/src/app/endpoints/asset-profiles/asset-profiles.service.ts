@@ -92,7 +92,7 @@ export class AssetProfilesService {
           );
         }
 
-        return this.symbolProfileService.add({
+        return await this.symbolProfileService.add({
           currency,
           dataSource,
           symbol
@@ -112,7 +112,7 @@ export class AssetProfilesService {
         );
       }
 
-      return this.symbolProfileService.add(
+      return await this.symbolProfileService.add(
         assetProfile as Prisma.SymbolProfileCreateInput
       );
     } catch (error) {
@@ -120,7 +120,7 @@ export class AssetProfilesService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new BadRequestException(
+        throw new ConflictException(
           `Asset profile of ${symbol} (${dataSource}) already exists`
         );
       }

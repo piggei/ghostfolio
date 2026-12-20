@@ -278,7 +278,7 @@ export class YahooFinanceService implements DataProviderInterface {
             this.cryptocurrencyService.isCryptocurrency(symbol)
               ? 'open'
               : 'closed',
-          marketPrice: quote.regularMarketPrice || 0
+          marketPrice: quote.regularMarketPrice ?? 0
         };
       }
 

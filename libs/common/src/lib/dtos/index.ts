@@ -1,5 +1,5 @@
 import { AccountBalanceDto } from './account-balance.dto';
-import { AuthDeviceDto } from './auth-device.dto';
+import type { AuthDeviceDto } from './auth-device.dto';
 import { CountryDto } from './country.dto';
 import { CreateAccessDto } from './create-access.dto';
 import { CreateAccountBalanceWithAccountIdDto } from './create-account-balance-with-account-id.dto';
@@ -36,7 +36,6 @@ import { UpdateUserSettingDto } from './update-user-setting.dto';
 
 export {
   AccountBalanceDto,
-  AuthDeviceDto,
   CountryDto,
   CreateAccessDto,
   CreateAccountBalanceDto,
@@ -73,3 +72,4 @@ export {
 };
 
 export { CashConfirmationDto } from './cash-confirmation.dto';
+export type { AuthDeviceDto };

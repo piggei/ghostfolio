@@ -246,15 +246,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     "interceptors": [],
     "permission": "deleteOwnUser",
   },
-  "DELETE /user/:id": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "deleteUser",
-  },
   "DELETE /users/:id": {
     "allowDuringImpersonation": true,
     "guards": [
@@ -478,24 +469,6 @@ exports[`AppModule should keep the security of each route 1`] = `
     "permission": "accessAdminControl",
   },
   "GET /admin/queue/job/:id/execute": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "accessAdminControl",
-  },
-  "GET /admin/user": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "accessAdminControl",
-  },
-  "GET /admin/user/:id": {
     "allowDuringImpersonation": true,
     "guards": [
       "AuthGuard('jwt')",
@@ -1727,15 +1700,6 @@ exports[`AppModule should keep the security of each route 1`] = `
       "CustomThrottlerGuard",
     ],
     "interceptors": [],
-  },
-  "POST /user/:id/access-token": {
-    "allowDuringImpersonation": true,
-    "guards": [
-      "AuthGuard('jwt')",
-      "HasPermissionGuard",
-    ],
-    "interceptors": [],
-    "permission": "accessAdminControl",
   },
   "POST /user/access-token": {
     "allowDuringImpersonation": true,

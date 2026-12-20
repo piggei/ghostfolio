@@ -1331,7 +1331,8 @@ export class ImportService {
         const duplicate = existingActivities.find((activity) => {
           return (
             activity.accountId === accountId &&
-            (activity.comment || null) === (comment || null) &&
+            (activity.comment?.length ? activity.comment : null) ===
+              (comment?.length ? comment : null) &&
             (activity.currency === currency ||
               activity.assetProfile.currency === currency) &&
             activity.assetProfile.dataSource === dataSource &&

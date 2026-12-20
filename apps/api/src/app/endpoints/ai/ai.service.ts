@@ -166,7 +166,7 @@ export class AiService {
     const accountHints: AccountHint[] = [];
 
     for (const row of rows) {
-      const accountName = row.accountName || null;
+      const accountName = row.accountName?.length ? row.accountName : null;
 
       if (
         (!accountName && !broker) ||
@@ -179,7 +179,7 @@ export class AiService {
 
       accountHints.push({
         accountName,
-        broker: broker || null,
+        broker: broker?.length ? broker : null,
         id: accountHints.length
       });
     }
@@ -232,7 +232,9 @@ export class AiService {
       const tax = Math.abs(row.tax);
       const unitPrice = Math.abs(row.unitPrice);
 
-      const accountHintId = accountHintIdByAccountName.get(accountName || null);
+      const accountHintId = accountHintIdByAccountName.get(
+        accountName?.length ? accountName : null
+      );
       const accountId =
         accountHintId !== undefined
           ? accountIdByAccountHintId.get(accountHintId)

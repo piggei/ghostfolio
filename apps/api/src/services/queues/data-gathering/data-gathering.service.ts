@@ -213,9 +213,7 @@ export class DataGatheringService {
       }
     );
 
-    if (!assetProfileIdentifiers) {
-      assetProfileIdentifiers = await this.getActiveAssetProfileIdentifiers();
-    }
+    assetProfileIdentifiers ??= await this.getActiveAssetProfileIdentifiers();
 
     if (this.marketDataService?.isSplitCoordinationEnabled) {
       const capturedFence =
