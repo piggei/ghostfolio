@@ -1,4 +1,4 @@
-import { AdminService } from '@ghostfolio/api/app/admin/admin.service';
+import { AdminService } from '@ghostfolio/api/app/endpoints/admin/admin.service';
 import { AssetProfilesService } from '@ghostfolio/api/app/endpoints/asset-profiles/asset-profiles.service';
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
@@ -644,6 +644,7 @@ const makeQuotes = ({ items }: { items: AssetProfileIdentifier[] }) =>
       const getQuotesB = jest.fn(async () => quote(1.7));
       const provider = (getQuotes: jest.Mock) =>
         ({
+          canHandle: jest.fn((symbol: string) => symbol === asset.symbol),
           getName: () => asset.dataSource,
           getDataProviderInfo: () => ({ isPremium: false }),
           getQuotes
@@ -770,6 +771,7 @@ const makeQuotes = ({ items }: { items: AssetProfileIdentifier[] }) =>
       const getQuotesB = jest.fn(async () => quote(0.8));
       const provider = (getQuotes: jest.Mock) =>
         ({
+          canHandle: jest.fn((symbol: string) => symbol === root.symbol),
           getName: () => root.dataSource,
           getDataProviderInfo: () => ({ isPremium: false }),
           getQuotes
@@ -901,11 +903,11 @@ const makeQuotes = ({ items }: { items: AssetProfileIdentifier[] }) =>
         .fn()
         .mockRejectedValue(new Error('synthetic FX refresh failure'));
       const admin = new AdminService(
-        config,
         {} as never,
         { initialize } as never,
         prismaA,
-        propertiesA
+        propertiesA,
+        {} as UserService
       );
       await expect(
         admin.putSetting(PROPERTY_CURRENCIES, '["QZZ"]')

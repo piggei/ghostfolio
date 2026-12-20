@@ -97,7 +97,7 @@ export class XtrackersDataEnhancerService implements DataEnhancerInterface {
         throw new Error('Xtrackers holdings ISIN mismatch');
       const composition = parseXtrackersHoldings(data);
 
-      if (!response.isin) response.isin = fund.isin;
+      if (!Boolean(response.isin)) response.isin = fund.isin;
 
       const hasCountryCoverage =
         composition.countryCoverage + composition.unclassifiedCountryWeight >=

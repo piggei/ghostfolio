@@ -55,35 +55,43 @@ export function qualifyFlexReport(
   for (const op of trades) {
     const rows = metadata.filter(
       (row) =>
-        (op.conid && row.values.conid === op.conid) ||
-        (op.isin && row.values.isin === op.isin)
+        (!!op.conid && row.values.conid === op.conid) ||
+        (!!op.isin && row.values.isin === op.isin)
     );
     op.instrumentEvidence = [];
     for (const row of rows) {
       const v = row.values;
       const isin = v.isin || (v.securityidtype === 'ISIN' ? v.securityid : '');
       const conflict =
-        (isin && !isISIN(isin)) ||
-        (op.isin && isin && op.isin !== isin) ||
-        (op.exchange &&
-          v.listingexchange &&
+        (!!isin && !isISIN(isin)) ||
+        (!!op.isin && !!isin && op.isin !== isin) ||
+        (!!op.exchange &&
+          !!v.listingexchange &&
           brokerMarket(op.exchange) !== brokerMarket(v.listingexchange)) ||
-        (op.instrumentType &&
-          v.assetclass &&
+        (!!op.instrumentType &&
+          !!v.assetclass &&
           op.instrumentType !== v.assetclass) ||
-        (op.figi && v.figi && op.figi !== v.figi) ||
-        (op.cusip && v.cusip && op.cusip !== v.cusip);
+        (!!op.figi && !!v.figi && op.figi !== v.figi) ||
+        (!!op.cusip && !!v.cusip && op.cusip !== v.cusip);
       if (conflict) {
         op.status = 'INVALID';
         op.diagnosticCodes.push('IDENTIFIER');
         diagnostic('IDENTIFIER', [op.line, row.line], row.section, [], 'ERROR');
         continue;
       }
-      op.isin ||= isin || null;
-      op.figi ||= v.figi || null;
-      op.cusip ||=
-        v.cusip || (v.securityidtype === 'CUSIP' ? v.securityid : null);
-      op.exchange ||= v.listingexchange || null;
+      if (!Boolean(op.isin)) {
+        op.isin = isin || null;
+      }
+      if (!Boolean(op.figi)) {
+        op.figi = v.figi || null;
+      }
+      if (!Boolean(op.cusip)) {
+        op.cusip =
+          v.cusip || (v.securityidtype === 'CUSIP' ? v.securityid : null);
+      }
+      if (!Boolean(op.exchange)) {
+        op.exchange = v.listingexchange || null;
+      }
       op.instrumentEvidence.push({ section: row.section, line: row.line });
     }
   }
@@ -91,6 +99,7 @@ export function qualifyFlexReport(
     .filter((row) => row.section !== 'TRNT')
     .map((row) => {
       const v = row.values;
+      const evidenceDate = flexDay(v.date || v.tradedate || '');
       return {
         section: row.section,
         line: row.line,
@@ -106,9 +115,9 @@ export function qualifyFlexReport(
         currency: v.currency || null,
         amount: flexDecimal(v.amount),
         balance: flexDecimal(v.balance),
-        date:
-          flexDay(v.date || v.tradedate || '') ||
-          flexTimestampDay(v.datetime || ''),
+        date: Boolean(evidenceDate)
+          ? evidenceDate!
+          : flexTimestampDay(v.datetime || ''),
         settlementDate: flexDay(v.settledate || ''),
         activityCode: v.activitycode || v.type || null,
         relatedOperationLine: null,

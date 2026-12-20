@@ -53,8 +53,10 @@ export function aggregateVanguardHoldings(
 
     const weight = new Big(holding.weight);
 
-    const country = holding.country?.trim() || undefined;
-    const sector = holding.sector?.trim() || undefined;
+    const trimmedCountry = holding.country?.trim();
+    const trimmedSector = holding.sector?.trim();
+    const country = Boolean(trimmedCountry) ? trimmedCountry : undefined;
+    const sector = Boolean(trimmedSector) ? trimmedSector : undefined;
 
     if (weight.lt(0) && (country !== undefined || sector !== undefined)) {
       throw new Error('Classified negative Vanguard holding');

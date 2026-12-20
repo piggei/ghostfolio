@@ -508,7 +508,8 @@ export class UserService {
           permissions.deleteAssetProfileSplitOfOwnAssetProfile,
           permissions.readAiPrompt,
           permissions.readMarketDataOfOwnAssetProfile,
-          permissions.updateMarketDataOfOwnAssetProfile
+          permissions.updateMarketDataOfOwnAssetProfile,
+          permissions.updateScratchpad
         );
 
         // Reset benchmark

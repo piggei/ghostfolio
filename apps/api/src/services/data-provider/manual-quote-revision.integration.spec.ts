@@ -144,6 +144,7 @@ function latch() {
       };
       const getQuotes = jest.fn(read);
       const provider = {
+        canHandle: jest.fn().mockReturnValue(true),
         getName: () => DataSource.MANUAL,
         getDataProviderInfo: () => ({ isPremium: false }),
         getQuotes

@@ -251,7 +251,6 @@ export class GfAccountDialogHostComponent implements OnDestroy, OnInit {
       AccountDetailDialogParams,
       AccountDetailDialogResult
     >(GfAccountDetailDialogComponent, {
-      autoFocus: false,
       data: {
         accountId,
         impersonationId,
@@ -299,6 +298,7 @@ export class GfAccountDialogHostComponent implements OnDestroy, OnInit {
       CreateOrUpdateAccountDialogParams,
       CreateAccountDto | UpdateAccountDto | null
     >(GfCreateOrUpdateAccountDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         account,
         user
@@ -351,6 +351,7 @@ export class GfAccountDialogHostComponent implements OnDestroy, OnInit {
       TransferBalanceDialogParams,
       TransferBalanceDto | null
     >(GfTransferBalanceDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         accounts
       },

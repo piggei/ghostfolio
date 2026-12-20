@@ -53,7 +53,7 @@ describe('adaptDailyHoldingsActivities', () => {
     expect(result.taxInBaseCurrency.toString()).toBe('0.14');
   });
 
-  it('sorts activities chronologically and preserves same-day ordering', () => {
+  it('sorts by accounting day and preserves input order within each day', () => {
     const first = createActivity({
       date: new Date('2024-01-16T09:00:00.000Z'),
       quantity: 1
@@ -71,17 +71,61 @@ describe('adaptDailyHoldingsActivities', () => {
 
     const result = adaptDailyHoldingsActivities([first, second, third]);
 
-    expect(result.map(({ date }) => date)).toEqual([
-      '2024-01-15',
-      '2024-01-15',
-      '2024-01-16'
-    ]);
+    // Explicitly timed activities retain local-day compatibility.
+    // In Tokyo, 15:00 UTC belongs to midnight of the following day.
+    const expectedByTimezone: Record<string, string[]> = {
+      UTC: ['2024-01-15', '2024-01-15', '2024-01-16'],
+      'Europe/Rome': ['2024-01-15', '2024-01-15', '2024-01-16'],
+      'America/New_York': ['2024-01-15', '2024-01-15', '2024-01-16'],
+      'Asia/Tokyo': ['2024-01-15', '2024-01-16', '2024-01-16']
+    };
+
+    const timezone = process.env.TZ ?? 'UTC';
+    const expected = expectedByTimezone[timezone];
+
+    if (!expected) {
+      throw new Error(`Unexpected test timezone: ${timezone}`);
+    }
+
+    expect(result.map(({ date }) => date)).toEqual(expected);
+
+    const expectedOrderByTimezone: Record<string, string[]> = {
+      UTC: ['2', '3', '1'],
+      'Europe/Rome': ['2', '3', '1'],
+      'America/New_York': ['2', '3', '1'],
+      'Asia/Tokyo': ['2', '1', '3']
+    };
+
+    expect(result.map(({ quantity }) => quantity.toString())).toEqual(
+      expectedOrderByTimezone[timezone]
+    );
+  });
+
+  it('preserves chronological source order when timestamps share an accounting day', () => {
+    const activities = [
+      createActivity({
+        date: new Date('2024-01-15T09:00:00.000Z'),
+        quantity: 2
+      }),
+      createActivity({
+        date: new Date('2024-01-15T15:00:00.000Z'),
+        quantity: 3
+      }),
+      createActivity({
+        date: new Date('2024-01-16T09:00:00.000Z'),
+        quantity: 1
+      })
+    ];
+
+    const result = adaptDailyHoldingsActivities(activities);
 
     expect(result.map(({ quantity }) => quantity.toString())).toEqual([
       '2',
       '3',
       '1'
     ]);
+
+    expect(activities.map(({ quantity }) => quantity)).toEqual([2, 3, 1]);
   });
 
   it('preserves future activity dates without anticipating transactions', () => {

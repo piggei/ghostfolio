@@ -150,7 +150,7 @@ describeDatabase('Persisted manual cash classification (PostgreSQL)', () => {
     const result = await create();
     const id = result.events[0].id;
     const before = await prisma.cashEvent.findUnique({ where: { id } });
-    const emit = jest.spyOn(emitter, 'emit');
+    const emit = jest.spyOn(emitter, 'emitAsync');
     const next = await service.updateEvent({
       ...scope(),
       eventId: id,
@@ -376,7 +376,7 @@ describeDatabase('Persisted manual cash classification (PostgreSQL)', () => {
 
   it('rolls back category and revision when a later projection fails', async () => {
     const result = await create();
-    const emit = jest.spyOn(emitter, 'emit');
+    const emit = jest.spyOn(emitter, 'emitAsync');
     jest
       .spyOn(
         service as unknown as { writeProjection(): Promise<void> },

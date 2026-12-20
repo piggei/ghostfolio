@@ -2,11 +2,14 @@ import { classifyCashEvents } from '@ghostfolio/api/app/account-balance/cash-eve
 import type { CashClassificationInput } from '@ghostfolio/api/app/account-balance/cash-event-classifier';
 import type { DailyCashPersistedResult } from '@ghostfolio/api/app/account-balance/daily-cash-persisted-reader.service';
 import { projectDailyManagedCash } from '@ghostfolio/api/app/account-balance/daily-managed-cash-projection';
+import { assetProfileDummyData } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import type { HoldingBalance } from '@ghostfolio/api/app/portfolio/interfaces/holding-balance.interface';
+import type { PortfolioCalculatorActivity } from '@ghostfolio/api/app/portfolio/interfaces/portfolio-calculator-activity.interface';
 
 import { AssetSubClass, DataSource, MarketDataState } from '@prisma/client';
 import { Big } from 'big.js';
 
+import { projectDailyHoldings } from './daily-holdings-projector';
 import type { DailyNavAcquisitionSnapshot } from './daily-nav-orchestrator.service';
 import { DailyNavOrchestratorService } from './daily-nav-orchestrator.service';
 
@@ -694,5 +697,208 @@ describe('DailyNavOrchestratorService financial calculations', () => {
       dailyPnl: null,
       reason: 'missing_valuation'
     });
+  });
+
+  describe('NG-DIV-001 integrated patrimonial accounting', () => {
+    interface Trade {
+      type: 'BUY' | 'SELL';
+      quantity: number;
+      price: number;
+    }
+
+    interface Scenario {
+      name: string;
+      trades: Trade[];
+      marketPrice: number;
+      expectedQuantity: string;
+      expectedInvestment: string;
+      expectedCash: string;
+      expectedNav: string;
+      expectedPnl: string;
+    }
+
+    const scenarios: Scenario[] = [
+      {
+        name: 'sell and reopen',
+        trades: [
+          { type: 'BUY', quantity: 10, price: 100 },
+          { type: 'SELL', quantity: 10, price: 120 },
+          { type: 'BUY', quantity: 10, price: 130 }
+        ],
+        marketPrice: 140,
+        expectedQuantity: '10',
+        expectedInvestment: '1300',
+        expectedCash: '1900',
+        expectedNav: '3300',
+        expectedPnl: '300'
+      },
+      {
+        name: 'buy and partially sell',
+        trades: [
+          { type: 'BUY', quantity: 10, price: 100 },
+          { type: 'BUY', quantity: 10, price: 130 },
+          { type: 'SELL', quantity: 10, price: 120 }
+        ],
+        marketPrice: 140,
+        expectedQuantity: '10',
+        expectedInvestment: '1150',
+        expectedCash: '1900',
+        expectedNav: '3300',
+        expectedPnl: '300'
+      },
+      {
+        name: 'same-day short closure',
+        trades: [
+          { type: 'SELL', quantity: 10, price: 100 },
+          { type: 'BUY', quantity: 10, price: 90 }
+        ],
+        marketPrice: 90,
+        expectedQuantity: '0',
+        expectedInvestment: '0',
+        expectedCash: '3100',
+        expectedNav: '3100',
+        expectedPnl: '100'
+      },
+      {
+        name: 'partial short coverage',
+        trades: [
+          { type: 'SELL', quantity: 20, price: 120 },
+          { type: 'BUY', quantity: 10, price: 130 }
+        ],
+        marketPrice: 90,
+        expectedQuantity: '-10',
+        expectedInvestment: '-1200',
+        expectedCash: '4100',
+        expectedNav: '3200',
+        expectedPnl: '200'
+      }
+    ];
+
+    it.each(scenarios)(
+      'preserves holdings, managed cash, NAV and PnL: $name',
+      async (scenario) => {
+        const assetProfile = {
+          ...assetProfileDummyData,
+          currency: 'EUR',
+          dataSource: DataSource.YAHOO,
+          symbol: 'AAA'
+        };
+
+        const activities: PortfolioCalculatorActivity[] = scenario.trades.map(
+          (trade) => ({
+            assetProfile,
+            date: startDate,
+            type: trade.type,
+            quantity: new Big(trade.quantity),
+            unitPrice: new Big(trade.price),
+            fee: new Big(0),
+            feeInBaseCurrency: new Big(0),
+            tax: new Big(0),
+            taxInBaseCurrency: new Big(0),
+            tags: []
+          })
+        );
+
+        const holdingsHistory = projectDailyHoldings(activities);
+        const finalHolding = holdingsHistory.at(-1)?.holdings[0];
+
+        expect(finalHolding?.quantity.toString()).toBe(
+          scenario.expectedQuantity
+        );
+
+        expect(finalHolding?.investment.toString()).toBe(
+          scenario.expectedInvestment
+        );
+
+        const projection = projectDailyManagedCash({
+          snapshot: {
+            accountId: 'account-eur',
+            currency: 'EUR',
+            includeCashInPortfolio: true,
+            isAutomaticOpening: false,
+            revision: 1,
+            openingBalance: {
+              date: baselineDate,
+              sequence: 0,
+              balance: '3000'
+            },
+            events: scenario.trades.map((trade, index) => ({
+              date: startDate,
+              sequence: index + 1,
+              type: 'MOVEMENT',
+              amount: new Big(trade.quantity)
+                .mul(trade.price)
+                .mul(trade.type === 'BUY' ? -1 : 1)
+                .toString()
+            }))
+          },
+          startDate: baselineDate,
+          endDate
+        });
+
+        expect(projection.included).toBe(true);
+
+        expect(
+          projection.balances.find(({ date }) => date === baselineDate)
+        ).toMatchObject({
+          status: 'available',
+          balance: '3000'
+        });
+
+        expect(
+          projection.balances.find(({ date }) => date === startDate)
+        ).toMatchObject({
+          status: 'available',
+          balance: scenario.expectedCash
+        });
+
+        const snapshot = createSnapshot({
+          marketData: [
+            close(baselineDate, 100),
+            close(startDate, scenario.marketPrice)
+          ],
+          baselineCash: '3000',
+          closingCash: '3000',
+          externalFlows: []
+        });
+
+        snapshot.activities = activities;
+        snapshot.holdingsHistory = holdingsHistory;
+        snapshot.cash.accounts[0].balances = projection.balances;
+
+        const service = createService(snapshot);
+
+        const result = await service.calculateFinancialPerformance({
+          userId: 'user-id',
+          startDate,
+          endDate,
+          baseCurrency: 'EUR'
+        });
+
+        expect(result.baselineNav).toMatchObject({
+          date: baselineDate,
+          status: 'available',
+          nav: '3000'
+        });
+
+        expect(result.externalFlows).toEqual([
+          { date: startDate, externalNetFlows: '0' }
+        ]);
+
+        expect(result.performance.days).toHaveLength(1);
+
+        expect(result.performance.days[0]).toMatchObject({
+          date: startDate,
+          nav: {
+            status: 'available',
+            nav: scenario.expectedNav
+          },
+          pnl: {
+            status: 'available',
+            dailyPnl: scenario.expectedPnl
+          }
+        });
+      }
+    );
   });
 });

@@ -22,7 +22,7 @@ export class CreateAccountWithBalancesDto extends CreateAccountDto {
     (account: CreateAccountWithBalancesDto, value: unknown) =>
       value !== null || !!account.cashManagement
   )
-  override currency: string;
+  declare currency: string;
 
   @IsObject()
   @IsOptional()

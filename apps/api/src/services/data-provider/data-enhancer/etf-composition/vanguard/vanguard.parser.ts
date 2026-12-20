@@ -99,7 +99,9 @@ export function parseVanguardHoldingsPage(
     ) {
       throw new Error('Invalid Vanguard ICB industry');
     }
-    const sector = gicsSectorDescription || icbIndustryDescription;
+    const sector = Boolean(gicsSectorDescription)
+      ? gicsSectorDescription
+      : icbIndustryDescription;
     holdings.push({
       id:
         typeof item.sedol1 === 'string' && item.sedol1.trim()

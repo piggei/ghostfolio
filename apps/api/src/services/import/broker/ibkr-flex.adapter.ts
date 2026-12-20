@@ -320,8 +320,10 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
         if (v.currency && !/^[A-Z]{3}$/.test(v.currency))
           issue('CURRENCY', 'WARNING');
 
-        op.operationDate =
-          day(v.date || '') || flexTimestampDay(v.datetime || '');
+        const operationDay = day(v.date || '');
+        op.operationDate = Boolean(operationDay)
+          ? operationDay!
+          : flexTimestampDay(v.datetime || '');
         op.signedQuantity = v.quantity ? decimal(v.quantity) : null;
         op.quantity =
           op.signedQuantity === null
@@ -406,7 +408,7 @@ export class IbkrFlexAdapter implements BrokerReportAdapter<BrokerReportPreview>
         const key = JSON.stringify([
           op.sourceAccount,
           op.transactionId ? 'TRANSACTION_ID' : 'TRADE_ID',
-          op.transactionId || op.tradeId
+          Boolean(op.transactionId) ? op.transactionId : op.tradeId
         ]);
         const previous = seen.get(key);
         if (previous) {

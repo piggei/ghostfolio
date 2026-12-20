@@ -860,7 +860,7 @@ export class DataProviderService implements OnModuleInit {
                     getAssetProfileIdentifier(identifier)
                   );
                   return (
-                    basis?.pending ||
+                    !!basis?.pending ||
                     !!basis?.generation ||
                     !!basis?.seriesGeneration
                   );

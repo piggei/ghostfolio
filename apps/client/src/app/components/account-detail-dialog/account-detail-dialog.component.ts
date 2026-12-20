@@ -94,6 +94,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
   protected canManageCash = false;
   protected isCashManaged = false;
   protected balancePrecision = 2;
+  protected comment: string | null;
   protected currency: string | null;
   protected dataSource: MatTableDataSource<Activity>;
   protected dividendInBaseCurrency: number;
@@ -273,6 +274,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
           activitiesCount,
           balance,
           cashManagement,
+          comment,
           currency,
           dividendInBaseCurrency,
           interestInBaseCurrency,
@@ -293,6 +295,7 @@ export class GfAccountDetailDialogComponent implements OnInit {
             this.balancePrecision = 0;
           }
 
+          this.comment = comment;
           this.currency = currency;
           this.dividendInBaseCurrency = dividendInBaseCurrency;
 

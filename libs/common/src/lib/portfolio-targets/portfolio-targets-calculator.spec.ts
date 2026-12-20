@@ -15,6 +15,13 @@ const allocations = {
   [AssetClass.REAL_ESTATE]: 0
 };
 
+type PortfolioTargetsDetailsFixture = Pick<
+  PortfolioDetails,
+  'accounts' | 'holdings'
+> & {
+  summary: NonNullable<PortfolioDetails['summary']>;
+};
+
 function makeDetails({
   cash = 0,
   equity = 0,
@@ -23,7 +30,7 @@ function makeDetails({
   cash?: number;
   equity?: number;
   bonds?: number;
-}): Pick<PortfolioDetails, 'accounts' | 'holdings' | 'summary'> {
+}): PortfolioTargetsDetailsFixture {
   const holdings = [
     ...(equity !== 0
       ? [
@@ -59,7 +66,7 @@ function makeDetails({
       emergencyFund: { cash: 0 },
       filteredValueInBaseCurrency: equity + bonds,
       liabilitiesInBaseCurrency: 0
-    } as PortfolioDetails['summary']
+    } as NonNullable<PortfolioDetails['summary']>
   };
 }
 
@@ -113,7 +120,9 @@ describe('Portfolio targets calculator', () => {
     'rejects unavailable NG cash projections (%s)',
     (cash) => {
       const details = makeDetails({ equity: 100 });
-      details.accounts.example.cashValueInBaseCurrency = cash;
+      Object.assign(details.accounts.example, {
+        cashValueInBaseCurrency: cash
+      });
       expect(
         calculatePortfolioTargets({
           details,
@@ -214,7 +223,7 @@ describe('Portfolio targets calculator', () => {
 
   it('requires independently verifiable cash and a snapshot total', () => {
     const details = makeDetails({ equity: 100 });
-    delete details.summary;
+    Reflect.deleteProperty(details, 'summary');
     expect(
       calculatePortfolioTargets({
         details,
@@ -392,7 +401,9 @@ describe('Portfolio targets calculator', () => {
 
   it('treats redacted account values as unavailable', () => {
     const details = makeDetails({ cash: 100 });
-    details.accounts.example.valueInBaseCurrency = undefined;
+    Object.assign(details.accounts.example, {
+      valueInBaseCurrency: undefined
+    });
     expect(
       calculatePortfolioTargets({
         details,
@@ -416,7 +427,13 @@ describe('Portfolio targets calculator', () => {
       quantity: cash,
       valueInBaseCurrency: cash
     } as PortfolioDetails['holdings'][number]);
-    details.summary.filteredValueInBaseCurrency += cash;
+    const snapshotValue = details.summary.filteredValueInBaseCurrency;
+
+    if (snapshotValue === undefined) {
+      throw new Error('Missing fixture snapshot value');
+    }
+
+    details.summary.filteredValueInBaseCurrency = snapshotValue + cash;
     return details;
   }
 
@@ -505,7 +522,9 @@ describe('Portfolio targets calculator', () => {
     'requires finite independent cash (%s), without a legacy fallback',
     (cash) => {
       const details = makeDetails({ cash: 100 });
-      details.summary.accountCashInBaseCurrency = cash;
+      Object.assign(details.summary, {
+        accountCashInBaseCurrency: cash
+      });
       expect(
         calculatePortfolioTargets({
           details,
@@ -518,7 +537,7 @@ describe('Portfolio targets calculator', () => {
 
   it('treats a legacy response without independent cash as unavailable', () => {
     const details = makeDetails({ cash: 100 });
-    delete details.summary.accountCashInBaseCurrency;
+    Reflect.deleteProperty(details.summary, 'accountCashInBaseCurrency');
     expect(
       calculatePortfolioTargets({
         details,
@@ -530,8 +549,8 @@ describe('Portfolio targets calculator', () => {
 
   it('does not depend on the adjusted summary fields', () => {
     const details = makeDetails({ cash: 100 });
-    delete details.summary.cash;
-    delete details.summary.emergencyFund;
+    Reflect.deleteProperty(details.summary, 'cash');
+    Reflect.deleteProperty(details.summary, 'emergencyFund');
     expect(
       calculatePortfolioTargets({
         details,
@@ -641,7 +660,13 @@ describe('Portfolio targets calculator', () => {
     details.summary.cash = -999999999999.99;
     details.summary.emergencyFund.cash = 1e12;
     // Emergency-fund adjustments must not affect any reconciliation budget.
-    details.holdings[0].valueInBaseCurrency -= 0.0001;
+    const holdingValue = details.holdings[0].valueInBaseCurrency;
+
+    if (holdingValue === undefined) {
+      throw new Error('Missing fixture holding value');
+    }
+
+    details.holdings[0].valueInBaseCurrency = holdingValue - 0.0001;
 
     expect(
       calculatePortfolioTargets({
@@ -708,7 +733,13 @@ describe('Portfolio targets calculator', () => {
       50
     );
     details.holdings[0].valueInBaseCurrency = 650;
-    details.summary.filteredValueInBaseCurrency += 50;
+    const snapshotValue = details.summary.filteredValueInBaseCurrency;
+
+    if (snapshotValue === undefined) {
+      throw new Error('Missing fixture snapshot value');
+    }
+
+    details.summary.filteredValueInBaseCurrency = snapshotValue + 50;
     const result = calculatePortfolioTargets({
       details,
       targets: allocations,

@@ -302,6 +302,7 @@ describe('Read-only quote and strict historical acquisition', () => {
       updateMany: jest.fn()
     };
     const provider = {
+      canHandle: jest.fn().mockReturnValue(true),
       getName: () => DataSource.YAHOO,
       getDataProviderInfo: () => ({ isPremium: false }),
       getQuotes
@@ -370,6 +371,7 @@ describe('Read-only quote and strict historical acquisition', () => {
       updateMany: jest.fn()
     };
     const provider = {
+      canHandle: jest.fn().mockReturnValue(true),
       getName: () => DataSource.YAHOO,
       getDataProviderInfo: () => ({ isPremium: false }),
       getQuotes
@@ -437,6 +439,7 @@ describe('Read-only quote and strict historical acquisition', () => {
       updateMany: jest.fn()
     };
     const provider = {
+      canHandle: jest.fn().mockReturnValue(true),
       getName: () => DataSource.YAHOO,
       getDataProviderInfo: () => ({ isPremium: false }),
       getQuotes
@@ -514,6 +517,7 @@ describe('Read-only quote and strict historical acquisition', () => {
       { get: jest.fn() } as never,
       [
         {
+          canHandle: jest.fn().mockReturnValue(true),
           getName: () => DataSource.YAHOO,
           getDataProviderInfo: () => ({ isPremium: false }),
           getQuotes
@@ -582,6 +586,7 @@ describe('Read-only quote and strict historical acquisition', () => {
       updateMany: jest.fn()
     };
     const provider = {
+      canHandle: jest.fn().mockReturnValue(true),
       getName: () => DataSource.YAHOO,
       getDataProviderInfo: () => ({ isPremium: false }),
       getQuotes
@@ -634,6 +639,7 @@ describe('Read-only quote and strict historical acquisition', () => {
       updateMany: jest.fn()
     };
     const provider = {
+      canHandle: jest.fn().mockReturnValue(true),
       getName: () => DataSource.YAHOO,
       getDataProviderInfo: () => ({ isPremium: false }),
       getQuotes

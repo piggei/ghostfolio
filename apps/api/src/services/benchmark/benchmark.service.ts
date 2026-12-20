@@ -190,13 +190,11 @@ export class BenchmarkService {
         /* Redis failure is a cache miss. */
       }
     }
-    if (!benchmarks) {
-      benchmarks = await this.calculateAndCacheBenchmarks({
-        enableSharing,
-        capturedProfiles: basis.profiles,
-        coordinatedCacheKey: basis.key
-      });
-    }
+    benchmarks ??= await this.calculateAndCacheBenchmarks({
+      enableSharing,
+      capturedProfiles: basis.profiles,
+      coordinatedCacheKey: basis.key
+    });
     if ((await this.captureBenchmarkBasis(enableSharing)).key !== basis.key) {
       throw new ServiceUnavailableException(
         'Benchmark configuration changed during request'

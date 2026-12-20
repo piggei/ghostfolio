@@ -46,7 +46,7 @@ export function ibkrCsv(
     ['DATA', 'TRNT', ...fields.map((key) => trade[key])].map(quote).join(','),
     'HEADER,STFU,Currency,Date,ActivityCode,Amount,TransactionID',
     'HEADER,CRTT,Currency,StartingCash,EndingCash',
-    options.extra || ''
+    options.extra ?? ''
   ].join('\n');
 }
 

@@ -14,7 +14,7 @@ module.exports = [
     rules: {},
     languageOptions: {
       parserOptions: {
-        project: ['apps/api/tsconfig.*?.json']
+        project: ['apps/api/tsconfig.app.json', 'apps/api/tsconfig.eslint.json']
       }
     }
   },

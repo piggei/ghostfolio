@@ -82,7 +82,7 @@ export class WisdomtreeDataEnhancerService implements DataEnhancerInterface {
         throw new Error('Stale or invalid WisdomTree factsheet');
       }
 
-      if (!response.isin) response.isin = fund.isin;
+      if (!Boolean(response.isin)) response.isin = fund.isin;
 
       // Keep the ten published country weights unchanged; the remainder is unknown.
       if (

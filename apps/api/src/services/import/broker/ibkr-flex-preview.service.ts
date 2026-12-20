@@ -72,12 +72,16 @@ export class IbkrFlexPreviewService {
         try {
           const row = {
             isin: op.isin,
-            ticker: op.symbol || '',
-            currency: op.tradeCurrency || ''
+            ticker: op.symbol ?? '',
+            currency: op.tradeCurrency ?? ''
           };
           const local = this.instruments.resolveFlexIdentity
             ? await this.instruments.resolveFlexIdentity(
-                { ...row, isin: row.isin ?? '', exchange: op.exchange || '' },
+                {
+                  ...row,
+                  isin: row.isin ?? '',
+                  exchange: op.exchange ?? ''
+                },
                 userId
               )
             : null;

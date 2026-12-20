@@ -137,7 +137,7 @@ export class VanguardDataEnhancerService implements DataEnhancerInterface {
 
       const { composition } = aggregateVanguardHoldings(holdings);
 
-      if (!response.isin) response.isin = fund.isin;
+      if (!Boolean(response.isin)) response.isin = fund.isin;
 
       const hasCountryCoverage =
         composition.countryCoverage + composition.unclassifiedCountryWeight >=

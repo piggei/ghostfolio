@@ -182,6 +182,7 @@ export class GfActivityDialogHostComponent implements OnDestroy, OnInit {
       GfCreateOrUpdateActivityDialogComponent,
       CreateOrUpdateActivityDialogParams
     >(GfCreateOrUpdateActivityDialogComponent, {
+      autoFocus: 'first-tabbable',
       data: {
         activity,
         user,

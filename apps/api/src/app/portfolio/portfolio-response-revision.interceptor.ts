@@ -185,9 +185,11 @@ export class PortfolioResponseRevisionInterceptor implements NestInterceptor {
       throw new ServiceUnavailableException('Portfolio settings unavailable');
     }
     // Match UserService's base currency default for missing settings.
-    const currentCurrency =
-      (user?.settings?.settings as UserSettings | null)?.baseCurrency ||
-      DEFAULT_CURRENCY;
+    const configuredCurrency = (user?.settings?.settings as UserSettings | null)
+      ?.baseCurrency;
+    const currentCurrency = Boolean(configuredCurrency)
+      ? configuredCurrency!
+      : DEFAULT_CURRENCY;
     if (!user || currentCurrency !== currency) {
       throw new ServiceUnavailableException(
         'Portfolio settings changed before request'

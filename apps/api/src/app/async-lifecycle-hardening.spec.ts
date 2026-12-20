@@ -1,5 +1,5 @@
-import { AdminController } from '@ghostfolio/api/app/admin/admin.controller';
 import { ActivitiesController } from '@ghostfolio/api/app/endpoints/activities/activities.controller';
+import { AdminController } from '@ghostfolio/api/app/endpoints/admin/admin.controller';
 import { runBestEffortInBackground } from '@ghostfolio/api/helper/best-effort-background.helper';
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
@@ -197,9 +197,7 @@ describe('Async lifecycle hardening', () => {
         gathering[method].mockReturnValue(task.promise);
         const controller = new AdminController(
           {} as never,
-          {} as never,
           gathering as never,
-          {} as never,
           {} as never,
           {} as never
         );
@@ -344,6 +342,7 @@ describe('Async lifecycle hardening', () => {
         updateMany: jest.fn().mockResolvedValue(undefined)
       };
       const provider = {
+        canHandle: jest.fn().mockReturnValue(true),
         getName: () => DataSource.YAHOO,
         getDataProviderInfo: () => ({ isPremium: false }),
         getQuotes: jest.fn().mockResolvedValue({

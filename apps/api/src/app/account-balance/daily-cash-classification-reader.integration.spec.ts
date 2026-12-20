@@ -25,7 +25,7 @@ describeDatabase('Daily cash classification reader (PostgreSQL)', () => {
     if (
       url.pathname !== '/ghostfolio_pnl_test' ||
       url.hostname !== '127.0.0.1' ||
-      url.port !== '5432'
+      url.port !== (process.env.PNL_TEST_DATABASE_PORT ?? '5432')
     ) {
       throw new Error(
         'PNL_TEST_DATABASE_URL must target local ghostfolio_pnl_test'

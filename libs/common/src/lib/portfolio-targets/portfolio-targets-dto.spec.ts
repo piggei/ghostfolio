@@ -40,7 +40,10 @@ describe('Portfolio targets HTTP validation', () => {
 
   it('rejects incomplete allocations and unsupported versions', async () => {
     const dto = makeDto();
-    delete dto.portfolioTargets.profiles[0].allocations.COMMODITY;
+    Reflect.deleteProperty(
+      dto.portfolioTargets.profiles[0].allocations,
+      'COMMODITY'
+    );
     expect(await validate(dto)).toHaveLength(1);
     const unsupported = Object.assign(makeDto(), {
       portfolioTargets: { ...makeDto().portfolioTargets, version: 2 }

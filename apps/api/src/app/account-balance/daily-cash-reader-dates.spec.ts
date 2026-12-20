@@ -57,7 +57,8 @@ describe('Daily cash reader date bounds', () => {
     const expectedByTimezone: Record<string, string> = {
       UTC: '2026-03-29',
       'Europe/Rome': '2026-03-29',
-      'America/New_York': '2026-03-28'
+      'America/New_York': '2026-03-28',
+      'Asia/Tokyo': '2026-03-29'
     };
 
     const timezone = process.env.TZ ?? 'UTC';

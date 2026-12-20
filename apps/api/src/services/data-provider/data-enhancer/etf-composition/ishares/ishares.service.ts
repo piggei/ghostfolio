@@ -71,7 +71,7 @@ export class IsharesDataEnhancerService implements DataEnhancerInterface {
 
       const { composition } = aggregateIsharesHoldings(document.holdings);
 
-      if (!response.isin) response.isin = fund.isin;
+      if (!Boolean(response.isin)) response.isin = fund.isin;
 
       const hasCountryCoverage =
         composition.countryCoverage + composition.unclassifiedCountryWeight >=

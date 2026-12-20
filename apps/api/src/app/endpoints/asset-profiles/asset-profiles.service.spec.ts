@@ -24,7 +24,8 @@ describe('AssetProfilesService', () => {
   let assetProfilesService: AssetProfilesService;
   let deleteById: jest.Mock;
   let deleteMany: jest.Mock;
-  let deleteSymbolProfile: jest.Mock;
+  let deleteManyMarketData: jest.Mock;
+  let deleteManySymbolProfiles: jest.Mock;
   let emit: jest.Mock;
   let findMany: jest.Mock;
   let finished: jest.Mock;
@@ -47,13 +48,15 @@ describe('AssetProfilesService', () => {
   let getByKey: jest.Mock;
   let getSymbolProfiles: jest.Mock;
   let getUserIdsBySymbolProfileId: jest.Mock;
+  let transaction: jest.Mock;
   let upsert: jest.Mock;
 
   beforeEach(() => {
     addSymbolProfile = jest.fn();
     deleteById = jest.fn();
     deleteMany = jest.fn();
-    deleteSymbolProfile = jest.fn();
+    deleteManyMarketData = jest.fn();
+    deleteManySymbolProfiles = jest.fn();
     emit = jest.fn();
     findMany = jest.fn();
     finished = jest.fn().mockResolvedValue(undefined);
@@ -76,6 +79,7 @@ describe('AssetProfilesService', () => {
     getByKey = jest.fn().mockResolvedValue([]);
     getSymbolProfiles = jest.fn().mockResolvedValue([]);
     getUserIdsBySymbolProfileId = jest.fn().mockResolvedValue([]);
+    transaction = jest.fn().mockResolvedValue([]);
     upsert = jest.fn();
 
     assetProfilesService = new AssetProfilesService(
@@ -99,12 +103,15 @@ describe('AssetProfilesService', () => {
       { initialize: initializeFx } as unknown as ExchangeRateDataService,
       marketDataService as unknown as MarketDataService,
       {
+        $transaction: transaction,
         marketData: {
-          count: jest.fn().mockResolvedValue(0)
+          count: jest.fn().mockResolvedValue(0),
+          deleteMany: deleteManyMarketData
         },
         symbolProfile: {
           findMany,
-          count: jest.fn().mockResolvedValue(0)
+          count: jest.fn().mockResolvedValue(0),
+          deleteMany: deleteManySymbolProfiles
         }
       } as unknown as PrismaService,
       {
@@ -114,8 +121,7 @@ describe('AssetProfilesService', () => {
       {
         getSymbolProfiles,
         getAssetProfileUpdateInput: jest.fn().mockReturnValue({}),
-        add: addSymbolProfile,
-        delete: deleteSymbolProfile
+        add: addSymbolProfile
       } as unknown as SymbolProfileService
     );
   });
@@ -433,7 +439,7 @@ describe('AssetProfilesService', () => {
         ).rejects.toMatchObject({ status: StatusCodes.FORBIDDEN });
 
         expect(deleteMany).not.toHaveBeenCalled();
-        expect(deleteSymbolProfile).not.toHaveBeenCalled();
+        expect(transaction).not.toHaveBeenCalled();
       }
     );
 
@@ -463,6 +469,8 @@ describe('AssetProfilesService', () => {
     });
 
     it('deletes an asset profile that can be deleted', async () => {
+      deleteManyMarketData.mockReturnValue('marketDataOperation');
+      deleteManySymbolProfiles.mockReturnValue('symbolProfileOperation');
       getSymbolProfiles.mockResolvedValue([
         {
           activitiesCount: 0,
@@ -476,8 +484,41 @@ describe('AssetProfilesService', () => {
         assetProfilesService.deleteProfileData(assetProfileIdentifier)
       ).resolves.toBeUndefined();
 
-      expect(deleteMany).toHaveBeenCalledWith(assetProfileIdentifier);
-      expect(deleteSymbolProfile).toHaveBeenCalledWith(assetProfileIdentifier);
+      expect(deleteManyMarketData).toHaveBeenCalledWith({
+        where: assetProfileIdentifier
+      });
+      expect(deleteManySymbolProfiles).toHaveBeenCalledWith({
+        where: assetProfileIdentifier
+      });
+      expect(transaction).toHaveBeenCalledWith([
+        'marketDataOperation',
+        'symbolProfileOperation'
+      ]);
+    });
+
+    it('deletes the market data of a currency pair without asset profile', async () => {
+      const currencyPairIdentifier = {
+        dataSource: DataSource.YAHOO,
+        symbol: 'USDCHF'
+      };
+
+      deleteManyMarketData.mockReturnValue('marketDataOperation');
+      deleteManySymbolProfiles.mockReturnValue('symbolProfileOperation');
+
+      await expect(
+        assetProfilesService.deleteProfileData(currencyPairIdentifier)
+      ).resolves.toBeUndefined();
+
+      expect(deleteManyMarketData).toHaveBeenCalledWith({
+        where: currencyPairIdentifier
+      });
+      expect(deleteManySymbolProfiles).toHaveBeenCalledWith({
+        where: currencyPairIdentifier
+      });
+      expect(transaction).toHaveBeenCalledWith([
+        'marketDataOperation',
+        'symbolProfileOperation'
+      ]);
     });
   });
 

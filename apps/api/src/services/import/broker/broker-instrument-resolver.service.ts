@@ -560,8 +560,8 @@ export class BrokerInstrumentResolver {
             if (
               same.some(
                 (profile) =>
-                  (profile.userId && profile.userId !== userId) ||
-                  (profile.isin && profile.isin !== isin) ||
+                  (!!profile.userId && profile.userId !== userId) ||
+                  (!!profile.isin && profile.isin !== isin) ||
                   profile.currency !== quote.currency
               )
             ) {

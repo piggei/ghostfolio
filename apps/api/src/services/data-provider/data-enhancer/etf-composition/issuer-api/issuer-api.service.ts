@@ -89,7 +89,7 @@ abstract class IssuerApiDataEnhancerService implements DataEnhancerInterface {
                 fund.isin,
                 dimension
               );
-          if (!response.isin) response.isin = fund.isin;
+          if (!Boolean(response.isin)) response.isin = fund.isin;
           const coverage =
             dimension === 'countries'
               ? composition.countryCoverage +
