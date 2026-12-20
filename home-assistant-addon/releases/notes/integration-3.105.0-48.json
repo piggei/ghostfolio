@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "integration_tag": "integration-3.105.0-48",
+    "source_commit": "5c48354de95b89e07654f00b3457a63d4687f4ba",
+    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:7245db63a229ea2a6302b1127922ff27440849e60ac6a0ecdd9a8ca506255e6d",
+    "ghostfolio_version": "3.105.0",
+    "addon_source_revision": "f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa"
+  },
+  "sections": [
+    "## Integration-specific changes\n\n- test(ng): reconcile settlement and route security contracts (5c48354de)\n- docs(ng): document patrimonial MWR architecture and qualification (d31e6b313)\n- fix(portfolio): consolidate patrimonial MWR and financial consistency (400c31e34)\n- docs(ng): document financial timezone qualification (5c371ab9a)\n- fix(portfolio): normalize financial accounting dates across timezones (bd28bad13)\n- fix(pnl): support all portfolio performance calculation methods (444a00dde)\n- fix(i18n): refine Italian portfolio analysis labels (d8692f5a7)\n- docs(ng): document daily and cumulative PnL charts (4429000fa)\n- fix(activities): align cash and import actions (a0d283fde)\n- fix(accounts): align account action buttons (80f304564)"
+  ]
+}
