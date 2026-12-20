@@ -381,8 +381,18 @@ export class GfUserAccountSettingsComponent implements OnInit {
 
   private readonly restoreDialog = inject(MatDialog);
 
+  protected get canImportQuestrade() {
+    return (
+      hasPermission(this.user?.permissions, permissions.createActivity) &&
+      hasPermission(this.user?.permissions, permissions.updateAccount)
+    );
+  }
+
   protected onImportBroker(
-    format: 'DIRECTA' | 'IBKR_ACTIVITY_FLEX' = 'DIRECTA'
+    format:
+      | 'DIRECTA'
+      | 'IBKR_ACTIVITY_FLEX'
+      | 'QUESTRADE_ACCOUNT_ACTIVITY' = 'DIRECTA'
   ) {
     if (
       !this.isGhostfolioNg ||
@@ -390,8 +400,13 @@ export class GfUserAccountSettingsComponent implements OnInit {
       this.user?.settings?.isRestrictedView
     )
       return;
+    if (format === 'QUESTRADE_ACCOUNT_ACTIVITY' && !this.canImportQuestrade)
+      return;
     this.restoreDialog.open(GfBrokerImportDialogComponent, {
-      data: { format },
+      data:
+        format === 'QUESTRADE_ACCOUNT_ACTIVITY'
+          ? { format, locale: this.user?.settings?.locale }
+          : { format },
       width: '64rem',
       maxWidth: '96vw',
       disableClose: true

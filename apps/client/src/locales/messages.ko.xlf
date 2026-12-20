@@ -14455,6 +14455,319 @@
     <source>Could not save scratchpad</source>
     <target>메모장을 저장할 수 없습니다</target>
   </trans-unit>
-</body>
+
+      <trans-unit id="questrade_title" datatype="html">
+        <source>Import from Questrade</source>
+        <target state="translated">Questrade에서 가져오기</target>
+      </trans-unit>
+      <trans-unit id="questrade_notice" datatype="html">
+        <source>Read-only preview. Import is not available yet.</source>
+        <target state="translated">읽기 전용 미리보기입니다. 아직 가져올 수 없습니다.</target>
+      </trans-unit>
+      <trans-unit id="questrade_file" datatype="html">
+        <source>Select a Questrade account activity CSV</source>
+        <target state="translated">Questrade 계좌 활동 CSV 선택</target>
+      </trans-unit>
+      <trans-unit id="questrade_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 CSV no larger than 2 MB.</source>
+        <target state="translated">2 MB 이하의 유효한 UTF-8 CSV를 선택하세요.</target>
+      </trans-unit>
+      <trans-unit id="questrade_resetGroup" datatype="html">
+        <source>Change source group</source>
+        <target state="translated">원본 그룹 변경</target>
+      </trans-unit>
+      <trans-unit id="questrade_group" datatype="html">
+        <source>Source account and currency</source>
+        <target state="translated">원본 계좌 및 통화</target>
+      </trans-unit>
+      <trans-unit id="questrade_none" datatype="html">
+        <source>Select an option</source>
+        <target state="translated">옵션 선택</target>
+      </trans-unit>
+      <trans-unit id="questrade_noAccounts" datatype="html">
+        <source>No compatible account with Cash Management enabled.</source>
+        <target state="translated">현금 관리가 활성화된 호환 계좌가 없습니다.</target>
+      </trans-unit>
+      <trans-unit id="questrade_tradeDate" datatype="html">
+        <source>Transaction date</source>
+        <target state="translated">거래일</target>
+      </trans-unit>
+      <trans-unit id="questrade_settlementDate" datatype="html">
+        <source>Settlement date</source>
+        <target state="translated">결제일</target>
+      </trans-unit>
+      <trans-unit id="questrade_quantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">수량</target>
+      </trans-unit>
+      <trans-unit id="questrade_price" datatype="html">
+        <source>Unit price</source>
+        <target state="translated">단가</target>
+      </trans-unit>
+      <trans-unit id="questrade_observed" datatype="html">
+        <source>Observed net cash</source>
+        <target state="translated">확인된 순현금 변동액</target>
+      </trans-unit>
+      <trans-unit id="questrade_candidate" datatype="html">
+        <source>Candidate net cash</source>
+        <target state="translated">가져오기 후보 순현금 변동액</target>
+      </trans-unit>
+      <trans-unit id="questrade_unknown" datatype="html">
+        <source>Unknown or unsupported</source>
+        <target state="translated">알 수 없거나 지원되지 않음</target>
+      </trans-unit>
+      <trans-unit id="questrade_unassigned" datatype="html">
+        <source>Rows without an account and currency group</source>
+        <target state="translated">계좌 및 통화 그룹이 없는 행</target>
+      </trans-unit>
+      <trans-unit id="questrade_exclude" datatype="html">
+        <source>Exclude unsupported row</source>
+        <target state="translated">지원되지 않는 행 제외</target>
+      </trans-unit>
+      <trans-unit id="questrade_previous" datatype="html">
+        <source>Previous</source>
+        <target state="translated">이전</target>
+      </trans-unit>
+      <trans-unit id="questrade_next" datatype="html">
+        <source>Next</source>
+        <target state="translated">다음</target>
+      </trans-unit>
+      <trans-unit id="questrade_conflict" datatype="html">
+        <source>Conflicting net cash</source>
+        <target state="translated">충돌하는 순현금 변동액</target>
+      </trans-unit>
+      <trans-unit id="questrade_projectionUnavailable" datatype="html">
+        <source>Cash projection is not available.</source>
+        <target state="translated">현금 잔액 예측을 사용할 수 없습니다.</target>
+      </trans-unit>
+      <trans-unit id="questrade_BUY" datatype="html">
+        <source>Buy</source>
+        <target state="translated">매수</target>
+      </trans-unit>
+      <trans-unit id="questrade_SELL" datatype="html">
+        <source>Sell</source>
+        <target state="translated">매도</target>
+      </trans-unit>
+      <trans-unit id="questrade_TRADE_CANDIDATE" datatype="html">
+        <source>Trade candidate</source>
+        <target state="translated">거래 후보</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED" datatype="html">
+        <source>Unsupported</source>
+        <target state="translated">지원되지 않음</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID" datatype="html">
+        <source>Invalid</source>
+        <target state="translated">유효하지 않음</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS" datatype="html">
+        <source>Ambiguous</source>
+        <target state="translated">모호함</target>
+      </trans-unit>
+      <trans-unit id="questrade_DATE" datatype="html">
+        <source>Invalid date</source>
+        <target state="translated">유효하지 않은 날짜</target>
+      </trans-unit>
+      <trans-unit id="questrade_NUMBER" datatype="html">
+        <source>Invalid number</source>
+        <target state="translated">유효하지 않은 숫자</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT" datatype="html">
+        <source>Invalid account</source>
+        <target state="translated">유효하지 않은 계좌</target>
+      </trans-unit>
+      <trans-unit id="questrade_CURRENCY" datatype="html">
+        <source>Invalid or unsupported currency</source>
+        <target state="translated">유효하지 않거나 지원되지 않는 통화</target>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT" datatype="html">
+        <source>Invalid instrument</source>
+        <target state="translated">유효하지 않은 금융 상품</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMOUNTS" datatype="html">
+        <source>Inconsistent amounts</source>
+        <target state="translated">일치하지 않는 금액</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_IDENTITY" datatype="html">
+        <source>Identical source rows</source>
+        <target state="translated">동일한 원본 행</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNASSIGNED_ROWS" datatype="html">
+        <source>Rows without a source group</source>
+        <target state="translated">원본 그룹이 없는 행</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_REQUIRED" datatype="html">
+        <source>Select a destination account</source>
+        <target state="translated">대상 계좌 선택</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible account currency</source>
+        <target state="translated">계좌 통화 불일치</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_INACTIVE" datatype="html">
+        <source>Cash Management is not active</source>
+        <target state="translated">현금 관리가 활성화되지 않았습니다</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible cash ledger currency</source>
+        <target state="translated">현금 원장 통화 불일치</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_INCOMPATIBLE" datatype="html">
+        <source>Incompatible destination account</source>
+        <target state="translated">호환되지 않는 대상 계좌</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_TYPE_CONFLICT" datatype="html">
+        <source>Conflicting source account types</source>
+        <target state="translated">원본 계좌 유형 충돌</target>
+      </trans-unit>
+      <trans-unit id="questrade_DATE_POLICY" datatype="html">
+        <source>Accept the transaction-date policy</source>
+        <target state="translated">거래일 기준 회계 처리에 동의하세요</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_ROW" datatype="html">
+        <source>Invalid source rows</source>
+        <target state="translated">유효하지 않은 원본 행</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_ROW" datatype="html">
+        <source>Ambiguous source rows</source>
+        <target state="translated">모호한 원본 행</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED_ROW" datatype="html">
+        <source>Unsupported source rows</source>
+        <target state="translated">지원되지 않는 원본 행</target>
+      </trans-unit>
+      <trans-unit id="questrade_BEFORE_OPENING" datatype="html">
+        <source>Activity before ledger opening</source>
+        <target state="translated">현금 원장 개시일 이전 활동</target>
+      </trans-unit>
+      <trans-unit id="questrade_FUTURE_OPERATION" datatype="html">
+        <source>Future activity</source>
+        <target state="translated">미래 활동</target>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT_REQUIRED" datatype="html">
+        <source>Confirm the instrument</source>
+        <target state="translated">금융 상품 확인</target>
+      </trans-unit>
+      <trans-unit id="questrade_PROFILE_CONFLICT" datatype="html">
+        <source>Saved profile conflicts with the listing</source>
+        <target state="translated">저장된 프로필과 상장 정보 불일치</target>
+      </trans-unit>
+      <trans-unit id="questrade_NO_CANDIDATES" datatype="html">
+        <source>No trade candidates</source>
+        <target state="translated">거래 후보 없음</target>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMATION_REQUIRED" datatype="html">
+        <source>Confirmation required</source>
+        <target state="translated">확인 필요</target>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMED" datatype="html">
+        <source>Confirmed</source>
+        <target state="translated">확인됨</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNRESOLVED" datatype="html">
+        <source>Unresolved</source>
+        <target state="translated">미해결</target>
+      </trans-unit>
+      <trans-unit id="questrade_USER_CHOICE" datatype="html">
+        <source>User choice</source>
+        <target state="translated">사용자 선택</target>
+      </trans-unit>
+      <trans-unit id="questrade_NO_MATCH" datatype="html">
+        <source>No matching listing</source>
+        <target state="translated">일치하는 상장 종목 없음</target>
+      </trans-unit>
+      <trans-unit id="questrade_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>Provider unavailable</source>
+        <target state="translated">데이터 제공자를 사용할 수 없음</target>
+      </trans-unit>
+      <trans-unit id="questrade_CANDIDATE_LIMIT" datatype="html">
+        <source>Too many matching listings; instrument cannot be resolved in this preview</source>
+        <target state="translated">일치하는 상장 종목이 너무 많아 이 미리보기에서 종목을 식별할 수 없습니다</target>
+      </trans-unit>
+      <trans-unit id="questrade_LOOKUP_LIMIT" datatype="html">
+        <source>Lookup limit reached; not all instruments were checked</source>
+        <target state="translated">검색 한도에 도달하여 일부 금융 상품을 확인하지 못했습니다</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_CHOICE" datatype="html">
+        <source>Invalid or stale selection</source>
+        <target state="translated">유효하지 않거나 오래된 선택</target>
+      </trans-unit>
+      <trans-unit id="questrade_DESCRIPTION_CONFLICT" datatype="html">
+        <source>Conflicting instrument descriptions</source>
+        <target state="translated">금융 상품 설명 충돌</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_TICKER" datatype="html">
+        <source>Invalid ticker</source>
+        <target state="translated">유효하지 않은 티커</target>
+      </trans-unit>
+      <trans-unit id="questrade_NEW_PROFILE" datatype="html">
+        <source>New profile</source>
+        <target state="translated">새 프로필</target>
+      </trans-unit>
+      <trans-unit id="questrade_EXISTING_PROFILE" datatype="html">
+        <source>Existing profile</source>
+        <target state="translated">기존 프로필</target>
+      </trans-unit>
+      <trans-unit id="questrade_NEW" datatype="html">
+        <source>New</source>
+        <target state="translated">신규</target>
+      </trans-unit>
+      <trans-unit id="questrade_DUPLICATE" datatype="html">
+        <source>Already imported</source>
+        <target state="translated">이미 가져옴</target>
+      </trans-unit>
+      <trans-unit id="questrade_DESTINATION_CONFLICT" datatype="html">
+        <source>Already imported into another account</source>
+        <target state="translated">다른 계좌로 이미 가져옴</target>
+      </trans-unit>
+      <trans-unit id="questrade_PROVENANCE_CONFLICT" datatype="html">
+        <source>Conflicting import provenance</source>
+        <target state="translated">가져오기 출처 정보 충돌</target>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_MISSING" datatype="html">
+        <source>Imported activity or cash movement missing</source>
+        <target state="translated">가져온 활동 또는 현금 이동 누락</target>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_CHANGED" datatype="html">
+        <source>Imported activity or cash movement changed</source>
+        <target state="translated">가져온 활동 또는 현금 이동 변경됨</target>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_MATCH" datatype="html">
+        <source>Possible existing manual activity</source>
+        <target state="translated">기존 수동 입력 활동이 있을 수 있음</target>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_CASH_MATCH" datatype="html">
+        <source>Possible existing manual cash movement</source>
+        <target state="translated">기존 수동 입력 현금 이동이 있을 수 있음</target>
+      </trans-unit>
+      <trans-unit id="questrade_ORPHAN_CASH" datatype="html">
+        <source>Cash reference without provenance</source>
+        <target state="translated">출처 정보 없는 현금 참조</target>
+      </trans-unit>
+      <trans-unit id="questrade_resolveNext" datatype="html">
+        <source>Resolve next instruments</source>
+        <target state="translated">다음 금융상품 확인</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_retryLookup" datatype="html">
+        <source>Retry incomplete lookups</source>
+        <target state="translated">미완료 조회 다시 시도</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_notSearched" datatype="html">
+        <source>Not searched yet</source>
+        <target state="translated">아직 조회하지 않음</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+    </body>
   </file>
 </xliff>

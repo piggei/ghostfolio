@@ -14439,6 +14439,319 @@
     <source>Could not save scratchpad</source>
     <target>Not defteri kaydedilemedi</target>
   </trans-unit>
-</body>
+
+      <trans-unit id="questrade_title" datatype="html">
+        <source>Import from Questrade</source>
+        <target state="translated">Questrade'den içe aktar</target>
+      </trans-unit>
+      <trans-unit id="questrade_notice" datatype="html">
+        <source>Read-only preview. Import is not available yet.</source>
+        <target state="translated">Salt okunur önizleme. İçe aktarma henüz kullanılamıyor.</target>
+      </trans-unit>
+      <trans-unit id="questrade_file" datatype="html">
+        <source>Select a Questrade account activity CSV</source>
+        <target state="translated">Questrade hesap hareketleri CSV dosyasını seçin</target>
+      </trans-unit>
+      <trans-unit id="questrade_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 CSV no larger than 2 MB.</source>
+        <target state="translated">En fazla 2 MB boyutunda geçerli bir UTF-8 CSV seçin.</target>
+      </trans-unit>
+      <trans-unit id="questrade_resetGroup" datatype="html">
+        <source>Change source group</source>
+        <target state="translated">Kaynak grubunu değiştir</target>
+      </trans-unit>
+      <trans-unit id="questrade_group" datatype="html">
+        <source>Source account and currency</source>
+        <target state="translated">Kaynak hesap ve para birimi</target>
+      </trans-unit>
+      <trans-unit id="questrade_none" datatype="html">
+        <source>Select an option</source>
+        <target state="translated">Bir seçenek belirleyin</target>
+      </trans-unit>
+      <trans-unit id="questrade_noAccounts" datatype="html">
+        <source>No compatible account with Cash Management enabled.</source>
+        <target state="translated">Nakit yönetimi etkin olan uyumlu hesap yok.</target>
+      </trans-unit>
+      <trans-unit id="questrade_tradeDate" datatype="html">
+        <source>Transaction date</source>
+        <target state="translated">İşlem tarihi</target>
+      </trans-unit>
+      <trans-unit id="questrade_settlementDate" datatype="html">
+        <source>Settlement date</source>
+        <target state="translated">Takas tarihi</target>
+      </trans-unit>
+      <trans-unit id="questrade_quantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Miktar</target>
+      </trans-unit>
+      <trans-unit id="questrade_price" datatype="html">
+        <source>Unit price</source>
+        <target state="translated">Birim fiyat</target>
+      </trans-unit>
+      <trans-unit id="questrade_observed" datatype="html">
+        <source>Observed net cash</source>
+        <target state="translated">Gözlemlenen net nakit hareketi</target>
+      </trans-unit>
+      <trans-unit id="questrade_candidate" datatype="html">
+        <source>Candidate net cash</source>
+        <target state="translated">Aday net nakit hareketi</target>
+      </trans-unit>
+      <trans-unit id="questrade_unknown" datatype="html">
+        <source>Unknown or unsupported</source>
+        <target state="translated">Bilinmiyor veya desteklenmiyor</target>
+      </trans-unit>
+      <trans-unit id="questrade_unassigned" datatype="html">
+        <source>Rows without an account and currency group</source>
+        <target state="translated">Hesap ve para birimi grubu olmayan satırlar</target>
+      </trans-unit>
+      <trans-unit id="questrade_exclude" datatype="html">
+        <source>Exclude unsupported row</source>
+        <target state="translated">Desteklenmeyen satırı hariç tut</target>
+      </trans-unit>
+      <trans-unit id="questrade_previous" datatype="html">
+        <source>Previous</source>
+        <target state="translated">Önceki</target>
+      </trans-unit>
+      <trans-unit id="questrade_next" datatype="html">
+        <source>Next</source>
+        <target state="translated">Sonraki</target>
+      </trans-unit>
+      <trans-unit id="questrade_conflict" datatype="html">
+        <source>Conflicting net cash</source>
+        <target state="translated">Çakışan net nakit hareketi</target>
+      </trans-unit>
+      <trans-unit id="questrade_projectionUnavailable" datatype="html">
+        <source>Cash projection is not available.</source>
+        <target state="translated">Nakit projeksiyonu kullanılamıyor.</target>
+      </trans-unit>
+      <trans-unit id="questrade_BUY" datatype="html">
+        <source>Buy</source>
+        <target state="translated">Alış</target>
+      </trans-unit>
+      <trans-unit id="questrade_SELL" datatype="html">
+        <source>Sell</source>
+        <target state="translated">Satış</target>
+      </trans-unit>
+      <trans-unit id="questrade_TRADE_CANDIDATE" datatype="html">
+        <source>Trade candidate</source>
+        <target state="translated">İşlem adayı</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED" datatype="html">
+        <source>Unsupported</source>
+        <target state="translated">Desteklenmiyor</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID" datatype="html">
+        <source>Invalid</source>
+        <target state="translated">Geçersiz</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS" datatype="html">
+        <source>Ambiguous</source>
+        <target state="translated">Belirsiz</target>
+      </trans-unit>
+      <trans-unit id="questrade_DATE" datatype="html">
+        <source>Invalid date</source>
+        <target state="translated">Geçersiz tarih</target>
+      </trans-unit>
+      <trans-unit id="questrade_NUMBER" datatype="html">
+        <source>Invalid number</source>
+        <target state="translated">Geçersiz sayı</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT" datatype="html">
+        <source>Invalid account</source>
+        <target state="translated">Geçersiz hesap</target>
+      </trans-unit>
+      <trans-unit id="questrade_CURRENCY" datatype="html">
+        <source>Invalid or unsupported currency</source>
+        <target state="translated">Geçersiz veya desteklenmeyen para birimi</target>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT" datatype="html">
+        <source>Invalid instrument</source>
+        <target state="translated">Geçersiz finansal araç</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMOUNTS" datatype="html">
+        <source>Inconsistent amounts</source>
+        <target state="translated">Tutarsız tutarlar</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_IDENTITY" datatype="html">
+        <source>Identical source rows</source>
+        <target state="translated">Özdeş kaynak satırları</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNASSIGNED_ROWS" datatype="html">
+        <source>Rows without a source group</source>
+        <target state="translated">Kaynak grubu olmayan satırlar</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_REQUIRED" datatype="html">
+        <source>Select a destination account</source>
+        <target state="translated">Hedef hesap seçin</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible account currency</source>
+        <target state="translated">Hesap para birimi uyumsuz</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_INACTIVE" datatype="html">
+        <source>Cash Management is not active</source>
+        <target state="translated">Nakit yönetimi etkin değil</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible cash ledger currency</source>
+        <target state="translated">Nakit defteri para birimi uyumsuz</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_INCOMPATIBLE" datatype="html">
+        <source>Incompatible destination account</source>
+        <target state="translated">Uyumsuz hedef hesap</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_TYPE_CONFLICT" datatype="html">
+        <source>Conflicting source account types</source>
+        <target state="translated">Çakışan kaynak hesap türleri</target>
+      </trans-unit>
+      <trans-unit id="questrade_DATE_POLICY" datatype="html">
+        <source>Accept the transaction-date policy</source>
+        <target state="translated">İşlem tarihine göre muhasebeleştirmeyi kabul edin</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_ROW" datatype="html">
+        <source>Invalid source rows</source>
+        <target state="translated">Geçersiz kaynak satırları</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_ROW" datatype="html">
+        <source>Ambiguous source rows</source>
+        <target state="translated">Belirsiz kaynak satırları</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED_ROW" datatype="html">
+        <source>Unsupported source rows</source>
+        <target state="translated">Desteklenmeyen kaynak satırları</target>
+      </trans-unit>
+      <trans-unit id="questrade_BEFORE_OPENING" datatype="html">
+        <source>Activity before ledger opening</source>
+        <target state="translated">Nakit defteri açılışından önceki hareket</target>
+      </trans-unit>
+      <trans-unit id="questrade_FUTURE_OPERATION" datatype="html">
+        <source>Future activity</source>
+        <target state="translated">Gelecekteki hareket</target>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT_REQUIRED" datatype="html">
+        <source>Confirm the instrument</source>
+        <target state="translated">Finansal aracı onaylayın</target>
+      </trans-unit>
+      <trans-unit id="questrade_PROFILE_CONFLICT" datatype="html">
+        <source>Saved profile conflicts with the listing</source>
+        <target state="translated">Kayıtlı profil borsa kotasyonuyla uyuşmuyor</target>
+      </trans-unit>
+      <trans-unit id="questrade_NO_CANDIDATES" datatype="html">
+        <source>No trade candidates</source>
+        <target state="translated">İşlem adayı yok</target>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMATION_REQUIRED" datatype="html">
+        <source>Confirmation required</source>
+        <target state="translated">Onay gerekli</target>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMED" datatype="html">
+        <source>Confirmed</source>
+        <target state="translated">Onaylandı</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNRESOLVED" datatype="html">
+        <source>Unresolved</source>
+        <target state="translated">Çözümlenmedi</target>
+      </trans-unit>
+      <trans-unit id="questrade_USER_CHOICE" datatype="html">
+        <source>User choice</source>
+        <target state="translated">Kullanıcı seçimi</target>
+      </trans-unit>
+      <trans-unit id="questrade_NO_MATCH" datatype="html">
+        <source>No matching listing</source>
+        <target state="translated">Eşleşen kotasyon yok</target>
+      </trans-unit>
+      <trans-unit id="questrade_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>Provider unavailable</source>
+        <target state="translated">Veri sağlayıcısı kullanılamıyor</target>
+      </trans-unit>
+      <trans-unit id="questrade_CANDIDATE_LIMIT" datatype="html">
+        <source>Too many matching listings; instrument cannot be resolved in this preview</source>
+        <target state="translated">Çok fazla eşleşen kotasyon var; araç bu önizlemede belirlenemiyor</target>
+      </trans-unit>
+      <trans-unit id="questrade_LOOKUP_LIMIT" datatype="html">
+        <source>Lookup limit reached; not all instruments were checked</source>
+        <target state="translated">Arama sınırına ulaşıldı; tüm finansal araçlar kontrol edilmedi</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_CHOICE" datatype="html">
+        <source>Invalid or stale selection</source>
+        <target state="translated">Geçersiz veya güncelliğini yitirmiş seçim</target>
+      </trans-unit>
+      <trans-unit id="questrade_DESCRIPTION_CONFLICT" datatype="html">
+        <source>Conflicting instrument descriptions</source>
+        <target state="translated">Çakışan finansal araç açıklamaları</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_TICKER" datatype="html">
+        <source>Invalid ticker</source>
+        <target state="translated">Geçersiz borsa kodu</target>
+      </trans-unit>
+      <trans-unit id="questrade_NEW_PROFILE" datatype="html">
+        <source>New profile</source>
+        <target state="translated">Yeni profil</target>
+      </trans-unit>
+      <trans-unit id="questrade_EXISTING_PROFILE" datatype="html">
+        <source>Existing profile</source>
+        <target state="translated">Mevcut profil</target>
+      </trans-unit>
+      <trans-unit id="questrade_NEW" datatype="html">
+        <source>New</source>
+        <target state="translated">Yeni</target>
+      </trans-unit>
+      <trans-unit id="questrade_DUPLICATE" datatype="html">
+        <source>Already imported</source>
+        <target state="translated">Zaten içe aktarıldı</target>
+      </trans-unit>
+      <trans-unit id="questrade_DESTINATION_CONFLICT" datatype="html">
+        <source>Already imported into another account</source>
+        <target state="translated">Başka bir hesaba zaten içe aktarıldı</target>
+      </trans-unit>
+      <trans-unit id="questrade_PROVENANCE_CONFLICT" datatype="html">
+        <source>Conflicting import provenance</source>
+        <target state="translated">İçe aktarma kaynak bilgisi çakışması</target>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_MISSING" datatype="html">
+        <source>Imported activity or cash movement missing</source>
+        <target state="translated">İçe aktarılan faaliyet veya nakit hareketi eksik</target>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_CHANGED" datatype="html">
+        <source>Imported activity or cash movement changed</source>
+        <target state="translated">İçe aktarılan faaliyet veya nakit hareketi değiştirildi</target>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_MATCH" datatype="html">
+        <source>Possible existing manual activity</source>
+        <target state="translated">Muhtemel mevcut manuel faaliyet</target>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_CASH_MATCH" datatype="html">
+        <source>Possible existing manual cash movement</source>
+        <target state="translated">Muhtemel mevcut manuel nakit hareketi</target>
+      </trans-unit>
+      <trans-unit id="questrade_ORPHAN_CASH" datatype="html">
+        <source>Cash reference without provenance</source>
+        <target state="translated">Kaynak bilgisi olmayan nakit referansı</target>
+      </trans-unit>
+      <trans-unit id="questrade_resolveNext" datatype="html">
+        <source>Resolve next instruments</source>
+        <target state="translated">Sonraki finansal araçları çözümle</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_retryLookup" datatype="html">
+        <source>Retry incomplete lookups</source>
+        <target state="translated">Tamamlanmamış aramaları yeniden dene</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_notSearched" datatype="html">
+        <source>Not searched yet</source>
+        <target state="translated">Henüz aranmadı</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+    </body>
   </file>
 </xliff>

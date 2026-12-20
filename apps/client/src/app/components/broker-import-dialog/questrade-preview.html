@@ -1,0 +1,367 @@
+<h2 mat-dialog-title>{{ text.title }}</h2>
+<mat-dialog-content>
+  <p role="note">{{ text.notice }}</p>
+  <input
+    #fileInput
+    accept=".csv,text/csv"
+    hidden
+    type="file"
+    [attr.aria-label]="text.file"
+    [disabled]="state.busy"
+    (change)="readFile($event)"
+  />
+  <button
+    mat-stroked-button
+    [disabled]="state.busy"
+    (click)="fileInput.click()"
+  >
+    {{ text.file }}
+  </button>
+  <button
+    mat-stroked-button
+    [disabled]="state.busy || !state.request.csv"
+    (click)="refresh()"
+  >
+    {{ common.preview }}
+  </button>
+  @if (state.fileName) {
+    <p class="questrade-file" role="status">{{ state.fileName }}</p>
+  }
+  @if (state.request.groupKey) {
+    <button mat-button [disabled]="state.busy" (click)="group('')">
+      {{ text.resetGroup }}
+    </button>
+  }
+  @if (state.busy) {
+    <p role="status">{{ common.checking }}</p>
+  }
+  @if (state.error) {
+    <p class="text-danger" role="alert">
+      {{
+        state.error === 'FILE'
+          ? text.invalidFile
+          : state.httpStatus === 401 || state.httpStatus === 403
+            ? common.permission
+            : state.httpStatus === 409
+              ? common.previewAgain
+              : common.loadError
+      }}
+    </p>
+  }
+  @if (state.response; as response) {
+    <section>
+      <h3>{{ common.summary }}</h3>
+      <p>{{ common.rows }}: {{ response.preview.report.rows.length }}</p>
+      @if (response.preview.unassignedLines.length) {
+        <p class="text-danger">
+          {{ text.unassigned }}:
+          {{ response.preview.unassignedLines.join(', ') }}
+        </p>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>{{ text.group }}</mat-label>
+        <mat-select
+          [ngModel]="state.request.groupKey || ''"
+          (ngModelChange)="group($event)"
+        >
+          <mat-option value="">{{ text.none }}</mat-option>
+          @for (g of response.preview.groups; track g.key) {
+            <mat-option [value]="g.key"
+              >{{ g.sourceAccount }} · {{ g.currency }} ·
+              {{ g.rowCount }}</mat-option
+            >
+          }
+        </mat-select>
+      </mat-form-field>
+      @for (g of response.preview.groups; track g.key) {
+        @if (g.key === state.request.groupKey) {
+          <p>
+            {{ g.accountTypes.join(', ') }} · {{ text.observed }}:
+            {{ amount(g.observedNet, g.currency) }}
+          </p>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ common.destination }}</mat-label>
+            <mat-select
+              [ngModel]="state.request.accountId || ''"
+              (ngModelChange)="account($event)"
+            >
+              <mat-option value="">{{ text.none }}</mat-option>
+              @for (a of g.destinations; track a.id) {
+                <mat-option [value]="a.id"
+                  >{{ a.name || a.id }} · {{ a.currency }}</mat-option
+                >
+              }
+              @for (a of g.incompatibleDestinations ?? []; track a.id) {
+                <mat-option disabled [value]="a.id">
+                  {{ a.name || a.id }} · {{ a.currency || '—' }} ·
+                  {{ label(a.reason) }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (!g.destinations.length) {
+            <p class="text-danger">{{ text.noAccounts }}</p>
+          }
+          <mat-checkbox
+            [ngModel]="state.request.useOperationDate === true"
+            (ngModelChange)="datePolicy($event)"
+            >{{ common.datePolicy }}</mat-checkbox
+          >
+        }
+      }
+    </section>
+    @if (response.preview.selection; as selection) {
+      <section>
+        <h3>{{ common.instruments }}</h3>
+        @if (response.resolution; as progress) {
+          <p role="status">{{ progress.completed }} / {{ progress.total }}</p>
+          @if (progress.pending) {
+            <button
+              mat-stroked-button
+              [disabled]="state.busy"
+              (click)="resolveNext()"
+            >
+              {{ text.resolveNext }}
+            </button>
+          }
+          @if (progress.retryable) {
+            <button
+              mat-stroked-button
+              [disabled]="state.busy"
+              (click)="resolveNext(true)"
+            >
+              {{ text.retryLookup }}
+            </button>
+          }
+        }
+        @for (instrument of selection.instruments; track instrument.key) {
+          <article class="instrument-card">
+            <strong>{{ instrument.ticker }} · {{ instrument.currency }}</strong>
+            <p>{{ instrument.descriptions.join(' · ') }}</p>
+            @if (instrument.lookupState === 'NOT_SEARCHED') {
+              <p>{{ text.notSearched }}</p>
+            }
+            <p>
+              {{ label(instrument.status) }} · {{ label(instrument.reason) }}
+            </p>
+            @if (instrument.candidates.length) {
+              <mat-form-field appearance="outline">
+                <mat-label>{{ common.listing }}</mat-label>
+                <mat-select
+                  [ngModel]="instrument.selected || ''"
+                  (ngModelChange)="choice(instrument.key, $event)"
+                >
+                  <mat-option value="">{{ text.none }}</mat-option>
+                  @for (
+                    candidate of instrument.candidates;
+                    track candidate.key
+                  ) {
+                    <mat-option [value]="candidate.key"
+                      >{{ candidate.symbol }} · {{ candidate.exchange }} ·
+                      {{ candidate.currency }} ·
+                      {{ candidate.name }}</mat-option
+                    >
+                  }
+                </mat-select>
+              </mat-form-field>
+              @for (candidate of instrument.candidates; track candidate.key) {
+                @if (state.catalogStatus(candidate.key); as status) {
+                  <p>{{ candidate.symbol }}: {{ label(status) }}</p>
+                }
+              }
+            }
+          </article>
+        }
+        @for (issue of selection.issues; track $index) {
+          <p class="text-danger">
+            {{ label(issue.code) }} {{ issue.lines?.join(', ') }}
+          </p>
+        }
+      </section>
+      <section>
+        <h3>{{ common.cash }} · {{ selection.totals.currency }}</h3>
+        <dl class="questrade-totals">
+          <div>
+            <dt>{{ text.observed }}</dt>
+            <dd>
+              {{
+                amount(selection.totals.observedNet, selection.totals.currency)
+              }}
+            </dd>
+          </div>
+          @if (response.execution; as execution) {
+            <div>
+              <dt>{{ common.planned }}</dt>
+              <dd>
+                {{
+                  amount(
+                    execution.reconciliation.totals.newNet,
+                    selection.totals.currency
+                  )
+                }}
+              </dd>
+            </div>
+          }
+          <div>
+            <dt>{{ common.gross }}</dt>
+            <dd>
+              {{
+                amount(
+                  selection.totals.candidateGross,
+                  selection.totals.currency
+                )
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ common.fee }}</dt>
+            <dd>
+              {{
+                amount(selection.totals.candidateFee, selection.totals.currency)
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ text.candidate }}</dt>
+            <dd>
+              {{
+                amount(selection.totals.candidateNet, selection.totals.currency)
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ common.excluded }}</dt>
+            <dd>
+              {{
+                amount(selection.totals.excludedNet, selection.totals.currency)
+              }}
+            </dd>
+          </div>
+          <div>
+            <dt>{{ common.difference }}</dt>
+            <dd>
+              {{
+                amount(
+                  selection.totals.unresolvedNet,
+                  selection.totals.currency
+                )
+              }}
+            </dd>
+          </div>
+          @if (response.execution; as execution) {
+            <div>
+              <dt>{{ common.existing }}</dt>
+              <dd>
+                {{
+                  amount(
+                    execution.reconciliation.totals.duplicateNet,
+                    selection.totals.currency
+                  )
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ text.conflict }}</dt>
+              <dd>
+                {{
+                  amount(
+                    execution.reconciliation.totals.conflictNet,
+                    selection.totals.currency
+                  )
+                }}
+              </dd>
+            </div>
+          }
+        </dl>
+        @if (response.execution; as execution) {
+          @if (execution.projection; as projection) {
+            <p>
+              {{ common.balance }}: {{ projection.finalBalance }} ·
+              {{ common.minimum }}: {{ projection.minimumBalance }}
+            </p>
+            @if (projection.requiresNegativeBalanceConfirmation) {
+              <p class="text-danger">{{ common.negative }}</p>
+            }
+          } @else {
+            <p>{{ text.projectionUnavailable }}</p>
+          }
+        } @else {
+          <p>{{ text.projectionUnavailable }}</p>
+        }
+      </section>
+    }
+    <section>
+      <h3>{{ common.details }}</h3>
+      <div class="preview-action">
+        <button
+          mat-button
+          [disabled]="state.page === 0"
+          (click)="state.setPage(state.page - 1)"
+        >
+          {{ text.previous }}
+        </button>
+        <span>{{ state.page + 1 }} / {{ state.pageCount() }}</span>
+        <button
+          mat-button
+          [disabled]="state.page + 1 >= state.pageCount()"
+          (click)="state.setPage(state.page + 1)"
+        >
+          {{ text.next }}
+        </button>
+      </div>
+      @for (row of state.visibleRows(); track row.line) {
+        <details>
+          <summary>
+            {{ common.rows }} {{ row.line }} ·
+            {{ row.sourceValues['Symbol'] }} · {{ label(row.kind) }} ·
+            {{ label(row.status) }} ·
+            {{ amount(row.net, row.sourceValues['Currency']) }}
+          </summary>
+          <p>
+            {{ text.tradeDate }}: {{ row.operationDate ?? '—' }} ·
+            {{ text.settlementDate }}: {{ row.valueDate ?? '—' }}
+          </p>
+          <p>
+            {{ text.quantity }}: {{ row.quantity ?? '—' }} · {{ text.price }}:
+            {{ amount(row.price, row.sourceValues['Currency']) }} ·
+            {{ common.fee }}:
+            {{ amount(row.fee, row.sourceValues['Currency']) }} ·
+            {{ common.gross }}:
+            {{ amount(row.gross, row.sourceValues['Currency']) }}
+          </p>
+          @for (code of row.diagnosticCodes; track $index) {
+            <p>{{ label(code) }}</p>
+          }
+          @if (state.resultFor(row.line); as result) {
+            <p>
+              {{ label(result.status) }} ·
+              {{ amount(result.net, row.sourceValues['Currency']) }}
+            </p>
+          }
+          @if (
+            row.status === 'UNSUPPORTED' &&
+            row.rowHash &&
+            row.net !== null &&
+            row.groupKey === state.request.groupKey
+          ) {
+            <mat-checkbox
+              [ngModel]="state.request.excluded?.includes(row.rowHash) === true"
+              (ngModelChange)="exclusion(row.rowHash, $event)"
+              >{{ text.exclude }}</mat-checkbox
+            >
+          }
+          <dl>
+            @for (entry of entries(row.sourceValues); track entry[0]) {
+              <dt>{{ entry[0] }}</dt>
+              <dd>{{ entry[1] || '—' }}</dd>
+            }
+          </dl>
+        </details>
+      }
+    </section>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">{{ common.cancel }}</button>
+  <button disabled mat-flat-button>{{ common.import }}</button>
+</mat-dialog-actions>

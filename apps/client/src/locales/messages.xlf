@@ -12816,6 +12816,536 @@
   <trans-unit id="771948502740043086" datatype="html">
     <source>Could not save scratchpad</source>
   </trans-unit>
-</body>
+
+      <trans-unit id="questrade_ACCOUNT" datatype="html">
+        <source>Invalid account</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible account currency</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_INACTIVE" datatype="html">
+        <source>Cash Management is not active</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible cash ledger currency</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_INCOMPATIBLE" datatype="html">
+        <source>Incompatible destination account</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_REQUIRED" datatype="html">
+        <source>Select a destination account</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_TYPE_CONFLICT" datatype="html">
+        <source>Conflicting source account types</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS" datatype="html">
+        <source>Ambiguous</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_IDENTITY" datatype="html">
+        <source>Identical source rows</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_ROW" datatype="html">
+        <source>Ambiguous source rows</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_AMOUNTS" datatype="html">
+        <source>Inconsistent amounts</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_BEFORE_OPENING" datatype="html">
+        <source>Activity before ledger opening</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_BUY" datatype="html">
+        <source>Buy</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_candidate" datatype="html">
+        <source>Candidate net cash</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMATION_REQUIRED" datatype="html">
+        <source>Confirmation required</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMED" datatype="html">
+        <source>Confirmed</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_conflict" datatype="html">
+        <source>Conflicting net cash</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_CURRENCY" datatype="html">
+        <source>Invalid or unsupported currency</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DATE" datatype="html">
+        <source>Invalid date</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DATE_POLICY" datatype="html">
+        <source>Accept the transaction-date policy</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DESCRIPTION_CONFLICT" datatype="html">
+        <source>Conflicting instrument descriptions</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DESTINATION_CONFLICT" datatype="html">
+        <source>Already imported into another account</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DUPLICATE" datatype="html">
+        <source>Already imported</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_exclude" datatype="html">
+        <source>Exclude unsupported row</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_EXISTING_PROFILE" datatype="html">
+        <source>Existing profile</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_file" datatype="html">
+        <source>Select a Questrade account activity CSV</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_FUTURE_OPERATION" datatype="html">
+        <source>Future activity</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_group" datatype="html">
+        <source>Source account and currency</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT" datatype="html">
+        <source>Invalid instrument</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT_REQUIRED" datatype="html">
+        <source>Confirm the instrument</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID" datatype="html">
+        <source>Invalid</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_CHOICE" datatype="html">
+        <source>Invalid or stale selection</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_ROW" datatype="html">
+        <source>Invalid source rows</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_TICKER" datatype="html">
+        <source>Invalid ticker</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 CSV no larger than 2 MB.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_CANDIDATE_LIMIT" datatype="html">
+        <source>Too many matching listings; instrument cannot be resolved in this preview</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_LOOKUP_LIMIT" datatype="html">
+        <source>Lookup limit reached; not all instruments were checked</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_CASH_MATCH" datatype="html">
+        <source>Possible existing manual cash movement</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_MATCH" datatype="html">
+        <source>Possible existing manual activity</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NEW" datatype="html">
+        <source>New</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NEW_PROFILE" datatype="html">
+        <source>New profile</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">63</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_next" datatype="html">
+        <source>Next</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NO_CANDIDATES" datatype="html">
+        <source>No trade candidates</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NO_MATCH" datatype="html">
+        <source>No matching listing</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_noAccounts" datatype="html">
+        <source>No compatible account with Cash Management enabled.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_none" datatype="html">
+        <source>Select an option</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_notice" datatype="html">
+        <source>Read-only preview. Import is not available yet.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_notSearched" datatype="html">
+        <source>Not searched yet</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NUMBER" datatype="html">
+        <source>Invalid number</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_observed" datatype="html">
+        <source>Observed net cash</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ORPHAN_CASH" datatype="html">
+        <source>Cash reference without provenance</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_CHANGED" datatype="html">
+        <source>Imported activity or cash movement changed</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_MISSING" datatype="html">
+        <source>Imported activity or cash movement missing</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_previous" datatype="html">
+        <source>Previous</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_price" datatype="html">
+        <source>Unit price</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_PROFILE_CONFLICT" datatype="html">
+        <source>Saved profile conflicts with the listing</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_projectionUnavailable" datatype="html">
+        <source>Cash projection is not available.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_PROVENANCE_CONFLICT" datatype="html">
+        <source>Conflicting import provenance</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>Provider unavailable</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_quantity" datatype="html">
+        <source>Quantity</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_resetGroup" datatype="html">
+        <source>Change source group</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_resolveNext" datatype="html">
+        <source>Resolve next instruments</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_retryLookup" datatype="html">
+        <source>Retry incomplete lookups</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_SELL" datatype="html">
+        <source>Sell</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_settlementDate" datatype="html">
+        <source>Settlement date</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_title" datatype="html">
+        <source>Import from Questrade</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">463</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_TRADE_CANDIDATE" datatype="html">
+        <source>Trade candidate</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_tradeDate" datatype="html">
+        <source>Transaction date</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_unassigned" datatype="html">
+        <source>Rows without an account and currency group</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_UNASSIGNED_ROWS" datatype="html">
+        <source>Rows without a source group</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_unknown" datatype="html">
+        <source>Unknown or unsupported</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_UNRESOLVED" datatype="html">
+        <source>Unresolved</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED" datatype="html">
+        <source>Unsupported</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED_ROW" datatype="html">
+        <source>Unsupported source rows</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_USER_CHOICE" datatype="html">
+        <source>User choice</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit>
+    </body>
   </file>
 </xliff>

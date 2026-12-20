@@ -7449,6 +7449,306 @@
     "f03PartialReturn": {
       "sha256": "46e1246241d5157953974052a21e5279c71dc86410d542ec7d155a5e05308aa6",
       "reason": "F03 GUI consolidation: exact Angular-extracted presentation message; no financial formula or unrelated source unit changes."
+    },
+    "questrade_ACCOUNT": {
+      "sha256": "5f66b1059fa0e03ed4067a42ba91a0138361839f4a07e837e4008ff8955c51e6",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_ACCOUNT_CURRENCY_MISMATCH": {
+      "sha256": "b84ac2d0fbfa5992bf83516d2dd21a812016606f4d89e0e6c6562603ab4b3115",
+      "reason": "Questrade destination compatibility diagnostics."
+    },
+    "questrade_ACCOUNT_CASH_INACTIVE": {
+      "sha256": "46904de1cf0fe9029c5efa07a7e1f9f40c080915b838e5dadc6b45851005ee54",
+      "reason": "Questrade destination compatibility diagnostics."
+    },
+    "questrade_ACCOUNT_CASH_CURRENCY_MISMATCH": {
+      "sha256": "61d3357c4019686d95a58112e81b537fd2c518f67169395762dd95f3ddf16fa7",
+      "reason": "Questrade destination compatibility diagnostics."
+    },
+    "questrade_ACCOUNT_INCOMPATIBLE": {
+      "sha256": "08d00b7d1e68c6dd8d65377e037e95a0e140dc2555b27d93011b8a2639c81bf6",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_ACCOUNT_REQUIRED": {
+      "sha256": "0c7423c7c725582373f2802c5c02134b36615e114cdb06e9f81fd552481f7db1",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_ACCOUNT_TYPE_CONFLICT": {
+      "sha256": "f914b506afc16df42edb8676263882ef20e6fa4146ce7e76d976791575951585",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_AMBIGUOUS": {
+      "sha256": "287e9e8485572bd9205f027d5855a8f1cf221865808846992b2747503839c94f",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_AMBIGUOUS_IDENTITY": {
+      "sha256": "3e882577c3f8cedb5185fd0506b4ea732049f3a532f048dde257fb1e8fb3d2c6",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_AMBIGUOUS_ROW": {
+      "sha256": "1cb47401f7714cbe39c737d716b050b2f770f838434a4d90ccf15b3c86f37bfd",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_AMOUNTS": {
+      "sha256": "051407b571c380d066d82a2d4472301818e281f4c7f1d272c9febbf7d31e8f33",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_BEFORE_OPENING": {
+      "sha256": "2fa8f0bf526dc1f58bdccd2c09fa7c063d31855ef6b67e29dbe9cb44d935f5e4",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_BUY": {
+      "sha256": "806e2917b32e8e9e3ecbc15d30ff26bcb0c0d510a1c13723fd9629983110b4f0",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_candidate": {
+      "sha256": "1e9e191991b3e059703287ef099af4ff7d9adddbdf52cb01dddf552955f2468a",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_CONFIRMATION_REQUIRED": {
+      "sha256": "f414547e2ec040ae7f43d04cb2c6d4bc980205c94f9c1562ac26aa72babde0b0",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_CONFIRMED": {
+      "sha256": "a30caecb0ae1a0f90a703c153dfe607b94b224c38a66c84bd84f889d785939da",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_conflict": {
+      "sha256": "9755788f5a621cf618847fd2a65fb8296216ec98e145dae38c3dc862411b8337",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_CURRENCY": {
+      "sha256": "a4cba7727c8db6981f549e5bd7462247e281e04848871b28b01a59246311f30c",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_DATE": {
+      "sha256": "25aaa85e0b53b838f6f5969b9488205979086179ae58422918259f995b50c159",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_DATE_POLICY": {
+      "sha256": "bd2a5b361a70dbd7182c814844f1ab51ef97d1133185274644912eacdfc9eef2",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_DESCRIPTION_CONFLICT": {
+      "sha256": "ebfae5ab2fcee84df2014f96ac9480bf17eef16cc054d52d075390f68d572ca2",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_DESTINATION_CONFLICT": {
+      "sha256": "a0595d519cd81efc13c7b2ce8f541e6fbcb556ebfb9abea37010413ec215bbc2",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_DUPLICATE": {
+      "sha256": "65843cc733317054b6d8863a96a953f38f74b05b6e29424b3311154677e4b823",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_exclude": {
+      "sha256": "943f2908bbaf847f2f9bb38c8c03ee89c7022a4d1e2533f3088c9b20cc513016",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_EXISTING_PROFILE": {
+      "sha256": "afa5d6447b4f6a0589fa1814a14d53da2520155a19614ef1bb94d0c04c37f2a4",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_file": {
+      "sha256": "00ad7339c0109d6ac235e32b37633f33c1bd450fa8e02769de0a654ae7b5e145",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_FUTURE_OPERATION": {
+      "sha256": "6c4e3c5c7c8306fa637423bf665a4ceac168b1871f5762962f667930566730a4",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_group": {
+      "sha256": "1af2c87b20837f5e504f07d228f4ba600cf908d69020d64650306e887e33967a",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_INSTRUMENT": {
+      "sha256": "38cdf2de4e6dacae2bdaceb85fd5b9078cbf010c3ca6a3fff3f1a189a28f62c3",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_INSTRUMENT_REQUIRED": {
+      "sha256": "a12a60d54d48557503d19b7ce9a97fe2ed78f7dc3f46ad7c4adb83d877d70795",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_INVALID": {
+      "sha256": "3b544386fb0b2ddf351eef0a48b43cf770f761fc28cfd10b8426b5e70202ed9d",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_INVALID_CHOICE": {
+      "sha256": "55110113c7fbf36cdeedbc037bb3b0b51b29386afe6d3db78bfccd3080bb26bb",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_INVALID_ROW": {
+      "sha256": "c3eb235be175bf6e4c454a803b9920eb3f0ac301c560038b74bd8882814f99ad",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_INVALID_TICKER": {
+      "sha256": "ae8578058a719d24b9d0369669311c4b8cd994decb2a6219c4cb441f2e5b5e24",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_invalidFile": {
+      "sha256": "2bb4c95c9e4c532b6d816711ecab59fbb3763353db34d0de1a35d185d3c76b21",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_CANDIDATE_LIMIT": {
+      "sha256": "3b42e359c942192a64d3e245b0d177ff9f438341f20ab5ff135bf1cf95bac682",
+      "reason": "Q07-D1: distinguish the per-instrument candidate limit from retryable lookup budgets."
+    },
+    "questrade_LOOKUP_LIMIT": {
+      "sha256": "f2b3f76c8399e64cde27dd36c1fb6a5154d968761b0b0864f1d5150e33491092",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_MANUAL_CASH_MATCH": {
+      "sha256": "898f16452f368ccb51be824e1afa566219c9a632c86f3fa5cfb4f791a65fbd6b",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_MANUAL_MATCH": {
+      "sha256": "b725c883cf7ea10264273656f4f2f57a5998cc348cf20338eb6d60d345ebb1e0",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_NEW": {
+      "sha256": "25d154a1ceb67060a87cd9e63a5bb8717ea7066523667f6e00f6ca772001c33f",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_NEW_PROFILE": {
+      "sha256": "6c33eae4bbd5670e40c30bd5a0dbb994c7576436b9001018332c27fd1485eedb",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_next": {
+      "sha256": "0c4692ddf0854831bf8efe4df3d978342ef920ea5d0e90c0e4401a1c4e586b38",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_NO_CANDIDATES": {
+      "sha256": "1540d2540760b691d71c3c679d797239c9b008c456139ab6164543b393c69f9c",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_NO_MATCH": {
+      "sha256": "bc78d33996bae47c91db0061f710815115a5b45a0f46be732b6b439f8b020229",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_noAccounts": {
+      "sha256": "336874ff53892c829a24f57b5cadee748733d7f48d0fb9159c3937af8172a79d",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_none": {
+      "sha256": "9cf76e8cda03bc26393947f41c9e128cefc4b02039a4dc7d1d1686e61edafea3",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_notice": {
+      "sha256": "c4fd82a7e6e750011bc607740b75b6c05d17b370d96c065af77fd2578d74d404",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_notSearched": {
+      "sha256": "dc748cd12a86b36802bf9e33686045ae1bf5fb68c9d026d611ca868c6942828d",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_NUMBER": {
+      "sha256": "30b696b1b32167839a51f255ce5373e30e0239384ac8fa14c166c6bf500337ee",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_observed": {
+      "sha256": "ed816fd10d07172be1b700ff5e13a2b34c4782be7847b0c90b522fde7e154d3b",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_ORPHAN_CASH": {
+      "sha256": "13984c4b874648b372724650a55fb5552a023931704779b24d4ee69e9f01a725",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_OUTPUT_CHANGED": {
+      "sha256": "fc07174bd3eebdbeaffd1f5ebdbf8adc044ceb9b50ea84dd3352fdf62b90b0af",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_OUTPUT_MISSING": {
+      "sha256": "efb6fca6bde3dbdd9f81f678d0291fe5cbb42e9c061be228ac9fa7c6ecd6a163",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_previous": {
+      "sha256": "435a4af7b78789d186d0e56d8730d5f5aaa1d61d4835b2ce96368643f790e743",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_price": {
+      "sha256": "735b9d39709593614a56de382971ad1ac406fafa8d38217fa6f971cafef90d68",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_PROFILE_CONFLICT": {
+      "sha256": "c42f98e49eb7e79faeecf7651813b816401ac5537c3d7b37d6f6d99437dd5cb4",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_projectionUnavailable": {
+      "sha256": "c4dad4a28e82fe2d2d6c6c8d91ce5eae0ac85e80c4c196f5ed4e49f566adcf44",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_PROVENANCE_CONFLICT": {
+      "sha256": "d60f22f9d20cccdc1bf878392ec48dd8ac82729536450fd65c61178f1af39e64",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_PROVIDER_UNAVAILABLE": {
+      "sha256": "22259d3c5b31305ac90dd5d6004d916d2828b41ba8ae30119eb9ff72d56b3928",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_quantity": {
+      "sha256": "874b0afac36bb39592aa3961eec835bd038750a3f98ef92d123f800913fe7ea1",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_resetGroup": {
+      "sha256": "e3f7832040f064a4d33b1f65ab516dd84a9d78328af700ac2f0388635c6213d1",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_resolveNext": {
+      "sha256": "b924b37795ca20fdacf613d6369c32966bf9cefde7aabc866432545fa92aab9b",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_retryLookup": {
+      "sha256": "14f170e827a8cc61d43cad6e2bd87430a23d491c3183619bcd2d55c136ea1c2f",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_SELL": {
+      "sha256": "fa9487514a3545449363a61dfa3230d833421509b86b855fe86ca1d68a3859bc",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_settlementDate": {
+      "sha256": "62d7b86d3615788bf35e081c2876ff204bf8c14ec483bfb7b16aec6b4901ca66",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_title": {
+      "sha256": "a97928f352e99f094ec5d2160039a245ab097d3127d8426b2fce6739ed6d8a0a",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_TRADE_CANDIDATE": {
+      "sha256": "b15b5a25b87b5a65e713fc0a8a445b0327bf9ddbeaa00c37428431a7c734b044",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_tradeDate": {
+      "sha256": "2168a6426bc1a06c0e9ccda9f44061f177379f29a0091d60bfa15131bbb2965f",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_unassigned": {
+      "sha256": "1d17c4770d8cddb8e886765fdef09e2a2da5db7eb2dc4eb34d9d5f9b0ad6b210",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_UNASSIGNED_ROWS": {
+      "sha256": "7cf3bbe70a157f51e0eb552a90e5f715d78d24386d4a8f1d8dedfa4ad8740c1d",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_unknown": {
+      "sha256": "2daeb166cc8bbad34204443b37fc61a9216f6e94d6b87e9dcb28de888e957922",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_UNRESOLVED": {
+      "sha256": "61e685a621af2a1db7cfdb188aecfffcb9dad79bba5ca79832b38703700307db",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_UNSUPPORTED": {
+      "sha256": "33f4da74d94b046feb4a288934a6b2ad4dff56cfafc3755a959993f75df07977",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_UNSUPPORTED_ROW": {
+      "sha256": "7284c878421042795a93eb3691c04a76805800cbd16ba6bfeb3f2fe597a991f2",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "questrade_USER_CHOICE": {
+      "sha256": "6b05110df74a5b602c1f30a99de2ed4152d132b48de18d500286387e3311832f",
+      "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
     }
   },
   "source_corrections": {

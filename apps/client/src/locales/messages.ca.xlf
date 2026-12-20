@@ -14439,6 +14439,319 @@
     <source>Could not save scratchpad</source>
     <target>No s'ha pogut desar el bloc de notes</target>
   </trans-unit>
-</body>
+
+      <trans-unit id="questrade_title" datatype="html">
+        <source>Import from Questrade</source>
+        <target state="translated">Importa des de Questrade</target>
+      </trans-unit>
+      <trans-unit id="questrade_notice" datatype="html">
+        <source>Read-only preview. Import is not available yet.</source>
+        <target state="translated">Previsualització de només lectura. La importació encara no està disponible.</target>
+      </trans-unit>
+      <trans-unit id="questrade_file" datatype="html">
+        <source>Select a Questrade account activity CSV</source>
+        <target state="translated">Selecciona un CSV d'activitat del compte de Questrade</target>
+      </trans-unit>
+      <trans-unit id="questrade_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 CSV no larger than 2 MB.</source>
+        <target state="translated">Selecciona un CSV UTF-8 vàlid de com a màxim 2 MB.</target>
+      </trans-unit>
+      <trans-unit id="questrade_resetGroup" datatype="html">
+        <source>Change source group</source>
+        <target state="translated">Canvia el grup d'origen</target>
+      </trans-unit>
+      <trans-unit id="questrade_group" datatype="html">
+        <source>Source account and currency</source>
+        <target state="translated">Compte d'origen i moneda</target>
+      </trans-unit>
+      <trans-unit id="questrade_none" datatype="html">
+        <source>Select an option</source>
+        <target state="translated">Selecciona una opció</target>
+      </trans-unit>
+      <trans-unit id="questrade_noAccounts" datatype="html">
+        <source>No compatible account with Cash Management enabled.</source>
+        <target state="translated">Cap compte compatible amb la gestió de liquiditat activada.</target>
+      </trans-unit>
+      <trans-unit id="questrade_tradeDate" datatype="html">
+        <source>Transaction date</source>
+        <target state="translated">Data de negociació</target>
+      </trans-unit>
+      <trans-unit id="questrade_settlementDate" datatype="html">
+        <source>Settlement date</source>
+        <target state="translated">Data de liquidació</target>
+      </trans-unit>
+      <trans-unit id="questrade_quantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Quantitat</target>
+      </trans-unit>
+      <trans-unit id="questrade_price" datatype="html">
+        <source>Unit price</source>
+        <target state="translated">Preu unitari</target>
+      </trans-unit>
+      <trans-unit id="questrade_observed" datatype="html">
+        <source>Observed net cash</source>
+        <target state="translated">Liquiditat neta observada</target>
+      </trans-unit>
+      <trans-unit id="questrade_candidate" datatype="html">
+        <source>Candidate net cash</source>
+        <target state="translated">Liquiditat neta candidata</target>
+      </trans-unit>
+      <trans-unit id="questrade_unknown" datatype="html">
+        <source>Unknown or unsupported</source>
+        <target state="translated">Desconegut o no compatible</target>
+      </trans-unit>
+      <trans-unit id="questrade_unassigned" datatype="html">
+        <source>Rows without an account and currency group</source>
+        <target state="translated">Files sense grup de compte i moneda</target>
+      </trans-unit>
+      <trans-unit id="questrade_exclude" datatype="html">
+        <source>Exclude unsupported row</source>
+        <target state="translated">Exclou la fila no compatible</target>
+      </trans-unit>
+      <trans-unit id="questrade_previous" datatype="html">
+        <source>Previous</source>
+        <target state="translated">Anterior</target>
+      </trans-unit>
+      <trans-unit id="questrade_next" datatype="html">
+        <source>Next</source>
+        <target state="translated">Següent</target>
+      </trans-unit>
+      <trans-unit id="questrade_conflict" datatype="html">
+        <source>Conflicting net cash</source>
+        <target state="translated">Liquiditat neta en conflicte</target>
+      </trans-unit>
+      <trans-unit id="questrade_projectionUnavailable" datatype="html">
+        <source>Cash projection is not available.</source>
+        <target state="translated">La projecció de liquiditat no està disponible.</target>
+      </trans-unit>
+      <trans-unit id="questrade_BUY" datatype="html">
+        <source>Buy</source>
+        <target state="translated">Compra</target>
+      </trans-unit>
+      <trans-unit id="questrade_SELL" datatype="html">
+        <source>Sell</source>
+        <target state="translated">Venda</target>
+      </trans-unit>
+      <trans-unit id="questrade_TRADE_CANDIDATE" datatype="html">
+        <source>Trade candidate</source>
+        <target state="translated">Operació candidata</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED" datatype="html">
+        <source>Unsupported</source>
+        <target state="translated">No compatible</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID" datatype="html">
+        <source>Invalid</source>
+        <target state="translated">No vàlid</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS" datatype="html">
+        <source>Ambiguous</source>
+        <target state="translated">Ambigu</target>
+      </trans-unit>
+      <trans-unit id="questrade_DATE" datatype="html">
+        <source>Invalid date</source>
+        <target state="translated">Data no vàlida</target>
+      </trans-unit>
+      <trans-unit id="questrade_NUMBER" datatype="html">
+        <source>Invalid number</source>
+        <target state="translated">Nombre no vàlid</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT" datatype="html">
+        <source>Invalid account</source>
+        <target state="translated">Compte no vàlid</target>
+      </trans-unit>
+      <trans-unit id="questrade_CURRENCY" datatype="html">
+        <source>Invalid or unsupported currency</source>
+        <target state="translated">Moneda no vàlida o no compatible</target>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT" datatype="html">
+        <source>Invalid instrument</source>
+        <target state="translated">Instrument no vàlid</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMOUNTS" datatype="html">
+        <source>Inconsistent amounts</source>
+        <target state="translated">Imports incoherents</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_IDENTITY" datatype="html">
+        <source>Identical source rows</source>
+        <target state="translated">Files d'origen idèntiques</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNASSIGNED_ROWS" datatype="html">
+        <source>Rows without a source group</source>
+        <target state="translated">Files sense grup d'origen</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_REQUIRED" datatype="html">
+        <source>Select a destination account</source>
+        <target state="translated">Selecciona un compte de destinació</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible account currency</source>
+        <target state="translated">Moneda del compte incompatible</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_INACTIVE" datatype="html">
+        <source>Cash Management is not active</source>
+        <target state="translated">La gestió de tresoreria no està activa</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible cash ledger currency</source>
+        <target state="translated">Moneda del registre de tresoreria incompatible</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_INCOMPATIBLE" datatype="html">
+        <source>Incompatible destination account</source>
+        <target state="translated">Compte de destinació incompatible</target>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_TYPE_CONFLICT" datatype="html">
+        <source>Conflicting source account types</source>
+        <target state="translated">Tipus de compte d'origen en conflicte</target>
+      </trans-unit>
+      <trans-unit id="questrade_DATE_POLICY" datatype="html">
+        <source>Accept the transaction-date policy</source>
+        <target state="translated">Accepta la política de data de negociació</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_ROW" datatype="html">
+        <source>Invalid source rows</source>
+        <target state="translated">Files d'origen no vàlides</target>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_ROW" datatype="html">
+        <source>Ambiguous source rows</source>
+        <target state="translated">Files d'origen ambigües</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED_ROW" datatype="html">
+        <source>Unsupported source rows</source>
+        <target state="translated">Files d'origen no compatibles</target>
+      </trans-unit>
+      <trans-unit id="questrade_BEFORE_OPENING" datatype="html">
+        <source>Activity before ledger opening</source>
+        <target state="translated">Activitat anterior a l'obertura del registre de liquiditat</target>
+      </trans-unit>
+      <trans-unit id="questrade_FUTURE_OPERATION" datatype="html">
+        <source>Future activity</source>
+        <target state="translated">Activitat futura</target>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT_REQUIRED" datatype="html">
+        <source>Confirm the instrument</source>
+        <target state="translated">Confirma l'instrument</target>
+      </trans-unit>
+      <trans-unit id="questrade_PROFILE_CONFLICT" datatype="html">
+        <source>Saved profile conflicts with the listing</source>
+        <target state="translated">El perfil desat no concorda amb la cotització</target>
+      </trans-unit>
+      <trans-unit id="questrade_NO_CANDIDATES" datatype="html">
+        <source>No trade candidates</source>
+        <target state="translated">Cap operació candidata</target>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMATION_REQUIRED" datatype="html">
+        <source>Confirmation required</source>
+        <target state="translated">Cal confirmació</target>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMED" datatype="html">
+        <source>Confirmed</source>
+        <target state="translated">Confirmat</target>
+      </trans-unit>
+      <trans-unit id="questrade_UNRESOLVED" datatype="html">
+        <source>Unresolved</source>
+        <target state="translated">Sense resoldre</target>
+      </trans-unit>
+      <trans-unit id="questrade_USER_CHOICE" datatype="html">
+        <source>User choice</source>
+        <target state="translated">Elecció de l'usuari</target>
+      </trans-unit>
+      <trans-unit id="questrade_NO_MATCH" datatype="html">
+        <source>No matching listing</source>
+        <target state="translated">Cap cotització coincident</target>
+      </trans-unit>
+      <trans-unit id="questrade_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>Provider unavailable</source>
+        <target state="translated">Proveïdor de dades no disponible</target>
+      </trans-unit>
+      <trans-unit id="questrade_CANDIDATE_LIMIT" datatype="html">
+        <source>Too many matching listings; instrument cannot be resolved in this preview</source>
+        <target state="translated">Massa cotitzacions coincidents; no es pot identificar l’instrument en aquesta previsualització</target>
+      </trans-unit>
+      <trans-unit id="questrade_LOOKUP_LIMIT" datatype="html">
+        <source>Lookup limit reached; not all instruments were checked</source>
+        <target state="translated">S'ha assolit el límit de cerca; no s'han verificat tots els instruments</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_CHOICE" datatype="html">
+        <source>Invalid or stale selection</source>
+        <target state="translated">Selecció no vàlida o obsoleta</target>
+      </trans-unit>
+      <trans-unit id="questrade_DESCRIPTION_CONFLICT" datatype="html">
+        <source>Conflicting instrument descriptions</source>
+        <target state="translated">Descripcions de l'instrument en conflicte</target>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_TICKER" datatype="html">
+        <source>Invalid ticker</source>
+        <target state="translated">Símbol borsari no vàlid</target>
+      </trans-unit>
+      <trans-unit id="questrade_NEW_PROFILE" datatype="html">
+        <source>New profile</source>
+        <target state="translated">Perfil nou</target>
+      </trans-unit>
+      <trans-unit id="questrade_EXISTING_PROFILE" datatype="html">
+        <source>Existing profile</source>
+        <target state="translated">Perfil existent</target>
+      </trans-unit>
+      <trans-unit id="questrade_NEW" datatype="html">
+        <source>New</source>
+        <target state="translated">Nou</target>
+      </trans-unit>
+      <trans-unit id="questrade_DUPLICATE" datatype="html">
+        <source>Already imported</source>
+        <target state="translated">Ja importat</target>
+      </trans-unit>
+      <trans-unit id="questrade_DESTINATION_CONFLICT" datatype="html">
+        <source>Already imported into another account</source>
+        <target state="translated">Ja importat en un altre compte</target>
+      </trans-unit>
+      <trans-unit id="questrade_PROVENANCE_CONFLICT" datatype="html">
+        <source>Conflicting import provenance</source>
+        <target state="translated">Proveniència de la importació en conflicte</target>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_MISSING" datatype="html">
+        <source>Imported activity or cash movement missing</source>
+        <target state="translated">Falta l'activitat o el moviment de liquiditat importat</target>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_CHANGED" datatype="html">
+        <source>Imported activity or cash movement changed</source>
+        <target state="translated">Activitat o moviment de liquiditat importat modificat</target>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_MATCH" datatype="html">
+        <source>Possible existing manual activity</source>
+        <target state="translated">Possible activitat manual existent</target>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_CASH_MATCH" datatype="html">
+        <source>Possible existing manual cash movement</source>
+        <target state="translated">Possible moviment manual de liquiditat existent</target>
+      </trans-unit>
+      <trans-unit id="questrade_ORPHAN_CASH" datatype="html">
+        <source>Cash reference without provenance</source>
+        <target state="translated">Referència de liquiditat sense provinença</target>
+      </trans-unit>
+      <trans-unit id="questrade_resolveNext" datatype="html">
+        <source>Resolve next instruments</source>
+        <target state="translated">Resol els instruments següents</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_retryLookup" datatype="html">
+        <source>Retry incomplete lookups</source>
+        <target state="translated">Torna a provar les cerques incompletes</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_notSearched" datatype="html">
+        <source>Not searched yet</source>
+        <target state="translated">Encara no s’ha cercat</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+    </body>
   </file>
 </xliff>

@@ -31,12 +31,14 @@ import { firstValueFrom } from 'rxjs';
 
 import { BROKER_IMPORT_TEXT } from './broker-import.messages';
 import { GfIbkrFlexPreviewComponent } from './ibkr-flex-preview.component';
+import { GfQuestradePreviewComponent } from './questrade-preview.component';
 
 @Component({
   selector: 'gf-broker-import-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     GfIbkrFlexPreviewComponent,
+    GfQuestradePreviewComponent,
     FormsModule,
     MatButtonModule,
     MatCheckboxModule,
@@ -52,6 +54,9 @@ export class GfBrokerImportDialogComponent {
   readonly ibkr =
     inject(MAT_DIALOG_DATA, { optional: true })?.format ===
     'IBKR_ACTIVITY_FLEX';
+  readonly questrade =
+    inject(MAT_DIALOG_DATA, { optional: true })?.format ===
+    'QUESTRADE_ACCOUNT_ACTIVITY';
   readonly accounts = signal<
     { id: string; name: string | null; currency: string | null }[]
   >([]);
@@ -84,7 +89,7 @@ export class GfBrokerImportDialogComponent {
     });
   }
   async ngOnInit() {
-    if (this.ibkr) return;
+    if (this.ibkr || this.questrade) return;
     try {
       this.accounts.set(
         (
@@ -173,7 +178,7 @@ export class GfBrokerImportDialogComponent {
     }
   }
   async commit() {
-    if (this.ibkr) return;
+    if (this.ibkr || this.questrade) return;
     const plan = this.plan();
     if (
       this.busy() ||

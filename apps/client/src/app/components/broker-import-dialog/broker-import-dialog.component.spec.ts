@@ -315,3 +315,26 @@ describe('Directa preview dialog', () => {
     TestBed.inject(HttpTestingController).expectNone('/api/v1/import/broker');
   });
 });
+
+describe('Questrade shell remains preview-only', () => {
+  it('refuses programmatic commit even with a fabricated ready Directa plan', async () => {
+    await TestBed.configureTestingModule({
+      imports: [GfBrokerImportDialogComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: { format: 'QUESTRADE_ACCOUNT_ACTIVITY' }
+        },
+        { provide: MatDialogRef, useValue: { close: jest.fn() } },
+        { provide: DataService, useValue: {} },
+        { provide: UserService, useValue: {} }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(GfBrokerImportDialogComponent);
+    expect(fixture.componentInstance.questrade).toBe(true);
+    await fixture.componentInstance.commit();
+    TestBed.inject(HttpTestingController).expectNone('/api/v1/import/broker');
+  });
+});

@@ -459,6 +459,15 @@
                   >
                     Import from Interactive Brokers
                   </button>
+                  @if (canImportQuestrade) {
+                    <button
+                      i18n="@@questrade_title"
+                      mat-menu-item
+                      (click)="onImportBroker('QUESTRADE_ACCOUNT_ACTIVITY')"
+                    >
+                      Import from Questrade
+                    </button>
+                  }
                 </mat-menu>
               }
             </div>

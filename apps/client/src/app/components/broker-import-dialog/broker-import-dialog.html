@@ -1,4 +1,6 @@
-@if (ibkr) {
+@if (questrade) {
+  <gf-questrade-preview />
+} @else if (ibkr) {
   <gf-ibkr-flex-preview />
 } @else {
   <h2 i18n="@@brokerImportDirecta" mat-dialog-title>Import from Directa</h2>

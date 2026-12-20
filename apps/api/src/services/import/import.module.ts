@@ -19,11 +19,19 @@ import { Module } from '@nestjs/common';
 import { BrokerImportService } from './broker/broker-import.service';
 import { BrokerInstrumentResolver } from './broker/broker-instrument-resolver.service';
 import { IbkrFlexPreviewService } from './broker/ibkr-flex-preview.service';
+import { QuestradePreviewService } from './broker/questrade-preview.service';
+import { QuestradeProgressiveResolutionService } from './broker/questrade-progressive-resolution.service';
+import { QuestradeYahooListingProvider } from './broker/questrade-yahoo-listing-provider';
 import { ImportService } from './import.service';
 import { PortfolioRestoreService } from './portfolio-restore.service';
 
 @Module({
-  exports: [ImportService, PortfolioRestoreService, BrokerImportService],
+  exports: [
+    ImportService,
+    PortfolioRestoreService,
+    BrokerImportService,
+    QuestradePreviewService
+  ],
   imports: [
     CashManagementModule,
     FetchModule,
@@ -46,7 +54,10 @@ import { PortfolioRestoreService } from './portfolio-restore.service';
     PortfolioRestoreService,
     BrokerImportService,
     BrokerInstrumentResolver,
-    IbkrFlexPreviewService
+    IbkrFlexPreviewService,
+    QuestradePreviewService,
+    QuestradeProgressiveResolutionService,
+    QuestradeYahooListingProvider
   ]
 })
 export class ImportModule {}
