@@ -1,5 +1,20 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.105.2
+
+### Integration-specific changes
+
+- test(ng): reconcile settlement and route security contracts (5c48354de)
+- docs(ng): document patrimonial MWR architecture and qualification (d31e6b313)
+- fix(portfolio): consolidate patrimonial MWR and financial consistency (400c31e34)
+- docs(ng): document financial timezone qualification (5c371ab9a)
+- fix(portfolio): normalize financial accounting dates across timezones (bd28bad13)
+- fix(pnl): support all portfolio performance calculation methods (444a00dde)
+- fix(i18n): refine Italian portfolio analysis labels (d8692f5a7)
+- docs(ng): document daily and cumulative PnL charts (4429000fa)
+- fix(activities): align cash and import actions (a0d283fde)
+- fix(accounts): align account action buttons (80f304564)
+
 ## 3.105.1
 
 ### Integration-specific changes
