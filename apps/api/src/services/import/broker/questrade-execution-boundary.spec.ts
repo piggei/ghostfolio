@@ -128,8 +128,7 @@ function setup() {
       callback: (
         tx: typeof transaction,
         accounts: (typeof account)[]
-      ) => Promise<unknown>,
-      _isolation: unknown
+      ) => Promise<unknown>
     ) => callback(transaction, [account])
   );
 

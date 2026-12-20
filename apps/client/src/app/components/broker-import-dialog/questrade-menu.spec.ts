@@ -1,3 +1,5 @@
+import { of } from 'rxjs';
+
 import { GfUserAccountSettingsComponent } from '../user-account-settings/user-account-settings.component';
 import { GfBrokerImportDialogComponent } from './broker-import-dialog.component';
 import { QuestradePreviewState } from './questrade-preview-state';
@@ -13,7 +15,9 @@ describe('Questrade guarded menu route and original row pagination', () => {
     const value = Object.create(
       GfUserAccountSettingsComponent.prototype
     ) as GfUserAccountSettingsComponent;
-    const open = jest.fn();
+    const open = jest.fn().mockReturnValue({
+      afterClosed: () => of(undefined)
+    });
     Object.defineProperties(value, {
       isGhostfolioNg: { value: true, configurable: true },
       hasImpersonationId: { value: false, configurable: true },
@@ -23,6 +27,9 @@ describe('Questrade guarded menu route and original row pagination', () => {
           settings: { isRestrictedView: false, locale: 'it' }
         },
         configurable: true
+      },
+      destroyRef: {
+        value: { onDestroy: () => () => undefined }
       },
       restoreDialog: { value: { open } }
     });

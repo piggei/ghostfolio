@@ -829,8 +829,7 @@ export class PortfolioRestoreService {
               });
               if (
                 !order ||
-                !event ||
-                event.orderId !== order.id ||
+                event?.orderId !== order.id ||
                 brokerOutputFingerprint(order, event) !==
                   record.details.outputFingerprint
               )

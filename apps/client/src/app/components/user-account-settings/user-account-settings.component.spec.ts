@@ -105,7 +105,7 @@ describe('NG benchmark settings selector', () => {
       .compileComponents();
     const dialogOpen = jest
       .spyOn(TestBed.inject(MatDialog), 'open')
-      .mockImplementation(() => null!);
+      .mockImplementation(() => ({ afterClosed: () => of(undefined) }) as any);
 
     const fixture = TestBed.createComponent(GfUserAccountSettingsComponent);
     fixture.detectChanges();
