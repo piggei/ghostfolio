@@ -6,6 +6,8 @@ import { BrokerImportDto } from '@ghostfolio/api/services/import/broker/broker-i
 import { BrokerImportService } from '@ghostfolio/api/services/import/broker/broker-import.service';
 import {
   QuestradePreviewDto,
+  QuestradeExecuteDto,
+  assertQuestradeExecuteRawInput,
   assertQuestradeRawInput
 } from '@ghostfolio/api/services/import/broker/questrade-preview.dto';
 import { QuestradePreviewService } from '@ghostfolio/api/services/import/broker/questrade-preview.service';
@@ -61,6 +63,34 @@ export class BrokerImportController {
     if (!this.questrade)
       throw new BadRequestException('Questrade preview unavailable.');
     return this.questrade.preview(input, this.request.user.id);
+  }
+  @Post('questrade/execute')
+  @HttpCode(HttpStatus.OK)
+  @RequiresScope(
+    scopes.activityCreate,
+    scopes.accountUpdate,
+    scopes.portfolioReadValues
+  )
+  @HasPermission(permissions.createActivity)
+  questradeExecute(
+    @Body(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true
+      })
+    )
+    input: QuestradeExecuteDto
+  ) {
+    this.assertAccess();
+    assertQuestradeExecuteRawInput(this.request.body);
+    if (!this.questrade)
+      throw new BadRequestException('Questrade execution unavailable.');
+    const { digest, confirmNegativeBalance, ...preview } = input;
+    return this.questrade.execute(preview, this.request.user.id, {
+      digest,
+      confirmNegativeBalance
+    });
   }
   @Post('preview')
   @RequiresScope(

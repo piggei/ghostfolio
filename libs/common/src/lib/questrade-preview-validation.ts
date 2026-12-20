@@ -260,8 +260,14 @@ export function isQuestradePreviewResponse(
       !object(s) ||
       s.selectionComplete !== true ||
       !object(execution) ||
-      !keys(execution, ['executionAllowed', 'reconciliation', 'projection']) ||
-      execution.executionAllowed !== false
+      !keys(execution, [
+        'executionAllowed',
+        'reconciliation',
+        'projection',
+        'digest'
+      ]) ||
+      execution.executionAllowed !== false ||
+      (execution.digest !== undefined && !hash(execution.digest))
     )
       return false;
     const rc = execution.reconciliation;

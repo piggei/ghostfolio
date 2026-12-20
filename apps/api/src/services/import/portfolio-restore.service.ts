@@ -18,6 +18,8 @@ import { DataSource, Prisma } from '@prisma/client';
 import { Big } from 'big.js';
 import { createHash, randomUUID } from 'node:crypto';
 
+import { brokerOutputFingerprint } from './broker/broker-output-fingerprint';
+import { validateQuestradeBackupProvenance } from './broker/questrade-backup-provenance';
 import { PortfolioRestoreDto } from './portfolio-restore.dto';
 
 @Injectable()
@@ -192,6 +194,7 @@ export class PortfolioRestoreService {
                 `Account ${account.name}: the linked activity must belong to the same source account.`
               );
           }
+        const questradeKeys = new Set<string>();
         for (const source of included) {
           if (!source.brokerImports) continue;
           if (
@@ -202,6 +205,25 @@ export class PortfolioRestoreService {
             throw new BadRequestException(
               'Broker provenance requires a complete cash ledger.'
             );
+          try {
+            validateQuestradeBackupProvenance(
+              source.brokerImports,
+              {
+                currency: source.currency,
+                orderIds: new Set(
+                  activities
+                    .filter((a) => a.accountId === source.id)
+                    .flatMap((a) => (a.id ? [a.id] : []))
+                ),
+                events: source.cashManagement.events
+              },
+              questradeKeys
+            );
+          } catch {
+            throw new BadRequestException(
+              'Invalid Questrade backup provenance.'
+            );
+          }
           const keys = new Set<string>();
           for (const record of source.brokerImports) {
             if (
@@ -229,7 +251,7 @@ export class PortfolioRestoreService {
             )
               throw new BadRequestException('Invalid broker provenance.');
             if (
-              !['PROTOCOL', 'ORDER_REFERENCE'].includes(
+              !['PROTOCOL', 'ORDER_REFERENCE', 'ROW_HASH'].includes(
                 record.details.identitySource
               ) ||
               typeof record.details.orderIdentity !== 'string' ||
@@ -254,6 +276,16 @@ export class PortfolioRestoreService {
               );
           }
         }
+        if (
+          mode !== 'REPLACE' &&
+          questradeKeys.size &&
+          (await tx.brokerImportRecord.count({
+            where: { userId, key: { in: [...questradeKeys] } }
+          }))
+        )
+          throw new ConflictException(
+            'Questrade provenance already exists in destination.'
+          );
         const activityIds = new Set(
           activities.map((a) => a.id).filter(Boolean)
         );
@@ -787,6 +819,25 @@ export class PortfolioRestoreService {
               cashReference: record.cashReference,
               details: record.details as unknown as Prisma.InputJsonObject
             };
+            if (record.details.identitySource === 'ROW_HASH') {
+              const order = await tx.order.findFirst({
+                where: { id: data.orderId ?? '', ...scope },
+                include: { SymbolProfile: true }
+              });
+              const event = await tx.cashEvent.findFirst({
+                where: { ...scope, importReference: data.cashReference }
+              });
+              if (
+                !order ||
+                !event ||
+                event.orderId !== order.id ||
+                brokerOutputFingerprint(order, event) !==
+                  record.details.outputFingerprint
+              )
+                throw new ConflictException(
+                  'Questrade restored fingerprint mismatch.'
+                );
+            }
             const existing = await tx.brokerImportRecord.findUnique({
               where: { accountId_userId_key: { ...scope, key: record.key } }
             });

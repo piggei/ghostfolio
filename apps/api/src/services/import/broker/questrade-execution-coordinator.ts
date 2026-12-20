@@ -12,7 +12,7 @@ import type {
   QuestradeReconciliationSnapshot
 } from './questrade-reconciliation';
 
-type Draft = ReturnType<typeof buildQuestradeFinancialDraft>;
+export type QuestradeDraft = ReturnType<typeof buildQuestradeFinancialDraft>;
 
 export interface QuestradeExecutionState {
   snapshot: QuestradeReconciliationSnapshot;
@@ -38,8 +38,19 @@ export interface QuestradeProjection {
  * Every read/projection must use the SAME transaction. No provider requests,
  * writes or post-commit notifications belong in these callbacks in Q05-B1.
  */
+export interface QuestradeWriteReceipt {
+  imported: number;
+  orderIds: string[];
+  createdProfileIds: string[];
+}
+
 export interface QuestradeExecutionTransaction {
-  read(draft: Draft): Promise<QuestradeExecutionState>;
+  persist?(
+    operations: readonly QuestradeFinancialOperation[],
+    projection: QuestradeProjection,
+    confirmNegativeBalance: boolean
+  ): Promise<QuestradeWriteReceipt>;
+  read(draft: QuestradeDraft): Promise<QuestradeExecutionState>;
   project(
     operations: readonly QuestradeFinancialOperation[]
   ): Promise<QuestradeProjection>;
@@ -107,18 +118,39 @@ export class QuestradeExecutionCoordinator {
     private readonly outputFingerprint: QuestradeOutputFingerprint
   ) {}
 
-  async inspect(userId: string, draft: Draft) {
+  async inspect(userId: string, draft: QuestradeDraft) {
     return this.withPlan(userId, draft);
   }
 
   async recheck(
     userId: string,
-    draft: Draft,
+    draft: QuestradeDraft,
     confirmation: {
       digest: string;
       confirmNegativeBalance: boolean;
     }
   ) {
+    this.validateConfirmation(confirmation);
+    return this.withPlan(userId, draft, confirmation);
+  }
+
+  async execute(
+    userId: string,
+    draft: QuestradeDraft,
+    confirmation: { digest: string; confirmNegativeBalance: boolean }
+  ) {
+    this.validateConfirmation(confirmation);
+    const result = await this.withPlan(userId, draft, confirmation, true);
+    if (!result.receipt) {
+      throw new ConflictException('Questrade writer unavailable.');
+    }
+    return { ...result.receipt, restored: true as const };
+  }
+
+  private validateConfirmation(confirmation: {
+    digest: string;
+    confirmNegativeBalance: boolean;
+  }) {
     if (
       !confirmation ||
       typeof confirmation.digest !== 'string' ||
@@ -127,16 +159,16 @@ export class QuestradeExecutionCoordinator {
     ) {
       throw new BadRequestException('Invalid Questrade confirmation.');
     }
-    return this.withPlan(userId, draft, confirmation);
   }
 
   private async withPlan(
     userId: string,
-    draft: Draft,
+    draft: QuestradeDraft,
     confirmation?: {
       digest: string;
       confirmNegativeBalance: boolean;
-    }
+    },
+    execute = false
   ) {
     if (
       !userId ||
@@ -236,7 +268,19 @@ export class QuestradeExecutionCoordinator {
             );
           }
         }
+        let receipt: QuestradeWriteReceipt | undefined;
+        if (execute) {
+          if (!confirmation || !projection || !tx.persist) {
+            throw new ConflictException('Questrade writer unavailable.');
+          }
+          receipt = await tx.persist(
+            operations,
+            projection,
+            confirmation.confirmNegativeBalance
+          );
+        }
         return {
+          ...(receipt ? { receipt } : {}),
           mode: 'EXECUTION_PREVIEW' as const,
           executionAllowed: false as const,
           digest,

@@ -14540,7 +14540,23 @@
         <source>Cash projection is not available.</source>
         <target state="translated">현금 잔액 예측을 사용할 수 없습니다.</target>
       </trans-unit>
-      <trans-unit id="questrade_BUY" datatype="html">
+            <trans-unit id="questrade_negativeWarning" datatype="html">
+        <source>This import will result in a negative cash balance.</source>
+        <target state="translated">이 가져오기로 현금 잔액이 마이너스가 됩니다.</target>
+      </trans-unit>
+      <trans-unit id="questrade_allowNegative" datatype="html">
+        <source>Allow the negative balance shown in this preview.</source>
+        <target state="translated">미리보기에 표시된 마이너스 잔액을 허용합니다.</target>
+      </trans-unit>
+      <trans-unit id="questrade_alreadyImported" datatype="html">
+        <source>All eligible activities in this selection have already been imported. No new transactions will be created.</source>
+        <target state="translated">선택한 항목의 가져올 수 있는 활동은 모두 이미 가져왔습니다. 새 거래는 생성되지 않습니다.</target>
+      </trans-unit>
+      <trans-unit id="questrade_close" datatype="html">
+        <source>Close</source>
+        <target state="translated">닫기</target>
+      </trans-unit>
+<trans-unit id="questrade_BUY" datatype="html">
         <source>Buy</source>
         <target state="translated">매수</target>
       </trans-unit>

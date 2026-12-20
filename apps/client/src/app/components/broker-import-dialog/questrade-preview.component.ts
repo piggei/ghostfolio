@@ -57,6 +57,32 @@ import { QUESTRADE_PREVIEW_TEXT } from './questrade-preview.messages';
       .questrade-file {
         overflow-wrap: anywhere;
       }
+      .questrade-projection {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+        gap: 0.5rem 1.5rem;
+        margin-block: 1rem;
+      }
+      .questrade-projection p {
+        margin: 0;
+      }
+      .questrade-negative-confirmation {
+        display: grid;
+        gap: 0.5rem;
+        margin-block: 1rem;
+        padding: 1rem;
+        border-inline-start: 3px solid var(--gf-theme-warn, #c62828);
+        background: var(--mat-sys-error-container, rgba(198, 40, 40, 0.06));
+      }
+      .questrade-negative-confirmation mat-checkbox {
+        align-self: start;
+      }
+      .questrade-replay {
+        margin-block: 1rem;
+      }
+      .questrade-amount-negative {
+        color: var(--gf-theme-warn, #c62828);
+      }
     `
   ]
 })
@@ -91,7 +117,60 @@ export class GfQuestradePreviewComponent {
     await this.state.readFile(file);
     await this.refresh();
   }
+  committing = false;
+  confirmedDigest: string | null = null;
+  executionError = false;
+  hasNewOperations(): boolean {
+    const reconciliation = this.state.response?.execution?.reconciliation;
+    return !!reconciliation?.results.some((result) => result.status === 'NEW');
+  }
+  isReplay(): boolean {
+    const reconciliation = this.state.response?.execution?.reconciliation;
+    return (
+      !!reconciliation &&
+      !reconciliation.blocked &&
+      reconciliation.results.length > 0 &&
+      reconciliation.results.every((result) => result.status === 'DUPLICATE')
+    );
+  }
+  canImport() {
+    const execution = this.state.response?.execution;
+    return (
+      !this.committing &&
+      !this.state.busy &&
+      !!execution?.digest &&
+      this.hasNewOperations() &&
+      !!execution.projection &&
+      !execution.reconciliation.blocked &&
+      (!execution.projection.requiresNegativeBalanceConfirmation ||
+        this.confirmedDigest === execution.digest)
+    );
+  }
+  async commit() {
+    const execution = this.state.response?.execution;
+    if (!this.canImport() || !execution?.digest) return;
+    this.committing = true;
+    this.dialog.disableClose = true;
+    this.executionError = false;
+    try {
+      await this.http.execute(
+        this.state.request,
+        execution.digest,
+        this.confirmedDigest === execution.digest
+      );
+      this.dialog.close(true);
+    } catch {
+      this.executionError = true;
+      this.state.response = null;
+      this.confirmedDigest = null;
+    } finally {
+      this.committing = false;
+      this.dialog.disableClose = false;
+      this.changeDetector.markForCheck();
+    }
+  }
   refresh() {
+    this.confirmedDigest = null;
     return this.state.refresh(this.transport());
   }
   group(key: string) {
@@ -131,6 +210,7 @@ export class GfQuestradePreviewComponent {
     return Object.entries(values);
   }
   close() {
+    if (this.committing) return;
     this.state.dispose();
     this.dialog.close();
   }

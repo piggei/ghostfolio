@@ -12,6 +12,25 @@ import { firstValueFrom, timeout } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class QuestradePreviewHttpService {
   private readonly http = inject(HttpClient);
+  async execute(
+    input: QuestradePreviewRequest,
+    digest: string,
+    confirmNegativeBalance: boolean
+  ) {
+    const value = await firstValueFrom(
+      this.http.post<{ receipt?: { imported: number } }>(
+        '/api/v1/import/broker/questrade/execute',
+        { ...input, digest, confirmNegativeBalance }
+      )
+    );
+    if (
+      !value.receipt ||
+      !Number.isSafeInteger(value.receipt.imported) ||
+      value.receipt.imported < 0
+    )
+      throw new Error('Invalid Questrade receipt');
+    return value.receipt;
+  }
   async preview(
     input: QuestradePreviewRequest,
     destroy: DestroyRef

@@ -14536,7 +14536,23 @@
         <source>Cash projection is not available.</source>
         <target state="translated">现金余额预测不可用。</target>
       </trans-unit>
-      <trans-unit id="questrade_BUY" datatype="html">
+            <trans-unit id="questrade_negativeWarning" datatype="html">
+        <source>This import will result in a negative cash balance.</source>
+        <target state="translated">此次导入将导致现金余额为负数。</target>
+      </trans-unit>
+      <trans-unit id="questrade_allowNegative" datatype="html">
+        <source>Allow the negative balance shown in this preview.</source>
+        <target state="translated">允许此预览中显示的负余额。</target>
+      </trans-unit>
+      <trans-unit id="questrade_alreadyImported" datatype="html">
+        <source>All eligible activities in this selection have already been imported. No new transactions will be created.</source>
+        <target state="translated">此选择中的所有符合条件的活动均已导入，不会创建新交易。</target>
+      </trans-unit>
+      <trans-unit id="questrade_close" datatype="html">
+        <source>Close</source>
+        <target state="translated">关闭</target>
+      </trans-unit>
+<trans-unit id="questrade_BUY" datatype="html">
         <source>Buy</source>
         <target state="translated">买入</target>
       </trans-unit>

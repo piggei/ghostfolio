@@ -12901,7 +12901,19 @@
           <context context-type="linenumber">48</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="questrade_BUY" datatype="html">
+            <trans-unit id="questrade_negativeWarning" datatype="html">
+        <source>This import will result in a negative cash balance.</source>
+      </trans-unit>
+      <trans-unit id="questrade_allowNegative" datatype="html">
+        <source>Allow the negative balance shown in this preview.</source>
+      </trans-unit>
+      <trans-unit id="questrade_alreadyImported" datatype="html">
+        <source>All eligible activities in this selection have already been imported. No new transactions will be created.</source>
+      </trans-unit>
+      <trans-unit id="questrade_close" datatype="html">
+        <source>Close</source>
+      </trans-unit>
+<trans-unit id="questrade_BUY" datatype="html">
         <source>Buy</source>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>

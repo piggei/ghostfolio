@@ -877,6 +877,43 @@ export class MarketDataService {
     );
   }
 
+  /** Caller holds the coordinated identity locks and has verified freshness. */
+  public async createImportedProfileInTransaction({
+    transaction,
+    assetProfile,
+    basis,
+    userId
+  }: {
+    transaction: Prisma.TransactionClient;
+    assetProfile: Prisma.SymbolProfileCreateInput;
+    basis: ImportProfileBasis;
+    userId: string;
+  }): Promise<SymbolProfile> {
+    if (
+      basis.profileId !== null ||
+      basis.pending ||
+      getAssetProfileIdentifier(basis) !==
+        getAssetProfileIdentifier(assetProfile)
+    ) {
+      throw new ConflictException('Invalid imported profile creation basis');
+    }
+    const profile = await transaction.symbolProfile.create({
+      data: assetProfile
+    });
+    const [created] = await this.captureImportProfileBases(
+      [assetProfile],
+      transaction
+    );
+    if (
+      created?.profileId !== profile.id ||
+      created.pending ||
+      (created.profileUserId !== null && created.profileUserId !== userId)
+    ) {
+      throw new ConflictException('The imported profile could not be verified');
+    }
+    return profile;
+  }
+
   public async updateImportedPrices({
     basis,
     data,

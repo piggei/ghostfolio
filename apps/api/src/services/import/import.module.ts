@@ -15,11 +15,14 @@ import { SymbolProfileModule } from '@ghostfolio/api/services/symbol-profile/sym
 import { TagModule } from '@ghostfolio/api/services/tag/tag.module';
 
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 
 import { BrokerImportService } from './broker/broker-import.service';
 import { BrokerInstrumentResolver } from './broker/broker-instrument-resolver.service';
 import { IbkrFlexPreviewService } from './broker/ibkr-flex-preview.service';
+import { QuestradePrismaExecutionBoundary } from './broker/questrade-execution-boundary';
 import { QuestradePreviewService } from './broker/questrade-preview.service';
+import { QuestradeProfileFreshnessService } from './broker/questrade-profile-freshness.service';
 import { QuestradeProgressiveResolutionService } from './broker/questrade-progressive-resolution.service';
 import { QuestradeYahooListingProvider } from './broker/questrade-yahoo-listing-provider';
 import { ImportService } from './import.service';
@@ -33,6 +36,7 @@ import { PortfolioRestoreService } from './portfolio-restore.service';
     QuestradePreviewService
   ],
   imports: [
+    ConfigModule,
     CashManagementModule,
     FetchModule,
     AccountModule,
@@ -56,6 +60,8 @@ import { PortfolioRestoreService } from './portfolio-restore.service';
     BrokerInstrumentResolver,
     IbkrFlexPreviewService,
     QuestradePreviewService,
+    QuestradePrismaExecutionBoundary,
+    QuestradeProfileFreshnessService,
     QuestradeProgressiveResolutionService,
     QuestradeYahooListingProvider
   ]

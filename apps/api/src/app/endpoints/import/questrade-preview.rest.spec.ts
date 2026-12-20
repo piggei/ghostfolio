@@ -416,4 +416,70 @@ describe('Q07-D1 real loopback HTTP with JWT and actual guards (fixture DAO)', (
     });
     expect(first.body.resolution?.completed).toBe(51);
   });
+  describe('E01 execution HTTP contract', () => {
+    const path = '/api/v1/import/broker/questrade/execute';
+    const body = {
+      csv: REFERENCE_CSV,
+      digest: 'a'.repeat(64),
+      confirmNegativeBalance: false
+    };
+    it('forwards only validated input and authenticated identity', async () => {
+      const spy = jest
+        .spyOn(QuestradePreviewService.prototype, 'execute')
+        .mockResolvedValue({
+          receipt: { imported: 1 }
+        } as QuestradePreviewResponse);
+      try {
+        const result = await request(body, { path });
+        expect(result.status).toBe(200);
+        expect(result.body.receipt).toEqual({ imported: 1 });
+        expect(spy).toHaveBeenCalledWith({ csv: REFERENCE_CSV }, OWNER, {
+          digest: body.digest,
+          confirmNegativeBalance: false
+        });
+      } finally {
+        spy.mockRestore();
+      }
+    });
+    it.each([
+      'auth',
+      'permission',
+      'scope',
+      'NG',
+      'restricted',
+      'impersonation'
+    ])('rejects execution without %s access', async (mode) => {
+      if (mode === 'permission') granted = ['createActivity'];
+      if (mode === 'scope') grantedScopes = [];
+      if (mode === 'NG') enabled = false;
+      if (mode === 'restricted') restricted = true;
+      if (mode === 'impersonation') impersonating = true;
+      const spy = jest.spyOn(QuestradePreviewService.prototype, 'execute');
+      try {
+        expect(
+          (await request(body, { path, auth: mode !== 'auth' })).status
+        ).toBe(mode === 'auth' ? 401 : 403);
+        expect(spy).not.toHaveBeenCalled();
+      } finally {
+        spy.mockRestore();
+      }
+    });
+    it.each([
+      { digest: 'invalid' },
+      { confirmNegativeBalance: 'true' },
+      { userId: OTHER },
+      { operations: [] },
+      { digest: undefined }
+    ])('rejects invalid execution fields %j', async (override) => {
+      const spy = jest.spyOn(QuestradePreviewService.prototype, 'execute');
+      try {
+        expect((await request({ ...body, ...override }, { path })).status).toBe(
+          400
+        );
+        expect(spy).not.toHaveBeenCalled();
+      } finally {
+        spy.mockRestore();
+      }
+    });
+  });
 });

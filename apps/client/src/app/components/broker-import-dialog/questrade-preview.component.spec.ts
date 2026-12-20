@@ -335,6 +335,115 @@ describe('Q07-D1 actual Angular component/HTTP transport', () => {
       ).toBe(true);
     }
   });
+  describe('E02 execution confirmation', () => {
+    const digest = 'd'.repeat(64);
+    const executeEndpoint = '/api/v1/import/broker/questrade/execute';
+    function ready() {
+      const { c } = setup(true);
+      c.state.response = {
+        ...response(true),
+        execution: {
+          digest,
+          executionAllowed: false,
+          reconciliation: {
+            currency: 'CAD',
+            blocked: false,
+            results: [{ sourceLine: 2, status: 'NEW', net: '-400' }],
+            totals: {
+              candidateNet: '-400',
+              newNet: '-400',
+              duplicateNet: '0',
+              conflictNet: '0'
+            }
+          },
+          projection: {
+            finalBalance: '-400',
+            minimumBalance: '-400',
+            requiresNegativeBalanceConfirmation: true
+          }
+        }
+      };
+      return c;
+    }
+    it('recognizes an all-duplicate replay and disables execution', () => {
+      const c = ready();
+      c.state.response!.execution!.reconciliation.results = [
+        { sourceLine: 2, status: 'DUPLICATE', net: '-400' }
+      ];
+      c.state.response!.execution!.reconciliation.totals.duplicateNet = '-400';
+      c.state.response!.execution!.reconciliation.totals.newNet = '0';
+      expect(c.isReplay()).toBe(true);
+      expect(c.canImport()).toBe(false);
+    });
+    it('keeps execution enabled when a batch contains new operations', () => {
+      const c = ready();
+      c.state.response!.execution!.reconciliation.results = [
+        { sourceLine: 2, status: 'NEW', net: '-400' }
+      ];
+      c.state.response!.execution!.reconciliation.totals.newNet = '-400';
+      c.state.response!.execution!.reconciliation.totals.duplicateNet = '0';
+      expect(c.isReplay()).toBe(false);
+      expect(c.canImport()).toBe(false);
+      c.state.response!.execution!.projection!.requiresNegativeBalanceConfirmation = false;
+      expect(c.canImport()).toBe(true);
+    });
+    it('allows new operations whose net cash is exactly zero', () => {
+      const c = ready();
+
+      c.state.response!.execution!.reconciliation.results = [
+        { sourceLine: 2, status: 'NEW', net: '-500' },
+        { sourceLine: 3, status: 'NEW', net: '500' }
+      ];
+      c.state.response!.execution!.reconciliation.totals.newNet = '0';
+      c.state.response!.execution!.reconciliation.totals.duplicateNet = '0';
+      c.state.response!.execution!.projection!.requiresNegativeBalanceConfirmation = false;
+
+      expect(c.hasNewOperations()).toBe(true);
+      expect(c.isReplay()).toBe(false);
+      expect(c.canImport()).toBe(true);
+    });
+    it('requires the current digest and prevents a second submission', async () => {
+      const c = ready();
+      await c.commit();
+      http.expectNone(executeEndpoint);
+      c.confirmedDigest = digest;
+      const pending = c.commit();
+      await c.commit();
+      const req = http.expectOne(executeEndpoint);
+      expect(req.request.body).toEqual({
+        ...c.state.request,
+        digest,
+        confirmNegativeBalance: true
+      });
+      req.flush({ receipt: { imported: 1 } });
+      await pending;
+      expect(close).toHaveBeenCalledWith(true);
+    });
+    it('invalidates confirmation on refresh', async () => {
+      const c = ready();
+      c.confirmedDigest = digest;
+      const pending = c.refresh();
+      expect(c.confirmedDigest).toBeNull();
+      http.expectOne(endpoint).flush(response(true));
+      await pending;
+      expect(c.canImport()).toBe(false);
+    });
+    it('requires a new preview after execution conflict', async () => {
+      const c = ready();
+      c.confirmedDigest = digest;
+      const pending = c.commit();
+      http
+        .expectOne(executeEndpoint)
+        .flush({}, { status: 409, statusText: 'Conflict' });
+      await pending;
+      expect(c.executionError).toBe(true);
+      expect(c.state.response).toBeNull();
+      expect(c.confirmedDigest).toBeNull();
+      expect(close).not.toHaveBeenCalled();
+      await c.commit();
+      http.expectNone(executeEndpoint);
+    });
+  });
 });
 
 describe('Questrade exact decimal display', () => {

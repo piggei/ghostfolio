@@ -108,7 +108,11 @@ export interface BrokerImportProvenance {
     amount: string;
     originalAmount: string;
     outputFingerprint: string;
-    identitySource: 'PROTOCOL' | 'ORDER_REFERENCE';
+    identitySource: 'PROTOCOL' | 'ORDER_REFERENCE' | 'ROW_HASH';
+    netAmount?: string;
+    commission?: string;
+    sourceTimestamp?: string;
+    settlementTimestamp?: string;
     orderIdentity: string;
   };
 }

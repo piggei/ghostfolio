@@ -88,6 +88,7 @@ export interface QuestradeView {
 }
 /** Optional server-produced execution preview; never an execution capability. */
 export interface QuestradeExecutionView {
+  digest?: string;
   executionAllowed: false;
   reconciliation: {
     currency: string;
@@ -114,6 +115,7 @@ export interface QuestradeResolutionProgress {
   retryable: number;
 }
 export interface QuestradePreviewResponse {
+  receipt?: { imported: number };
   preview: QuestradeView;
   execution?: QuestradeExecutionView;
   resolution?: QuestradeResolutionProgress;

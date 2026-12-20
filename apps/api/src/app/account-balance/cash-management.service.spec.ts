@@ -1284,6 +1284,176 @@ describe('CashManagementService', () => {
   });
 
   describe('transaction boundaries and notifications', () => {
+    describe('optional user transaction lock', () => {
+      const serializable = Prisma.TransactionIsolationLevel.Serializable;
+
+      it('locks the user before sorted and deduplicated accounts', async () => {
+        const harness = createHarness(reconciledState());
+
+        harness.tx.$queryRaw
+          .mockResolvedValueOnce([{ id: scope.userId }])
+          .mockResolvedValueOnce([{ id: 'a', currency: 'CAD' }])
+          .mockResolvedValueOnce([{ id: 'b', currency: 'USD' }]);
+
+        const operation = jest.fn().mockResolvedValue('result');
+
+        await expect(
+          harness.service.runInAccounts(
+            {
+              accountIds: ['b', null, 'a', 'b', undefined],
+              lockUser: true,
+              userId: scope.userId
+            },
+            operation,
+            serializable
+          )
+        ).resolves.toBe('result');
+
+        expect(harness.tx.$queryRaw).toHaveBeenCalledTimes(3);
+
+        const calls = harness.tx.$queryRaw.mock.calls;
+
+        expect(String(calls[0][0])).toContain('FROM "User"');
+        expect(calls[0][1]).toBe(scope.userId);
+
+        expect(String(calls[1][0])).toContain('FROM "Account"');
+        expect(calls[1].slice(1)).toEqual(['a', scope.userId]);
+
+        expect(String(calls[2][0])).toContain('FROM "Account"');
+        expect(calls[2].slice(1)).toEqual(['b', scope.userId]);
+
+        expect(operation).toHaveBeenCalledWith(harness.tx, [
+          { id: 'a', currency: 'CAD' },
+          { id: 'b', currency: 'USD' }
+        ]);
+
+        expect(harness.prisma.$transaction).toHaveBeenCalledWith(
+          expect.any(Function),
+          {
+            isolationLevel: serializable,
+            maxWait: 5000,
+            timeout: 15000
+          }
+        );
+      });
+
+      it('preserves account-only locking by default', async () => {
+        const harness = createHarness(reconciledState());
+
+        harness.tx.$queryRaw.mockResolvedValueOnce([
+          { id: scope.accountId, currency: 'EUR' }
+        ]);
+
+        const operation = jest.fn().mockResolvedValue(undefined);
+
+        await harness.service.runInAccounts(
+          {
+            accountIds: [scope.accountId],
+            userId: scope.userId
+          },
+          operation
+        );
+
+        expect(harness.tx.$queryRaw).toHaveBeenCalledTimes(1);
+        expect(String(harness.tx.$queryRaw.mock.calls[0][0])).toContain(
+          'FROM "Account"'
+        );
+        expect(operation).toHaveBeenCalledTimes(1);
+      });
+
+      it('rejects user locking without Serializable isolation', async () => {
+        const harness = createHarness(reconciledState());
+        const operation = jest.fn();
+
+        await expect(
+          harness.service.runInAccounts(
+            {
+              accountIds: [scope.accountId],
+              lockUser: true,
+              userId: scope.userId
+            },
+            operation
+          )
+        ).rejects.toThrow('User locking requires Serializable isolation');
+
+        expect(harness.prisma.$transaction).not.toHaveBeenCalled();
+        expect(operation).not.toHaveBeenCalled();
+      });
+
+      it('rejects a missing user before locking accounts', async () => {
+        const harness = createHarness(reconciledState());
+        harness.tx.$queryRaw.mockResolvedValueOnce([]);
+        const operation = jest.fn();
+
+        await expect(
+          harness.service.runInAccounts(
+            {
+              accountIds: [scope.accountId],
+              lockUser: true,
+              userId: scope.userId
+            },
+            operation,
+            serializable
+          )
+        ).rejects.toBeInstanceOf(NotFoundException);
+
+        expect(harness.tx.$queryRaw).toHaveBeenCalledTimes(1);
+        expect(operation).not.toHaveBeenCalled();
+      });
+
+      it('rejects an inaccessible account after locking the user', async () => {
+        const harness = createHarness(reconciledState());
+
+        harness.tx.$queryRaw
+          .mockResolvedValueOnce([{ id: scope.userId }])
+          .mockResolvedValueOnce([]);
+
+        const operation = jest.fn();
+
+        await expect(
+          harness.service.runInAccounts(
+            {
+              accountIds: [scope.accountId],
+              lockUser: true,
+              userId: scope.userId
+            },
+            operation,
+            serializable
+          )
+        ).rejects.toBeInstanceOf(NotFoundException);
+
+        expect(harness.tx.$queryRaw).toHaveBeenCalledTimes(2);
+        expect(operation).not.toHaveBeenCalled();
+      });
+
+      it('reacquires the user lock after a serialization conflict', async () => {
+        const harness = createHarness(reconciledState());
+
+        harness.tx.$queryRaw
+          .mockRejectedValueOnce(prismaError('P2034'))
+          .mockResolvedValueOnce([{ id: scope.userId }])
+          .mockResolvedValueOnce([{ id: scope.accountId, currency: 'EUR' }]);
+
+        const operation = jest.fn().mockResolvedValue('retried');
+
+        await expect(
+          harness.service.runInAccounts(
+            {
+              accountIds: [scope.accountId],
+              lockUser: true,
+              userId: scope.userId
+            },
+            operation,
+            serializable
+          )
+        ).resolves.toBe('retried');
+
+        expect(harness.prisma.$transaction).toHaveBeenCalledTimes(2);
+        expect(harness.tx.$queryRaw).toHaveBeenCalledTimes(3);
+        expect(operation).toHaveBeenCalledTimes(1);
+      });
+    });
+
     it('uses the locked transaction client for all reads and writes', async () => {
       const harness = createHarness(reconciledState());
       const lock = deferred();

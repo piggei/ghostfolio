@@ -1,6 +1,6 @@
 export const QUESTRADE_PREVIEW_TEXT = {
   title: $localize`:@@questrade_title:Import from Questrade`,
-  notice: $localize`:@@questrade_notice:Read-only preview. Import is not available yet.`,
+  notice: $localize`:@@questrade_execution_notice:Review the preview before confirming the import.`,
   file: $localize`:@@questrade_file:Select a Questrade account activity CSV`,
   invalidFile: $localize`:@@questrade_invalidFile:Choose a valid UTF-8 CSV no larger than 2 MB.`,
   resetGroup: $localize`:@@questrade_resetGroup:Change source group`,
@@ -20,6 +20,10 @@ export const QUESTRADE_PREVIEW_TEXT = {
   next: $localize`:@@questrade_next:Next`,
   conflict: $localize`:@@questrade_conflict:Conflicting net cash`,
   projectionUnavailable: $localize`:@@questrade_projectionUnavailable:Cash projection is not available.`,
+  negativeWarning: $localize`:@@questrade_negativeWarning:This import will result in a negative cash balance.`,
+  allowNegative: $localize`:@@questrade_allowNegative:Allow the negative balance shown in this preview.`,
+  alreadyImported: $localize`:@@questrade_alreadyImported:All eligible activities in this selection have already been imported. No new transactions will be created.`,
+  close: $localize`:@@questrade_close:Close`,
   resolveNext: $localize`:@@questrade_resolveNext:Resolve next instruments`,
   retryLookup: $localize`:@@questrade_retryLookup:Retry incomplete lookups`,
   notSearched: $localize`:@@questrade_notSearched:Not searched yet`,

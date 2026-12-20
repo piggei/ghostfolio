@@ -7,9 +7,10 @@ import {
   CashManagementExport
 } from '@ghostfolio/common/interfaces';
 
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Prisma } from '@prisma/client';
 import { format, parseISO } from 'date-fns';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -97,6 +98,550 @@ describeDatabase('Cash management with PostgreSQL', () => {
     });
     expect(result.minimumBalance.value).toBe('-25');
     expect(result.events).toHaveLength(1);
+  });
+
+  describe('optional user transaction lock', () => {
+    const serializable = Prisma.TransactionIsolationLevel.Serializable;
+
+    function gate() {
+      let release!: () => void;
+
+      const promise = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+      return { promise, release };
+    }
+
+    async function bounded<T>(promise: Promise<T>, timeout = 4000): Promise<T> {
+      let timer: ReturnType<typeof setTimeout>;
+
+      try {
+        return await Promise.race([
+          promise,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(
+              () => reject(new Error('Transaction test deadline exceeded')),
+              timeout
+            );
+          })
+        ]);
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function createAccount(ownerId: string) {
+      return prisma.account.create({
+        data: {
+          currency: 'EUR',
+          name: 'User lock integration test',
+          userId: ownerId
+        }
+      });
+    }
+
+    it.each([false, true])(
+      'serializes transactions for the same user (different accounts: %s)',
+      async (differentAccounts) => {
+        const secondAccountId = differentAccounts
+          ? (await createAccount(userId)).id
+          : accountId;
+
+        const firstEntered = gate();
+        const releaseFirst = gate();
+        const secondEntered = gate();
+
+        const first = service.runInAccounts(
+          {
+            accountIds: [accountId],
+            lockUser: true,
+            userId
+          },
+          async () => {
+            firstEntered.release();
+            await releaseFirst.promise;
+            return 'first';
+          },
+          serializable
+        );
+
+        // Attach rejection handlers immediately.
+        void first.catch(() => undefined);
+
+        let second: Promise<string> | undefined;
+
+        try {
+          await bounded(firstEntered.promise);
+
+          second = service.runInAccounts(
+            {
+              accountIds: [secondAccountId],
+              lockUser: true,
+              userId
+            },
+            async () => {
+              secondEntered.release();
+              return 'second';
+            },
+            serializable
+          );
+
+          void second.catch(() => undefined);
+
+          const earlyEntry = await Promise.race([
+            secondEntered.promise.then(() => true),
+            second.then(() => true),
+            new Promise<boolean>((resolve) => {
+              setTimeout(() => resolve(false), 250);
+            })
+          ]);
+
+          expect(earlyEntry).toBe(false);
+
+          releaseFirst.release();
+
+          await expect(bounded(first)).resolves.toBe('first');
+          await expect(bounded(second)).resolves.toBe('second');
+        } finally {
+          releaseFirst.release();
+          await Promise.allSettled(second ? [first, second] : [first]);
+        }
+      },
+      20000
+    );
+
+    it('does not serialize transactions belonging to different users', async () => {
+      const otherUserId = randomUUID();
+      users.push(otherUserId);
+
+      await prisma.user.create({
+        data: { id: otherUserId }
+      });
+
+      const otherAccount = await createAccount(otherUserId);
+
+      const firstEntered = gate();
+      const releaseFirst = gate();
+
+      const first = service.runInAccounts(
+        {
+          accountIds: [accountId],
+          lockUser: true,
+          userId
+        },
+        async () => {
+          firstEntered.release();
+          await releaseFirst.promise;
+          return 'first';
+        },
+        serializable
+      );
+
+      void first.catch(() => undefined);
+
+      let second: Promise<string> | undefined;
+
+      try {
+        await bounded(firstEntered.promise);
+
+        second = service.runInAccounts(
+          {
+            accountIds: [otherAccount.id],
+            lockUser: true,
+            userId: otherUserId
+          },
+          async () => 'independent',
+          serializable
+        );
+
+        void second.catch(() => undefined);
+
+        await expect(bounded(second)).resolves.toBe('independent');
+      } finally {
+        releaseFirst.release();
+
+        await Promise.allSettled(second ? [first, second] : [first]);
+      }
+    }, 20000);
+
+    it('preserves cross-account uniqueness across concurrent serializable transactions', async () => {
+      const secondAccount = await createAccount(userId);
+      const marker = randomUUID();
+
+      const firstEntered = gate();
+      const releaseFirst = gate();
+
+      let firstPid: number;
+      let secondAttempts = 0;
+
+      const first = service.runInAccounts(
+        {
+          accountIds: [accountId],
+          lockUser: true,
+          userId
+        },
+        async (transaction) => {
+          const [backend] = await transaction.$queryRaw<
+            { pid: number }[]
+          >`SELECT pg_backend_pid() AS pid`;
+
+          firstPid = backend.pid;
+
+          const existing = await transaction.account.count({
+            where: { userId, name: marker }
+          });
+
+          expect(existing).toBe(0);
+
+          await transaction.account.update({
+            where: { id_userId: { id: accountId, userId } },
+            data: { name: marker }
+          });
+
+          firstEntered.release();
+          await releaseFirst.promise;
+
+          return 'inserted';
+        },
+        serializable
+      );
+
+      void first.catch(() => undefined);
+
+      let second: Promise<string> | undefined;
+
+      try {
+        await bounded(firstEntered.promise);
+
+        second = service.runInAccounts(
+          {
+            accountIds: [secondAccount.id],
+            lockUser: true,
+            userId
+          },
+          async (transaction) => {
+            secondAttempts++;
+
+            const existing = await transaction.account.count({
+              where: { userId, name: marker }
+            });
+
+            if (existing > 0) {
+              return 'duplicate';
+            }
+
+            await transaction.account.update({
+              where: {
+                id_userId: { id: secondAccount.id, userId }
+              },
+              data: { name: marker }
+            });
+
+            return 'inserted';
+          },
+          serializable
+        );
+
+        void second.catch(() => undefined);
+
+        const deadline = Date.now() + 4000;
+        let blocked = false;
+
+        while (Date.now() < deadline) {
+          const [result] = await prisma.$queryRaw<{ blocked: boolean }[]>`
+            SELECT EXISTS (
+              SELECT 1
+              FROM pg_stat_activity
+              WHERE ${firstPid}::integer =
+                ANY(pg_blocking_pids(pid))
+            ) AS blocked
+          `;
+
+          if (result.blocked) {
+            blocked = true;
+            break;
+          }
+
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+
+        expect(blocked).toBe(true);
+        expect(secondAttempts).toBe(0);
+
+        releaseFirst.release();
+
+        await expect(bounded(first)).resolves.toBe('inserted');
+        await expect(bounded(second)).resolves.toBe('duplicate');
+
+        expect(
+          await prisma.account.count({
+            where: { userId, name: marker }
+          })
+        ).toBe(1);
+
+        expect(secondAttempts).toBeGreaterThanOrEqual(1);
+      } finally {
+        releaseFirst.release();
+
+        await Promise.allSettled(second ? [first, second] : [first]);
+      }
+    }, 25000);
+
+    it('rolls back a write and releases the user lock after failure', async () => {
+      const name = 'Rolled back user lock account';
+
+      const countBefore = await prisma.account.count({
+        where: { userId }
+      });
+
+      await expect(
+        service.runInAccounts(
+          {
+            accountIds: [accountId],
+            lockUser: true,
+            userId
+          },
+          async (transaction) => {
+            await transaction.account.create({
+              data: {
+                currency: 'EUR',
+                name,
+                userId
+              }
+            });
+
+            throw new Error('Intentional transaction rollback');
+          },
+          serializable
+        )
+      ).rejects.toThrow('Intentional transaction rollback');
+
+      expect(await prisma.account.count({ where: { userId } })).toBe(
+        countBefore
+      );
+
+      expect(
+        await prisma.account.count({
+          where: { name, userId }
+        })
+      ).toBe(0);
+
+      await expect(
+        bounded(
+          service.runInAccounts(
+            {
+              accountIds: [accountId],
+              lockUser: true,
+              userId
+            },
+            async () => 'lock released',
+            serializable
+          )
+        )
+      ).resolves.toBe('lock released');
+    });
+
+    it('rejects an account belonging to another user', async () => {
+      const otherUserId = randomUUID();
+      users.push(otherUserId);
+
+      await prisma.user.create({
+        data: { id: otherUserId }
+      });
+
+      const otherAccount = await createAccount(otherUserId);
+      const operation = jest.fn();
+
+      await expect(
+        service.runInAccounts(
+          {
+            accountIds: [otherAccount.id],
+            lockUser: true,
+            userId
+          },
+          operation,
+          serializable
+        )
+      ).rejects.toBeInstanceOf(NotFoundException);
+
+      expect(operation).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('broker cash deficit projection', () => {
+    function entry(amount: string, date = '2026-10-02') {
+      return {
+        reference: randomUUID(),
+        event: {
+          type: 'MOVEMENT' as const,
+          date,
+          amount,
+          fee: '0'
+        }
+      };
+    }
+
+    type Entry = ReturnType<typeof entry>;
+
+    function project(entries: Entry[]) {
+      return service.runInAccounts(
+        { accountIds: [accountId], userId },
+        (transaction) =>
+          service.projectBrokerBatch(transaction, scope(), entries)
+      );
+    }
+
+    function persist(entries: Entry[], confirmed = false) {
+      return service.runInAccounts(
+        { accountIds: [accountId], userId },
+        (transaction) =>
+          service.importBrokerBatch(
+            transaction,
+            scope(),
+            entries,
+            false,
+            confirmed
+          )
+      );
+    }
+
+    async function openBalance(balance: string) {
+      await service.open({
+        ...scope(),
+        date: '2026-10-01',
+        balance,
+        confirmNegativeBalance: true
+      });
+    }
+
+    it.each([
+      ['1000', '-437', '563', '563', false],
+      ['0', '-437', '-437', '-437', true],
+      ['-500', '200', '-300', '-500', false],
+      ['-500', '-437', '-937', '-937', true]
+    ] as const)(
+      'projects opening %s and movement %s',
+      async (
+        opening,
+        amount,
+        finalBalance,
+        minimumBalance,
+        requiresNegativeBalanceConfirmation
+      ) => {
+        await openBalance(opening);
+
+        expect(await project([entry(amount)])).toEqual({
+          finalBalance,
+          minimumBalance,
+          requiresNegativeBalanceConfirmation
+        });
+      }
+    );
+
+    it('does not request confirmation for an empty batch with an existing deficit', async () => {
+      await openBalance('-500');
+
+      expect(await project([])).toEqual({
+        finalBalance: '-500',
+        minimumBalance: '-500',
+        requiresNegativeBalanceConfirmation: false
+      });
+    });
+
+    it('detects an intraday deficit recovered before the end of the day', async () => {
+      await openBalance('500');
+
+      expect(await project([entry('-800'), entry('600')])).toEqual({
+        finalBalance: '300',
+        minimumBalance: '-300',
+        requiresNegativeBalanceConfirmation: true
+      });
+    });
+
+    it('detects a new deficit smaller than an older confirmed deficit', async () => {
+      await openBalance('0');
+
+      await persist(
+        [entry('-1000', '2026-10-02'), entry('1100', '2026-10-03')],
+        true
+      );
+
+      expect(await project([entry('-150', '2026-10-04')])).toEqual({
+        finalBalance: '-50',
+        minimumBalance: '-1000',
+        requiresNegativeBalanceConfirmation: true
+      });
+    });
+
+    it('does not write cash events, state or projections during preview', async () => {
+      await openBalance('1000');
+
+      const snapshot = async () => ({
+        state: await prisma.accountCashState.findMany({
+          where: scope()
+        }),
+        events: await prisma.cashEvent.findMany({
+          where: scope(),
+          orderBy: { id: 'asc' }
+        }),
+        balances: await prisma.accountBalance.findMany({
+          where: scope(),
+          orderBy: { id: 'asc' }
+        })
+      });
+
+      const before = await snapshot();
+
+      await project([entry('-1200')]);
+
+      expect(await snapshot()).toEqual(before);
+    });
+
+    it('requires confirmation consistently in preview and persistence', async () => {
+      await openBalance('100');
+
+      const entries = [entry('-150')];
+
+      expect(await project(entries)).toEqual({
+        finalBalance: '-50',
+        minimumBalance: '-50',
+        requiresNegativeBalanceConfirmation: true
+      });
+
+      await expect(persist(entries)).rejects.toMatchObject({
+        response: {
+          code: 'CASH_CONFIRMATION_REQUIRED',
+          negativeBalanceDate: '2026-10-02'
+        }
+      });
+
+      expect(await prisma.cashEvent.count({ where: scope() })).toBe(0);
+
+      expect(await persist(entries, true)).toEqual({
+        finalBalance: '-50',
+        minimumBalance: '-50'
+      });
+
+      expect(await prisma.cashEvent.count({ where: scope() })).toBe(1);
+
+      expect((await service.get(scope())).balances.at(-1).value).toBe('-50');
+    });
+
+    it('preserves the legacy broker preview response shape', async () => {
+      await openBalance('100');
+
+      const result = await service.runInAccounts(
+        { accountIds: [accountId], userId },
+        (transaction) =>
+          service.importBrokerBatch(transaction, scope(), [entry('-150')], true)
+      );
+
+      expect(result).toEqual({
+        finalBalance: '-50',
+        minimumBalance: '-50'
+      });
+    });
   });
 
   async function open(balance = '100') {

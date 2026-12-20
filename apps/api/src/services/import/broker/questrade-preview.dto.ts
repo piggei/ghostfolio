@@ -157,3 +157,20 @@ export function assertQuestradeRawInput(value: unknown): void {
   )
     fail();
 }
+
+export class QuestradeExecuteDto extends QuestradePreviewDto {
+  @IsString() @Matches(HASH) digest: string;
+  @IsBoolean() confirmNegativeBalance: boolean;
+}
+export function assertQuestradeExecuteRawInput(value: unknown): void {
+  if (!isPlain(value))
+    throw new BadRequestException('Invalid Questrade execution request.');
+  const { digest, confirmNegativeBalance, ...preview } = value;
+  if (
+    typeof digest !== 'string' ||
+    !HASH.test(digest) ||
+    typeof confirmNegativeBalance !== 'boolean'
+  )
+    throw new BadRequestException('Invalid Questrade confirmation.');
+  assertQuestradeRawInput(preview);
+}

@@ -402,7 +402,7 @@ export class GfUserAccountSettingsComponent implements OnInit {
       return;
     if (format === 'QUESTRADE_ACCOUNT_ACTIVITY' && !this.canImportQuestrade)
       return;
-    this.restoreDialog.open(GfBrokerImportDialogComponent, {
+    const dialogRef = this.restoreDialog.open(GfBrokerImportDialogComponent, {
       data:
         format === 'QUESTRADE_ACCOUNT_ACTIVITY'
           ? { format, locale: this.user?.settings?.locale }
@@ -411,6 +411,21 @@ export class GfUserAccountSettingsComponent implements OnInit {
       maxWidth: '96vw',
       disableClose: true
     });
+
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((imported) => {
+        if (imported === true) {
+          this.userService
+            .get(true)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((user) => {
+              this.user = user;
+              this.changeDetectorRef.markForCheck();
+            });
+        }
+      });
   }
 
   protected onImportData() {

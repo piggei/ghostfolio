@@ -14524,7 +14524,23 @@
         <source>Cash projection is not available.</source>
         <target state="translated">Prognoza salda gotówki jest niedostępna.</target>
       </trans-unit>
-      <trans-unit id="questrade_BUY" datatype="html">
+            <trans-unit id="questrade_negativeWarning" datatype="html">
+        <source>This import will result in a negative cash balance.</source>
+        <target state="translated">Ten import spowoduje ujemne saldo gotówki.</target>
+      </trans-unit>
+      <trans-unit id="questrade_allowNegative" datatype="html">
+        <source>Allow the negative balance shown in this preview.</source>
+        <target state="translated">Zezwól na ujemne saldo pokazane w podglądzie.</target>
+      </trans-unit>
+      <trans-unit id="questrade_alreadyImported" datatype="html">
+        <source>All eligible activities in this selection have already been imported. No new transactions will be created.</source>
+        <target state="translated">Wszystkie kwalifikujące się operacje z tego wyboru zostały już zaimportowane. Nie zostaną utworzone nowe transakcje.</target>
+      </trans-unit>
+      <trans-unit id="questrade_close" datatype="html">
+        <source>Close</source>
+        <target state="translated">Zamknij</target>
+      </trans-unit>
+<trans-unit id="questrade_BUY" datatype="html">
         <source>Buy</source>
         <target state="translated">Kupno</target>
       </trans-unit>

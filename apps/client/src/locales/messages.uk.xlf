@@ -14279,7 +14279,23 @@
         <source>Cash projection is not available.</source>
         <target state="translated">Прогноз залишку коштів недоступний.</target>
       </trans-unit>
-      <trans-unit id="questrade_BUY" datatype="html">
+            <trans-unit id="questrade_negativeWarning" datatype="html">
+        <source>This import will result in a negative cash balance.</source>
+        <target state="translated">Цей імпорт призведе до від’ємного залишку коштів.</target>
+      </trans-unit>
+      <trans-unit id="questrade_allowNegative" datatype="html">
+        <source>Allow the negative balance shown in this preview.</source>
+        <target state="translated">Дозволити від’ємний залишок, показаний у цьому попередньому перегляді.</target>
+      </trans-unit>
+      <trans-unit id="questrade_alreadyImported" datatype="html">
+        <source>All eligible activities in this selection have already been imported. No new transactions will be created.</source>
+        <target state="translated">Усі доступні для імпорту операції з цього вибору вже імпортовано. Нові транзакції не створюватимуться.</target>
+      </trans-unit>
+      <trans-unit id="questrade_close" datatype="html">
+        <source>Close</source>
+        <target state="translated">Закрити</target>
+      </trans-unit>
+<trans-unit id="questrade_BUY" datatype="html">
         <source>Buy</source>
         <target state="translated">Купівля</target>
       </trans-unit>

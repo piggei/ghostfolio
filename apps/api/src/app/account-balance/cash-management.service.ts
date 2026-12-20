@@ -958,6 +958,33 @@ export class CashManagementService {
     preview: boolean,
     confirmNegativeBalance = false
   ) {
+    const { finalBalance, minimumBalance } = await this.processBrokerBatch(
+      transaction,
+      scope,
+      entries,
+      preview,
+      confirmNegativeBalance
+    );
+
+    return { finalBalance, minimumBalance };
+  }
+
+  /** Projects a broker batch without writing or accepting a cash deficit. */
+  public async projectBrokerBatch(
+    transaction: Prisma.TransactionClient,
+    scope: CashAccountScope,
+    entries: { reference: string; orderId?: string; event: CashEventInput }[]
+  ) {
+    return this.processBrokerBatch(transaction, scope, entries, true);
+  }
+
+  private async processBrokerBatch(
+    transaction: Prisma.TransactionClient,
+    scope: CashAccountScope,
+    entries: { reference: string; orderId?: string; event: CashEventInput }[],
+    preview: boolean,
+    confirmNegativeBalance = false
+  ) {
     const state = await this.readState(transaction, scope);
     if (!state)
       throw new BadRequestException(
@@ -1035,12 +1062,24 @@ export class CashManagementService {
     }
     const events = [...state.events, ...additions];
     const calculation = this.calculateState({ ...state, events });
+    const deficit = additions.length
+      ? findNewCashDeficit({
+          openingBalance: this.toOpeningBalance(state),
+          previousEvents: state.events.map((event) =>
+            this.toCalculatorEvent(event)
+          ),
+          events: events.map((event) => this.toCalculatorEvent(event))
+        })
+      : null;
+
     if (!preview && additions.length) {
-      this.checkNewDeficit(
-        state,
-        events.map((e) => this.toCalculatorEvent(e)),
-        confirmNegativeBalance
-      );
+      if (deficit && !confirmNegativeBalance) {
+        this.requireNegativeConfirmation(
+          state.accountId,
+          state.revision,
+          deficit.date
+        );
+      }
       await this.checkProjectionOwnership({
         transaction,
         scope,
@@ -1058,7 +1097,8 @@ export class CashManagementService {
     }
     return {
       finalBalance: calculation.balances.at(-1)!.value.toFixed(),
-      minimumBalance: calculation.minimumBalance.value.toFixed()
+      minimumBalance: calculation.minimumBalance.value.toFixed(),
+      requiresNegativeBalanceConfirmation: deficit !== null
     };
   }
 
@@ -1292,8 +1332,13 @@ export class CashManagementService {
   public async runInAccounts<T>(
     {
       accountIds,
+      lockUser = false,
       userId
-    }: { accountIds: (string | null | undefined)[]; userId: string },
+    }: {
+      accountIds: (string | null | undefined)[];
+      lockUser?: boolean;
+      userId: string;
+    },
     operation: (
       transaction: Prisma.TransactionClient,
       accounts: Pick<Account, 'id' | 'currency'>[]
@@ -1301,10 +1346,28 @@ export class CashManagementService {
     isolationLevel: Prisma.TransactionIsolationLevel = Prisma
       .TransactionIsolationLevel.ReadCommitted
   ): Promise<T> {
+    if (
+      lockUser &&
+      isolationLevel !== Prisma.TransactionIsolationLevel.Serializable
+    ) {
+      throw new Error('User locking requires Serializable isolation');
+    }
+
     for (let attempt = 0; ; attempt++) {
       try {
         return await this.prismaService.$transaction(
           async (transaction) => {
+            if (lockUser) {
+              const [user] = await transaction.$queryRaw<{ id: string }[]>`
+                SELECT "id" FROM "User"
+                WHERE "id" = ${userId} FOR UPDATE
+              `;
+
+              if (!user) {
+                throw new NotFoundException('User not found');
+              }
+            }
+
             const accounts: Pick<Account, 'id' | 'currency'>[] = [];
             for (const accountId of [
               ...new Set(accountIds.filter(Boolean))
