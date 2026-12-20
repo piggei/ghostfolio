@@ -125,6 +125,29 @@ describe('Cash classification with verified pending settlement valuation', () =>
     }
   );
 
+  it('certifies inherited currency when all settlement evidence agrees', () => {
+    const data = fixture();
+    const result = classifyCashEventsForValuation(
+      {
+        ...data,
+        orders: [{ ...data.orders[0], currency: null }]
+      },
+      true
+    );
+
+    expect(result.pendingSettlementValuation.verifiedByOrderId.size).toBe(1);
+    expect(result.pendingSettlementValuation.byDate.get('2025-12-30')).toEqual([
+      { currency: 'EUR', amount: '-103' }
+    ]);
+    expect(
+      result.classifications.find(({ date }) => date === '2025-12-30')
+        ?.externalFlows
+    ).toEqual([{ currency: 'EUR', amount: '0' }]);
+    expect(result.pendingSettlementValuation.byDate.get('2026-01-02')).toEqual(
+      []
+    );
+  });
+
   it('retains the opening pending amount for a subinterval', () => {
     const input = {
       ...fixture(),
@@ -174,7 +197,10 @@ describe('Cash classification with verified pending settlement valuation', () =>
         ...data,
         orders: [{ ...order, symbolCurrency: 'USD' }]
       },
-      'missing-currency': { ...data, orders: [{ ...order, currency: null }] }
+      'missing-currency': {
+        ...data,
+        orders: [{ ...order, currency: null, symbolCurrency: '' }]
+      }
     };
     const result = classifyCashEventsForValuation(cases[scenario], true);
     expect(result.pendingSettlementValuation.verifiedByOrderId.size).toBe(0);

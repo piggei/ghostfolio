@@ -780,6 +780,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ScopeGuard",
     ],
     "interceptors": [
+      "PortfolioResponseRevisionInterceptor",
       "TransformDataSourceInResponseInterceptor",
       "TransformDataSourceInRequestInterceptor",
       "RedactValuesInResponseInterceptor",
@@ -796,6 +797,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ScopeGuard",
     ],
     "interceptors": [
+      "PortfolioResponseRevisionInterceptor",
       "TransformDataSourceInRequestInterceptor",
     ],
     "scopes": [
@@ -810,6 +812,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ScopeGuard",
     ],
     "interceptors": [
+      "PortfolioResponseRevisionInterceptor",
       "TransformDataSourceInResponseInterceptor",
       "TransformDataSourceInRequestInterceptor",
       "RedactValuesInResponseInterceptor",
@@ -826,6 +829,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ScopeGuard",
     ],
     "interceptors": [
+      "PortfolioResponseRevisionInterceptor",
       "TransformDataSourceInResponseInterceptor",
       "TransformDataSourceInRequestInterceptor",
       "RedactValuesInResponseInterceptor",
@@ -842,6 +846,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ScopeGuard",
     ],
     "interceptors": [
+      "PortfolioResponseRevisionInterceptor",
       "TransformDataSourceInRequestInterceptor",
     ],
     "scopes": [
@@ -856,6 +861,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ScopeGuard",
     ],
     "interceptors": [
+      "PortfolioResponseRevisionInterceptor",
       "TransformDataSourceInResponseInterceptor",
       "TransformDataSourceInRequestInterceptor",
       "PerformanceLoggingInterceptor",
@@ -871,7 +877,9 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ImpersonationGuard",
       "ScopeGuard",
     ],
-    "interceptors": [],
+    "interceptors": [
+      "PortfolioResponseRevisionInterceptor",
+    ],
     "scopes": [
       "portfolio:read",
     ],
@@ -1667,7 +1675,9 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ImpersonationGuard",
       "ScopeGuard",
     ],
-    "interceptors": [],
+    "interceptors": [
+      "PortfolioResponseRevisionInterceptor",
+    ],
     "scopes": [
       "portfolio:read",
     ],
@@ -1679,7 +1689,9 @@ exports[`AppModule should keep the security of each route 1`] = `
       "ImpersonationGuard",
       "ScopeGuard",
     ],
-    "interceptors": [],
+    "interceptors": [
+      "PortfolioResponseRevisionInterceptor",
+    ],
     "scopes": [
       "portfolio:read",
     ],
