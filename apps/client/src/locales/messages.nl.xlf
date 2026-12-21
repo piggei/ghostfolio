@@ -14768,6 +14768,14 @@
           <context context-type="linenumber">25</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="questrade_execution_notice" datatype="html">
+        <source>Review the preview before confirming the import.</source>
+        <target state="translated">Controleer het voorbeeld voordat je de import bevestigt.</target>
+      </trans-unit>
+      <trans-unit id="questrade_execution_error" datatype="html">
+        <source>Import result unavailable. Refresh the preview before retrying.</source>
+        <target state="translated">Importresultaat niet beschikbaar. Vernieuw het voorbeeld voordat je het opnieuw probeert.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

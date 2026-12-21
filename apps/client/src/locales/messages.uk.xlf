@@ -14523,6 +14523,14 @@
           <context context-type="linenumber">25</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="questrade_execution_notice" datatype="html">
+        <source>Review the preview before confirming the import.</source>
+        <target state="translated">Перегляньте попередній перегляд перед підтвердженням імпорту.</target>
+      </trans-unit>
+      <trans-unit id="questrade_execution_error" datatype="html">
+        <source>Import result unavailable. Refresh the preview before retrying.</source>
+        <target state="translated">Результат імпорту недоступний. Оновіть попередній перегляд перед повторною спробою.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

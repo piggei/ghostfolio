@@ -14784,6 +14784,14 @@
           <context context-type="linenumber">25</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="questrade_execution_notice" datatype="html">
+        <source>Review the preview before confirming the import.</source>
+        <target state="translated">インポートを確定する前にプレビューを確認してください。</target>
+      </trans-unit>
+      <trans-unit id="questrade_execution_error" datatype="html">
+        <source>Import result unavailable. Refresh the preview before retrying.</source>
+        <target state="translated">インポート結果を取得できません。再試行する前にプレビューを更新してください。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -13358,6 +13358,12 @@
           <context context-type="linenumber">56</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="questrade_execution_notice" datatype="html">
+        <source>Review the preview before confirming the import.</source>
+      </trans-unit>
+      <trans-unit id="questrade_execution_error" datatype="html">
+        <source>Import result unavailable. Refresh the preview before retrying.</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

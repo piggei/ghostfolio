@@ -14780,6 +14780,14 @@
           <context context-type="linenumber">25</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="questrade_execution_notice" datatype="html">
+        <source>Review the preview before confirming the import.</source>
+        <target state="translated">确认导入前，请检查预览。</target>
+      </trans-unit>
+      <trans-unit id="questrade_execution_error" datatype="html">
+        <source>Import result unavailable. Refresh the preview before retrying.</source>
+        <target state="translated">无法获取导入结果。请刷新预览后重试。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

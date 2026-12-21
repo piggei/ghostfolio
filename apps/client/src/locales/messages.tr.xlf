@@ -14768,6 +14768,14 @@
           <context context-type="linenumber">25</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="questrade_execution_notice" datatype="html">
+        <source>Review the preview before confirming the import.</source>
+        <target state="translated">İçe aktarmayı onaylamadan önce önizlemeyi inceleyin.</target>
+      </trans-unit>
+      <trans-unit id="questrade_execution_error" datatype="html">
+        <source>Import result unavailable. Refresh the preview before retrying.</source>
+        <target state="translated">İçe aktarma sonucu kullanılamıyor. Yeniden denemeden önce önizlemeyi yenileyin.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
