@@ -167,6 +167,54 @@ describe('NG benchmark settings selector', () => {
     return toggle;
   }
 
+  it('defaults Spookyfolio preferences to visible and sends independent updates', async () => {
+    const { fixture, putUserSetting } = await create(true, false, {
+      userPermissions: [permissions.updateUserSettings]
+    });
+    const pnl = visibilityToggle(fixture, 'spookyfolioPnl');
+    const targets = visibilityToggle(fixture, 'spookyfolioTargets');
+    expect(pnl.checked).toBe(true);
+    expect(targets.checked).toBe(true);
+    expect(pnl.disabled).toBe(false);
+    expect(targets.disabled).toBe(false);
+    pnl.change.emit({ source: pnl, checked: false });
+    targets.change.emit({ source: targets, checked: false });
+    expect(putUserSetting.mock.calls).toEqual([
+      [{ spookyfolio: { showPnl: false } }],
+      [{ spookyfolio: { showTargets: false } }]
+    ]);
+  });
+
+  it('preserves saved Spookyfolio preferences in Zen without write permission', async () => {
+    const { fixture, putUserSetting } = await create(true, false, {
+      settings: { viewMode: 'ZEN', spookyfolio: { showPnl: false, showTargets: true } }
+    });
+    const pnl = visibilityToggle(fixture, 'spookyfolioPnl');
+    const targets = visibilityToggle(fixture, 'spookyfolioTargets');
+    expect(pnl.checked).toBe(false);
+    expect(targets.checked).toBe(true);
+    expect(pnl.disabled).toBe(true);
+    expect(targets.disabled).toBe(true);
+    pnl.change.emit({ source: pnl, checked: true });
+    expect(putUserSetting).not.toHaveBeenCalled();
+  });
+
+  it.each([{ ng: false, impersonated: false }, { ng: true, impersonated: true }])(
+    'hides Spookyfolio preferences outside the authorized NG context: %p',
+    async ({ ng, impersonated }) => {
+      const { fixture, putUserSetting } = await create(ng, false, {
+        impersonated,
+        userPermissions: [permissions.updateUserSettings],
+        settings: { spookyfolio: { showPnl: false } }
+      });
+      const names = fixture.debugElement.queryAll(By.directive(MatSlideToggle))
+        .map((element) => (element.componentInstance as MatSlideToggle).name);
+      expect(names).not.toContain('spookyfolioPnl');
+      expect(names).not.toContain('spookyfolioTargets');
+      expect(putUserSetting).not.toHaveBeenCalled();
+    }
+  );
+
   it('defaults both visibility toggles to on and writes independent inverse settings', async () => {
     const { fixture, putUserSetting } = await create(true, false, {
       userPermissions: [permissions.updateUserSettings]
