@@ -2,6 +2,7 @@ import type {
   PortfolioTargetsSettings,
   XRayRulesSettings
 } from '@ghostfolio/common/interfaces';
+import type { SpookyfolioSettings } from '@ghostfolio/common/interfaces/user-settings.interface';
 import { isValidPortfolioTargetsSettings } from '@ghostfolio/common/portfolio-targets/portfolio-targets-validation';
 import type {
   ColorScheme,
@@ -167,6 +168,24 @@ export class UpdateUserSettingDto {
   @IsNumber()
   @IsOptional()
   savingsRate?: number;
+
+  @ValidateIf((_object, value: unknown) => value !== undefined)
+  @ValidateBy({
+    name: 'isValidSpookyfolioSettings',
+    validator: {
+      validate: (value: unknown) =>
+        value !== null &&
+        typeof value === 'object' &&
+        !Array.isArray(value) &&
+        Object.entries(value).every(([key, entry]) => {
+          return (
+            ['showPnl', 'showTargets'].includes(key) &&
+            typeof entry === 'boolean'
+          );
+        })
+    }
+  })
+  spookyfolio?: SpookyfolioSettings;
 
   @IsIn(['DEFAULT', 'ZEN'] as ViewMode[])
   @IsOptional()

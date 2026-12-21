@@ -203,6 +203,16 @@ export class UserController {
       );
     }
 
+    if (
+      data.spookyfolio !== undefined &&
+      (isActive || !this.configurationService.get('GHOSTFOLIO_NG'))
+    ) {
+      throw new HttpException(
+        'Spookyfolio preferences require Ghostfolio-NG without impersonation',
+        isActive ? StatusCodes.FORBIDDEN : StatusCodes.BAD_REQUEST
+      );
+    }
+
     const emitPortfolioChangedEvent = 'baseCurrency' in data;
 
     const userSettings: UserSettings = merge(

@@ -11,6 +11,11 @@ import { AssetClass } from '@ghostfolio/prisma/enums';
 
 import { PortfolioTargetsSettings } from './portfolio-targets.interface';
 
+export interface SpookyfolioSettings {
+  showPnl?: boolean;
+  showTargets?: boolean;
+}
+
 export interface UserSettings {
   annualInterestRate?: number;
   baseCurrency?: string;
@@ -39,6 +44,7 @@ export interface UserSettings {
   retirementDate?: string;
   safeWithdrawalRate?: number;
   savingsRate?: number;
+  spookyfolio?: SpookyfolioSettings;
   viewMode?: ViewMode;
   xRayRules?: XRayRulesSettings;
 }
