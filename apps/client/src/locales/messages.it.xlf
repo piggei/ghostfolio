@@ -14230,6 +14230,22 @@
         <source>Import result unavailable. Refresh the preview before retrying.</source>
         <target state="translated">Risultato dell'importazione non disponibile. Aggiorna l'anteprima prima di riprovare.</target>
       </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnl" datatype="html">
+        <source>Show P&amp;L tab</source>
+        <target state="translated">Mostra scheda PnL</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnlHint" datatype="html">
+        <source>Show the profit and loss tab in the mobile app</source>
+        <target state="translated">Mostra la scheda dei profitti e delle perdite nell’app mobile</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargets" datatype="html">
+        <source>Show portfolio targets tab</source>
+        <target state="translated">Mostra scheda Obiettivi</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargetsHint" datatype="html">
+        <source>Show the portfolio targets tab in the mobile app</source>
+        <target state="translated">Mostra la scheda degli obiettivi del portafoglio nell’app mobile</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -14788,6 +14788,22 @@
         <source>Import result unavailable. Refresh the preview before retrying.</source>
         <target state="translated">无法获取导入结果。请刷新预览后重试。</target>
       </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnl" datatype="html">
+        <source>Show P&amp;L tab</source>
+        <target state="translated">显示盈亏选项卡</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnlHint" datatype="html">
+        <source>Show the profit and loss tab in the mobile app</source>
+        <target state="translated">在移动应用中显示盈亏选项卡</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargets" datatype="html">
+        <source>Show portfolio targets tab</source>
+        <target state="translated">显示投资组合目标选项卡</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargetsHint" datatype="html">
+        <source>Show the portfolio targets tab in the mobile app</source>
+        <target state="translated">在移动应用中显示投资组合目标选项卡</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

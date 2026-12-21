@@ -14792,6 +14792,22 @@
         <source>Import result unavailable. Refresh the preview before retrying.</source>
         <target state="translated">가져오기 결과를 확인할 수 없습니다. 다시 시도하기 전에 미리보기를 새로 고치세요.</target>
       </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnl" datatype="html">
+        <source>Show P&amp;L tab</source>
+        <target state="translated">손익 탭 표시</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnlHint" datatype="html">
+        <source>Show the profit and loss tab in the mobile app</source>
+        <target state="translated">모바일 앱에 손익 탭 표시</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargets" datatype="html">
+        <source>Show portfolio targets tab</source>
+        <target state="translated">포트폴리오 목표 탭 표시</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargetsHint" datatype="html">
+        <source>Show the portfolio targets tab in the mobile app</source>
+        <target state="translated">모바일 앱에 포트폴리오 목표 탭 표시</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

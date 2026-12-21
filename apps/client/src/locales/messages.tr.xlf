@@ -14776,6 +14776,22 @@
         <source>Import result unavailable. Refresh the preview before retrying.</source>
         <target state="translated">İçe aktarma sonucu kullanılamıyor. Yeniden denemeden önce önizlemeyi yenileyin.</target>
       </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnl" datatype="html">
+        <source>Show P&amp;L tab</source>
+        <target state="translated">Kâr ve zarar sekmesini göster</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnlHint" datatype="html">
+        <source>Show the profit and loss tab in the mobile app</source>
+        <target state="translated">Mobil uygulamada kâr ve zarar sekmesini göster</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargets" datatype="html">
+        <source>Show portfolio targets tab</source>
+        <target state="translated">Portföy hedefleri sekmesini göster</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargetsHint" datatype="html">
+        <source>Show the portfolio targets tab in the mobile app</source>
+        <target state="translated">Mobil uygulamada portföy hedefleri sekmesini göster</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

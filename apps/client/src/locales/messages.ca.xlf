@@ -14776,6 +14776,22 @@
         <source>Import result unavailable. Refresh the preview before retrying.</source>
         <target state="translated">El resultat de la importació no està disponible. Actualitza la previsualització abans de tornar-ho a provar.</target>
       </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnl" datatype="html">
+        <source>Show P&amp;L tab</source>
+        <target state="translated">Mostra la pestanya PnL</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowPnlHint" datatype="html">
+        <source>Show the profit and loss tab in the mobile app</source>
+        <target state="translated">Mostra la pestanya de guanys i pèrdues a l’aplicació mòbil</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargets" datatype="html">
+        <source>Show portfolio targets tab</source>
+        <target state="translated">Mostra la pestanya d’objectius de la cartera</target>
+      </trans-unit>
+      <trans-unit id="ngSpookyfolioShowTargetsHint" datatype="html">
+        <source>Show the portfolio targets tab in the mobile app</source>
+        <target state="translated">Mostra la pestanya d’objectius de la cartera a l’aplicació mòbil</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
