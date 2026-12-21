@@ -114,18 +114,38 @@ describe('UpdateUserSettingDto dashboard visibility', () => {
 });
 
 describe('UpdateUserSettingDto Spookyfolio preferences', () => {
-  it.each([undefined, {}, { showPnl: false }, { showTargets: true }, {
-    showPnl: true,
-    showTargets: false
-  }])('accepts %p', (value) => {
-    const dto = Object.assign(new UpdateUserSettingDto(), { spookyfolio: value });
+  it.each([
+    undefined,
+    {},
+    { showPnl: false },
+    { showTargets: true },
+    {
+      showPnl: true,
+      showTargets: false
+    }
+  ])('accepts %p', (value) => {
+    const dto = Object.assign(new UpdateUserSettingDto(), {
+      spookyfolio: value
+    });
     expect(validateSync(dto)).toEqual([]);
   });
 
-  it.each([null, [], true, 'false', { showPnl: null }, { showTargets: 1 }, {
-    unknown: true
-  }])('rejects %p', (value) => {
-    const dto = Object.assign(new UpdateUserSettingDto(), { spookyfolio: value });
-    expect(validateSync(dto).some(({ property }) => property === 'spookyfolio')).toBe(true);
+  it.each([
+    null,
+    [],
+    true,
+    'false',
+    { showPnl: null },
+    { showTargets: 1 },
+    {
+      unknown: true
+    }
+  ])('rejects %p', (value) => {
+    const dto = Object.assign(new UpdateUserSettingDto(), {
+      spookyfolio: value
+    });
+    expect(
+      validateSync(dto).some(({ property }) => property === 'spookyfolio')
+    ).toBe(true);
   });
 });

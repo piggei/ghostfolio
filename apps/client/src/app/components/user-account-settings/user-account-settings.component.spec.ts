@@ -187,7 +187,10 @@ describe('NG benchmark settings selector', () => {
 
   it('preserves saved Spookyfolio preferences in Zen without write permission', async () => {
     const { fixture, putUserSetting } = await create(true, false, {
-      settings: { viewMode: 'ZEN', spookyfolio: { showPnl: false, showTargets: true } }
+      settings: {
+        viewMode: 'ZEN',
+        spookyfolio: { showPnl: false, showTargets: true }
+      }
     });
     const pnl = visibilityToggle(fixture, 'spookyfolioPnl');
     const targets = visibilityToggle(fixture, 'spookyfolioTargets');
@@ -199,7 +202,10 @@ describe('NG benchmark settings selector', () => {
     expect(putUserSetting).not.toHaveBeenCalled();
   });
 
-  it.each([{ ng: false, impersonated: false }, { ng: true, impersonated: true }])(
+  it.each([
+    { ng: false, impersonated: false },
+    { ng: true, impersonated: true }
+  ])(
     'hides Spookyfolio preferences outside the authorized NG context: %p',
     async ({ ng, impersonated }) => {
       const { fixture, putUserSetting } = await create(ng, false, {
@@ -207,7 +213,8 @@ describe('NG benchmark settings selector', () => {
         userPermissions: [permissions.updateUserSettings],
         settings: { spookyfolio: { showPnl: false } }
       });
-      const names = fixture.debugElement.queryAll(By.directive(MatSlideToggle))
+      const names = fixture.debugElement
+        .queryAll(By.directive(MatSlideToggle))
         .map((element) => (element.componentInstance as MatSlideToggle).name);
       expect(names).not.toContain('spookyfolioPnl');
       expect(names).not.toContain('spookyfolioTargets');

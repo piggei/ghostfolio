@@ -401,7 +401,8 @@ export class GfUserAccountSettingsComponent implements OnInit {
       .pipe(
         switchMap(() => this.userService.get(true)),
         catchError(() => {
-          event.source.checked = this.user.settings.spookyfolio?.[key] !== false;
+          event.source.checked =
+            this.user.settings.spookyfolio?.[key] !== false;
           this.snackBar.open(
             $localize`Oops! Something went wrong.`,
             undefined,
