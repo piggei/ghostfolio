@@ -1,5 +1,75 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.107.0
+
+### Official Ghostfolio updates
+
+#### [Ghostfolio 3.107.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.107.0)
+
+##### Added
+
+- Added the note to the overview tab of the account detail dialog
+- Added a scratchpad to the user account page (experimental)
+
+##### Changed
+
+- Localized the number formatting of the proportion of net worth and the markets on the allocations page
+- Localized the number formatting of the safe withdrawal rate selector on the _FIRE_ page (experimental)
+- Localized the number formatting of the y-axis labels in the benchmark comparator
+- Localized the number formatting of the percentage in the tooltip of the portfolio proportion chart component
+- Localized the number formatting in the tooltip of the world map chart component
+- Improved the usability of the dialogs by setting the initial focus to the dialog instead of the close button
+- Extended the _Storybook_ stories of the line chart component
+- Improved the language localization for Portuguese (`pt`)
+- Improved the language localization for Ukrainian (`uk`)
+- Upgraded `@internationalized/number` from version `3.6.9` to `3.6.10`
+- Upgraded `chart.js` from version `4.6.2` to `4.6.3`
+
+##### Fixed
+
+- Fixed the gradient of the line chart component for negative values
+- Fixed the deletion of the market data of a currency in the historical market data table of the admin control panel
+- Fixed the investment of a holding which is bought and sold on the same day in the portfolio calculation
+
+##### Special Thanks
+
+- @EuJotaj
+- @isihussain
+- @ohad6k
+
+#### [Ghostfolio 3.106.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.106.0)
+
+##### Changed
+
+- Localized the number formatting of the y-axis labels in the investment chart component
+- Localized the number formatting of the y-axis labels in the _FIRE_ calculator
+- Skipped the data providers that cannot handle a symbol in the get quotes functionality of the data provider service
+- Removed the deprecated `api/v1/admin/user`, `api/v1/user/:id` and `api/v1/user/:id/access-token` endpoints in favor of the `api/v1/users` endpoints
+- Improved the language localization for Japanese (`ja`)
+- Upgraded `stripe` from version `23.1.0` to `23.3.0`
+- Upgraded `undici` from version `8.12.4` to `8.14.1`
+
+##### Fixed
+
+- Fixed an issue with the empty holdings section of a portfolio without holdings in the _Copy AI prompt to clipboard_ actions on the analysis page and in the tool to get the portfolio of the server of the Model Context Protocol (MCP) (experimental)
+- Fixed an issue with the algebraic sign of a percentage rounded to zero in the _Copy AI prompt to clipboard_ actions on the analysis page and in the tools of the server of the Model Context Protocol (MCP) (experimental)
+- Fixed the status code of the endpoint to add an asset profile if the asset profile already exists
+
+##### Special Thanks
+
+- @davidcelekli
+- @jellyfishing2346
+- @yuk1-kondo
+
+### Integration-specific changes
+
+- fix(i18n): complete Questrade production translations (c82659932)
+- test(import): reconcile Questrade CI contracts (959a644a4)
+- feat(import): add transactional Questrade CSV execution (5118bda80)
+- feat(import): integrate Questrade preview with NG 3.107.0 (f3131a550)
+- Merge upstream Ghostfolio 3.107.0 into Ghostfolio NG (9ba1d5183)
+- merge: integrate Ghostfolio upstream 3.106.0 into NG (122752275)
+
 ## 3.105.2
 
 ### Integration-specific changes
