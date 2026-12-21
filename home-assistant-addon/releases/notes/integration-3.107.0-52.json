@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "integration_tag": "integration-3.107.0-52",
+    "source_commit": "dabf720a4e82e30cd28e05a51fffb4e6834013f5",
+    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:2238f87d9c04057c183cfc42cc69031de5ae57b1f28535f0cddafa891612329f",
+    "ghostfolio_version": "3.107.0",
+    "addon_source_revision": "f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa"
+  },
+  "sections": [
+    "## Integration-specific changes\n\n- style: format Spookyfolio preference changes (dabf720a4)\n- test: cover Angular Spookyfolio preference controls (91969683a)\n- test: cover Spookyfolio settings persistence and authorization (ade0f1890)\n- feat(i18n): localize Spookyfolio preferences (27a749fbd)\n- feat: add Spookyfolio settings controls (21d941de9)\n- feat: add Spookyfolio user preferences (eb2920650)"
+  ]
+}
