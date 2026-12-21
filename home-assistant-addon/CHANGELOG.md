@@ -1,5 +1,16 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.107.1
+
+### Integration-specific changes
+
+- style: format Spookyfolio preference changes (dabf720a4)
+- test: cover Angular Spookyfolio preference controls (91969683a)
+- test: cover Spookyfolio settings persistence and authorization (ade0f1890)
+- feat(i18n): localize Spookyfolio preferences (27a749fbd)
+- feat: add Spookyfolio settings controls (21d941de9)
+- feat: add Spookyfolio user preferences (eb2920650)
+
 ## 3.107.0
 
 ### Official Ghostfolio updates
