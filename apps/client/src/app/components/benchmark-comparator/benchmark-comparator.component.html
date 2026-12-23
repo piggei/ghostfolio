@@ -4,6 +4,9 @@
       class="align-items-center d-flex flex-grow-1 h5 mb-0 py-2 text-truncate"
     >
       <span i18n>Performance</span>
+      @if (user()?.settings?.performanceCalculationType; as method) {
+        <span>&nbsp;({{ method }})</span>
+      }
       @if (user()?.subscription?.type === 'Basic') {
         <gf-premium-indicator class="ms-1" />
       }

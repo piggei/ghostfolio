@@ -1,3 +1,4 @@
+import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 import { NotificationService } from '@ghostfolio/ui/notifications';
 
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -48,6 +49,28 @@ describe('F02 rendered portfolio value', () => {
       element: fixture.nativeElement as HTMLElement
     });
   }
+  it.each([
+    PerformanceCalculationType.ROI,
+    PerformanceCalculationType.ROAI,
+    PerformanceCalculationType.TWR,
+    PerformanceCalculationType.MWR
+  ])('renders the selected performance method %s', (method) => {
+    const fixture = render(true);
+    fixture.componentRef.setInput('method', method);
+    fixture.detectChanges();
+
+    const label = fixture.element.textContent.replace(/\s+/g, ' ');
+
+    expect(label).toContain(`Investment performance (${method})`);
+  });
+
+  it('does not render an empty method suffix', () => {
+    const fixture = render(true);
+
+    expect(fixture.element.textContent).toContain('Investment performance');
+    expect(fixture.element.textContent).not.toContain('()');
+  });
+
   it('renders the server net worth for a patrimonial portfolio', () => {
     const fixture = render(true, true);
     expect(fixture.element.querySelector('#value')?.textContent).toBe('130');

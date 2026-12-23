@@ -43,7 +43,12 @@
     </div>
   </div>
   @if (showDetails()) {
-    <div class="small text-center mb-2" i18n>Investment performance</div>
+    <div class="small text-center mb-2">
+      <span i18n>Investment performance</span>
+      @if (method()) {
+        <span>&nbsp;({{ method() }})</span>
+      }
+    </div>
     <div class="mx-0 row">
       <div class="d-flex col justify-content-end">
         <gf-value

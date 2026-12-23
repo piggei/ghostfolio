@@ -69,17 +69,6 @@
       {{ unavailableMessage }} {{ retryMessage }}
     </p>
   }
-  <gf-financial-context
-    [calculationMode]="performance?.calculationMode"
-    [currency]="
-      user?.settings?.isRestrictedView || user?.settings?.viewMode === 'ZEN'
-        ? undefined
-        : user?.settings?.baseCurrency
-    "
-    [method]="user?.settings?.performanceCalculationType"
-    [patrimonial]="isPatrimonial"
-    [returnTimeBasis]="performance?.returnTimeBasis"
-  />
   <div class="mb-5 row">
     <div class="col-lg-4 mb-3 mb-lg-0">
       <mat-card appearance="outlined">

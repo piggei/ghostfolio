@@ -103,19 +103,11 @@
             "
             [isLoading]="isLoadingPerformance()"
             [locale]="locale()"
+            [method]="user()?.settings?.performanceCalculationType"
             [performance]="performance()"
             [precision]="precision()"
             [showDetails]="showDetails()"
             [unit]="unit()"
-          />
-          <gf-financial-context
-            [calculationMode]="performance()?.calculationMode"
-            [currency]="
-              showDetails() ? user()?.settings?.baseCurrency : undefined
-            "
-            [method]="user()?.settings?.performanceCalculationType"
-            [patrimonial]="isPatrimonial()"
-            [returnTimeBasis]="performance()?.returnTimeBasis"
           />
         </div>
       </div>
