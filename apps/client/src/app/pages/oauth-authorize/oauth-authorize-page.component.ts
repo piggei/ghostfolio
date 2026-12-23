@@ -18,7 +18,8 @@ import { internalRoutes, publicRoutes } from '@ghostfolio/common/routes/routes';
 import {
   canGrantRestrictedWriteAccess,
   canGrantUnrestrictedReadAccess,
-  getScopesOfAccessLevel
+  getScopesOfAccessLevel,
+  scopes
 } from '@ghostfolio/common/scopes';
 import { AccessLevel } from '@ghostfolio/common/types';
 import { validateObjectForForm } from '@ghostfolio/common/utils';
@@ -44,6 +45,7 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -57,10 +59,13 @@ import { addIcons } from 'ionicons';
 import {
   alertCircleOutline,
   calendarClearOutline,
+  checkmarkCircleOutline,
+  closeCircleOutline,
   shieldCheckmarkOutline,
   warningOutline
 } from 'ionicons/icons';
-import { EMPTY } from 'rxjs';
+import ms from 'ms';
+import { EMPTY, timer } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 type OAuthErrorType =
@@ -73,8 +78,10 @@ type OAuthErrorType =
   | 'unexpected';
 
 type OAuthViewState =
+  | 'authorized'
   | 'blocked'
   | 'consent'
+  | 'denied'
   | 'error'
   | 'loading'
   | 'preview-redirect-error'
@@ -83,10 +90,12 @@ type OAuthViewState =
 interface PreviewRedirectError {
   errorCode: string | null;
   errorDescription: string | null;
+  hasAuthorizationCode: boolean;
   redirectHost: string;
   redirectUrl: string;
 }
 
+const CONFIRMATION_DELAY_MS = ms('2 seconds');
 const DEFAULT_EXPIRY_DAYS = 30;
 
 @Component({
@@ -97,6 +106,7 @@ const DEFAULT_EXPIRY_DAYS = 30;
     IonIcon,
     MatButtonModule,
     MatCardModule,
+    MatCheckboxModule,
     MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
@@ -169,12 +179,22 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
 
     this.consentForm = this.formBuilder.group({
       accessLevel: ['READ_RESTRICTED' as AccessLevel, Validators.required],
+      allowScratchpad: [false],
       expiresAt: [addDays(this.today, DEFAULT_EXPIRY_DAYS), Validators.required]
     });
+
+    this.consentForm
+      .get('accessLevel')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.consentForm.get('allowScratchpad')?.setValue(false);
+      });
 
     addIcons({
       alertCircleOutline,
       calendarClearOutline,
+      checkmarkCircleOutline,
+      closeCircleOutline,
       shieldCheckmarkOutline,
       warningOutline
     });
@@ -245,6 +265,13 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
     return this.consentForm.get('accessLevel')?.value as AccessLevel;
   }
 
+  protected get canGrantScratchpadAccess(): boolean {
+    return (
+      this.accessLevel === 'READ' ||
+      this.accessLevel === 'CREATE_READ_UPDATE_DELETE'
+    );
+  }
+
   protected get showExpiresAtErrorMessage() {
     return this.consentForm.get('expiresAt')?.invalid === true;
   }
@@ -256,11 +283,19 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
 
     const expiresAt = this.consentForm.get('expiresAt')?.value as Date;
 
+    const allowScratchpad =
+      this.canGrantScratchpadAccess &&
+      this.consentForm.get('allowScratchpad')?.value === true;
+
     const dto: OAuthAuthorizeConsentDto = {
       ...this.previewDto,
+      allowScratchpad,
       approved: true,
       expiresAt: isValid(expiresAt) ? endOfDay(expiresAt).toISOString() : '',
-      scopes: getScopesOfAccessLevel(this.accessLevel)
+      scopes: [
+        ...getScopesOfAccessLevel(this.accessLevel),
+        ...(allowScratchpad ? [scopes.scratchpadRead] : [])
+      ]
     };
 
     try {
@@ -471,6 +506,7 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
         redirectUrl,
         errorCode: parsed.searchParams.get('error'),
         errorDescription: parsed.searchParams.get('error_description'),
+        hasAuthorizationCode: parsed.searchParams.has('code'),
         redirectHost: parsed.host
       };
     } catch {
@@ -478,9 +514,43 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
         redirectUrl,
         errorCode: null,
         errorDescription: null,
+        hasAuthorizationCode: false,
         redirectHost: redirectUrl
       };
     }
+  }
+
+  /**
+   * Replaces the consent form if the browser is still on this page after the
+   * redirect, e.g. because the callback of the client opens a native application
+   */
+  private showConfirmationAfterRedirect({
+    isApproved,
+    redirectUrl
+  }: {
+    isApproved: boolean;
+    redirectUrl: string;
+  }) {
+    timer(CONFIRMATION_DELAY_MS)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!isApproved) {
+          this.viewState.set('denied');
+
+          return;
+        }
+
+        const redirectError = this.parsePreviewRedirectError(redirectUrl);
+
+        if (redirectError.errorCode && !redirectError.hasAuthorizationCode) {
+          this.previewRedirectError.set(redirectError);
+          this.viewState.set('preview-redirect-error');
+
+          return;
+        }
+
+        this.viewState.set('authorized');
+      });
   }
 
   private submitConsent(dto: OAuthAuthorizeConsentDto) {
@@ -499,6 +569,11 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
       )
       .subscribe(({ redirectUrl }) => {
         this.redirectTo(redirectUrl);
+
+        this.showConfirmationAfterRedirect({
+          redirectUrl,
+          isApproved: dto.approved
+        });
       });
   }
 }

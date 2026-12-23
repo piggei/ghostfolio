@@ -14,7 +14,11 @@ import {
   OAuthAuthorizeConsentResponse,
   OAuthAuthorizePreviewResponse
 } from '@ghostfolio/common/interfaces';
-import { getScopesOfAccess } from '@ghostfolio/common/scopes';
+import {
+  getScopesOfAccess,
+  isScratchpadConsentValid,
+  scopes
+} from '@ghostfolio/common/scopes';
 
 import { OAuthError } from '@modelcontextprotocol/server';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
@@ -63,8 +67,26 @@ export class OAuthAuthorizeService {
       };
     }
 
+    const requestedScopes = dto.scopes ?? [];
+    if (
+      (dto.allowScratchpad === false &&
+        requestedScopes.includes(scopes.scratchpadRead)) ||
+      !isScratchpadConsentValid({
+        allowScratchpad: dto.allowScratchpad,
+        requestedScopes,
+        type: 'MCP'
+      })
+    ) {
+      throw new BadRequestException(
+        'Scratchpad access requires explicit consent and full read access'
+      );
+    }
+
     const grantedScopes = getScopesOfAccess({
-      scopes: dto.scopes ?? [],
+      scopes:
+        dto.allowScratchpad === false
+          ? requestedScopes.filter((scope) => scope !== scopes.scratchpadRead)
+          : requestedScopes,
       type: 'MCP'
     });
 

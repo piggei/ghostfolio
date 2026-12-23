@@ -5,16 +5,24 @@ import { AccessType } from '@ghostfolio/prisma/enums';
 
 import {
   IsArray,
+  IsBoolean,
   IsEnum,
   IsIn,
   IsISO8601,
   IsOptional,
   IsString,
+  ValidateIf,
   IsUUID,
   Validate
 } from 'class-validator';
 
 export class CreateAccessDto {
+  @IsBoolean()
+  @ValidateIf((dto: CreateAccessDto) => {
+    return dto.allowScratchpad !== undefined;
+  })
+  allowScratchpad?: boolean;
+
   @IsOptional()
   @IsString()
   alias?: string;

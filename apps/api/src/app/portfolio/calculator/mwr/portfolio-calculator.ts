@@ -484,9 +484,20 @@ export class MwrPortfolioCalculator extends PortfolioCalculator {
 
       const exchangeRates = exchangeRatesByCurrency[currencyPair];
 
-      const exchangeRate = withCurrencyEffect
-        ? (exchangeRates?.[activity.date] ?? 1)
-        : (exchangeRates?.[endDate] ?? 1);
+      const requiresExchangeRate =
+        (includeFees && !activity.fee.eq(0)) ||
+        ((['BUY', 'SELL', 'INTEREST'].includes(activity.type) ||
+          (includeDividends && activity.type === 'DIVIDEND')) &&
+          !activity.quantity.mul(activity.unitPrice).eq(0));
+
+      const exchangeRateDate = withCurrencyEffect ? activity.date : endDate;
+
+      const exchangeRate = this.resolveRequiredExchangeRate({
+        currency: activity.assetProfile.currency,
+        date: exchangeRateDate,
+        rate: exchangeRates?.[exchangeRateDate],
+        required: requiresExchangeRate
+      });
 
       if (includeFees && !activity.fee.eq(0)) {
         cashFlows.push({

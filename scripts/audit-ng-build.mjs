@@ -15,6 +15,7 @@ export const LOCALES = [
   'nl',
   'pl',
   'pt',
+  'sv',
   'tr',
   'uk',
   'zh'

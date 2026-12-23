@@ -809,7 +809,7 @@ describe('ActivitiesService', () => {
 
       const service = createActivitiesService({
         exchangeRateDataService: {
-          toCurrencyAtDate: jest.fn().mockResolvedValue(0)
+          toFinancialCurrencyAtDate: jest.fn().mockResolvedValue(0)
         } as unknown as ExchangeRateDataService,
         prismaService: {
           order: {
@@ -877,7 +877,7 @@ describe('ActivitiesService', () => {
         }
       ]);
 
-      const toCurrencyAtDate = jest
+      const toFinancialCurrencyAtDate = jest
         .fn()
         .mockResolvedValueOnce(11)
         .mockResolvedValueOnce(12)
@@ -895,7 +895,7 @@ describe('ActivitiesService', () => {
         null,
         null,
         {
-          toCurrencyAtDate
+          toFinancialCurrencyAtDate
         } as unknown as ExchangeRateDataService,
         null,
         {
@@ -926,7 +926,7 @@ describe('ActivitiesService', () => {
         valueInBaseCurrency: 32
       });
 
-      expect(toCurrencyAtDate).toHaveBeenNthCalledWith(
+      expect(toFinancialCurrencyAtDate).toHaveBeenNthCalledWith(
         3,
         4,
         'CHF',
@@ -934,7 +934,7 @@ describe('ActivitiesService', () => {
         date,
         undefined
       );
-      expect(toCurrencyAtDate).toHaveBeenNthCalledWith(
+      expect(toFinancialCurrencyAtDate).toHaveBeenNthCalledWith(
         4,
         4,
         'CHF',
@@ -1443,7 +1443,7 @@ describe('ActivitiesService', () => {
 
       const getSymbolProfiles = jest.fn().mockResolvedValue([assetProfile]);
       const getSplitsByUserId = jest.fn().mockResolvedValue([]);
-      const toCurrencyAtDate = jest.fn(
+      const toFinancialCurrencyAtDate = jest.fn(
         async (
           amount: number,
           fromCurrency: string,
@@ -1465,7 +1465,7 @@ describe('ActivitiesService', () => {
         null,
         null,
         null,
-        { toCurrencyAtDate } as unknown as ExchangeRateDataService,
+        { toFinancialCurrencyAtDate } as unknown as ExchangeRateDataService,
         null,
         prismaService as unknown as PrismaService,
         { getSymbolProfiles } as unknown as SymbolProfileService,
@@ -1500,9 +1500,9 @@ describe('ActivitiesService', () => {
       });
 
       // All six FX conversions must receive the identical transaction.
-      expect(toCurrencyAtDate).toHaveBeenCalledTimes(6);
+      expect(toFinancialCurrencyAtDate).toHaveBeenCalledTimes(6);
 
-      for (const call of toCurrencyAtDate.mock.calls) {
+      for (const call of toFinancialCurrencyAtDate.mock.calls) {
         expect(call[4]).toBe(transaction);
       }
     });

@@ -297,3 +297,292 @@ Do not reintroduce operational dependencies on
 Review new upstream experimental features individually,
 preserving their actual security and authorization
 requirements while applying the NG availability policy.
+
+## NG-DIV-005
+
+### Explicit consent for MCP scratchpad access
+
+- Upstream release: 3.108.0.
+- Upstream pull request: #8652.
+- Upstream commit: b92bf59ca.
+- Decision: adapt the upstream implementation.
+- Status: implementation pending full qualification.
+
+### Rationale
+
+The scratchpad may contain personal notes, investment
+strategies and other sensitive information.
+
+Permission to read financial values does not automatically
+constitute consent to disclose personal notes.
+
+NG preserves the upstream scratchpad MCP functionality
+while requiring a separate explicit authorization.
+
+### Integration treatment
+
+- Generic access levels do not grant scratchpad access.
+- Scratchpad access requires full monetary read access.
+- OAuth and static MCP grants require explicit consent.
+- Restricted, public and private delegated accesses
+  cannot acquire the scratchpad scope.
+- The MCP tool declares both required scopes.
+- Existing NG scratchpad session isolation is preserved.
+- Existing NG experimental feature policy is preserved.
+- Upstream subscription restrictions remain applicable.
+
+### Migration compatibility
+
+The original upstream migration is preserved unchanged.
+
+The NG corrective migration removes scratchpad:read
+from existing MCP accesses without removing other scopes,
+credentials or personal notes.
+
+This also affects databases previously upgraded to
+upstream 3.108.0. Existing scratchpad grants cannot
+reliably be distinguished from automatically added grants.
+
+Affected users must explicitly authorize scratchpad
+access again.
+
+All application instances must remain stopped during
+the migration sequence.
+
+### Qualification requirements
+
+- Legacy MCP credentials retain their previous permissions.
+- No implicit scratchpad grant is possible.
+- Explicit consent is enforced by the backend.
+- Restricted access cannot read scratchpad content.
+- Existing scratchpad security regressions pass.
+- Fresh installation and database upgrades are qualified.
+- The migration history remains compatible with upstream.
+
+## NG-DIV-006
+
+### MCP OAuth scope and authorization hardening
+
+- Introduced during NG 3.108.0 integration.
+- Decision: independent NG security hardening.
+- Status: implementation pending full qualification.
+
+### Integration treatment
+
+Effective OAuth permissions are restricted to the
+intersection of token scopes and current access scopes.
+
+Existing OAuth authorizations may be reduced but cannot
+be expanded through access management endpoints.
+
+Additional permissions require a new OAuth authorization.
+
+Static MCP accesses retain explicit permission management.
+
+Access updates use an optimistic compare-and-swap
+predicate including the record identifier, owner,
+previous scopes and update timestamp.
+
+Concurrent changes are rejected with HTTP 409.
+
+The frontend restricts incompatible permission choices
+and reports concurrent updates.
+
+### Qualification requirements
+
+- Existing OAuth tokens cannot acquire additional scopes.
+- Revoked permissions are not restored by token refresh.
+- Reauthorization does not expand old access records.
+- Both access management endpoints enforce the policy.
+- Concurrent stale updates cannot restore revoked scopes.
+- Actual PostgreSQL concurrency behavior is qualified.
+- Existing OAuth and static MCP regression suites pass.
+- Permission revocation is verified in active MCP sessions.
+
+### Known qualification limitations
+
+The compare-and-swap predicate is not a monotonic
+authorization revision counter.
+
+Mock-based tests do not independently establish
+PostgreSQL concurrency guarantees.
+
+Token renewal, active transport sessions and permission
+revocation require integration-level qualification.
+
+Future upstream upgrades must preserve these security
+properties or provide an equivalent implementation.
+
+## Financial reconciliation with upstream 3.108.0
+
+Status: implementation prepared; functional qualification pending.
+
+Upstream references:
+
+- #8657: missing exchange rates and account balance updates.
+- #8642: missing exchange rates in holding details.
+
+### NG-FIN-3108-01 - Preserve transactional accounting
+
+Decision: preserve the NG accounting architecture instead of
+adopting the upstream account transfer implementation.
+
+Rationale:
+
+- Cash Management already coordinates account transfers.
+- Both sides of a transfer must remain atomic.
+- Managed, legacy and mixed account transfers must retain
+  their existing accounting semantics.
+- Activity taxes, fees and broker provenance must be preserved.
+- Account locking and transaction retry behavior must remain intact.
+
+Adaptation:
+
+- Reject missing and non-finite legacy balance conversions.
+- Pass the active Prisma transaction to dated FX conversions.
+- Capture a single transfer reference date.
+- Reject non-positive converted destination amounts.
+
+Qualification:
+
+- Verify rollback when a required conversion fails.
+- Verify managed, legacy and mixed account transfers.
+- Verify tax and fee treatment.
+- Review the residual controller fallback without Cash Management.
+
+### NG-FIN-3108-02 - Required financial exchange rates
+
+Decision: introduce strict financial conversion methods for NG.
+
+Rationale:
+
+A missing cross-currency exchange rate is not equivalent to
+a unit exchange rate or a zero monetary amount.
+
+Adaptation:
+
+- Validate positive finite FX rates.
+- Validate both legs of currency triangulation.
+- Preserve legitimate same-currency identity conversions.
+- Allow genuinely zero amounts without requiring FX.
+- Protect activity prices, fees, taxes and monetary aggregates.
+- Retain the legacy conversion API for standard-mode callers.
+
+Qualification:
+
+- Verify explicit NG configuration in production and test fixtures.
+- Verify NestJS dependency injection.
+- Verify valid, missing, zero, negative and non-finite rates.
+- Verify error propagation outside guarded portfolio responses.
+- Verify that standard-mode behavior remains compatible.
+
+### NG-FIN-3108-03 - Financial calculation certification
+
+Decision: extend existing NG financial certification rather
+than introducing a parallel certification architecture.
+
+Adaptation:
+
+- Protect terminal holding valuations.
+- Introduce a shared required-rate resolver.
+- Protect shared holding calculations and activity totals.
+- Protect legacy MWR cash flows and TWR adjustments.
+- Preserve the existing financial calculation formulas.
+- Preserve patrimonial MWR, Daily NAV and XIRR implementations.
+
+Qualification:
+
+- Verify numerical equivalence when all FX data is available.
+- Verify ROI, ROAI, MWR and TWR independently.
+- Verify closed positions and realized performance.
+- Verify synthetic dates without financial exposure.
+- Verify fees, taxes, dividends and interest.
+- Verify daily and cumulative PnL.
+- Verify that missing FX cannot produce certified aggregates.
+
+Deferred:
+
+- Review the existing historical FX backfill policy separately.
+- Review tax treatment in specialized legacy MWR and TWR flows
+  without changing their methodology during this integration.
+
+### NG-FIN-3108-04 - Snapshot and cache isolation
+
+Decision: preserve durable revision tracking and Redis generation
+coordination while rotating the NG financial cache identity.
+
+Adaptation:
+
+- Strengthen cached FX context validation.
+- Introduce the ng-fx-certification-v1 cache identity.
+- Preserve existing snapshot publication coordination.
+- Mark guarded responses invalid after required FX failures.
+
+Qualification:
+
+- Verify that previous NG snapshots are not reused.
+- Verify that obsolete jobs cannot publish incompatible results.
+- Verify cache identity consistency across requests and workers.
+- Verify caught FX errors cannot result in certified responses.
+- Verify unrelated Redis caches remain unaffected.
+
+No indiscriminate Redis flush is required by this design.
+
+### NG-FIN-3108-05 - Holding response compatibility
+
+Decision: adapt upstream missing-FX response semantics while
+preserving NG-specific financial response fields.
+
+Adaptation:
+
+- Preserve returnTimeBasis.
+- Preserve taxInBaseCurrency.
+- Introduce optional hasMissingExchangeRate.
+- Represent unavailable converted values without fabricating zero.
+
+Qualification:
+
+- Verify REST serialization and response types.
+- Verify Angular handling of unavailable financial values.
+- Verify Spookyfolio compatibility.
+- Verify closed holding behavior.
+- Verify the distinction between unavailable and zero amounts.
+
+### Financial regression policy
+
+Existing NG regression tests take precedence over tests tied
+to upstream implementation details that NG intentionally replaces.
+
+Upstream regression objectives must nevertheless be covered
+through equivalent NG accounting and valuation paths.
+
+Required qualification includes:
+
+- Existing NG financial regression suites.
+- Adapted upstream missing-FX regressions.
+- Transactional Cash Ledger integration tests.
+- Portfolio response certification tests.
+- Durable revision and Redis snapshot tests.
+- Broker import and portfolio restore regression tests.
+- Standard-mode compatibility.
+- Spookyfolio REST compatibility.
+
+Syntax validation alone does not establish financial correctness.
+
+No financial qualification is claimed until the corresponding
+tests have been executed successfully.
+
+## Ghostfolio NG 3.108.0 integration checkpoint
+
+The upstream 3.108.0 integration is consolidated as a local
+qualification checkpoint, not a production release.
+
+The causal FX policy, explicit Scratchpad MCP consent correction,
+fixture teardown corrections and NestJS FX bootstrap lifecycle
+changes are retained.
+
+The qualification record and unresolved release conditions are
+documented in
+[3.108.0 integration qualification](3.108.0-integration-qualification.md).
+
+Existing divergence retirement criteria remain applicable.

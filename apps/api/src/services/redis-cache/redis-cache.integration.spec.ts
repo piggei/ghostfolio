@@ -16,6 +16,16 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
     let module: TestingModule;
     let cache: RedisCacheService;
 
+    const fixtureKeys = new Set<string>();
+
+    const generationKeyForFixture = (id: string) =>
+      `portfolio-valuation-epoch-v3-${createHash('sha256').update(id).digest('hex')}`;
+
+    const setFixture = async (key: string, value: string, ttl: number) => {
+      fixtureKeys.add(key);
+      await cache.set(key, value, ttl);
+    };
+
     const userId = 'timezone-cache-test';
 
     const scope = {
@@ -44,11 +54,35 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
     });
 
     afterAll(async () => {
-      await module?.close();
+      try {
+        if (cache) {
+          const keys = [...fixtureKeys];
+          const results = await Promise.allSettled(
+            keys.map((key) => cache.remove(key))
+          );
+
+          const failures = results.filter(
+            (result) => result.status === 'rejected'
+          );
+
+          if (failures.length > 0) {
+            throw new Error(
+              `Failed to remove ${failures.length} Redis fixtures`
+            );
+          }
+
+          for (const key of keys) {
+            expect(await cache.get(key)).toBeUndefined();
+          }
+        }
+      } finally {
+        await module?.close();
+      }
     });
 
     it('removes changed-user snapshots before debounced refresh with real Redis', async () => {
       const changedUser = 'immediate-invalidation-test';
+      fixtureKeys.add(generationKeyForFixture(changedUser));
       const otherUser = 'immediate-invalidation-other-user';
       const changedKey = cache.getPortfolioSnapshotKey({
         ...scope,
@@ -67,8 +101,8 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
         { user } as never
       );
       try {
-        await cache.set(changedKey, 'old-snapshot', 60000);
-        await cache.set(otherKey, 'other-snapshot', 60000);
+        await setFixture(changedKey, 'old-snapshot', 60000);
+        await setFixture(otherKey, 'other-snapshot', 60000);
         listener.handlePortfolioChangedEvent(
           new PortfolioChangedEvent({ userId: changedUser })
         );
@@ -107,9 +141,9 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
         const otherKey = await keyFor(other);
         const usd = await keyFor({ ...data, userCurrency: 'USD' });
         expect(new Set([old, otherKey, usd]).size).toBe(3);
-        await cache.set(old, 'old', 60000);
-        await cache.set(otherKey, 'other', 60000);
-        await cache.set(usd, 'old USD', 60000);
+        await setFixture(old, 'old', 60000);
+        await setFixture(otherKey, 'other', 60000);
+        await setFixture(usd, 'old USD', 60000);
         await cache.removePortfolioSnapshotsByUserId({ userId: data.userId });
         const current = await keyFor(data);
         const currentUsd = await keyFor({ ...data, userCurrency: 'USD' });
@@ -117,8 +151,8 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
         expect(currentUsd).not.toBe(usd);
         expect(await cache.get(old)).toBeUndefined();
         expect(await cache.get(usd)).toBeUndefined();
-        await cache.set(current, 'new', 60000);
-        await cache.set(old, 'late result', 60000);
+        await setFixture(current, 'new', 60000);
+        await setFixture(old, 'late result', 60000);
         expect(await cache.get(current)).toBe('new');
         expect(await cache.get(currentUsd)).toBeUndefined();
         expect(await keyFor(other)).toBe(otherKey);
@@ -160,7 +194,7 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
 
       expect(current).toContain('-v2-');
 
-      await cache.set(legacy, 'legacy', 60000);
+      await setFixture(legacy, 'legacy', 60000);
 
       expect(await cache.get(current)).toBeUndefined();
 
@@ -169,7 +203,7 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
         exchangeRates: { EURUSD: null }
       });
 
-      await cache.set(current, payload, 60000);
+      await setFixture(current, payload, 60000);
 
       expect(await cache.get(current)).toBe(payload);
       expect(await cache.get(legacy)).toBe('legacy');
@@ -207,7 +241,7 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
       expect(new Set(keys).size).toBe(keys.length);
 
       for (const [index, key] of keys.entries()) {
-        await cache.set(key, String(index), 60000);
+        await setFixture(key, String(index), 60000);
       }
 
       for (const [index, key] of keys.entries()) {
@@ -221,7 +255,7 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
         userId: 'timezone-expiration-test'
       });
 
-      await cache.set(key, 'temporary', 1000);
+      await setFixture(key, 'temporary', 1000);
 
       expect(await cache.get(key)).toBe('temporary');
 
@@ -251,9 +285,10 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
       const quote = 'quote-timezone-test';
 
       for (const key of [legacy, current, hidden, other, quote]) {
-        await cache.set(key, key, 60000);
+        await setFixture(key, key, 60000);
       }
 
+      fixtureKeys.add(generationKeyForFixture(userId));
       await cache.removePortfolioSnapshotsByUserId({ userId });
 
       expect(await cache.get(legacy)).toBeUndefined();
@@ -278,9 +313,10 @@ const enabled = process.env.REDIS_INTEGRATION_TEST === '1';
         userId: second
       });
 
-      await cache.set(firstKey, 'first', 60000);
-      await cache.set(secondKey, 'second', 60000);
+      await setFixture(firstKey, 'first', 60000);
+      await setFixture(secondKey, 'second', 60000);
 
+      fixtureKeys.add(generationKeyForFixture(first));
       await cache.removePortfolioSnapshotsByUserId({
         userId: first
       });

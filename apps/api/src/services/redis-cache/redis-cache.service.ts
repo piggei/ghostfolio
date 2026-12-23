@@ -1,4 +1,5 @@
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { NG_HISTORICAL_FX_POLICY_VERSION } from '@ghostfolio/api/services/exchange-rate-data/historical-fx-policy';
 import { CACHE_TTL_INFINITE } from '@ghostfolio/common/config';
 import { getAssetProfileIdentifier } from '@ghostfolio/common/helper';
 import { AssetProfileIdentifier, Filter } from '@ghostfolio/common/interfaces';
@@ -100,6 +101,9 @@ export class RedisCacheService {
           userCurrency,
           withHiddenCash,
           ...(durableRevision ? [durableRevision] : []),
+          ...(durableRevision
+            ? [['ng-fx-certification-v1', NG_HISTORICAL_FX_POLICY_VERSION]]
+            : []),
           // Existing NG snapshots may have consumed an unversioned MANUAL
           // quote even under a current durable revision. Do not reuse them.
           ...(durableRevision &&

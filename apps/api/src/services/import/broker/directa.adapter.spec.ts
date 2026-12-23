@@ -91,7 +91,7 @@ describe('Directa adapter', () => {
     const files = readdirSync(directory).filter((name) =>
       /^messages\..+\.xlf$/.test(name)
     );
-    expect(files.length).toBe(13);
+    expect(files.length).toBe(14);
     for (const file of files) {
       const text = readFileSync(join(directory, file), 'utf8');
       for (const id of [

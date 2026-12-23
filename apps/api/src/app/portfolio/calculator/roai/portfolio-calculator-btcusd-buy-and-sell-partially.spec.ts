@@ -8,7 +8,7 @@ import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calcul
 import { CurrentRateServiceMock } from '@ghostfolio/api/app/portfolio/current-rate.service.mock';
 import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
-import { ExchangeRateDataServiceMock } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';
+import { DenseExchangeRateDataServiceMock } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';
 import { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';
 import { RedisCacheServiceMock } from '@ghostfolio/api/services/redis-cache/redis-cache.service.mock';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
@@ -48,7 +48,7 @@ jest.mock(
   () => {
     return {
       ExchangeRateDataService: jest.fn().mockImplementation(() => {
-        return ExchangeRateDataServiceMock;
+        return DenseExchangeRateDataServiceMock;
       })
     };
   }
@@ -70,7 +70,7 @@ describe('PortfolioCalculator', () => {
   });
 
   describe('get current positions', () => {
-    it.only('with BTCUSD buy and sell partially', async () => {
+    it('with BTCUSD buy and sell partially', async () => {
       jest
         .useFakeTimers()
         .setSystemTime(parseRequiredDate('2018-01-01').getTime());
@@ -141,13 +141,13 @@ describe('PortfolioCalculator', () => {
             netPerformancePercentage: new Big('42.41978276196153750666'),
             netPerformancePercentageWithCurrencyEffectMap: {
               '1d': new Big('-0.04016229506406263535'),
-              '2017': new Big('43.14843430282283692638'),
+              '2017': new Big('43.41037413591158640284'),
               max: new Big('41.65910103572163194783'),
               ytd: new Big('-0.04016229506406263535')
             },
             netPerformanceWithCurrencyEffectMap: {
               '1d': new Big('-556.443324'),
-              '2017': new Big('27081.23736'),
+              '2017': new Big('27084.93922500000006285'),
               max: new Big('26516.208701400000064086'),
               ytd: new Big('-556.443324')
             },
@@ -243,8 +243,8 @@ describe('PortfolioCalculator', () => {
           date: '2017-12-31',
           netPerformance: 26957.033439,
           netPerformanceInPercentage: 44.10965416175668,
-          netPerformanceInPercentageWithCurrencyEffect: 43.148434302822835,
-          netPerformanceWithCurrencyEffect: 27081.23736,
+          netPerformanceInPercentageWithCurrencyEffect: 43.41037413591159,
+          netPerformanceWithCurrencyEffect: 27084.93922500000006285,
           totalInvestmentValueWithCurrencyEffect: 318.54266729999995,
           valueWithCurrencyEffect: 13854.86868
         },
@@ -280,7 +280,7 @@ describe('PortfolioCalculator', () => {
       expect(chart[0].date).toBe('2016-12-31');
     });
 
-    it.only('with BTCUSD buy and sell partially and fewer chart items', async () => {
+    it('with BTCUSD buy and sell partially and fewer chart items', async () => {
       jest
         .useFakeTimers()
         .setSystemTime(parseRequiredDate('2018-01-01').getTime());
@@ -319,7 +319,7 @@ describe('PortfolioCalculator', () => {
         portfolioSnapshot.positions[0]
           .netPerformancePercentageWithCurrencyEffectMap
       ).toMatchObject({
-        '2017': new Big('43.14843430282283692638'),
+        '2017': new Big('43.41037413591158640284'),
         max: new Big('41.65910103572163194783')
       });
 
@@ -331,7 +331,7 @@ describe('PortfolioCalculator', () => {
       expect(
         performanceByDateRange['2017']
           .netPerformanceInPercentageWithCurrencyEffect
-      ).toBeCloseTo(43.148434302822835, 10);
+      ).toBeCloseTo(43.41037413591159, 10);
 
       expect(performanceByDateRange.max.netPerformanceInPercentage).toBeCloseTo(
         42.439117195620575,

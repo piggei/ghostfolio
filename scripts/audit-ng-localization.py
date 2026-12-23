@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LOCALES = ROOT / "apps/client/src/locales"
 ALLOWLIST = ROOT / "scripts/ng-localization-allowlist.json"
-EXPECTED_LOCALES = frozenset("ca de es fr it ja ko nl pl pt tr uk zh".split())
+EXPECTED_LOCALES = frozenset("ca de es fr it ja ko nl pl pt sv tr uk zh".split())
 
 
 def local_name(tag):

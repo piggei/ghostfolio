@@ -364,6 +364,97 @@ describe('OAuthAuthorizeService', () => {
       expect(url.searchParams.get('state')).toBe('opaque-state-123');
     });
 
+    it('does not add scratchpad access to a legacy full read consent', async () => {
+      await service.consent(
+        {
+          ...validApproveDto,
+          scopes: [...validApproveDto.scopes, scopes.portfolioReadValues]
+        },
+        userId
+      );
+
+      const [, storedData] =
+        oauthStorageService.storeAuthorizationCode.mock.calls[0];
+
+      expect(storedData.scopes).toContain(scopes.portfolioReadValues);
+      expect(storedData.scopes).not.toContain(scopes.scratchpadRead);
+    });
+
+    it.each([undefined, false])(
+      'rejects scratchpad access without explicit consent (%s)',
+      async (allowScratchpad) => {
+        await expect(
+          service.consent(
+            {
+              ...validApproveDto,
+              allowScratchpad,
+              scopes: [
+                ...validApproveDto.scopes,
+                scopes.portfolioReadValues,
+                scopes.scratchpadRead
+              ]
+            },
+            userId
+          )
+        ).rejects.toThrow(BadRequestException);
+
+        expect(
+          oauthStorageService.storeAuthorizationCode
+        ).not.toHaveBeenCalled();
+      }
+    );
+
+    it('rejects scratchpad consent without full read access', async () => {
+      await expect(
+        service.consent(
+          {
+            ...validApproveDto,
+            allowScratchpad: true,
+            scopes: [...validApproveDto.scopes, scopes.scratchpadRead]
+          },
+          userId
+        )
+      ).rejects.toThrow(BadRequestException);
+
+      expect(oauthStorageService.storeAuthorizationCode).not.toHaveBeenCalled();
+    });
+
+    it('rejects inconsistent scratchpad consent without the scope', async () => {
+      await expect(
+        service.consent(
+          {
+            ...validApproveDto,
+            allowScratchpad: true,
+            scopes: [...validApproveDto.scopes, scopes.portfolioReadValues]
+          },
+          userId
+        )
+      ).rejects.toThrow(BadRequestException);
+
+      expect(oauthStorageService.storeAuthorizationCode).not.toHaveBeenCalled();
+    });
+
+    it('stores scratchpad access with explicit full read consent', async () => {
+      await service.consent(
+        {
+          ...validApproveDto,
+          allowScratchpad: true,
+          scopes: [
+            ...validApproveDto.scopes,
+            scopes.portfolioReadValues,
+            scopes.scratchpadRead
+          ]
+        },
+        userId
+      );
+
+      const [, storedData] =
+        oauthStorageService.storeAuthorizationCode.mock.calls[0];
+
+      expect(storedData.scopes).toContain(scopes.scratchpadRead);
+      expect(storedData.scopes).toContain(scopes.portfolioReadValues);
+    });
+
     it('rejects approval when no valid MCP scopes are provided', async () => {
       await expect(
         service.consent(

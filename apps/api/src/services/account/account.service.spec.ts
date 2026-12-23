@@ -1,7 +1,17 @@
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
+import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
+import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
+import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { TagService } from '@ghostfolio/api/services/tag/tag.service';
+import { AccountWithBalance } from '@ghostfolio/common/types';
 
-import { ConflictException } from '@nestjs/common';
-import { Account, Prisma } from '@prisma/client';
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Account, AccountBalance, Prisma } from '@prisma/client';
 
 import { AccountService } from './account.service';
 
@@ -119,5 +129,98 @@ describe('AccountService', () => {
         expect.objectContaining({ userId: account.userId })
       );
     });
+  });
+});
+
+function createAccountBalanceFixture(): AccountBalance {
+  return {
+    accountId: 'account-1',
+    comment: null,
+    createdAt: parseRequiredDate('2025-01-01'),
+    date: parseRequiredDate('2025-06-10'),
+    id: 'balance-1',
+    isCashManagementProjection: false,
+    updatedAt: parseRequiredDate('2025-01-01'),
+    userId: 'user-1',
+    value: 0
+  };
+}
+
+function createAccountFixture(
+  overrides: Partial<AccountWithBalance> = {}
+): AccountWithBalance {
+  return {
+    balance: 1000,
+    comment: null,
+    createdAt: parseRequiredDate('2025-01-01'),
+    currency: 'USD',
+    id: 'account-1',
+    name: 'Checking',
+    platformId: null,
+    updatedAt: parseRequiredDate('2025-01-01'),
+    userId: 'user-1',
+    ...overrides
+  };
+}
+
+describe('AccountService', () => {
+  let accountBalanceService: AccountBalanceService;
+  let accountService: AccountService;
+  let exchangeRateDataService: ExchangeRateDataService;
+
+  beforeEach(() => {
+    exchangeRateDataService = new ExchangeRateDataService(
+      {} as DataProviderService,
+      {} as MarketDataService,
+      {} as PrismaService,
+      {} as PropertyService
+    );
+    accountBalanceService = new AccountBalanceService(
+      {} as EventEmitter2,
+      exchangeRateDataService,
+      {} as PrismaService
+    );
+    accountService = new AccountService(
+      accountBalanceService,
+      {} as EventEmitter2,
+      exchangeRateDataService,
+      {} as PrismaService,
+      {} as TagService
+    );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  describe('updateAccountBalance', () => {
+    it.each([undefined, NaN, Infinity, -Infinity])(
+      'rejects an unavailable or invalid conversion (%s) without writing',
+      async (converted) => {
+        jest
+          .spyOn(accountService, 'account')
+          .mockResolvedValue(
+            createAccountFixture({ currency: 'IDR', id: 'account-idr' })
+          );
+        jest
+          .spyOn(exchangeRateDataService, 'toCurrencyAtDate')
+          .mockResolvedValue(converted);
+        const createOrUpdateSpy = jest
+          .spyOn(accountBalanceService, 'createOrUpdateAccountBalance')
+          .mockResolvedValue(createAccountBalanceFixture());
+
+        await expect(
+          accountService.updateAccountBalance({
+            accountId: 'account-idr',
+            amount: 100,
+            currency: 'USD',
+            date: parseRequiredDate('2025-06-10'),
+            userId: 'user-1'
+          })
+        ).rejects.toThrow(BadRequestException);
+
+        expect(createOrUpdateSpy).not.toHaveBeenCalled();
+      }
+    );
   });
 });

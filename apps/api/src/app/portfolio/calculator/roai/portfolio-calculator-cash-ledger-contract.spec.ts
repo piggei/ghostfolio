@@ -359,7 +359,19 @@ describe('PortfolioCalculator', () => {
         null,
         dataProviderService,
         null,
-        { toCurrencyAtDate: async (value: number) => value } as never,
+        {
+          toFinancialCurrencyAtDate: jest.fn(
+            async (value: number, fromCurrency: string, toCurrency: string) => {
+              if (fromCurrency !== toCurrency) {
+                throw new Error(
+                  'Unexpected cross-currency conversion in CHF fixture'
+                );
+              }
+
+              return value;
+            }
+          )
+        } as never,
         null,
         {
           cashEvent: {

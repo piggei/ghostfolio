@@ -34,13 +34,22 @@ describeDatabase('Persistent MWR multiyear benchmark', () => {
   const users: string[] = [];
   const symbols: string[] = [];
   const marketDataIds: string[] = [];
+  const profileIds: string[] = [];
+
+  const revisionIdentity = (row: {
+    scope: string;
+    transactionId: string;
+    token: string;
+  }) => JSON.stringify([row.scope, row.transactionId, row.token]);
+
+  let originalRevisions: Set<string> | undefined;
 
   beforeAll(async () => {
     const url = new URL(databaseUrl);
 
     if (
       url.protocol !== 'postgresql:' ||
-      !url.pathname.startsWith('/cash_test_') ||
+      url.pathname !== '/cash_test_mwr' ||
       url.hostname !== '127.0.0.1' ||
       url.port !== '5433'
     ) {
@@ -122,6 +131,10 @@ describeDatabase('Persistent MWR multiyear benchmark', () => {
       persistedCashReader,
       prisma
     );
+
+    originalRevisions = new Set(
+      (await prisma.portfolioSnapshotRevision.findMany()).map(revisionIdentity)
+    );
   }, 30000);
 
   afterAll(async () => {
@@ -151,11 +164,107 @@ describeDatabase('Persistent MWR multiyear benchmark', () => {
             where: { id: { in: users } }
           });
         }
+        if (originalRevisions) {
+          const baseline = originalRevisions;
+
+          await prisma.$transaction(
+            async (transaction) => {
+              const marketScopes = await transaction.$queryRaw<
+                { scope: string }[]
+              >`
+              SELECT DISTINCT scope
+              FROM "PortfolioSnapshotRevision"
+              WHERE scope = portfolio_snapshot_market_scope(
+                'YAHOO', 'USDEUR'
+              )
+            `;
+
+              const ownedScopes = new Set([
+                ...users.map((id) => `user:${id}`),
+                ...profileIds.map((id) => `asset:${id}`),
+                ...marketScopes.map(({ scope }) => scope)
+              ]);
+
+              const rows =
+                await transaction.portfolioSnapshotRevision.findMany();
+
+              for (const row of rows) {
+                if (baseline.has(revisionIdentity(row))) {
+                  continue;
+                }
+
+                if (row.scope.startsWith('market:')) {
+                  const [source, symbol] = JSON.parse(
+                    row.scope.slice('market:'.length)
+                  );
+
+                  if (source === 'MANUAL' && symbols.includes(symbol)) {
+                    ownedScopes.add(row.scope);
+                  }
+                }
+              }
+
+              const current = new Set(rows.map(revisionIdentity));
+
+              for (const identity of baseline) {
+                if (!current.has(identity)) {
+                  throw new Error('Pre-existing benchmark revision changed');
+                }
+              }
+
+              const additions = rows.filter(
+                (row) => !baseline.has(revisionIdentity(row))
+              );
+
+              if (additions.some((row) => !ownedScopes.has(row.scope))) {
+                throw new Error(
+                  'Unexpected revision outside benchmark fixtures'
+                );
+              }
+
+              for (let offset = 0; offset < additions.length; offset += 200) {
+                const batch = additions.slice(offset, offset + 200);
+
+                const removed =
+                  await transaction.portfolioSnapshotRevision.deleteMany({
+                    where: {
+                      OR: batch.map(({ scope, transactionId, token }) => ({
+                        scope,
+                        transactionId,
+                        token
+                      }))
+                    }
+                  });
+
+                if (removed.count !== batch.length) {
+                  throw new Error('Benchmark revision cleanup count mismatch');
+                }
+              }
+
+              const retained = new Set(
+                (await transaction.portfolioSnapshotRevision.findMany()).map(
+                  revisionIdentity
+                )
+              );
+
+              if (
+                retained.size !== baseline.size ||
+                [...baseline].some((identity) => !retained.has(identity))
+              ) {
+                throw new Error('Benchmark revision baseline not restored');
+              }
+            },
+            {
+              isolationLevel: 'Serializable',
+              timeout: 30000
+            }
+          );
+        }
       } finally {
         await prisma.$disconnect();
       }
     }
-  }, 30000);
+  }, 60000);
 
   function civilDate(date: Date): string {
     return date.toISOString().slice(0, 10);
@@ -306,6 +415,8 @@ describeDatabase('Persistent MWR multiyear benchmark', () => {
             assetSubClass: AssetSubClass.STOCK
           }
         });
+
+        profileIds.push(profile.id);
 
         const price = (date: string) => {
           const index = Math.round(

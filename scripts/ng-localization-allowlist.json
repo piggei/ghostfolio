@@ -1385,6 +1385,80 @@
         "source": "Ghostfolio NG",
         "reason": "Product/protocol name or internationally recognized acronym."
       }
+    },
+    "sv": {
+      "1965206604774400": {
+        "source": "Alias",
+        "reason": "Established Swedish term for an alternative name."
+      },
+      "5611592591303869712": {
+        "source": "Status",
+        "reason": "Established Swedish term for current state."
+      },
+      "2724055831234181057": {
+        "source": "Version",
+        "reason": "Established Swedish software terminology."
+      },
+      "7377728350294749129": {
+        "source": "YTD",
+        "reason": "International financial abbreviation for year to date."
+      },
+      "3667949571823271511": {
+        "source": "Max",
+        "reason": "Conventional Swedish abbreviation for maximum."
+      },
+      "assetSubClass.ETF": {
+        "source": "ETF",
+        "reason": "International exchange-traded fund abbreviation."
+      },
+      "5857197365507636437": {
+        "source": "FIRE",
+        "reason": "International financial independence acronym."
+      },
+      "2702200797962830082": {
+        "source": "Region",
+        "reason": "Established Swedish geographic term."
+      },
+      "8106025670158480144": {
+        "source": "Symbol",
+        "reason": "Established Swedish financial instrument term."
+      },
+      "3511545370905854666": {
+        "source": "Neutral",
+        "reason": "Established Swedish adjective for neutral allocation."
+      },
+      "399380803601269035": {
+        "source": "MTD",
+        "reason": "International financial abbreviation for month to date."
+      },
+      "7451343426685730864": {
+        "source": "WTD",
+        "reason": "International financial abbreviation for week to date."
+      },
+      "2818570902941667477": {
+        "source": "App",
+        "reason": "Established Swedish term for an application."
+      },
+      "routes.start": {
+        "source": "start",
+        "reason": "Valid Swedish route segment and word for start."
+      },
+      "rule.regionalMarketClusterRiskJapan": {
+        "source": "Japan",
+        "reason": "Swedish name of the country Japan."
+      },
+      "3153776932989085054": {
+        "source": "Ghostfolio NG",
+        "reason": "Product name retained unchanged."
+      },
+      "broker2_name": {
+        "source": "Instrument",
+        "reason": "Established Swedish financial instrument term."
+      },
+      "broker2_status": {
+        "source": "Status",
+        "reason": "Established Swedish term for current state."
+      }
     }
   },
   "corrections": {
@@ -7749,6 +7823,30 @@
     "questrade_USER_CHOICE": {
       "sha256": "6b05110df74a5b602c1f30a99de2ed4152d132b48de18d500286387e3311832f",
       "reason": "Q07-D1: exact independent Angular source extraction for the Questrade preview; preserve all existing English units."
+    },
+    "12253252641275724": {
+      "sha256": "7ec0e3d9e6b086953f8b15dbda41deb12c5608991e266b3c40f5fe701d2b8294",
+      "reason": "New active message confirmed by independent Angular extraction."
+    },
+    "1571586885867250615": {
+      "sha256": "5751dc3f3bb413967a00674a96a1250e0678c76e9054b13a25d51b14e6f37b08",
+      "reason": "New active message confirmed by independent Angular extraction."
+    },
+    "3199274544172469553": {
+      "sha256": "4fdfd0578f53ee5292e41dfd2cc2f6ac4944ab240b6a4f719554992aa0e4317f",
+      "reason": "New active message confirmed by independent Angular extraction."
+    },
+    "6781110430541609790": {
+      "sha256": "58473147ac926e4cd60ca158c1a45da5ae53a1743f9c25bd0904ca3e87ca0ed4",
+      "reason": "New active message confirmed by independent Angular extraction."
+    },
+    "7855011374247116623": {
+      "sha256": "2c85915cad8bdb27a97e1ac3615dd1a6def5c262807101028b9d4936bf6a3ea7",
+      "reason": "New active message confirmed by independent Angular extraction."
+    },
+    "8506456769353213391": {
+      "sha256": "b44781e09fa5c5570670083ce076b58f041c238e68b46ea157036be3f9d6ce80",
+      "reason": "New active message confirmed by independent Angular extraction."
     }
   },
   "source_corrections": {
@@ -14643,6 +14741,20 @@
       "consumer": "none; retained historical calendar description",
       "evidence": "apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html",
       "reason": "D06-01 removes the inaccurate unconditional ROAI attribution. Preserve the historical catalog entry; the live calendar uses a mathematically neutral endpoint description."
+    },
+    "1639505212028550017": {
+      "classification": "retained-obsolete",
+      "source": "Write down your notes, ideas and TODOs...",
+      "source_context_sha256": "b21a35c648dd833989fecfd2963013a49ed66a04c63e9431d4cb123dd08a05fb",
+      "consumer": "Historical Scratchpad placeholder",
+      "reason": "Replaced by extracted identifier 1571586885867250615 with investment strategy wording; retained for translation history."
+    },
+    "questrade_notice": {
+      "classification": "retained-obsolete",
+      "source": "Read-only preview. Import is not available yet.",
+      "source_context_sha256": "89f6b67549ae20edb7a53f4d3f8e790c93df375be5fba894aa83af1a688c8c3f",
+      "consumer": "Historical Questrade read-only preview notice",
+      "reason": "Replaced by extracted identifier questrade_execution_notice when Questrade import execution was implemented; retained for translation history."
     }
   }
 }

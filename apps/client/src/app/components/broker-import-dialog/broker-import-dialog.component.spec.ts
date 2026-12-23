@@ -260,6 +260,7 @@ describe('Directa preview dialog', () => {
       'nl',
       'pl',
       'pt',
+      'sv',
       'tr',
       'uk',
       'zh'

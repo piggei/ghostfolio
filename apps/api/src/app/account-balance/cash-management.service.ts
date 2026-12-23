@@ -717,7 +717,11 @@ export class CashManagementService {
         // created before activity taxes were included. New rows must use the
         // current net amount; importing is never a historical repair operation.
         if (linkedOrder) {
-          const expected = await this.orderAmount(linkedOrder, state.currency);
+          const expected = await this.orderAmount(
+            linkedOrder,
+            state.currency,
+            transaction
+          );
           if (new Big(value).minus(expected).abs().gt('0.00000001'))
             throw new BadRequestException(
               'Amount differs from the linked activity cash effect.'
@@ -1033,7 +1037,7 @@ export class CashManagementService {
         if (
           format(normalizeActivityAccountingDate(order.date), 'yyyy-MM-dd') !==
             entry.event.date ||
-          !new Big(await this.orderAmount(order, state.currency))
+          !new Big(await this.orderAmount(order, state.currency, transaction))
             .round(2)
             .eq(normalized.value)
         )
@@ -1755,7 +1759,11 @@ export class CashManagementService {
         await this.applyLegacyMovement(
           transaction,
           scope,
-          await this.orderAmount(order, this.accountCurrency(account)),
+          await this.orderAmount(
+            order,
+            this.accountCurrency(account),
+            transaction
+          ),
           this.toUtcDate(
             format(normalizeActivityAccountingDate(order.date), 'yyyy-MM-dd')
           )
@@ -1781,7 +1789,7 @@ export class CashManagementService {
       const value =
         unchanged && sameAccountEvent
           ? sameAccountEvent.value.toString()
-          : await this.orderAmount(order, state.currency);
+          : await this.orderAmount(order, state.currency, transaction);
       const sequence =
         sameAccountEvent?.date.toISOString().slice(0, 10) === date
           ? sameAccountEvent.sequence
@@ -1910,17 +1918,23 @@ export class CashManagementService {
         const from = accounts.find(({ id }) => id === accountIdFrom);
         const to = accounts.find(({ id }) => id === accountIdTo);
         if (!from || !to) throw new NotFoundException('Account not found');
+        const transferDate = new Date();
         const converted = await this.exchangeRateDataService!.toCurrencyAtDate(
           balance,
           this.accountCurrency(from),
           this.accountCurrency(to),
-          new Date()
+          transferDate,
+          transaction
         );
-        if (converted === undefined || !Number.isFinite(converted)) {
+        if (
+          converted === undefined ||
+          !Number.isFinite(converted) ||
+          converted <= 0
+        ) {
           throw new BadRequestException('Exchange rate is unavailable');
         }
         const transferId = randomUUID();
-        const date = format(new Date(), 'yyyy-MM-dd');
+        const date = format(transferDate, 'yyyy-MM-dd');
         const outgoingAmount = new Big(balance).neg().toString();
         const incomingAmount = new Big(converted).toString();
 
@@ -1998,7 +2012,8 @@ export class CashManagementService {
 
   private async orderAmount(
     order: Order & { SymbolProfile: { currency: string } },
-    currency: string
+    currency: string,
+    transaction: Prisma.TransactionClient
   ): Promise<string> {
     let amount = new Big(order.unitPrice).mul(order.quantity);
     if (['BUY', 'FEE'].includes(order.type)) {
@@ -2013,7 +2028,8 @@ export class CashManagementService {
       amount.toNumber(),
       from,
       currency,
-      order.date
+      order.date,
+      transaction
     );
     if (converted === undefined || !Number.isFinite(converted)) {
       throw new BadRequestException('Exchange rate is unavailable');

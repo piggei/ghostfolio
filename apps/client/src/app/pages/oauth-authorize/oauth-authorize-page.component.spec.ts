@@ -7,7 +7,7 @@ import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { permissions } from '@ghostfolio/common/permissions';
 import { internalRoutes } from '@ghostfolio/common/routes/routes';
-import { getScopesOfAccessLevel } from '@ghostfolio/common/scopes';
+import { getScopesOfAccessLevel, scopes } from '@ghostfolio/common/scopes';
 import { DataService } from '@ghostfolio/ui/services';
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -21,6 +21,7 @@ import {
 } from '@angular/router';
 import { addDays, endOfDay, startOfDay } from 'date-fns';
 import { StatusCodes } from 'http-status-codes';
+import ms from 'ms';
 import { of, Subject, throwError } from 'rxjs';
 
 import { GfOAuthAuthorizePageComponent } from './oauth-authorize-page.component';
@@ -262,6 +263,69 @@ describe('GfOAuthAuthorizePageComponent', () => {
     expect((component as any).isSubmitting()).toBe(true);
   });
 
+  it('does not grant scratchpad access by default for full read access', async () => {
+    const { component } = createComponent();
+    const form = (component as any).consentForm;
+
+    form.get('accessLevel').setValue('READ');
+
+    await (component as any).onApprove();
+
+    const [dto] = dataService.postOAuthAuthorizeConsent.mock.calls[0];
+
+    expect(dto.allowScratchpad).toBe(false);
+    expect(dto.scopes).toContain(scopes.portfolioReadValues);
+    expect(dto.scopes).not.toContain(scopes.scratchpadRead);
+  });
+
+  it('grants scratchpad access only after explicit consent', async () => {
+    const { component } = createComponent();
+    const form = (component as any).consentForm;
+
+    form.get('accessLevel').setValue('READ');
+    form.get('allowScratchpad').setValue(true);
+
+    await (component as any).onApprove();
+
+    const [dto] = dataService.postOAuthAuthorizeConsent.mock.calls[0];
+
+    expect(dto.allowScratchpad).toBe(true);
+    expect(dto.scopes).toContain(scopes.portfolioReadValues);
+    expect(dto.scopes).toContain(scopes.scratchpadRead);
+  });
+
+  it('clears scratchpad consent when the access level changes', async () => {
+    const { component } = createComponent();
+    const form = (component as any).consentForm;
+
+    form.get('accessLevel').setValue('READ');
+    form.get('allowScratchpad').setValue(true);
+    form.get('accessLevel').setValue('READ_RESTRICTED');
+    form.get('accessLevel').setValue('READ');
+
+    expect(form.get('allowScratchpad').value).toBe(false);
+
+    await (component as any).onApprove();
+
+    const [dto] = dataService.postOAuthAuthorizeConsent.mock.calls[0];
+
+    expect(dto.scopes).not.toContain(scopes.scratchpadRead);
+  });
+
+  it('does not submit scratchpad scope for restricted access', async () => {
+    const { component } = createComponent();
+    const form = (component as any).consentForm;
+
+    form.get('allowScratchpad').setValue(true);
+
+    await (component as any).onApprove();
+
+    const [dto] = dataService.postOAuthAuthorizeConsent.mock.calls[0];
+
+    expect(dto.scopes).not.toContain(scopes.scratchpadRead);
+    expect(dto.scopes).not.toContain(scopes.portfolioReadValues);
+  });
+
   it('re-enables submit buttons when consent submission fails', async () => {
     dataService.postOAuthAuthorizeConsent.mockReturnValue(
       throwError(
@@ -405,5 +469,99 @@ describe('GfOAuthAuthorizePageComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Sign in required');
     expect(oauthReturnUrlService.consume()).toBeNull();
+  });
+
+  describe('when the browser stays on the page after the redirect', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('replaces the consent form with the granted message on approve', async () => {
+      const { component, fixture } = createComponent();
+
+      await (component as any).onApprove();
+
+      jest.advanceTimersByTime(ms('2 seconds') - 1);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Authorization granted'
+      );
+
+      jest.advanceTimersByTime(1);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'Authorization granted'
+      );
+      expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    });
+
+    it('replaces the consent form with the denied message on deny', () => {
+      dataService.postOAuthAuthorizeConsent.mockReturnValue(
+        of({
+          redirectUrl:
+            'http://127.0.0.1:6274/callback?error=access_denied&state=state-123'
+        })
+      );
+
+      const { component, fixture } = createComponent();
+
+      (component as any).onDeny();
+
+      jest.advanceTimersByTime(ms('2 seconds'));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'Authorization denied'
+      );
+      expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    });
+
+    it('shows the error instead of the granted message if the approved request is rejected', async () => {
+      dataService.postOAuthAuthorizeConsent.mockReturnValue(
+        of({
+          redirectUrl:
+            'http://127.0.0.1:6274/callback?error=invalid_request&error_description=PKCE+required&state=state-123'
+        })
+      );
+
+      const { component, fixture } = createComponent();
+
+      await (component as any).onApprove();
+
+      jest.advanceTimersByTime(ms('2 seconds'));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain('PKCE required');
+      expect(fixture.nativeElement.textContent).not.toContain(
+        'Authorization granted'
+      );
+    });
+
+    it('shows the granted message if the registered redirect URI contains an error parameter', async () => {
+      dataService.postOAuthAuthorizeConsent.mockReturnValue(
+        of({
+          redirectUrl:
+            'https://client.example/callback?error=server_error&code=code-123&state=state-123'
+        })
+      );
+
+      const { component, fixture } = createComponent();
+
+      await (component as any).onApprove();
+
+      jest.advanceTimersByTime(ms('2 seconds'));
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain(
+        'Authorization granted'
+      );
+      expect(fixture.nativeElement.textContent).not.toContain('server_error');
+    });
   });
 });

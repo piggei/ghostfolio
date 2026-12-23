@@ -281,12 +281,28 @@ export class TwrPortfolioCalculator extends PortfolioCalculator {
       };
     } = {};
 
-    const currentExchangeRate = exchangeRates?.[chartDates.at(-1) ?? ''] ?? 1;
+    const referenceDate = chartDates.at(-1) ?? '';
 
     for (const activity of activities) {
-      const exchangeRateAtActivityDate = exchangeRates?.[activity.date] ?? 1;
-
       if (!isCashInBaseCurrency && ['BUY', 'SELL'].includes(activity.type)) {
+        const requiresExchangeRate = !activity.quantity
+          .mul(activity.unitPrice)
+          .eq(0);
+
+        const currentExchangeRate = this.resolveRequiredExchangeRate({
+          currency: activity.assetProfile.currency,
+          date: referenceDate,
+          rate: exchangeRates?.[referenceDate],
+          required: requiresExchangeRate
+        });
+
+        const exchangeRateAtActivityDate = this.resolveRequiredExchangeRate({
+          currency: activity.assetProfile.currency,
+          date: activity.date,
+          rate: exchangeRates?.[activity.date],
+          required: requiresExchangeRate
+        });
+
         const factor = activity.type === 'BUY' ? 1 : -1;
         const transactionValue = activity.quantity
           .mul(activity.unitPrice)
@@ -323,7 +339,24 @@ export class TwrPortfolioCalculator extends PortfolioCalculator {
     } = {};
 
     for (const activity of activities) {
-      const exchangeRateAtActivityDate = exchangeRates?.[activity.date] ?? 1;
+      const requiresExchangeRate =
+        !activity.fee.eq(0) ||
+        (activity.type === 'DIVIDEND' &&
+          !activity.quantity.mul(activity.unitPrice).eq(0));
+
+      const currentExchangeRate = this.resolveRequiredExchangeRate({
+        currency: activity.assetProfile.currency,
+        date: referenceDate,
+        rate: exchangeRates?.[referenceDate],
+        required: requiresExchangeRate
+      });
+
+      const exchangeRateAtActivityDate = this.resolveRequiredExchangeRate({
+        currency: activity.assetProfile.currency,
+        date: activity.date,
+        rate: exchangeRates?.[activity.date],
+        required: requiresExchangeRate
+      });
 
       if (activity.type === 'DIVIDEND') {
         const dividend = activity.quantity.mul(activity.unitPrice);
@@ -542,15 +575,33 @@ export class TwrPortfolioCalculator extends PortfolioCalculator {
         ] ?? {};
 
       const lastExchangeRateDate = Object.keys(exchangeRates).at(-1);
-      const currentExchangeRate =
-        exchangeRates[currentExchangeRateDate ?? lastExchangeRateDate ?? ''] ??
-        1;
-      const exchangeRateAtActivityDate = exchangeRates[activity.date] ?? 1;
+      const referenceDate =
+        currentExchangeRateDate ?? lastExchangeRateDate ?? '';
 
       const isCashInBaseCurrency =
         activity.assetProfile.assetSubClass === 'CASH' &&
         activity.assetProfile.currency === this.getBaseCurrency() &&
         activity.assetProfile.symbol === this.getBaseCurrency();
+
+      const requiresExchangeRate =
+        !activity.fee.eq(0) ||
+        (((!isCashInBaseCurrency && ['BUY', 'SELL'].includes(activity.type)) ||
+          ['DIVIDEND', 'INTEREST'].includes(activity.type)) &&
+          !activity.quantity.mul(activity.unitPrice).eq(0));
+
+      const currentExchangeRate = this.resolveRequiredExchangeRate({
+        currency: activity.assetProfile.currency,
+        date: referenceDate,
+        rate: exchangeRates[referenceDate],
+        required: requiresExchangeRate
+      });
+
+      const exchangeRateAtActivityDate = this.resolveRequiredExchangeRate({
+        currency: activity.assetProfile.currency,
+        date: activity.date,
+        rate: exchangeRates[activity.date],
+        required: requiresExchangeRate
+      });
 
       if (!isCashInBaseCurrency && ['BUY', 'SELL'].includes(activity.type)) {
         const factor = activity.type === 'BUY' ? 1 : -1;

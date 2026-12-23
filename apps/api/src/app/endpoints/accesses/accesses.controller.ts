@@ -15,7 +15,11 @@ import {
   AccessesResponse
 } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
-import { getScopesOfAccess } from '@ghostfolio/common/scopes';
+import {
+  getScopesOfAccess,
+  isScratchpadConsentValid,
+  scopes
+} from '@ghostfolio/common/scopes';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
 import {
@@ -32,7 +36,7 @@ import {
 } from '@nestjs/common';
 import { REQUEST } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
-import { Access as AccessModel } from '@prisma/client';
+import { Access as AccessModel, Prisma } from '@prisma/client';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
 @AllowDuringImpersonation()
@@ -95,6 +99,21 @@ export class AccessesController {
       );
     }
 
+    const requestedScopes = data.scopes ?? [];
+
+    if (
+      !isScratchpadConsentValid({
+        allowScratchpad: data.allowScratchpad,
+        requestedScopes,
+        type
+      })
+    ) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
     try {
       const access = await this.accessService.createAccess({
         type,
@@ -105,7 +124,12 @@ export class AccessesController {
           : undefined,
         scopes: getScopesOfAccess({
           type,
-          scopes: data.scopes
+          scopes:
+            data.allowScratchpad === false
+              ? requestedScopes.filter(
+                  (scope) => scope !== scopes.scratchpadRead
+                )
+              : data.scopes
         }),
         settings: this.accessService.buildSettings(data.filters),
         user: { connect: { id: this.request.user.id } }
@@ -221,6 +245,46 @@ export class AccessesController {
       );
     }
 
+    const requestedScopes = data.scopes ?? originalAccess.scopes;
+
+    if (
+      !isScratchpadConsentValid({
+        allowScratchpad: data.allowScratchpad,
+        existingScopes: originalAccess.scopes,
+        requestedScopes,
+        type: originalAccess.type
+      })
+    ) {
+      throw new HttpException(
+        getReasonPhrase(StatusCodes.BAD_REQUEST),
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
+    const effectiveScopes = getScopesOfAccess({
+      scopes:
+        data.allowScratchpad === false
+          ? requestedScopes.filter((scope) => scope !== scopes.scratchpadRead)
+          : requestedScopes,
+      type: originalAccess.type
+    });
+
+    const isOAuthAccess = Boolean(
+      (originalAccess.settings as AccessSettings | null)?.oauth
+    );
+
+    if (
+      isOAuthAccess &&
+      effectiveScopes.some((scope) => {
+        return !getScopesOfAccess(originalAccess).includes(scope);
+      })
+    ) {
+      throw new HttpException(
+        'Additional OAuth permissions require a new authorization',
+        StatusCodes.FORBIDDEN
+      );
+    }
+
     try {
       const access = await this.accessService.updateAccess({
         data: {
@@ -229,19 +293,31 @@ export class AccessesController {
           granteeUser: data.granteeUserId
             ? { connect: { id: data.granteeUserId } }
             : { disconnect: true },
-          scopes: getScopesOfAccess({
-            scopes: data.scopes ?? originalAccess.scopes,
-            type: originalAccess.type
-          }),
+          scopes: effectiveScopes,
           settings: canApplyFiltersToAccess({ type: originalAccess.type })
             ? this.accessService.buildSettings(data.filters)
             : undefined
         },
-        where: { id }
+        where: {
+          id,
+          scopes: { equals: originalAccess.scopes },
+          updatedAt: originalAccess.updatedAt,
+          userId: this.request.user.id
+        }
       });
 
       return this.getAccessResponse(access);
-    } catch {
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new HttpException(
+          'Access changed concurrently or no longer exists',
+          StatusCodes.CONFLICT
+        );
+      }
+
       throw new HttpException(
         getReasonPhrase(StatusCodes.BAD_REQUEST),
         StatusCodes.BAD_REQUEST

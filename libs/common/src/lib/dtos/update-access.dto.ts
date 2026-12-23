@@ -3,14 +3,22 @@ import { Scope, scopes } from '@ghostfolio/common/scopes';
 
 import {
   IsArray,
+  IsBoolean,
   IsIn,
   IsISO8601,
   IsOptional,
   IsString,
+  ValidateIf,
   IsUUID
 } from 'class-validator';
 
 export class UpdateAccessDto {
+  @IsBoolean()
+  @ValidateIf((dto: UpdateAccessDto) => {
+    return dto.allowScratchpad !== undefined;
+  })
+  allowScratchpad?: boolean;
+
   @IsOptional()
   @IsString()
   alias?: string;

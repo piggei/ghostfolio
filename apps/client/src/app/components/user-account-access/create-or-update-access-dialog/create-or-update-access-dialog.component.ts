@@ -49,6 +49,7 @@ import {
   Validators
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import {
   MAT_DIALOG_DATA,
@@ -77,6 +78,7 @@ import { CreateOrUpdateAccessDialogParams } from './interfaces/interfaces';
     IonIcon,
     JsonPipe,
     MatButtonModule,
+    MatCheckboxModule,
     MatDatepickerModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -153,6 +155,11 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
 
     this.accessForm = this.formBuilder.group({
       accessLevel: getAccessLevel(access?.scopes),
+      allowScratchpad: [
+        access?.type === 'MCP' &&
+          hasScope(access?.scopes, scopes.portfolioReadValues) &&
+          hasScope(access?.scopes, scopes.scratchpadRead)
+      ],
       alias: [access?.alias ?? ''],
       expiresAt: [
         access?.expiresAt ? new Date(access.expiresAt) : addDays(this.today, 1),
@@ -187,6 +194,8 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
       .get('type')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((accessType: AccessType) => {
+        this.accessForm.get('allowScratchpad')?.setValue(false);
+
         const granteeUserIdControl = this.accessForm.get('granteeUserId');
 
         if (accessType === 'PRIVATE') {
@@ -220,6 +229,15 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
         this.changeDetectorRef.markForCheck();
       });
 
+    this.accessForm
+      .get('accessLevel')
+      ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (!this.canGrantScratchpadAccess) {
+          this.accessForm.get('allowScratchpad')?.setValue(false);
+        }
+      });
+
     this.loadHoldings();
   }
 
@@ -233,6 +251,49 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
 
   protected get accessType(): AccessType {
     return this.accessForm?.get('type')?.value as AccessType;
+  }
+
+  protected get isOAuthManagedAccess(): boolean {
+    return Boolean(this.data.access?.settings?.oauth);
+  }
+
+  protected canSelectAccessLevel(level: AccessLevel): boolean {
+    if (!this.isOAuthManagedAccess) {
+      return true;
+    }
+
+    const existingScopes = this.data.access?.scopes ?? [];
+
+    // Preserve custom scope sets when the level is unchanged.
+    if (level === getAccessLevel(existingScopes)) {
+      return true;
+    }
+
+    const requestedScopes = getScopesOfAccess({
+      scopes: getScopesOfAccessLevel(level),
+      type: 'MCP'
+    });
+
+    return requestedScopes.every((scope) => {
+      return existingScopes.includes(scope);
+    });
+  }
+
+  protected get canGrantScratchpadAccess(): boolean {
+    return (
+      this.accessType === 'MCP' &&
+      (!this.isOAuthManagedAccess ||
+        hasScope(this.data.access?.scopes, scopes.scratchpadRead)) &&
+      (this.accessLevel === 'READ' ||
+        this.accessLevel === 'CREATE_READ_UPDATE_DELETE')
+    );
+  }
+
+  private get allowsScratchpad(): boolean {
+    return (
+      this.canGrantScratchpadAccess &&
+      this.accessForm.get('allowScratchpad')?.value === true
+    );
   }
 
   protected get isPublicAccess() {
@@ -286,6 +347,7 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
     const filters = this.getFilters();
 
     const access: CreateAccessDto = {
+      allowScratchpad: this.allowsScratchpad,
       alias: this.accessForm.get('alias')?.value,
       expiresAt: this.getExpiresAt(),
       filters: filters.length > 0 ? filters : undefined,
@@ -358,12 +420,22 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
       scopesOfAccess.length > 0 &&
       this.accessLevel === getAccessLevel(scopesOfAccess)
     ) {
-      return Object.values(scopes).filter((scope) => {
-        return hasScope(scopesOfAccess, scope);
+      const preservedScopes = Object.values(scopes).filter((scope) => {
+        return (
+          scope !== scopes.scratchpadRead && hasScope(scopesOfAccess, scope)
+        );
       });
+
+      return [
+        ...preservedScopes,
+        ...(this.allowsScratchpad ? [scopes.scratchpadRead] : [])
+      ];
     }
 
-    return getScopesOfAccessLevel(this.accessLevel);
+    return [
+      ...getScopesOfAccessLevel(this.accessLevel),
+      ...(this.allowsScratchpad ? [scopes.scratchpadRead] : [])
+    ];
   }
 
   private loadHoldings() {
@@ -391,6 +463,7 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
     const filters = this.getFilters();
 
     const access: UpdateAccessDto = {
+      allowScratchpad: this.allowsScratchpad,
       alias: this.accessForm.get('alias')?.value,
       expiresAt: this.getExpiresAt(),
       filters: filters.length > 0 ? filters : undefined,
@@ -412,7 +485,15 @@ export class GfCreateOrUpdateAccessDialogComponent implements OnInit {
         .putAccess(access)
         .pipe(
           catchError(({ status }: HttpErrorResponse) => {
-            if (status === StatusCodes.BAD_REQUEST) {
+            if (status === StatusCodes.CONFLICT) {
+              this.notificationService.alert({
+                title: $localize`:@@ngMcpAccessConcurrentUpdate:Access changed. Close and reopen this dialog before trying again.`
+              });
+            } else if (status === StatusCodes.FORBIDDEN) {
+              this.notificationService.alert({
+                title: $localize`:@@ngMcpOAuthAdditionalPermissions:Additional permissions require a new OAuth authorization.`
+              });
+            } else if (status === StatusCodes.BAD_REQUEST) {
               this.notificationService.alert({
                 title: $localize`Oops! Could not update access.`
               });

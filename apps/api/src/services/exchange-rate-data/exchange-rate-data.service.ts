@@ -1,6 +1,8 @@
 import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
+import { NG_HISTORICAL_FX_POLICY_VERSION } from '@ghostfolio/api/services/exchange-rate-data/historical-fx-policy';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
@@ -86,7 +88,8 @@ export class ExchangeRateDataService {
     private readonly dataProviderService: DataProviderService,
     private readonly marketDataService: MarketDataService,
     private readonly prismaService: PrismaService,
-    private readonly propertyService: PropertyService
+    private readonly propertyService: PropertyService,
+    private readonly configurationService?: ConfigurationService
   ) {}
 
   public getCurrencies() {
@@ -120,6 +123,18 @@ export class ExchangeRateDataService {
     } = {};
 
     for (const currency of currencies) {
+      if (this.configurationService?.get('GHOSTFOLIO_NG') === true) {
+        exchangeRatesByCurrency[`${currency}${targetCurrency}`] =
+          await this.getCausalExchangeRates({
+            currencyFrom: currency,
+            currencyTo: targetCurrency,
+            startDate,
+            endDate,
+            transaction
+          });
+        continue;
+      }
+
       exchangeRatesByCurrency[`${currency}${targetCurrency}`] =
         await this.getExchangeRates({
           endDate,
@@ -132,14 +147,21 @@ export class ExchangeRateDataService {
       const dateStrings = Object.keys(
         exchangeRatesByCurrency[`${currency}${targetCurrency}`]
       );
+
+      if (dateStrings.length === 0) {
+        this.logger.error(
+          `No exchange rate has been found for ${currency}${targetCurrency}`
+        );
+
+        continue;
+      }
+
       const lastDateString = dateStrings.reduce((a, b) => {
         return a > b ? a : b;
       }, '');
 
       let previousExchangeRate =
-        exchangeRatesByCurrency[`${currency}${targetCurrency}`]?.[
-          lastDateString
-        ] ?? 1;
+        exchangeRatesByCurrency[`${currency}${targetCurrency}`][lastDateString];
 
       // Start from the most recent date and fill in missing exchange rates
       // using the latest available rate
@@ -202,49 +224,9 @@ export class ExchangeRateDataService {
       return 0;
     }
 
-    const context = this.snapshotFxContext.getStore();
-    const exchangeRates = context?.exchangeRates ?? this.exchangeRates;
-    let factor: number;
+    const factor = this.resolveCurrentExchangeRate(aFromCurrency, aToCurrency);
 
-    if (aFromCurrency === aToCurrency) {
-      factor = 1;
-    } else {
-      if (exchangeRates[`${aFromCurrency}${aToCurrency}`]) {
-        factor = exchangeRates[`${aFromCurrency}${aToCurrency}`];
-      } else {
-        // Calculate indirectly via base currency
-        const factor1 = exchangeRates[`${aFromCurrency}${DEFAULT_CURRENCY}`];
-        const factor2 = exchangeRates[`${DEFAULT_CURRENCY}${aToCurrency}`];
-
-        factor = factor1 * factor2;
-      }
-    }
-
-    if (context) {
-      if (Number.isFinite(factor) && factor > 0) {
-        return factor * aValue;
-      }
-      const derivedFactor =
-        context.derivedCurrencyFactors[`${aFromCurrency}${aToCurrency}`];
-      if (Number.isFinite(derivedFactor) && derivedFactor > 0) {
-        return derivedFactor * aValue;
-      }
-      // A guarded response must remain uncertifiable even if an intermediate
-      // caller catches the missing current rate and supplies a fallback.
-      const execution = this.responseFxExecution.getStore();
-      if (execution) {
-        execution.invalidRate = true;
-        throw new PortfolioResponseFxRateUnavailableError(
-          `Snapshot FX rate unavailable for ${aFromCurrency}${aToCurrency}`
-        );
-      }
-      // Do not certify a snapshot that silently used a 1:1 conversion.
-      throw new Error(
-        `Snapshot FX rate unavailable for ${aFromCurrency}${aToCurrency}`
-      );
-    }
-
-    if (isNumber(factor) && !isNaN(factor)) {
+    if (factor !== undefined) {
       return factor * aValue;
     }
 
@@ -254,6 +236,184 @@ export class ExchangeRateDataService {
     );
 
     return aValue;
+  }
+
+  /**
+   * Resolve a current rate without introducing a synthetic
+   * cross-currency 1:1 conversion.
+   */
+  private isValidExchangeRate(rate: number | undefined): rate is number {
+    return typeof rate === 'number' && Number.isFinite(rate) && rate > 0;
+  }
+
+  private resolveCurrentExchangeRate(
+    fromCurrency: string,
+    toCurrency: string
+  ): number | undefined {
+    if (fromCurrency === toCurrency) {
+      return 1;
+    }
+
+    const context = this.snapshotFxContext.getStore();
+    const exchangeRates = context?.exchangeRates ?? this.exchangeRates;
+    const pair = `${fromCurrency}${toCurrency}`;
+
+    const directRate = exchangeRates[pair];
+
+    if (this.isValidExchangeRate(directRate)) {
+      return directRate;
+    }
+
+    const factor1 = exchangeRates[`${fromCurrency}${DEFAULT_CURRENCY}`];
+    const factor2 = exchangeRates[`${DEFAULT_CURRENCY}${toCurrency}`];
+
+    if (
+      this.isValidExchangeRate(factor1) &&
+      this.isValidExchangeRate(factor2)
+    ) {
+      const indirectRate = factor1 * factor2;
+
+      if (this.isValidExchangeRate(indirectRate)) {
+        return indirectRate;
+      }
+    }
+
+    if (context) {
+      const derivedFactor = context.derivedCurrencyFactors[pair];
+
+      if (this.isValidExchangeRate(derivedFactor)) {
+        return derivedFactor;
+      }
+
+      const execution = this.responseFxExecution.getStore();
+
+      if (execution) {
+        execution.invalidRate = true;
+
+        throw new PortfolioResponseFxRateUnavailableError(
+          `Snapshot FX rate unavailable for ${pair}`
+        );
+      }
+
+      throw new Error(`Snapshot FX rate unavailable for ${pair}`);
+    }
+
+    return undefined;
+  }
+
+  private rejectRequiredConversion(
+    fromCurrency: string,
+    toCurrency: string,
+    date?: Date
+  ): never {
+    const execution = this.responseFxExecution.getStore();
+
+    if (execution) {
+      execution.invalidRate = true;
+    }
+
+    const message =
+      `Required FX conversion unavailable for ` +
+      `${fromCurrency}${toCurrency}` +
+      (date ? ` at ${format(date, DATE_FORMAT)}` : '');
+
+    throw new PortfolioResponseFxRateUnavailableError(message);
+  }
+
+  public toCurrencyRequired(
+    value: number,
+    fromCurrency: string,
+    toCurrency: string
+  ): number {
+    if (!Number.isFinite(value)) {
+      return this.rejectRequiredConversion(fromCurrency, toCurrency);
+    }
+
+    if (value === 0 || fromCurrency === toCurrency) {
+      return value;
+    }
+
+    const rate = this.resolveCurrentExchangeRate(fromCurrency, toCurrency);
+
+    if (rate === undefined) {
+      return this.rejectRequiredConversion(fromCurrency, toCurrency);
+    }
+
+    const converted = value * rate;
+
+    if (!Number.isFinite(converted)) {
+      return this.rejectRequiredConversion(fromCurrency, toCurrency);
+    }
+
+    return converted;
+  }
+
+  public async toCurrencyAtDateRequired(
+    value: number,
+    fromCurrency: string,
+    toCurrency: string,
+    date: Date,
+    transaction?: Prisma.TransactionClient
+  ): Promise<number> {
+    if (!Number.isFinite(value)) {
+      return this.rejectRequiredConversion(fromCurrency, toCurrency, date);
+    }
+
+    if (value === 0 || fromCurrency === toCurrency) {
+      return value;
+    }
+
+    const converted = await this.toCurrencyAtDate(
+      value,
+      fromCurrency,
+      toCurrency,
+      date,
+      transaction
+    );
+
+    if (converted === undefined || !Number.isFinite(converted)) {
+      return this.rejectRequiredConversion(fromCurrency, toCurrency, date);
+    }
+
+    return converted;
+  }
+
+  public toFinancialCurrency(
+    value: number,
+    fromCurrency: string,
+    toCurrency: string
+  ): number {
+    if (this.configurationService?.get('GHOSTFOLIO_NG') === true) {
+      return this.toCurrencyRequired(value, fromCurrency, toCurrency);
+    }
+
+    return this.toCurrency(value, fromCurrency, toCurrency);
+  }
+
+  public async toFinancialCurrencyAtDate(
+    value: number,
+    fromCurrency: string,
+    toCurrency: string,
+    date: Date,
+    transaction?: Prisma.TransactionClient
+  ): Promise<number | undefined> {
+    if (this.configurationService?.get('GHOSTFOLIO_NG') === true) {
+      return this.toCurrencyAtDateRequired(
+        value,
+        fromCurrency,
+        toCurrency,
+        date,
+        transaction
+      );
+    }
+
+    return this.toCurrencyAtDate(
+      value,
+      fromCurrency,
+      toCurrency,
+      date,
+      transaction
+    );
   }
 
   public async toCurrencyAtDate(
@@ -269,8 +429,32 @@ export class ExchangeRateDataService {
 
     const accountingDate = normalizeActivityAccountingDate(aDate);
 
+    const ng = this.configurationService?.get('GHOSTFOLIO_NG') === true;
+    const accountingDay = resetHours(accountingDate);
+    const today = resetHours(new Date());
+
+    if (ng && accountingDay > today && aFromCurrency !== aToCurrency) {
+      return undefined;
+    }
+
     if (isToday(accountingDate)) {
-      return this.toCurrency(aValue, aFromCurrency, aToCurrency);
+      const factor = this.resolveCurrentExchangeRate(
+        aFromCurrency,
+        aToCurrency
+      );
+
+      if (factor !== undefined) {
+        return factor * aValue;
+      }
+
+      this.logger.error(
+        `No exchange rate has been found for ${aFromCurrency}${aToCurrency} at ${format(
+          accountingDate,
+          DATE_FORMAT
+        )}`
+      );
+
+      return undefined;
     }
 
     const derivedCurrencyFactor = (this.snapshotFxContext.getStore()
@@ -281,7 +465,16 @@ export class ExchangeRateDataService {
 
     if (aFromCurrency === aToCurrency) {
       factor = 1;
-    } else if (derivedCurrencyFactor) {
+    } else if (this.configurationService?.get('GHOSTFOLIO_NG') === true) {
+      const rates = await this.getCausalExchangeRates({
+        currencyFrom: aFromCurrency,
+        currencyTo: aToCurrency,
+        startDate: aDate,
+        endDate: aDate,
+        transaction
+      });
+      factor = rates[format(accountingDay, DATE_FORMAT, { in: utc })];
+    } else if (this.isValidExchangeRate(derivedCurrencyFactor)) {
       factor = derivedCurrencyFactor;
     } else {
       const dataSource =
@@ -295,7 +488,7 @@ export class ExchangeRateDataService {
         transaction
       });
 
-      if (marketData?.marketPrice) {
+      if (this.isValidExchangeRate(marketData?.marketPrice)) {
         factor = marketData?.marketPrice;
       } else {
         // Calculate indirectly via base currency
@@ -334,8 +527,8 @@ export class ExchangeRateDataService {
         } catch {}
 
         if (
-          isNumber(marketPriceBaseCurrencyFromCurrency) &&
-          isNumber(marketPriceBaseCurrencyToCurrency)
+          this.isValidExchangeRate(marketPriceBaseCurrencyFromCurrency) &&
+          this.isValidExchangeRate(marketPriceBaseCurrencyToCurrency)
         ) {
           // Calculate the opposite direction
           factor =
@@ -345,7 +538,7 @@ export class ExchangeRateDataService {
       }
     }
 
-    if (isNumber(factor) && !isNaN(factor)) {
+    if (this.isValidExchangeRate(factor)) {
       return factor * aValue;
     }
 
@@ -355,6 +548,19 @@ export class ExchangeRateDataService {
         DATE_FORMAT
       )}`
     );
+
+    const execution = this.responseFxExecution.getStore();
+
+    if (execution) {
+      execution.invalidRate = true;
+
+      throw new PortfolioResponseFxRateUnavailableError(
+        `Historical FX rate unavailable for ${aFromCurrency}${aToCurrency} at ${format(
+          accountingDate,
+          DATE_FORMAT
+        )}`
+      );
+    }
 
     return undefined;
   }
@@ -595,6 +801,7 @@ export class ExchangeRateDataService {
       currencies: result.currencies,
       dataSource: fxDataSource,
       key: JSON.stringify([
+        NG_HISTORICAL_FX_POLICY_VERSION,
         fxDataSource,
         result.currencies,
         result.revision,
@@ -852,6 +1059,146 @@ export class ExchangeRateDataService {
     return exchangeRates;
   }
 
+  /** Historical NG rates: only original closes on or before each day. */
+  private async getCausalExchangeRates({
+    currencyFrom,
+    currencyTo,
+    startDate,
+    endDate,
+    transaction
+  }: {
+    currencyFrom: string;
+    currencyTo: string;
+    startDate: Date;
+    endDate: Date;
+    transaction?: Prisma.TransactionClient;
+  }): Promise<Record<string, number>> {
+    const start = resetHours(normalizeActivityAccountingDate(startDate));
+    const requestedEnd = resetHours(normalizeActivityAccountingDate(endDate));
+    const today = resetHours(new Date());
+    const end = requestedEnd > today ? today : requestedEnd;
+    const maxAgeDays = 7;
+    const dayMs = 86_400_000;
+    if (start > end) return {};
+    const dates = eachDayOfInterval({ start, end }, { in: utc }).map((date) =>
+      format(date, DATE_FORMAT, { in: utc })
+    );
+    const constant = (rate: number) =>
+      Object.fromEntries(dates.map((date) => [date, rate]));
+    if (currencyFrom === currencyTo) return constant(1);
+    const fixed = (this.snapshotFxContext.getStore()?.derivedCurrencyFactors ??
+      this.derivedCurrencyFactors)[`${currencyFrom}${currencyTo}`];
+    if (this.isValidExchangeRate(fixed)) return constant(fixed);
+
+    const fromDenomination = DERIVED_CURRENCIES.find(
+      ({ currency }) => currency === currencyFrom
+    );
+    const toDenomination = DERIVED_CURRENCIES.find(
+      ({ currency }) => currency === currencyTo
+    );
+    if (fromDenomination || toDenomination) {
+      const rootRates = await this.getCausalExchangeRates({
+        currencyFrom: fromDenomination?.rootCurrency ?? currencyFrom,
+        currencyTo: toDenomination?.rootCurrency ?? currencyTo,
+        startDate,
+        endDate,
+        transaction
+      });
+      const result: Record<string, number> = {};
+      for (const [date, rootRate] of Object.entries(rootRates)) {
+        const rate = new Big(rootRate)
+          .div(fromDenomination?.factor ?? 1)
+          .mul(toDenomination?.factor ?? 1)
+          .toNumber();
+        if (this.isValidExchangeRate(rate)) result[date] = rate;
+      }
+      return result;
+    }
+
+    const dataSource = this.dataProviderService.getDataSourceForExchangeRates();
+    const prisma = transaction ?? this.prismaService;
+    const exclusiveEnd = new Date(end);
+    exclusiveEnd.setUTCDate(exclusiveEnd.getUTCDate() + 1);
+    const load = async (symbol: string): Promise<Record<string, number>> => {
+      const where = {
+        dataSource,
+        symbol,
+        isCarriedForward: false,
+        state: 'CLOSE' as const,
+        marketPrice: { gt: 0 }
+      };
+      const seedRows = await prisma.marketData.findMany({
+        where: {
+          ...where,
+          date: {
+            gte: new Date(start.getTime() - maxAgeDays * dayMs),
+            lt: start
+          }
+        },
+        orderBy: { date: 'desc' }
+      });
+      const seed = seedRows.find((row) =>
+        this.isValidExchangeRate(row.marketPrice)
+      );
+      const rows = await prisma.marketData.findMany({
+        where: { ...where, date: { gte: start, lt: exclusiveEnd } },
+        orderBy: { date: 'asc' }
+      });
+      const observations = new Map<string, number>();
+      for (const row of rows) {
+        if (this.isValidExchangeRate(row.marketPrice)) {
+          observations.set(
+            format(row.date, DATE_FORMAT, { in: utc }),
+            row.marketPrice
+          );
+        }
+      }
+      let rate = seed?.marketPrice;
+      let observedAt = seed
+        ? Date.parse(format(seed.date, DATE_FORMAT, { in: utc }))
+        : Number.NaN;
+      const result: Record<string, number> = {};
+      for (const date of dates) {
+        const observation = observations.get(date);
+        const timestamp = Date.parse(date);
+        if (observation !== undefined) {
+          rate = observation;
+          observedAt = timestamp;
+        }
+        if (
+          this.isValidExchangeRate(rate) &&
+          timestamp >= observedAt &&
+          timestamp - observedAt <= maxAgeDays * dayMs
+        ) {
+          result[date] = rate;
+        }
+      }
+      return result;
+    };
+    const direct = await load(`${currencyFrom}${currencyTo}`);
+    if (dates.every((date) => this.isValidExchangeRate(direct[date])))
+      return direct;
+    const from =
+      currencyFrom === DEFAULT_CURRENCY
+        ? constant(1)
+        : await load(`${DEFAULT_CURRENCY}${currencyFrom}`);
+    const to =
+      currencyTo === DEFAULT_CURRENCY
+        ? constant(1)
+        : await load(`${DEFAULT_CURRENCY}${currencyTo}`);
+    for (const date of dates) {
+      if (this.isValidExchangeRate(direct[date])) continue;
+      if (
+        this.isValidExchangeRate(from[date]) &&
+        this.isValidExchangeRate(to[date])
+      ) {
+        const rate = to[date] / from[date];
+        if (this.isValidExchangeRate(rate)) direct[date] = rate;
+      }
+    }
+    return direct;
+  }
+
   private async getExchangeRates({
     currencyFrom,
     currencyTo,
@@ -887,7 +1234,7 @@ export class ExchangeRateDataService {
       `${currencyFrom}${currencyTo}`
     ];
 
-    if (derivedCurrencyFactor) {
+    if (this.isValidExchangeRate(derivedCurrencyFactor)) {
       for (const date of dates) {
         factors[format(date, DATE_FORMAT)] = derivedCurrencyFactor;
       }
@@ -911,7 +1258,9 @@ export class ExchangeRateDataService {
 
     if (marketData?.length > 0) {
       for (const { date, marketPrice } of marketData) {
-        factors[format(date, DATE_FORMAT, { in: utc })] = marketPrice;
+        if (this.isValidExchangeRate(marketPrice)) {
+          factors[format(date, DATE_FORMAT, { in: utc })] = marketPrice;
+        }
       }
     } else {
       // Calculate indirectly via base currency
@@ -978,13 +1327,21 @@ export class ExchangeRateDataService {
 
       for (const date of dates) {
         try {
-          const factor =
-            (1 /
-              marketPriceBaseCurrencyFromCurrency[format(date, DATE_FORMAT)]) *
-            marketPriceBaseCurrencyToCurrency[format(date, DATE_FORMAT)];
+          const dateString = format(date, DATE_FORMAT);
+          const fromRate = marketPriceBaseCurrencyFromCurrency[dateString];
+          const toRate = marketPriceBaseCurrencyToCurrency[dateString];
 
-          if (isNaN(factor)) {
-            throw new Error('Exchange rate is not a number');
+          if (
+            !this.isValidExchangeRate(fromRate) ||
+            !this.isValidExchangeRate(toRate)
+          ) {
+            throw new Error('Invalid exchange rate component');
+          }
+
+          const factor = (1 / fromRate) * toRate;
+
+          if (!this.isValidExchangeRate(factor)) {
+            throw new Error('Invalid exchange rate');
           } else {
             factors[format(date, DATE_FORMAT)] = factor;
           }

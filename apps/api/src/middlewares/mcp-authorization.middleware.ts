@@ -10,6 +10,7 @@ import { ImpersonationService } from '@ghostfolio/api/services/impersonation/imp
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { HEADER_KEY_TOKEN, MCP_REALM } from '@ghostfolio/common/config';
 import { hasRole } from '@ghostfolio/common/permissions';
+import { getScopesOfAccess } from '@ghostfolio/common/scopes';
 import type { ImpersonationContext } from '@ghostfolio/common/types';
 
 import {
@@ -102,7 +103,19 @@ export function createMcpAuthorizationMiddleware({
           });
         }
 
-        impersonation = resolvedImpersonation;
+        // NG: an issued OAuth token must never acquire scopes
+        // which were not granted when that token was issued.
+        const tokenScopes = new Set(authInfo.scopes ?? []);
+
+        impersonation = {
+          ...resolvedImpersonation,
+          scopes: getScopesOfAccess({
+            scopes: (resolvedImpersonation.scopes ?? []).filter((scope) =>
+              tokenScopes.has(scope)
+            ),
+            type: 'MCP'
+          })
+        };
       } catch (error) {
         if (!(error instanceof OAuthError)) {
           return next(error);

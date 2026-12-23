@@ -79,27 +79,62 @@
           <mat-select-trigger>
             <gf-access-level-icon [accessLevel]="accessLevel" />
           </mat-select-trigger>
-          <mat-option value="READ_RESTRICTED">
+          <mat-option
+            value="READ_RESTRICTED"
+            [disabled]="!canSelectAccessLevel('READ_RESTRICTED')"
+          >
             <gf-access-level-icon accessLevel="READ_RESTRICTED" />
           </mat-option>
           @if (canGrantRestrictedWriteAccess) {
-            <mat-option value="CREATE_READ_RESTRICTED_UPDATE_DELETE">
+            <mat-option
+              value="CREATE_READ_RESTRICTED_UPDATE_DELETE"
+              [disabled]="
+                !canSelectAccessLevel('CREATE_READ_RESTRICTED_UPDATE_DELETE')
+              "
+            >
               <gf-access-level-icon
                 accessLevel="CREATE_READ_RESTRICTED_UPDATE_DELETE"
               />
             </mat-option>
           }
           @if (canGrantUnrestrictedReadAccess) {
-            <mat-option value="READ">
+            <mat-option value="READ" [disabled]="!canSelectAccessLevel('READ')">
               <gf-access-level-icon accessLevel="READ" />
             </mat-option>
-            <mat-option value="CREATE_READ_UPDATE_DELETE">
+            <mat-option
+              value="CREATE_READ_UPDATE_DELETE"
+              [disabled]="!canSelectAccessLevel('CREATE_READ_UPDATE_DELETE')"
+            >
               <gf-access-level-icon accessLevel="CREATE_READ_UPDATE_DELETE" />
             </mat-option>
           }
         </mat-select>
       </mat-form-field>
     </div>
+    @if (isOAuthManagedAccess) {
+      <p
+        class="small text-body-secondary"
+        i18n="@@ngMcpOAuthAdditionalPermissions"
+      >
+        Additional permissions require a new OAuth authorization.
+      </p>
+    }
+    @if (canGrantScratchpadAccess) {
+      <div class="mb-3">
+        <mat-checkbox formControlName="allowScratchpad">
+          <span i18n="@@ngMcpAllowScratchpad">
+            Allow access to personal notes (Scratchpad)
+          </span>
+        </mat-checkbox>
+        <p
+          class="mb-0 small text-body-secondary"
+          i18n="@@ngMcpScratchpadConsentDescription"
+        >
+          This allows the application to read your personal notes and investment
+          strategy.
+        </p>
+      </div>
+    }
     @if (accessForm.get('type')?.value === 'PRIVATE') {
       <div>
         <mat-form-field appearance="outline" class="w-100">

@@ -2,6 +2,7 @@ import { ConfigurationService } from '@ghostfolio/api/services/configuration/con
 import { ImpersonationService } from '@ghostfolio/api/services/impersonation/impersonation.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { HEADER_KEY_TOKEN } from '@ghostfolio/common/config';
+import { scopes } from '@ghostfolio/common/scopes';
 
 import {
   OAuthError,
@@ -185,6 +186,7 @@ describe('createMcpAuthorizationMiddleware', () => {
       const impersonation = {
         accessId: 'oauth-access-id',
         isActive: true,
+        scopes: [scopes.portfolioRead],
         userId: 'test-user-id'
       };
 
@@ -227,9 +229,122 @@ describe('createMcpAuthorizationMiddleware', () => {
         types: ['MCP']
       });
       expect(nextFunction).toHaveBeenCalled();
-      expect((mockRequest as any).impersonationOfBearerToken).toBe(
+      expect((mockRequest as any).impersonationOfBearerToken).toEqual(
         impersonation
       );
+    });
+
+    it.each([
+      {
+        name: 'does not expand an existing token',
+        tokenScopes: [scopes.portfolioRead, scopes.portfolioReadValues],
+        currentScopes: [
+          scopes.portfolioRead,
+          scopes.portfolioReadValues,
+          scopes.scratchpadRead
+        ],
+        expectedScopes: [scopes.portfolioRead, scopes.portfolioReadValues]
+      },
+      {
+        name: 'honors scratchpad revocation',
+        tokenScopes: [
+          scopes.portfolioRead,
+          scopes.portfolioReadValues,
+          scopes.scratchpadRead
+        ],
+        currentScopes: [scopes.portfolioRead, scopes.portfolioReadValues],
+        expectedScopes: [scopes.portfolioRead, scopes.portfolioReadValues]
+      },
+      {
+        name: 'preserves an explicitly authorized scratchpad',
+        tokenScopes: [
+          scopes.portfolioRead,
+          scopes.portfolioReadValues,
+          scopes.scratchpadRead
+        ],
+        currentScopes: [
+          scopes.portfolioRead,
+          scopes.portfolioReadValues,
+          scopes.scratchpadRead
+        ],
+        expectedScopes: [
+          scopes.portfolioRead,
+          scopes.portfolioReadValues,
+          scopes.scratchpadRead
+        ]
+      },
+      {
+        name: 'drops scratchpad when monetary access is revoked',
+        tokenScopes: [
+          scopes.portfolioRead,
+          scopes.portfolioReadValues,
+          scopes.scratchpadRead
+        ],
+        currentScopes: [scopes.portfolioRead, scopes.scratchpadRead],
+        expectedScopes: [scopes.portfolioRead]
+      },
+      {
+        name: 'drops scratchpad without monetary scope in token',
+        tokenScopes: [scopes.portfolioRead, scopes.scratchpadRead],
+        currentScopes: [
+          scopes.portfolioRead,
+          scopes.portfolioReadValues,
+          scopes.scratchpadRead
+        ],
+        expectedScopes: [scopes.portfolioRead]
+      },
+      {
+        name: 'does not grant scopes to an empty token',
+        tokenScopes: [],
+        currentScopes: [
+          scopes.portfolioRead,
+          scopes.portfolioReadValues,
+          scopes.scratchpadRead
+        ],
+        expectedScopes: []
+      }
+    ])('$name', async ({ tokenScopes, currentScopes, expectedScopes }) => {
+      mockRequest.headers = {
+        [HEADER_KEY_TOKEN.toLowerCase()]: 'Bearer gfoa_valid-token'
+      };
+
+      oauthTokenService.verifyAccessToken.mockResolvedValueOnce({
+        clientId: 'https://client.example.com/client.json',
+        expiresAt: Math.floor(Date.now() / 1000) + 3600,
+        extra: {
+          accessId: 'oauth-access-id',
+          userId: 'test-user-id'
+        },
+        resource: new URL('http://localhost:3333/mcp'),
+        scopes: tokenScopes,
+        token: 'gfoa_valid-token'
+      });
+
+      jest.mocked(impersonationService.resolve).mockResolvedValueOnce({
+        accessId: 'oauth-access-id',
+        isActive: true,
+        scopes: currentScopes,
+        userId: 'test-user-id'
+      } as any);
+
+      const middleware = createMcpAuthorizationMiddleware({
+        configurationService,
+        impersonationService,
+        oauthTokenService,
+        userService
+      });
+
+      await middleware(
+        mockRequest as any,
+        mockResponse as Response,
+        nextFunction
+      );
+
+      expect(nextFunction).toHaveBeenCalledTimes(1);
+
+      expect(
+        [...(mockRequest as any).impersonationOfBearerToken.scopes].sort()
+      ).toEqual([...expectedScopes].sort());
     });
 
     it('normalizes extra whitespace in the Bearer header before verifying an OAuth token', async () => {

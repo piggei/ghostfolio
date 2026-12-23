@@ -16,6 +16,12 @@ export class OAuthAuthorizeConsentDto extends OAuthAuthorizePreviewDto {
   @IsBoolean()
   approved: boolean;
 
+  @IsBoolean()
+  @ValidateIf((dto: OAuthAuthorizeConsentDto) => {
+    return dto.allowScratchpad !== undefined;
+  })
+  allowScratchpad?: boolean;
+
   @IsISO8601()
   @Validate(IsInTheFutureConstraint)
   @ValidateIf((dto: OAuthAuthorizeConsentDto) => dto.approved === true)

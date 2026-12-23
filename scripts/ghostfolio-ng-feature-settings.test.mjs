@@ -31,6 +31,7 @@ const locales = [
   'nl',
   'pl',
   'pt',
+  'sv',
   'tr',
   'uk',
   'zh'

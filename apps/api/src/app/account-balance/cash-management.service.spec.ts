@@ -213,7 +213,8 @@ describe('CashManagementService', () => {
         74,
         'USD',
         'EUR',
-        activity.date
+        activity.date,
+        harness.tx
       );
       expect(amountOf((await service.get(scope)).events[0])).toBe('59.2');
     });

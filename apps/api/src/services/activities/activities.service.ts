@@ -1067,42 +1067,42 @@ export class ActivitiesService {
           unitPriceInAssetProfileCurrency = 0,
           valueInBaseCurrency = 0
         ] = await Promise.all([
-          this.exchangeRateDataService.toCurrencyAtDate(
+          this.exchangeRateDataService.toFinancialCurrencyAtDate(
             order.fee,
             order.currency ?? order.SymbolProfile.currency,
             order.SymbolProfile.currency,
             order.date,
             transaction
           ),
-          this.exchangeRateDataService.toCurrencyAtDate(
+          this.exchangeRateDataService.toFinancialCurrencyAtDate(
             order.fee,
             order.currency ?? order.SymbolProfile.currency,
             userCurrency,
             order.date,
             transaction
           ),
-          this.exchangeRateDataService.toCurrencyAtDate(
+          this.exchangeRateDataService.toFinancialCurrencyAtDate(
             order.tax,
             order.currency ?? order.SymbolProfile.currency,
             order.SymbolProfile.currency,
             order.date,
             transaction
           ),
-          this.exchangeRateDataService.toCurrencyAtDate(
+          this.exchangeRateDataService.toFinancialCurrencyAtDate(
             order.tax,
             order.currency ?? order.SymbolProfile.currency,
             userCurrency,
             order.date,
             transaction
           ),
-          this.exchangeRateDataService.toCurrencyAtDate(
+          this.exchangeRateDataService.toFinancialCurrencyAtDate(
             order.unitPrice,
             order.currency ?? order.SymbolProfile.currency,
             order.SymbolProfile.currency,
             order.date,
             transaction
           ),
-          this.exchangeRateDataService.toCurrencyAtDate(
+          this.exchangeRateDataService.toFinancialCurrencyAtDate(
             value,
             order.currency ?? order.SymbolProfile.currency,
             userCurrency,
@@ -1204,7 +1204,7 @@ export class ActivitiesService {
         const currency = event.state.currency;
         const fee = Number(event.fee);
         const feeInBaseCurrency =
-          await this.exchangeRateDataService.toCurrencyAtDate(
+          await this.exchangeRateDataService.toFinancialCurrencyAtDate(
             fee,
             currency,
             userCurrency,

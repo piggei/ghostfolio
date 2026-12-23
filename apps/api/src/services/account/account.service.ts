@@ -398,7 +398,7 @@ export class AccountService {
 
     for (const account of accounts) {
       totalCashBalanceInBaseCurrency = totalCashBalanceInBaseCurrency.plus(
-        this.exchangeRateDataService.toCurrency(
+        this.exchangeRateDataService.toFinancialCurrency(
           account.balance,
           account.currency ?? currency,
           currency
@@ -552,7 +552,14 @@ export class AccountService {
         date
       );
 
-    if (amountInCurrencyOfAccount) {
+    if (
+      amountInCurrencyOfAccount === undefined ||
+      !Number.isFinite(amountInCurrencyOfAccount)
+    ) {
+      throw new BadRequestException('Exchange rate is unavailable');
+    }
+
+    if (amountInCurrencyOfAccount !== 0) {
       await this.accountBalanceService.createOrUpdateAccountBalance({
         accountId,
         userId,

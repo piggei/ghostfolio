@@ -1,6 +1,14 @@
+import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
+import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import { getStartOfUtcDateOfYesterday } from '@ghostfolio/common/helper';
 
+import { Logger } from '@nestjs/common';
 import { DataSource, Prisma } from '@prisma/client';
 
 import { ExchangeRateDataService } from './exchange-rate-data.service';
@@ -143,8 +151,8 @@ describe('ExchangeRateDataService transaction support', () => {
       jest.useFakeTimers().setSystemTime(new Date(2026, 11, 16, 0, 1));
 
       const currentConversion = jest
-        .spyOn(service, 'toCurrency')
-        .mockReturnValue(90);
+        .spyOn(service as any, 'resolveCurrentExchangeRate')
+        .mockReturnValue(0.9);
 
       try {
         expect(
@@ -156,7 +164,7 @@ describe('ExchangeRateDataService transaction support', () => {
           )
         ).toBe(90);
 
-        expect(currentConversion).toHaveBeenCalledWith(100, 'EUR', 'USD');
+        expect(currentConversion).toHaveBeenCalledWith('EUR', 'USD');
 
         expect(get).not.toHaveBeenCalled();
       } finally {
@@ -657,6 +665,24 @@ describe('Revision-scoped current FX for snapshot computation', () => {
     expect(worker.getPortfolioResponseFxCapture()).toBeUndefined();
   });
 
+  it('rejects a pre-causal capture with an otherwise unchanged revision', async () => {
+    const capture = await service.withPortfolioResponseRates(scope, async () =>
+      service.getPortfolioResponseFxCapture()
+    );
+    const old = createPortfolioResponseFxCapture({
+      ...capture,
+      dependencyKey: JSON.stringify(JSON.parse(capture.dependencyKey).slice(1))
+    });
+    const operation = jest.fn().mockResolvedValue(1);
+    await expect(
+      service.withCapturedPortfolioResponseRates(scope, old, operation)
+    ).resolves.toBeUndefined();
+    expect(operation).not.toHaveBeenCalled();
+    await expect(
+      service.withCapturedPortfolioResponseRates(scope, capture, operation)
+    ).resolves.toBe(1);
+  });
+
   it('uses the same warm capture without provider calls, but distinguishes a later spot quote at the same DB revision', async () => {
     const now = jest.spyOn(Date, 'now').mockReturnValue(1000);
     const capture = () =>
@@ -814,5 +840,223 @@ describe('Revision-scoped current FX for snapshot computation', () => {
     expect(
       createPortfolioResponseFxCapture({ ...input, userId: 'other' }).id
     ).not.toBe(first.id);
+  });
+});
+
+describe('ExchangeRateDataService', () => {
+  let dataProviderService: DataProviderService;
+  let marketDataService: MarketDataService;
+  let service: ExchangeRateDataService;
+
+  beforeEach(() => {
+    jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+    dataProviderService = new DataProviderService(
+      new ConfigurationService(),
+      [],
+      {} as MarketDataService,
+      {} as PrismaService,
+      {} as PropertyService,
+      {} as RedisCacheService
+    );
+    marketDataService = new MarketDataService({} as PrismaService);
+
+    jest
+      .spyOn(dataProviderService, 'getDataSourceForExchangeRates')
+      .mockReturnValue(DataSource.YAHOO);
+    jest.spyOn(marketDataService, 'get').mockResolvedValue(null);
+    jest.spyOn(marketDataService, 'getRange').mockResolvedValue([]);
+
+    service = new ExchangeRateDataService(
+      dataProviderService,
+      marketDataService,
+      {} as PrismaService,
+      {} as PropertyService
+    );
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  describe('getExchangeRatesByCurrency', () => {
+    it('returns an empty object without backfilling 1 when no exchange rates exist for a currency pair', async () => {
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2025-06-10').getTime());
+
+      const result = await service.getExchangeRatesByCurrency({
+        currencies: ['USD'],
+        endDate: parseRequiredDate('2025-06-10'),
+        startDate: parseRequiredDate('2025-06-08'),
+        targetCurrency: 'IDR'
+      });
+
+      expect(result).toEqual({ USDIDR: {} });
+    });
+
+    it('backfills missing dates using an available rate when at least one date has a rate', async () => {
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2025-06-10').getTime());
+
+      jest.spyOn(marketDataService, 'getRange').mockResolvedValueOnce([
+        {
+          createdAt: parseRequiredDate('2025-06-09'),
+          dataSource: DataSource.YAHOO,
+          date: parseRequiredDate('2025-06-09'),
+          id: '1',
+          isCarriedForward: false,
+          marketPrice: 16200,
+          state: 'CLOSE',
+          symbol: 'USDIDR'
+        }
+      ]);
+
+      const result = await service.getExchangeRatesByCurrency({
+        currencies: ['USD'],
+        endDate: parseRequiredDate('2025-06-10'),
+        startDate: parseRequiredDate('2025-06-08'),
+        targetCurrency: 'IDR'
+      });
+
+      expect(result).toEqual({
+        USDIDR: {
+          '2025-06-08': 16200,
+          '2025-06-09': 16200,
+          '2025-06-10': 16200
+        }
+      });
+    });
+  });
+
+  describe('toCurrencyAtDate', () => {
+    it('returns undefined for today when no exchange rate is available', async () => {
+      const result = await service.toCurrencyAtDate(
+        100,
+        'USD',
+        'IDR',
+        new Date()
+      );
+
+      expect(result).toBeUndefined();
+    });
+  });
+});
+
+describe('NG required financial FX conversions', () => {
+  let service: ExchangeRateDataService;
+  let get: jest.Mock;
+  let findMany: jest.Mock;
+
+  const date = new Date('2024-01-15T00:00:00.000Z');
+
+  beforeEach(() => {
+    get = jest.fn().mockResolvedValue(null);
+    findMany = jest.fn().mockResolvedValue([]);
+
+    service = new ExchangeRateDataService(
+      {
+        getDataSourceForExchangeRates: () => DataSource.YAHOO
+      } as never,
+      { get } as never,
+      {
+        marketData: {
+          findMany: (args: { orderBy?: { date?: string } }) =>
+            args.orderBy?.date === 'desc' ? Promise.resolve([]) : findMany(args)
+        }
+      } as never,
+      {} as never,
+      {
+        get: (key: string) => key === 'GHOSTFOLIO_NG'
+      } as never
+    );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  it('preserves same-currency amounts', () => {
+    expect(service.toFinancialCurrency(100, 'EUR', 'EUR')).toBe(100);
+  });
+
+  it('does not require FX for a zero amount', async () => {
+    expect(service.toFinancialCurrency(0, 'CHF', 'GBP')).toBe(0);
+
+    await expect(
+      service.toFinancialCurrencyAtDate(0, 'CHF', 'GBP', date)
+    ).resolves.toBe(0);
+
+    expect(get).not.toHaveBeenCalled();
+  });
+
+  it('rejects a missing current FX rate', () => {
+    expect(() => service.toFinancialCurrency(100, 'CHF', 'GBP')).toThrow(
+      'Required FX conversion unavailable'
+    );
+  });
+
+  it('rejects a missing historical FX rate', async () => {
+    await expect(
+      service.toFinancialCurrencyAtDate(100, 'CHF', 'GBP', date)
+    ).rejects.toThrow('Required FX conversion unavailable');
+  });
+
+  it.each([NaN, Infinity, -Infinity])(
+    'rejects a non-finite monetary amount (%s)',
+    async (value) => {
+      expect(() => service.toFinancialCurrency(value, 'EUR', 'EUR')).toThrow(
+        'Required FX conversion unavailable'
+      );
+
+      await expect(
+        service.toFinancialCurrencyAtDate(value, 'EUR', 'EUR', date)
+      ).rejects.toThrow('Required FX conversion unavailable');
+    }
+  );
+
+  it('preserves a valid historical conversion', async () => {
+    findMany.mockResolvedValue([{ date, marketPrice: 0.9 }]);
+
+    await expect(
+      service.toFinancialCurrencyAtDate(100, 'EUR', 'USD', date)
+    ).resolves.toBe(90);
+  });
+
+  it.each([0, -1, NaN, Infinity])(
+    'rejects an invalid historical rate (%s)',
+    async (rate) => {
+      findMany.mockResolvedValue([{ date, marketPrice: rate }]);
+
+      await expect(
+        service.toFinancialCurrencyAtDate(100, 'CHF', 'GBP', date)
+      ).rejects.toThrow('Required FX conversion unavailable');
+    }
+  );
+
+  it('rejects two negative triangulation components', async () => {
+    findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ date, marketPrice: -0.8 }])
+      .mockResolvedValueOnce([{ date, marketPrice: -1.25 }]);
+
+    await expect(
+      service.toFinancialCurrencyAtDate(100, 'CHF', 'GBP', date)
+    ).rejects.toThrow('Required FX conversion unavailable');
+  });
+
+  it('preserves the standard-mode synchronous fallback', () => {
+    const standard = new ExchangeRateDataService(
+      {} as never,
+      {} as never,
+      {} as never,
+      {} as never,
+      { get: () => false } as never
+    );
+
+    expect(standard.toFinancialCurrency(100, 'CHF', 'GBP')).toBe(100);
   });
 });

@@ -19,6 +19,7 @@ import { getFactor } from '@ghostfolio/api/helper/portfolio.helper';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { PortfolioResponseFxRateUnavailableError } from '@ghostfolio/api/services/exchange-rate-data/interfaces/portfolio-response-fx-capture.interface';
 import type { PortfolioResponseFxCapture } from '@ghostfolio/api/services/exchange-rate-data/interfaces/portfolio-response-fx-capture.interface';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
 import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
@@ -460,15 +461,35 @@ export abstract class PortfolioCalculator {
 
     for (const item of latestHoldingBalances.holdings) {
       const assetProfileIdentifier = getAssetProfileIdentifier(item);
+      const exchangeRates =
+        exchangeRatesByCurrency[`${item.currency}${this.currency}`];
+      const terminalExchangeRate = exchangeRates?.[endDateString];
+
+      const hasMissingExchangeRate =
+        item.currency !== this.currency &&
+        (typeof terminalExchangeRate !== 'number' ||
+          !Number.isFinite(terminalExchangeRate) ||
+          terminalExchangeRate <= 0);
+
+      if (
+        hasMissingExchangeRate &&
+        this.configurationService.get('GHOSTFOLIO_NG') === true
+      ) {
+        const message =
+          `Portfolio FX rate unavailable for ` +
+          `${item.currency}${this.currency} at ${endDateString}`;
+
+        if (this.responseFxCapture) {
+          throw new PortfolioResponseFxRateUnavailableError(message);
+        }
+
+        throw new PortfolioSnapshotComputationError(message);
+      }
 
       const marketPriceInBaseCurrency = (
         marketSymbolMap[endDateString]?.[assetProfileIdentifier] ??
         item.averagePrice
-      ).mul(
-        exchangeRatesByCurrency[`${item.currency}${this.currency}`]?.[
-          endDateString
-        ] ?? 1
-      );
+      ).mul(item.currency === this.currency ? 1 : (terminalExchangeRate ?? 1));
 
       const valueInBaseCurrency = marketPriceInBaseCurrency.mul(item.quantity);
 
@@ -513,14 +534,13 @@ export abstract class PortfolioCalculator {
         marketSymbolMap,
         dataSource: item.dataSource,
         end: this.endDate,
-        exchangeRates:
-          exchangeRatesByCurrency[`${item.currency}${this.currency}`],
+        exchangeRates: exchangeRates ?? {},
         start: this.startDate,
         symbol: item.symbol
       });
 
       hasAnyHoldingPerformanceErrors =
-        hasAnyHoldingPerformanceErrors || hasErrors;
+        hasAnyHoldingPerformanceErrors || hasErrors || hasMissingExchangeRate;
 
       // Cash in the base currency cannot generate a currency effect and thus
       // contributes nothing but its balance to the performance calculation. It
@@ -581,6 +601,7 @@ export abstract class PortfolioCalculator {
         grossPerformanceWithCurrencyEffect: !hasErrors
           ? (grossPerformanceWithCurrencyEffect ?? null)
           : null,
+        ...(hasMissingExchangeRate ? { hasMissingExchangeRate: true } : {}),
         includeInHoldings: item.includeInHoldings,
         includeInPerformance: !isCashInBaseCurrency,
         investment: totalInvestment,
@@ -622,6 +643,7 @@ export abstract class PortfolioCalculator {
 
       if (
         (hasErrors ||
+          hasMissingExchangeRate ||
           currentRateErrors?.find(({ dataSource, symbol }) => {
             return dataSource === item.dataSource && symbol === item.symbol;
           })) &&
@@ -1033,6 +1055,52 @@ export abstract class PortfolioCalculator {
     return this.currency;
   }
 
+  protected resolveRequiredExchangeRate({
+    currency,
+    date,
+    rate,
+    required = true
+  }: {
+    currency: string | undefined;
+    date: string;
+    rate: number | undefined;
+    required?: boolean;
+  }): number {
+    if (this.configurationService.get('GHOSTFOLIO_NG') !== true) {
+      return rate ?? 1;
+    }
+
+    const hasKnownCurrency =
+      typeof currency === 'string' && currency.trim().length > 0;
+
+    if (hasKnownCurrency && currency === this.currency) {
+      return 1;
+    }
+
+    if (
+      hasKnownCurrency &&
+      typeof rate === 'number' &&
+      Number.isFinite(rate) &&
+      rate > 0
+    ) {
+      return rate;
+    }
+
+    if (!required) {
+      return 1;
+    }
+
+    const message = hasKnownCurrency
+      ? `Portfolio FX rate unavailable for ${currency}${this.currency} at ${date}`
+      : `Portfolio FX rate unavailable: source currency is unknown at ${date}`;
+
+    if (this.responseFxCapture) {
+      throw new PortfolioResponseFxRateUnavailableError(message);
+    }
+
+    throw new PortfolioSnapshotComputationError(message);
+  }
+
   protected abstract getHoldingPerformance({
     chartDates,
     dataSource,
@@ -1129,14 +1197,18 @@ export abstract class PortfolioCalculator {
 
   protected getHoldingValuation({
     activities,
+    currency,
     exchangeRates,
     unitPriceAtStartDate
   }: {
     activities: PortfolioCalculatorActivityItem[];
+    currency?: string;
     exchangeRates: { [dateString: string]: number };
     unitPriceAtStartDate: Big | undefined;
   }): HoldingValuation {
-    const currentExchangeRate = exchangeRates[format(new Date(), DATE_FORMAT)];
+    const currentExchangeRateDate = format(new Date(), DATE_FORMAT);
+    const currentExchangeRate = exchangeRates[currentExchangeRateDate];
+    const holdingCurrency = currency ?? activities[0]?.assetProfile?.currency;
     const currentValues: { [date: string]: Big } = {};
     const currentValuesWithCurrencyEffect: { [date: string]: Big } = {};
     const dividendValuesWithCurrencyEffect: { [date: string]: Big } = {};
@@ -1196,7 +1268,26 @@ export abstract class PortfolioCalculator {
         );
       }
 
-      const exchangeRateAtActivityDate = exchangeRates[activity.date];
+      const requiresExchangeRate =
+        !totalQuantity.eq(0) ||
+        (['BUY', 'SELL', 'DIVIDEND'].includes(activity.type) &&
+          !activity.quantity.eq(0)) ||
+        Boolean(activity.fee && !activity.fee.eq(0)) ||
+        Boolean(activity.tax && !activity.tax.eq(0));
+
+      const exchangeRateAtActivityDate = this.resolveRequiredExchangeRate({
+        currency: holdingCurrency,
+        date: activity.date,
+        rate: exchangeRates[activity.date],
+        required: requiresExchangeRate
+      });
+
+      const referenceExchangeRate = this.resolveRequiredExchangeRate({
+        currency: holdingCurrency,
+        date: currentExchangeRateDate,
+        rate: currentExchangeRate,
+        required: requiresExchangeRate
+      });
 
       if (activity.itemType === 'start') {
         // Take the unit price of the activity as the market price if there are no
@@ -1212,16 +1303,16 @@ export abstract class PortfolioCalculator {
       }
 
       if (activity.fee) {
-        activity.feeInBaseCurrency = activity.fee.mul(currentExchangeRate ?? 1);
+        activity.feeInBaseCurrency = activity.fee.mul(referenceExchangeRate);
         activity.feeInBaseCurrencyWithCurrencyEffect = activity.fee.mul(
-          exchangeRateAtActivityDate ?? 1
+          exchangeRateAtActivityDate
         );
       }
 
       if (activity.tax) {
-        activity.taxInBaseCurrency = activity.tax.mul(currentExchangeRate ?? 1);
+        activity.taxInBaseCurrency = activity.tax.mul(referenceExchangeRate);
         activity.taxInBaseCurrencyWithCurrencyEffect = activity.tax.mul(
-          exchangeRateAtActivityDate ?? 1
+          exchangeRateAtActivityDate
         );
       }
 
@@ -1230,22 +1321,19 @@ export abstract class PortfolioCalculator {
         : activity.unitPriceFromMarketData;
 
       if (unitPrice) {
-        activity.unitPriceInBaseCurrency = unitPrice.mul(
-          currentExchangeRate ?? 1
-        );
+        activity.unitPriceInBaseCurrency = unitPrice.mul(referenceExchangeRate);
 
         activity.unitPriceInBaseCurrencyWithCurrencyEffect = unitPrice.mul(
-          exchangeRateAtActivityDate ?? 1
+          exchangeRateAtActivityDate
         );
       }
 
       const marketPriceInBaseCurrency =
-        activity.unitPriceFromMarketData?.mul(currentExchangeRate ?? 1) ??
+        activity.unitPriceFromMarketData?.mul(referenceExchangeRate) ??
         new Big(0);
       const marketPriceInBaseCurrencyWithCurrencyEffect =
-        activity.unitPriceFromMarketData?.mul(
-          exchangeRateAtActivityDate ?? 1
-        ) ?? new Big(0);
+        activity.unitPriceFromMarketData?.mul(exchangeRateAtActivityDate) ??
+        new Big(0);
 
       const valueOfInvestmentBeforeTransaction = totalQuantity.mul(
         marketPriceInBaseCurrency
@@ -1383,10 +1471,10 @@ export abstract class PortfolioCalculator {
       if (activity.type === 'DIVIDEND') {
         const dividend = activity.quantity.mul(activity.unitPrice);
 
-        dividends = dividends.plus(dividend.mul(currentExchangeRate ?? 1));
+        dividends = dividends.plus(dividend.mul(referenceExchangeRate));
 
         dividendsWithCurrencyEffect = dividendsWithCurrencyEffect.plus(
-          dividend.mul(exchangeRateAtActivityDate ?? 1)
+          dividend.mul(exchangeRateAtActivityDate)
         );
       }
 
@@ -1659,6 +1747,8 @@ export abstract class PortfolioCalculator {
       };
     }
 
+    const holdingCurrency = activities[0].assetProfile.currency;
+
     activities = this.getActivitiesWithMarketPrices({
       activities,
       chartDates,
@@ -1676,6 +1766,7 @@ export abstract class PortfolioCalculator {
 
     const holdingValuation = this.getHoldingValuation({
       activities,
+      currency: holdingCurrency,
       exchangeRates,
       unitPriceAtStartDate
     });
@@ -2122,26 +2213,35 @@ export abstract class PortfolioCalculator {
     let totalLiabilitiesInBaseCurrency = new Big(0);
 
     for (const activity of activities) {
-      const exchangeRateAtActivityDate = exchangeRates[activity.date];
+      const requiresExchangeRate =
+        ['DIVIDEND', 'INTEREST', 'LIABILITY'].includes(activity.type) &&
+        !activity.quantity.mul(activity.unitPrice).eq(0);
+
+      const exchangeRateAtActivityDate = this.resolveRequiredExchangeRate({
+        currency: activity.assetProfile.currency,
+        date: activity.date,
+        rate: exchangeRates[activity.date],
+        required: requiresExchangeRate
+      });
 
       if (activity.type === 'DIVIDEND') {
         const dividend = activity.quantity.mul(activity.unitPrice);
 
         totalDividend = totalDividend.plus(dividend);
         totalDividendInBaseCurrency = totalDividendInBaseCurrency.plus(
-          dividend.mul(exchangeRateAtActivityDate ?? 1)
+          dividend.mul(exchangeRateAtActivityDate)
         );
       } else if (activity.type === 'INTEREST') {
         const interest = activity.quantity.mul(activity.unitPrice);
 
         totalInterestInBaseCurrency = totalInterestInBaseCurrency.plus(
-          interest.mul(exchangeRateAtActivityDate ?? 1)
+          interest.mul(exchangeRateAtActivityDate)
         );
       } else if (activity.type === 'LIABILITY') {
         const liabilities = activity.quantity.mul(activity.unitPrice);
 
         totalLiabilitiesInBaseCurrency = totalLiabilitiesInBaseCurrency.plus(
-          liabilities.mul(exchangeRateAtActivityDate ?? 1)
+          liabilities.mul(exchangeRateAtActivityDate)
         );
       }
     }
@@ -2316,7 +2416,9 @@ export abstract class PortfolioCalculator {
         return (
           isRecord(rates) &&
           Object.values(rates).every((rate) => {
-            return typeof rate === 'number' && Number.isFinite(rate);
+            return (
+              typeof rate === 'number' && Number.isFinite(rate) && rate > 0
+            );
           })
         );
       })

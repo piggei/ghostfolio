@@ -868,7 +868,11 @@ describeDatabase('Cash management with PostgreSQL', () => {
         74,
         'USD',
         'EUR',
-        order.date
+        order.date,
+        expect.objectContaining({
+          account: expect.any(Object),
+          order: expect.any(Object)
+        })
       );
       expect((await service.get(scope())).events[0]).toMatchObject({
         amount: '59.2'

@@ -17,7 +17,7 @@ import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.s
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
-import { ExchangeRateDataServiceMock } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';
+import { DenseExchangeRateDataServiceMock } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
@@ -50,7 +50,7 @@ jest.mock(
   () => {
     return {
       ExchangeRateDataService: jest.fn().mockImplementation(() => {
-        return ExchangeRateDataServiceMock;
+        return DenseExchangeRateDataServiceMock;
       })
     };
   }
@@ -261,7 +261,7 @@ describe('PortfolioCalculator', () => {
        * Investment: 2000 USD * 0.91 = 1820 CHF
        * Investment value with currency effect: (1000 USD * 0.85) + (1000 USD * 0.90) = 1750 CHF
        * Net performance: (1000 USD * 1.0) - (1000 USD * 1.0) = 0 CHF
-       * Total account balance: 2000 USD * 0.85 = 1700 CHF (using the exchange rate on 2024-12-31)
+       * Total account balance: 2000 USD * 0.90 = 1800 CHF (using the exchange rate on 2024-12-31)
        * Value in base currency: 2000 USD * 0.91 = 1820 CHF
        */
       expect(position).toMatchObject<PortfolioSnapshotHolding>({
@@ -300,7 +300,7 @@ describe('PortfolioCalculator', () => {
           '5y': new Big('0.0818817546090273363'),
           max: new Big('0.0818817546090273363'),
           mtd: new Big('0.01111111111111111111'),
-          wtd: new Big('-0.05517241379310344828'),
+          wtd: new Big('0.04580152671755725191'),
           ytd: new Big('0.01111111111111111111')
         },
         netPerformanceWithCurrencyEffectMap: {
@@ -309,7 +309,7 @@ describe('PortfolioCalculator', () => {
           '5y': new Big(70),
           max: new Big(70),
           mtd: new Big(20),
-          wtd: new Big(-80),
+          wtd: new Big(60),
           ytd: new Big(20)
         },
         quantity: new Big(2000),

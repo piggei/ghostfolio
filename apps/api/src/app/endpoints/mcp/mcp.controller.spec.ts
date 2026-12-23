@@ -225,7 +225,7 @@ describe('GhostfolioMcpController', () => {
     ]);
   });
 
-  it('Lists every tool for an access with the permission "Restricted view and manage"', () => {
+  it('Lists every tool but the scratchpad for an access with the permission "Restricted view and manage"', () => {
     expect(
       getNamesOfListedTools({
         impersonationOfBearerToken: {
@@ -270,7 +270,7 @@ describe('GhostfolioMcpController', () => {
     ]);
   });
 
-  it('Lists every tool for an access with the permission "View and manage"', () => {
+  it('Lists every tool but the scratchpad for an access with the permission "View and manage"', () => {
     expect(
       getNamesOfListedTools({
         impersonationOfBearerToken: {
@@ -291,6 +291,37 @@ describe('GhostfolioMcpController', () => {
       'search-asset-profiles',
       'update-account-balance'
     ]);
+  });
+
+  it('Lists the scratchpad tool for an explicit full read grant', () => {
+    expect(
+      getNamesOfListedTools({
+        impersonationOfBearerToken: {
+          isActive: true,
+          scopes: getScopesOfAccess({
+            scopes: [...getScopesOfAccessLevel('READ'), scopes.scratchpadRead],
+            type: 'MCP'
+          })
+        }
+      })
+    ).toContain('get-scratchpad');
+  });
+
+  it('Does not list the scratchpad tool for a restricted grant', () => {
+    expect(
+      getNamesOfListedTools({
+        impersonationOfBearerToken: {
+          isActive: true,
+          scopes: getScopesOfAccess({
+            scopes: [
+              ...getScopesOfAccessLevel('READ_RESTRICTED'),
+              scopes.scratchpadRead
+            ],
+            type: 'MCP'
+          })
+        }
+      })
+    ).not.toContain('get-scratchpad');
   });
 
   it('Gives the monetary values for an access with the permission "View"', async () => {
@@ -336,6 +367,12 @@ describe('GhostfolioMcpController', () => {
         }
       })
     ).toEqual([]);
+  });
+
+  it('Requires the scope to read the scratchpad for the tool to get the scratchpad', () => {
+    expect(
+      getMetadataOfMethod<Scope[]>(REQUIRES_SCOPE_KEY, 'getScratchpad')
+    ).toEqual([scopes.scratchpadRead, scopes.portfolioReadValues]);
   });
 
   it('Requires the scope to create an activity for the tool to import activities', () => {

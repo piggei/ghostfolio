@@ -18,6 +18,7 @@ export const scopes = {
   activityUpdate: 'activity:update',
   portfolioRead: 'portfolio:read',
   portfolioReadValues: 'portfolio:read:values',
+  scratchpadRead: 'scratchpad:read',
   watchlistCreate: 'watchlist:create',
   watchlistDelete: 'watchlist:delete',
   watchlistRead: 'watchlist:read'
@@ -33,6 +34,7 @@ export const SCOPES_OF_READ_ACCESS: readonly Scope[] = [
   scopes.activityRead,
   scopes.portfolioRead,
   scopes.portfolioReadValues,
+  scopes.scratchpadRead,
   scopes.watchlistRead
 ];
 
@@ -55,9 +57,15 @@ const SCOPES_OF_PUBLIC_ACCESS: readonly Scope[] = [
   scopes.portfolioRead
 ];
 
+/**
+ * Scopes which read data without the monetary values. The scratchpad is free
+ * text, which can contain monetary values, hence it is excluded as well.
+ */
 export const SCOPES_OF_READ_RESTRICTED_ACCESS: readonly Scope[] =
   SCOPES_OF_READ_ACCESS.filter((scope) => {
-    return scope !== scopes.portfolioReadValues;
+    return (
+      scope !== scopes.portfolioReadValues && scope !== scopes.scratchpadRead
+    );
   });
 
 /**
@@ -65,11 +73,14 @@ export const SCOPES_OF_READ_RESTRICTED_ACCESS: readonly Scope[] =
  * intersected with it, hence a scope which the type does not permit stays
  * ineffective even if it is stored. A type which cannot grant the restricted
  * write access drops the write scopes in addition, unless the access reads the
- * monetary values.
+ * monetary values. The scratchpad is private, hence only an access of the model
+ * context protocol can read it.
  */
 const SCOPES_OF_TYPE: Record<AccessType, readonly Scope[]> = {
   MCP: [...SCOPES_OF_READ_ACCESS, scopes.accountUpdate, scopes.activityCreate],
-  PRIVATE: Object.values(scopes),
+  PRIVATE: Object.values(scopes).filter((scope) => {
+    return scope !== scopes.scratchpadRead;
+  }),
   PUBLIC: SCOPES_OF_PUBLIC_ACCESS
 };
 
@@ -116,26 +127,69 @@ export function getScopesOfAccess({
     canGrantRestrictedWriteAccess({ type }) ||
     hasScope(scopesToEvaluate, scopes.portfolioReadValues);
 
-  // An unknown scope is dropped
+  const permitsScratchpadAccess =
+    type === 'MCP' && hasScope(scopesToEvaluate, scopes.portfolioReadValues);
+
+  // Unknown scopes and incompatible scope combinations are dropped.
   return SCOPES_OF_TYPE[type].filter((scope) => {
     return (
       scopesToEvaluate.includes(scope) &&
-      (permitsWriteAccess || !SCOPES_OF_WRITE_ACCESS.includes(scope))
+      (permitsWriteAccess || !SCOPES_OF_WRITE_ACCESS.includes(scope)) &&
+      (scope !== scopes.scratchpadRead || permitsScratchpadAccess)
     );
   });
+}
+
+/**
+ * NG: validates explicit consent for a new scratchpad grant.
+ * Existing grants may be preserved by legacy update requests.
+ */
+export function isScratchpadConsentValid({
+  allowScratchpad,
+  requestedScopes,
+  existingScopes = [],
+  type
+}: {
+  allowScratchpad?: boolean;
+  requestedScopes: string[];
+  existingScopes?: string[];
+  type: string;
+}): boolean {
+  const requestsScratchpad = hasScope(requestedScopes, scopes.scratchpadRead);
+
+  const alreadyGranted = hasScope(existingScopes, scopes.scratchpadRead);
+
+  if (allowScratchpad === false) {
+    return true;
+  }
+
+  if (allowScratchpad === true) {
+    return (
+      type === 'MCP' &&
+      requestsScratchpad &&
+      hasScope(requestedScopes, scopes.portfolioReadValues)
+    );
+  }
+
+  return !requestsScratchpad || alreadyGranted;
 }
 
 /**
  * Scopes which an access level grants
  */
 export function getScopesOfAccessLevel(aAccessLevel: AccessLevel): Scope[] {
+  // NG: scratchpad access requires a separate explicit grant.
+  const defaultReadScopes = SCOPES_OF_READ_ACCESS.filter((scope) => {
+    return scope !== scopes.scratchpadRead;
+  });
+
   switch (aAccessLevel) {
     case 'CREATE_READ_RESTRICTED_UPDATE_DELETE':
       return [...SCOPES_OF_READ_RESTRICTED_ACCESS, ...SCOPES_OF_WRITE_ACCESS];
     case 'CREATE_READ_UPDATE_DELETE':
-      return [...SCOPES_OF_READ_ACCESS, ...SCOPES_OF_WRITE_ACCESS];
+      return [...defaultReadScopes, ...SCOPES_OF_WRITE_ACCESS];
     case 'READ':
-      return [...SCOPES_OF_READ_ACCESS];
+      return [...defaultReadScopes];
     default:
       return [...SCOPES_OF_READ_RESTRICTED_ACCESS];
   }

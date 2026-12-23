@@ -8,6 +8,7 @@ import { CurrentRateService } from '@ghostfolio/api/app/portfolio/current-rate.s
 import { CurrentRateServiceMock } from '@ghostfolio/api/app/portfolio/current-rate.service.mock';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { completeSyntheticFxSeries } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service.mock';
 import { PortfolioSnapshotService } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service';
 import { PortfolioSnapshotServiceMock } from '@ghostfolio/api/services/queues/portfolio-snapshot/portfolio-snapshot.service.mock';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
@@ -137,6 +138,32 @@ function mockMarketPrices({
       });
     });
 }
+
+describe('Synthetic FX fixture completion', () => {
+  it('preserves observations without filling from future rates', () => {
+    const observations = { '2025-01-02': 1.1, '2025-01-04': 1.2 };
+    expect(
+      completeSyntheticFxSeries(
+        observations,
+        parseDate('2025-01-01'),
+        parseDate('2025-01-05')
+      )
+    ).toEqual({
+      '2025-01-02': 1.1,
+      '2025-01-03': 1.1,
+      '2025-01-04': 1.2,
+      '2025-01-05': 1.2
+    });
+    expect(observations).toEqual({ '2025-01-02': 1.1, '2025-01-04': 1.2 });
+    expect(
+      completeSyntheticFxSeries(
+        {},
+        parseDate('2025-01-01'),
+        parseDate('2025-01-05')
+      )
+    ).toEqual({});
+  });
+});
 
 describe('PortfolioCalculator (MWR)', () => {
   let configurationService: ConfigurationService;
@@ -396,10 +423,11 @@ describe('PortfolioCalculator (MWR)', () => {
       jest
         .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
         .mockResolvedValue({
-          EURUSD: {
-            '2025-01-01': 1.1,
-            '2026-01-01': 1.2
-          }
+          EURUSD: completeSyntheticFxSeries(
+            { '2025-01-01': 1.1, '2026-01-01': 1.2 },
+            parseDate('2025-01-01'),
+            parseDate('2026-01-01')
+          )
         });
 
       const portfolioCalculator = portfolioCalculatorFactory.createCalculator({
@@ -703,10 +731,11 @@ describe('PortfolioCalculator (MWR)', () => {
     jest
       .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
       .mockResolvedValue({
-        EURUSD: {
-          '2025-01-01': 1.1,
-          '2026-01-01': 1.2
-        }
+        EURUSD: completeSyntheticFxSeries(
+          { '2025-01-01': 1.1, '2026-01-01': 1.2 },
+          parseDate('2025-01-01'),
+          parseDate('2026-01-01')
+        )
       });
 
     mockMarketPrices({
@@ -1063,10 +1092,11 @@ describe('PortfolioCalculator (MWR)', () => {
       jest
         .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
         .mockResolvedValue({
-          EURUSD: {
-            '2025-01-01': 1.1,
-            '2026-01-01': 1.2
-          }
+          EURUSD: completeSyntheticFxSeries(
+            { '2025-01-01': 1.1, '2026-01-01': 1.2 },
+            parseDate('2025-01-01'),
+            parseDate('2026-01-01')
+          )
         });
 
       mockMarketPrices({
@@ -1115,10 +1145,11 @@ describe('PortfolioCalculator (MWR)', () => {
       jest
         .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
         .mockResolvedValue({
-          EURUSD: {
-            '2025-01-01': 1.1,
-            '2026-01-01': 1.2
-          }
+          EURUSD: completeSyntheticFxSeries(
+            { '2025-01-01': 1.1, '2026-01-01': 1.2 },
+            parseDate('2025-01-01'),
+            parseDate('2026-01-01')
+          )
         });
 
       mockMarketPrices({
