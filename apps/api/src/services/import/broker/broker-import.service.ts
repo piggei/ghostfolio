@@ -1097,14 +1097,32 @@ export class BrokerImportService {
           );
           if (coordinated && !expectedProfileId) return [];
           return [
-            { ...identifier, ...(coordinated ? { expectedProfileId } : {}) }
+            {
+              ...identifier,
+              date: new Date(`${op.date}T00:00:00Z`),
+              ...(coordinated ? { expectedProfileId } : {})
+            }
           ];
         });
-      if (items.length)
+      const earliestItems = new Map<string, (typeof items)[number]>();
+
+      for (const item of items) {
+        const gatheringKey = JSON.stringify([
+          getAssetProfileIdentifier(item),
+          item.expectedProfileId
+        ]);
+        const existing = earliestItems.get(gatheringKey);
+
+        if (!existing || item.date.getTime() < existing.date.getTime()) {
+          earliestItems.set(gatheringKey, item);
+        }
+      }
+
+      if (earliestItems.size)
         void this.gathering
           .gatherSymbols({
             priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
-            dataGatheringItems: items
+            dataGatheringItems: [...earliestItems.values()]
           })
           .catch(() => undefined);
     }

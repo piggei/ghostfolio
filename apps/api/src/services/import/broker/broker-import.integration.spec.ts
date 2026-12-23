@@ -296,15 +296,28 @@ describeDb('Directa import with PostgreSQL', () => {
             where: { userId, symbolProfileId: created.id }
           })
         ).toBe(3);
+        const persistedOrders = await prisma.order.findMany({
+          where: { userId, symbolProfileId: created.id },
+          orderBy: { date: 'asc' },
+          select: { date: true }
+        });
+
+        expect(persistedOrders).toHaveLength(3);
+        expect(
+          new Set(persistedOrders.map(({ date }) => date.toISOString())).size
+        ).toBeGreaterThan(1);
+
+        expect(gatherSymbols).toHaveBeenCalledTimes(1);
         expect(gatherSymbols).toHaveBeenCalledWith(
           expect.objectContaining({
-            dataGatheringItems: expect.arrayContaining([
-              expect.objectContaining({
+            dataGatheringItems: [
+              {
                 dataSource: 'YAHOO',
                 symbol: newSymbol,
-                expectedProfileId: created.id
-              })
-            ])
+                expectedProfileId: created.id,
+                date: persistedOrders[0].date
+              }
+            ]
           })
         );
       } finally {

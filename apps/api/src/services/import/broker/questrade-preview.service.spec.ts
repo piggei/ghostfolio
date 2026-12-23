@@ -1,5 +1,8 @@
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { DATA_GATHERING_QUEUE_PRIORITY_HIGH } from '@ghostfolio/common/config';
 import { isQuestradePreviewResponse } from '@ghostfolio/common/questrade-preview-validation';
+
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 import { QuestradeFixtureStore } from './__fixtures__/questrade-store';
 import {
@@ -11,6 +14,7 @@ import {
   REFERENCE_CSV,
   listingProvider
 } from './__fixtures__/questrade.synthetic';
+import { QuestradeExecutionCoordinator } from './questrade-execution-coordinator';
 import { QuestradePreviewService } from './questrade-preview.service';
 import { QuestradeProgressiveResolutionService } from './questrade-progressive-resolution.service';
 import { QuestradeYahooListingProvider } from './questrade-yahoo-listing-provider';
@@ -235,5 +239,259 @@ describe('Q07-D1 read-only public financial service', () => {
     );
     expect(JSON.stringify(db.profiles)).toBe(before);
     expect(JSON.stringify(result)).not.toContain('CA_EXACT_EXISTING');
+  });
+});
+
+describe('Questrade post-commit historical gathering', () => {
+  const firstDate = new Date('2024-01-03T00:00:00Z');
+  const secondDate = new Date('2025-02-04T00:00:00Z');
+
+  const profileA = {
+    id: 'created-profile-a',
+    dataSource: 'YAHOO',
+    symbol: 'MSFT',
+    activities: [{ date: firstDate }]
+  };
+
+  const profileB = {
+    id: 'created-profile-b',
+    dataSource: 'YAHOO',
+    symbol: 'AAPL',
+    activities: [{ date: secondDate }]
+  };
+
+  const emptyProfile = {
+    id: 'created-profile-empty',
+    dataSource: 'YAHOO',
+    symbol: 'EMPTY',
+    activities: []
+  };
+
+  type Profile = typeof profileA;
+
+  let db: QuestradeFixtureStore;
+  let service: QuestradePreviewService;
+  let gatherSymbols: jest.Mock;
+  let emitter: EventEmitter2;
+
+  beforeEach(() => {
+    db = new QuestradeFixtureStore();
+
+    const provider = listingProvider();
+
+    gatherSymbols = jest.fn().mockResolvedValue([]);
+
+    emitter = new EventEmitter2();
+
+    service = new QuestradePreviewService(
+      db as unknown as PrismaService,
+      { ...provider, enabled: () => true } as QuestradeYahooListingProvider,
+      new QuestradeProgressiveResolutionService(),
+      {} as never,
+      emitter,
+      { gatherSymbols } as never
+    );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    emitter.removeAllListeners();
+  });
+
+  async function confirmedRequest() {
+    const start = await service.preview({ csv: REFERENCE_CSV }, OWNER);
+
+    const group = start.preview.groups.find((item) => item.currency === 'USD');
+
+    if (!group) {
+      throw new Error('Missing USD fixture group');
+    }
+
+    const request = {
+      csv: REFERENCE_CSV,
+      groupKey: group.key,
+      accountId: USD,
+      useOperationDate: true
+    };
+
+    const first = await service.preview(request, OWNER);
+
+    const selection = first.preview.selection;
+    const resolution = first.resolution;
+
+    if (!selection || !resolution) {
+      throw new Error('Missing instrument selection');
+    }
+
+    return {
+      ...request,
+      symbols: Object.fromEntries(
+        selection.instruments.map((item) => [item.key, item.candidates[0].key])
+      ),
+      resolution: { token: resolution.token }
+    };
+  }
+
+  async function executeWithReceipt({
+    profiles,
+    imported = 1,
+    createdProfileIds = profiles.map(({ id }) => id),
+    queueFailure = false
+  }: {
+    profiles: Profile[];
+    imported?: number;
+    createdProfileIds?: string[];
+    queueFailure?: boolean;
+  }) {
+    const request = await confirmedRequest();
+
+    const readProfiles = jest.fn().mockResolvedValue(profiles);
+
+    const originalFindMany = db.symbolProfile.findMany.bind(db.symbolProfile);
+
+    const profileQuery = jest
+      .spyOn(db.symbolProfile, 'findMany')
+      .mockImplementation((args) => {
+        if ('id' in args.where) {
+          return readProfiles(args) as ReturnType<typeof originalFindMany>;
+        }
+
+        return originalFindMany(args);
+      });
+
+    const execute = jest
+      .spyOn(QuestradeExecutionCoordinator.prototype, 'execute')
+      .mockResolvedValue({
+        imported,
+        orderIds: imported ? ['committed-order'] : [],
+        createdProfileIds,
+        restored: true
+      });
+
+    if (queueFailure) {
+      gatherSymbols.mockRejectedValueOnce(new Error('Synthetic queue failure'));
+    }
+
+    const response = await service.execute(request, OWNER, {
+      digest: 'a'.repeat(64),
+      confirmNegativeBalance: false
+    });
+
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(response.receipt).toEqual({ imported });
+
+    return { response, readProfiles, profileQuery };
+  }
+
+  it('uses the earliest persisted activity and preserves profile identity', async () => {
+    const { readProfiles } = await executeWithReceipt({
+      profiles: [profileA]
+    });
+
+    expect(readProfiles).toHaveBeenCalledTimes(1);
+    expect(readProfiles).toHaveBeenCalledWith({
+      where: { id: { in: [profileA.id] } },
+      select: {
+        id: true,
+        dataSource: true,
+        symbol: true,
+        activities: {
+          orderBy: { date: 'asc' },
+          select: { date: true },
+          take: 1
+        }
+      }
+    });
+
+    expect(gatherSymbols).toHaveBeenCalledTimes(1);
+    expect(gatherSymbols).toHaveBeenCalledWith({
+      priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
+      dataGatheringItems: [
+        {
+          dataSource: 'YAHOO',
+          symbol: 'MSFT',
+          expectedProfileId: profileA.id,
+          date: firstDate
+        }
+      ]
+    });
+  });
+
+  it('preserves independent dates and identities for multiple profiles', async () => {
+    await executeWithReceipt({
+      profiles: [profileA, profileB],
+      imported: 2
+    });
+
+    expect(gatherSymbols).toHaveBeenCalledTimes(1);
+    expect(gatherSymbols).toHaveBeenCalledWith({
+      priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
+      dataGatheringItems: [
+        {
+          dataSource: 'YAHOO',
+          symbol: 'MSFT',
+          expectedProfileId: profileA.id,
+          date: firstDate
+        },
+        {
+          dataSource: 'YAHOO',
+          symbol: 'AAPL',
+          expectedProfileId: profileB.id,
+          date: secondDate
+        }
+      ]
+    });
+  });
+
+  it('excludes profiles without persisted activities', async () => {
+    await executeWithReceipt({
+      profiles: [emptyProfile, profileA]
+    });
+
+    expect(gatherSymbols).toHaveBeenCalledTimes(1);
+    expect(gatherSymbols).toHaveBeenCalledWith({
+      priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
+      dataGatheringItems: [
+        {
+          dataSource: 'YAHOO',
+          symbol: 'MSFT',
+          expectedProfileId: profileA.id,
+          date: firstDate
+        }
+      ]
+    });
+  });
+
+  it('does not construct malformed jobs when no activities exist', async () => {
+    await executeWithReceipt({
+      profiles: [emptyProfile]
+    });
+
+    expect(gatherSymbols).toHaveBeenCalledTimes(1);
+    expect(gatherSymbols).toHaveBeenCalledWith({
+      priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
+      dataGatheringItems: []
+    });
+  });
+
+  it('does not gather again on a replay without new profiles', async () => {
+    const { readProfiles } = await executeWithReceipt({
+      profiles: [],
+      imported: 0,
+      createdProfileIds: []
+    });
+
+    expect(readProfiles).not.toHaveBeenCalled();
+    expect(gatherSymbols).not.toHaveBeenCalled();
+  });
+
+  it('preserves the committed receipt when gathering fails', async () => {
+    const { response } = await executeWithReceipt({
+      profiles: [profileA],
+      queueFailure: true
+    });
+
+    expect(gatherSymbols).toHaveBeenCalledTimes(1);
+    expect(response.receipt).toEqual({ imported: 1 });
   });
 });

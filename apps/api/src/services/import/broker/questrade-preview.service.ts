@@ -141,16 +141,32 @@ export class QuestradePreviewService {
           if (receipt.createdProfileIds.length && this.gathering) {
             try {
               const profiles = await this.prisma.symbolProfile.findMany({
-                where: { id: { in: receipt.createdProfileIds } }
+                where: { id: { in: receipt.createdProfileIds } },
+                select: {
+                  id: true,
+                  dataSource: true,
+                  symbol: true,
+                  activities: {
+                    orderBy: { date: 'asc' },
+                    select: { date: true },
+                    take: 1
+                  }
+                }
               });
               await this.gathering.gatherSymbols({
                 priority: DATA_GATHERING_QUEUE_PRIORITY_HIGH,
-                dataGatheringItems: profiles.map(
-                  ({ id, dataSource, symbol }) => ({
-                    dataSource,
-                    symbol,
-                    expectedProfileId: id
-                  })
+                dataGatheringItems: profiles.flatMap(
+                  ({ id, dataSource, symbol, activities }) =>
+                    activities[0]
+                      ? [
+                          {
+                            dataSource,
+                            symbol,
+                            expectedProfileId: id,
+                            date: activities[0].date
+                          }
+                        ]
+                      : []
                 )
               });
             } catch {
