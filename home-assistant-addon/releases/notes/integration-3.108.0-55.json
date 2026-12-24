@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "integration_tag": "integration-3.108.0-55",
+    "source_commit": "58655fca6cbbe13698ad571f95aec99f239091e6",
+    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:b50c3667f59fe5a78f12dd0a7574c8f205c5e2de6d0374fb0989f43fac523b7f",
+    "ghostfolio_version": "3.108.0",
+    "addon_source_revision": "f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa"
+  },
+  "sections": [
+    "## Integration-specific changes\n\n- fix(ng): separate mobile navigation preferences from web settings (58655fca6)\n- docs(ng): consolidate feature guides and localization (e027af51b)\n- docs(release): consolidate broker import release notes (8a92ebae0)"
+  ]
+}
