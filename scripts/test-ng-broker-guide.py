@@ -22,7 +22,7 @@ class BrokerGuideCatalogTest(unittest.TestCase):
         self.assertGreaterEqual(len(messages), 14)
         catalogs = {"en": "apps/client/src/locales/messages.xlf"}
         catalogs.update({locale: entry["translation"] for locale, entry in project["i18n"]["locales"].items()})
-        self.assertEqual(len(catalogs), 14)
+        self.assertEqual(len(catalogs), 15)
         for locale, filename in catalogs.items():
             with self.subTest(locale=locale):
                 tree = ET.parse(ROOT / filename)

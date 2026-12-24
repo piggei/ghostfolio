@@ -1,11 +1,15 @@
 <h2 class="h4" i18n="@@ngGuideBrokerTitle" id="broker-heading">
   Broker Import
 </h2>
-<p i18n="@@ngGuideBrokerOverview">
-  The extensible broker import framework starts with Directa CSV. Each adapter
-  reads a broker format; a shared preview verifies instruments, costs,
-  duplicates and cash before import.
+<p i18n="@@ngGuideBrokerOverviewV2">
+  Ghostfolio-NG supports broker-specific CSV reports through a shared import
+  framework. Directa and Questrade support financial imports for validated
+  operations. Interactive Brokers currently provides an experimental read-only
+  preview.
 </p>
+<h3 class="h5 mt-4" i18n="@@ngGuideBrokerDirectaTitle">
+  Directa — Full support
+</h3>
 <p i18n="@@ngGuideBrokerStart">
   In Settings, open the three-dot menu next to Import Data and choose Import
   from Directa. The main Import Data button continues to import Ghostfolio
@@ -55,11 +59,10 @@
   together, or saves none of them. NG backups preserve import provenance so
   duplicate detection can continue after restoration.
 </p>
-<p i18n="@@ngGuideBrokerLimits">
-  Directa is the first adapter, not universal broker coverage. Qualification
-  covers the supported Movimenti export, not every historical format. Other
-  currencies, unverifiable instruments and unresolved associations remain
-  blocked.
+<p i18n="@@ngGuideBrokerDirectaLimits">
+  Directa support covers the documented Movimenti export, not every historical
+  format. Other currencies, unverifiable instruments and unresolved associations
+  remain blocked.
 </p>
 <p i18n="@@ngGuideBrokerUpstream">
   NG includes Cash Management integration, detailed provenance and cash
@@ -73,5 +76,85 @@
     rel="noopener noreferrer"
     target="_blank"
     >Proposed upstream in PR #8491</a
+  >
+</p>
+
+<p>
+  <a
+    href="https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-directa-import.md"
+    i18n="@@ngGuideBrokerDirectaLink"
+    rel="noopener noreferrer"
+    target="_blank"
+    >Directa import guide</a
+  >
+</p>
+
+<h3 class="h5 mt-4" i18n="@@ngGuideBrokerQuestradeTitle">
+  Questrade — Full CSV Import
+</h3>
+<p i18n="@@ngGuideBrokerQuestradeStart">
+  In Settings, open the three-dot menu next to Import Data and choose Import
+  from Questrade. Upload a supported Account Activity CSV report.
+</p>
+<p i18n="@@ngGuideBrokerQuestradeAccount">
+  Select a CAD or USD source account and currency group. The destination account
+  must use the same currency and have Cash Management initialized. Importing
+  does not convert currencies.
+</p>
+<p i18n="@@ngGuideBrokerQuestradeOperations">
+  Financial execution supports validated buy and sell transactions. Dividends,
+  transfers, currency conversions and other unsupported operations are not
+  automatically imported.
+</p>
+<p i18n="@@ngGuideBrokerQuestradePreview">
+  Review the original rows, confirm instrument listings and check financial
+  reconciliation, duplicates, blocking issues and projected cash balances.
+  Accept trade-date cash accounting and explicitly confirm a negative balance
+  when required.
+</p>
+<p i18n="@@ngGuideBrokerQuestradeExecution">
+  Only explicitly confirmed and validated operations are saved. Activities, cash
+  movements and import provenance are persisted atomically. NG portfolio backups
+  preserve the provenance needed for duplicate detection after restoration.
+</p>
+<p i18n="@@ngGuideBrokerQuestradeLimits">
+  Reconciliation of supported rows does not establish that the account history
+  is complete. Changed records and unresolved instruments require review. If the
+  execution plan changes, preview the report again.
+</p>
+<p>
+  <a
+    href="https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-questrade-import.md"
+    i18n="@@ngGuideBrokerQuestradeLink"
+    rel="noopener noreferrer"
+    target="_blank"
+    >Questrade import guide</a
+  >
+</p>
+
+<h3 class="h5 mt-4" i18n="@@ngGuideBrokerIbkrTitle">
+  Interactive Brokers — Experimental Preview
+</h3>
+<p i18n="@@ngGuideBrokerIbkrStart">
+  In Settings, open the three-dot menu next to Import Data and choose Import
+  from Interactive Brokers. Upload a supported Activity Flex CSV report
+  configured according to the dedicated guide.
+</p>
+<p i18n="@@ngGuideBrokerIbkrCapabilities">
+  The preview examines report sections, instrument identity, currencies,
+  supported capabilities and cash reconciliation. Missing or unsupported
+  information remains visible in the diagnostics.
+</p>
+<p i18n="@@ngGuideBrokerIbkrReadOnly">
+  Preview only: financial transactions cannot be imported or persisted. Complete
+  real-world report qualification remains pending.
+</p>
+<p>
+  <a
+    href="https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-ibkr-flex-import.md"
+    i18n="@@ngGuideBrokerIbkrLink"
+    rel="noopener noreferrer"
+    target="_blank"
+    >IBKR Flex configuration guide</a
   >
 </p>

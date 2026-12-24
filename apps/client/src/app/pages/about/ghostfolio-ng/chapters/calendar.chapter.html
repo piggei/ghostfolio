@@ -30,29 +30,31 @@
   </li>
 </ol>
 <h3 class="h5 mt-4" i18n="@@ngGuideCalendarAmounts">What the amounts mean</h3>
-<p i18n="@@ngGuideCalendarFormula">
-  Each day’s monetary PnL is the difference between two consecutive calendar
-  dates’ cumulative net performance including currency effects. Weekly and
-  monthly amounts sum those daily differences. A gap in historical dates is not
-  assigned entirely to the next day; incomplete elapsed daily data can make
-  period totals unavailable. Non-trading days are included when valuations are
-  available and may still reflect income, costs or currency changes.
+<p i18n="@@ngGuideCalendarFormulaV2">
+  Monetary PnL uses the daily net result for the applicable financial perimeter.
+  In the patrimonial path it is closing wealth minus opening wealth minus net
+  external capital flows. In the legacy path it is the difference between
+  consecutive cumulative net investment results including currency effects.
+  Weekly and monthly amounts sum daily results. Missing elapsed observations can
+  make totals unavailable; a gap is not assigned to the next day. Non-trading
+  days can still reflect income, costs or currency changes.
 </p>
-<p i18n="@@ngGuideCalendarPercentages">
-  The % view requests a separate ROAI calculation for each period; it is not the
-  daily monetary PnL divided by yesterday’s balance, nor the change in a
-  cumulative percentage. In this version it is available only when ROAI is
-  selected. With ROI, TWR or MWR, percentage cells may show a dash even when
-  monetary PnL is available. Percentages must not be added to obtain a monthly
-  return.
+<p i18n="@@ngGuideCalendarPercentagesV2">
+  The % view requests a separate return for each period using the selected
+  performance method (ROI, ROAI, TWR or MWR). Availability depends on the
+  calculation path and sufficient financial evidence. It is not monetary PnL
+  divided by yesterday’s balance or a difference of cumulative percentages.
+  Percentages must not be added to obtain a monthly return. An available
+  partial-period return, when shown, has its own date range and does not replace
+  an unavailable full-period return.
 </p>
-<p i18n="@@ngGuideCalendarFlows">
-  The calendar reuses net investment performance: contributions themselves are
-  not gains, investment dividends and applicable investment fees/taxes affect
-  net amounts, and foreign-currency conversion affects the currency-adjusted
-  series. It is not a bank-account balance calendar or a complete
-  change-in-wealth statement; the cash and standalone-fee boundaries described
-  in Cash Management still apply.
+<p i18n="@@ngGuideCalendarFlowsV2">
+  External capital contributions are not gains. In the patrimonial perimeter,
+  internal movements are not external flows, and income and expenses already
+  reflected in wealth must not be counted twice. The legacy investment-only
+  perimeter retains its own cash and cost boundaries. Currency effects depend on
+  the available historical valuations. See Cash Management and Financial
+  Performance and Returns for the applicable boundaries.
 </p>
 <p i18n="@@ngGuideCalendarExample">
   Example: consecutive cumulative net results of 0, 12, 7 and 10 EUR produce
@@ -67,6 +69,14 @@
   result builds up over the selected period. Both charts share a period
   selector. Use Calendar to follow the calendar period, choose a preset, or
   enter custom dates. Presenter View hides the monetary charts.
+</p>
+<p i18n="@@ngGuideChartsDenseRendering">
+  On dense daily charts, visual markers highlight original positive and negative
+  extremes without aggregating or changing the financial values. Missing
+  observations are not zero; a gap after accumulation starts can make subsequent
+  cumulative values unavailable. Monetary charts remain visible when an
+  authorized user selects calendar percentages, but are hidden when monetary
+  details are restricted.
 </p>
 <img
   alt=""

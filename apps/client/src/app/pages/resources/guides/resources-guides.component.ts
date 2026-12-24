@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { DataService } from '@ghostfolio/ui/services';
+
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 
 @Component({
@@ -8,4 +10,7 @@ import { RouterModule } from '@angular/router';
   styleUrls: ['./resources-guides.component.scss'],
   templateUrl: './resources-guides.component.html'
 })
-export class ResourcesGuidesComponent {}
+export class ResourcesGuidesComponent {
+  public readonly isGhostfolioNg =
+    inject(DataService).fetchInfo().isGhostfolioNg === true;
+}

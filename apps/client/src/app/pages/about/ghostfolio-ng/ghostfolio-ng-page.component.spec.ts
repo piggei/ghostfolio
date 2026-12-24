@@ -207,7 +207,7 @@ describe('Ghostfolio-NG guide', () => {
     expect(page.querySelectorAll('.chapter-index a')).toHaveLength(8);
   });
 
-  it('contains only the verified external attribution links with safe new-tab attributes', async () => {
+  it('contains verified attribution and broker documentation links with safe new-tab attributes', async () => {
     const { page } = await renderGuide();
     const links = Array.from(
       page.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')
@@ -215,7 +215,10 @@ describe('Ghostfolio-NG guide', () => {
     expect(links.map((link) => link.href)).toEqual([
       'https://github.com/ghostfolio/ghostfolio',
       'https://github.com/piggei/ghostfolio',
-      'https://github.com/ghostfolio/ghostfolio/pull/8491'
+      'https://github.com/ghostfolio/ghostfolio/pull/8491',
+      'https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-directa-import.md',
+      'https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-questrade-import.md',
+      'https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-ibkr-flex-import.md'
     ]);
     for (const link of links) expect(link.rel).toContain('noopener');
   });
@@ -228,7 +231,17 @@ describe('Ghostfolio-NG guide', () => {
     expect(page.textContent).toContain(
       'no separate source-fee or destination-fee fields'
     );
-    expect(page.textContent).toContain('only when ROAI is selected');
+    const calendar = requiredTestValue(
+      page.querySelector('#pnl-calendar')
+    ).textContent.replace(/\s+/g, ' ');
+    expect(calendar).toContain('ROI, ROAI, TWR or MWR');
+    expect(calendar).toContain(
+      'does not replace an unavailable full-period return'
+    );
+    expect(calendar).toContain(
+      'without aggregating or changing the financial values'
+    );
+    expect(calendar).not.toContain('only when ROAI is selected');
     expect(page.textContent).toContain(
       'not a substitute for professional tax advice'
     );
@@ -272,6 +285,34 @@ describe('Ghostfolio-NG guide', () => {
     ).click();
     await Promise.resolve();
     expect(target.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('distinguishes supported broker imports from experimental previews', async () => {
+    const { page } = await renderGuide();
+    const chapter = requiredTestValue(page.querySelector('#broker-import'));
+    const headings = Array.from(chapter.querySelectorAll('h3')).map((heading) =>
+      heading.textContent.trim()
+    );
+
+    expect(headings).toEqual([
+      'Directa — Full support',
+      'Questrade — Full CSV Import',
+      'Interactive Brokers — Experimental Preview'
+    ]);
+
+    const content = chapter.textContent.replace(/\s+/g, ' ');
+
+    for (const text of [
+      'CAD or USD',
+      'same currency',
+      'validated buy and sell transactions',
+      'persisted atomically',
+      'explicitly confirm a negative balance',
+      'Preview only: financial transactions cannot be imported or persisted',
+      'Complete real-world report qualification remains pending'
+    ]) {
+      expect(content).toContain(text);
+    }
   });
 
   it('leaves the original distribution tab inventory unchanged', () => {

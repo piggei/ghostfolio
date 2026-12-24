@@ -1,5 +1,10 @@
 # Questrade Q07-D1 Qualification
 
+> **Historical qualification report:** this document describes the
+> initial read-only preview checkpoint. Subsequent Ghostfolio-NG
+> versions include transactional execution for supported operations.
+> See the [current Questrade import guide](ng-questrade-import.md).
+
 ## Qualified checkpoint
 
 - Branch: `feat/questrade-import-ng`

@@ -39,12 +39,15 @@
     without a tax amount use zero.
   </li>
 </ol>
-<p i18n="@@ngGuideTaxPerformance">
+<p i18n="@@ngGuideTaxReturnPerimeter">
   Tax reduces monetary net investment performance while gross performance and
   gross dividend/interest amounts remain distinct. ROAI and ROI use this net
-  result. The current TWR and MWR percentage routines have no explicit tax
-  adjustment: do not interpret those percentages as after-tax returns. Use ROAI
-  or ROI when reviewing the net result after recorded taxes.
+  result. TWR and legacy MWR percentage routines have no explicit tax
+  adjustment. In patrimonial MWR, recorded taxes that reduce eligible portfolio
+  wealth can reduce the return without being treated as external capital
+  withdrawals. This depends on complete and reliable valuation and cash-flow
+  evidence; it does not guarantee a comprehensive after-tax return. Use ROI or
+  ROAI to review the investment-only net result after recorded taxes.
 </p>
 <p i18n="@@ngGuideTaxExample">
   Example: a new dividend of 100 EUR with Tax 26 EUR and Fee 0 remains a gross

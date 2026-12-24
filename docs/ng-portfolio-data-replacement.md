@@ -57,8 +57,7 @@ and requires the appropriate account and activity permissions and scopes.
 
 The existing Import Data behavior remains unchanged.
 
-The user guide documents both operations and includes translations
-for all 13 supported non-English locales.
+The user guide documents both operations. The original documentation qualification covered 13 non-English locales; the current NG distribution supports 14 target locales.
 
 See the application's Resources > Guides section and
 [Cash Ledger documentation](cash-ledger-csv.txt) for the complete

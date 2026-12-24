@@ -269,4 +269,105 @@ Behavior references: `docs/ng-directa-import.md`, `docs/ng-directa-validation.md
 
 The upstream proposal is linked as **Proposed upstream in PR #8491**, with a reduced accounting scope compared with NG. No claim of upstream acceptance is made.
 
-Coverage: the guide component tests exercise chapter order, fragment navigation, route gating and the external PR link; `python3 scripts/test-ng-broker-guide.py` checks the chapter messages against English and all 13 configured translation catalogs, including XML validity, unique IDs, source text, translated targets and placeholders.
+The guide component tests exercise chapter order, fragment navigation, route gating and the external PR link. `python3 scripts/test-ng-broker-guide.py` checks the English source and every configured translation catalog for XML validity, unique IDs, matching source text, translated targets and placeholders.
+
+### Broker Import documentation update (2026-12-24)
+
+The Broker Import chapter now distinguishes three support levels:
+
+- **Directa:** full financial import for supported Movimenti CSV
+  operations in EUR. The existing verified instrument selection,
+  accounting consent, reconciliation and provenance rules remain
+  unchanged.
+- **Questrade:** full CSV import for supported BUY and SELL
+  transactions from Account Activity reports, with CAD or USD
+  source groups, matching destination account currency, initialized
+  Cash Management, explicit accounting consent and atomic execution.
+- **Interactive Brokers:** experimental read-only Activity Flex CSV
+  preview, including instrument identity, capability checks and
+  cash reconciliation analysis. Financial persistence is not
+  available.
+
+Current user guides:
+
+- [Directa import](ng-directa-import.md)
+- [Questrade import](ng-questrade-import.md)
+- [IBKR Flex configuration](ng-ibkr-flex-import.md)
+
+Qualification references:
+
+- [Directa phase 2](ng-directa-phase2-validation.md)
+- [Questrade qualification](ng-questrade-validation.md)
+- [IBKR Flex qualification](ng-ibkr-flex-validation.md)
+
+The documentation update does not extend the qualified financial
+scope of any adapter. The historical qualification reports retain
+their original dates, test counts and limitations.
+
+## Financial documentation update (2026-12-24)
+
+The current user documentation distinguishes investment-only
+performance from patrimonial performance.
+
+The Financial Performance and Returns chapter documents:
+
+- ROI and ROAI invested-capital interpretations and limitations.
+- Cumulative TWR and its cash-flow boundaries.
+- Patrimonial MWR period returns, external-flow classification
+  and eligible managed cash.
+- Annualized legacy and individual-position MWR.
+- Traditional and activity-matched benchmark comparisons.
+
+The Cash Management and Tax Management chapters distinguish
+external capital flows from internal financial effects.
+Recorded taxes can affect patrimonial returns through eligible
+wealth without implying universal after-tax coverage.
+
+The PnL chapter documents monetary and percentage results
+separately, method-specific availability, partial periods,
+missing observations, privacy restrictions and adaptive chart
+rendering. Visual extrema selection does not modify financial
+observations.
+
+Implementation references:
+
+- [Patrimonial MWR technical documentation](ng/ng-patrimonial-mwr.md)
+- [Cash and tax integration](ng-cash-activity-tax-integration.md)
+- Commit `400c31e34`: patrimonial MWR and financial consistency.
+- Commit `444a00dde`: PnL return-method support.
+- Commit `10746f112`: simplified performance-method labels.
+
+Historical implementation and qualification records remain
+unchanged. This documentation revision does not modify
+financial formulas, REST contracts or accounting behavior,
+and does not constitute a new financial qualification.
+
+## Additional NG documentation update (2026-12-24)
+
+The current documentation preserves the existing Portfolio
+Targets behavior and its long-only limitations.
+
+The ETF Composition overview now identifies all six documented
+issuer integrations: iShares, Vanguard, Xtrackers, WisdomTree,
+Invesco and Amundi. Coverage remains conditional on verified
+instrument identity and reliable issuer data.
+
+The Other Ghostfolio-NG Improvements chapter distinguishes
+additive portfolio restoration from transactional portfolio
+replacement and documents the preservation of broker provenance
+in supported complete NG backups.
+
+References:
+
+- [ETF Composition integration](ng-etf-composition-integration.md)
+- [Portfolio Targets integration](ng-portfolio-targets-integration.md)
+- [Portfolio data replacement](ng-portfolio-data-replacement.md)
+- [Directa import](ng-directa-import.md)
+- [Questrade import](ng-questrade-import.md)
+
+The README also identifies Spookyfolio as a separately maintained
+mobile companion with independent platform qualification and
+release procedures.
+
+This documentation update does not modify financial calculations,
+portfolio persistence, mobile API contracts or application settings.

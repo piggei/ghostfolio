@@ -17,7 +17,13 @@ class IbkrPreviewLocalizationTest(unittest.TestCase):
         locales = json.loads((ROOT / "apps/client/project.json").read_text())["i18n"]["locales"]
         files = {"en": "apps/client/src/locales/messages.xlf"}
         files.update({key: value["translation"] for key, value in locales.items()})
-        self.assertEqual(len(files), 14)
+        self.assertEqual(
+            set(files),
+            {
+                "en", "ca", "de", "es", "fr", "it", "ja", "ko",
+                "nl", "pl", "pt", "sv", "tr", "uk", "zh",
+            },
+        )
         for locale, filename in files.items():
             with self.subTest(locale=locale):
                 units = ET.parse(ROOT / filename).findall(".//x:trans-unit", NS)

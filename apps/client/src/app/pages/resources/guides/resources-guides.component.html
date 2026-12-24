@@ -251,6 +251,51 @@ Date;Operation;Amount;Fee;Currency;Sequence;Note;Reference
           exceeding these limits.
         </p>
       </section>
+      @if (isGhostfolioNg) {
+        <section class="mb-5" id="broker-import">
+          <h2 class="h4" i18n="@@ngGuideBrokerTitle">Broker Import</h2>
+          <p i18n="@@ngResourcesBrokerIntro">
+            Ghostfolio-NG supports broker-specific CSV imports. Available
+            operations depend on the broker and report format.
+          </p>
+          <h3 class="h5" i18n="@@ngGuideBrokerDirectaTitle">
+            Directa — Full support
+          </h3>
+          <p>
+            <a
+              href="https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-directa-import.md"
+              i18n="@@ngGuideBrokerDirectaLink"
+              rel="noopener noreferrer"
+              target="_blank"
+              >Directa import guide</a
+            >
+          </p>
+          <h3 class="h5" i18n="@@ngGuideBrokerQuestradeTitle">
+            Questrade — Full CSV Import
+          </h3>
+          <p>
+            <a
+              href="https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-questrade-import.md"
+              i18n="@@ngGuideBrokerQuestradeLink"
+              rel="noopener noreferrer"
+              target="_blank"
+              >Questrade import guide</a
+            >
+          </p>
+          <h3 class="h5" i18n="@@ngGuideBrokerIbkrTitle">
+            Interactive Brokers — Experimental Preview
+          </h3>
+          <p>
+            <a
+              href="https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-ibkr-flex-import.md"
+              i18n="@@ngGuideBrokerIbkrLink"
+              rel="noopener noreferrer"
+              target="_blank"
+              >IBKR Flex configuration guide</a
+            >
+          </p>
+        </section>
+      }
       <div class="mb-5">
         <div class="mb-4">
           <div>

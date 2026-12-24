@@ -14469,6 +14469,237 @@
           <context context-type="linenumber">618</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="ngGuideBrokerOverviewV2" datatype="html">
+        <source>Ghostfolio-NG supports broker-specific CSV reports through a shared import framework. Directa and Questrade support financial imports for validated operations. Interactive Brokers currently provides an experimental read-only preview.</source>
+        <target state="translated">Ghostfolio-NG は共通のインポート基盤を通じて証券会社固有の CSV レポートに対応します。Directa と Questrade は検証済み取引の金融データのインポートに対応します。Interactive Brokers は現在、実験的な読み取り専用プレビューを提供しています。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerDirectaTitle" datatype="html">
+        <source>Directa — Full support</source>
+        <target state="translated">Directa — 完全対応</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerDirectaLimits" datatype="html">
+        <source>Directa support covers the documented Movimenti export, not every historical format. Other currencies, unverifiable instruments and unresolved associations remain blocked.</source>
+        <target state="translated">Directa の対応範囲は文書化された Movimenti エクスポートであり、過去のすべての形式ではありません。他の通貨、検証できない金融商品、未解決の関連付けは引き続きブロックされます。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerDirectaLink" datatype="html">
+        <source>Directa import guide</source>
+        <target state="translated">Directa インポートガイド</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeTitle" datatype="html">
+        <source>Questrade — Full CSV Import</source>
+        <target state="translated">Questrade — 完全な CSV インポート</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeStart" datatype="html">
+        <source>In Settings, open the three-dot menu next to Import Data and choose Import from Questrade. Upload a supported Account Activity CSV report.</source>
+        <target state="translated">設定でデータのインポートの横にある三点メニューを開き、Questrade からのインポートを選択します。対応する Account Activity CSV レポートをアップロードします。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeAccount" datatype="html">
+        <source>Select a CAD or USD source account and currency group. The destination account must use the same currency and have Cash Management initialized. Importing does not convert currencies.</source>
+        <target state="translated">CAD または USD の元口座と通貨グループを選択します。対象口座は同じ通貨を使用し、現金管理が初期化されている必要があります。インポートでは通貨換算を行いません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeOperations" datatype="html">
+        <source>Financial execution supports validated buy and sell transactions. Dividends, transfers, currency conversions and other unsupported operations are not automatically imported.</source>
+        <target state="translated">金融取引の実行は検証済みの買付・売却取引に対応します。配当、振替、通貨換算、その他の非対応取引は自動的にインポートされません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradePreview" datatype="html">
+        <source>Review the original rows, confirm instrument listings and check financial reconciliation, duplicates, blocking issues and projected cash balances. Accept trade-date cash accounting and explicitly confirm a negative balance when required.</source>
+        <target state="translated">元の行を確認し、金融商品の上場先を確定して、財務照合、重複、処理を妨げる問題、予測現金残高を確認します。取引日での現金計上に同意し、必要な場合は負の残高を明示的に承認します。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeExecution" datatype="html">
+        <source>Only explicitly confirmed and validated operations are saved. Activities, cash movements and import provenance are persisted atomically. NG portfolio backups preserve the provenance needed for duplicate detection after restoration.</source>
+        <target state="translated">明示的に承認され検証された取引のみ保存されます。取引、現金移動、インポートの出所情報はアトミックに保存されます。NG のポートフォリオバックアップは復元後の重複検出に必要な出所情報を保持します。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeLimits" datatype="html">
+        <source>Reconciliation of supported rows does not establish that the account history is complete. Changed records and unresolved instruments require review. If the execution plan changes, preview the report again.</source>
+        <target state="translated">対応する行の照合は口座履歴の完全性を証明するものではありません。変更された記録や未解決の金融商品は確認が必要です。実行計画が変更された場合はレポートを再度プレビューしてください。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeLink" datatype="html">
+        <source>Questrade import guide</source>
+        <target state="translated">Questrade インポートガイド</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrTitle" datatype="html">
+        <source>Interactive Brokers — Experimental Preview</source>
+        <target state="translated">Interactive Brokers — 実験的プレビュー</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrStart" datatype="html">
+        <source>In Settings, open the three-dot menu next to Import Data and choose Import from Interactive Brokers. Upload a supported Activity Flex CSV report configured according to the dedicated guide.</source>
+        <target state="translated">設定でデータのインポートの横にある三点メニューを開き、Interactive Brokers からのインポートを選択します。専用ガイドに従って設定した対応する Activity Flex CSV レポートをアップロードします。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrCapabilities" datatype="html">
+        <source>The preview examines report sections, instrument identity, currencies, supported capabilities and cash reconciliation. Missing or unsupported information remains visible in the diagnostics.</source>
+        <target state="translated">プレビューではレポートの各セクション、金融商品の識別情報、通貨、対応機能、現金照合を確認します。不足情報や非対応情報は診断に表示されます。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrReadOnly" datatype="html">
+        <source>Preview only: financial transactions cannot be imported or persisted. Complete real-world report qualification remains pending.</source>
+        <target state="translated">プレビューのみ：金融取引のインポートや保存はできません。実際のレポートを用いた完全な検証は未完了です。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrLink" datatype="html">
+        <source>IBKR Flex configuration guide</source>
+        <target state="translated">IBKR Flex 設定ガイド</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarFormulaV2" datatype="html">
+        <source>Monetary PnL uses the daily net result for the applicable financial perimeter. In the patrimonial path it is closing wealth minus opening wealth minus net external capital flows. In the legacy path it is the difference between consecutive cumulative net investment results including currency effects. Weekly and monthly amounts sum daily results. Missing elapsed observations can make totals unavailable; a gap is not assigned to the next day. Non-trading days can still reflect income, costs or currency changes.</source>
+        <target state="translated">金額表示のPnLには、適用される財務範囲の日次純損益を用います。資産全体の計算では期末資産額から期首資産額と外部資本フローの純額を差し引きます。従来の計算では、為替の影響を含む連続した累積純投資損益の差を用います。週次・月次金額は日次損益の合計です。経過済みの日に観測値が欠けていると、合計を計算できない場合があります。欠損分を翌日に割り当てることはありません。取引のない日も収益、費用、為替変動が反映されることがあります。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarPercentagesV2" datatype="html">
+        <source>The % view requests a separate return for each period using the selected performance method (ROI, ROAI, TWR or MWR). Availability depends on the calculation path and sufficient financial evidence. It is not monetary PnL divided by yesterday’s balance or a difference of cumulative percentages. Percentages must not be added to obtain a monthly return. An available partial-period return, when shown, has its own date range and does not replace an unavailable full-period return.</source>
+        <target state="translated">％表示では、選択した方法（ROI、ROAI、TWR、MWR）で期間ごとのリターンを求めます。表示できるかどうかは計算方法と財務データの充足状況に依存します。金額ベースのPnLを前日の残高で割った値や、累積リターンの差ではありません。月次リターンを得るために各割合を足してはいけません。部分期間のリターンが表示される場合は固有の日付範囲があり、全期間のリターンが算出できない場合の代替にはなりません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarFlowsV2" datatype="html">
+        <source>External capital contributions are not gains. In the patrimonial perimeter, internal movements are not external flows, and income and expenses already reflected in wealth must not be counted twice. The legacy investment-only perimeter retains its own cash and cost boundaries. Currency effects depend on the available historical valuations. See Cash Management and Financial Performance and Returns for the applicable boundaries.</source>
+        <target state="translated">外部からの資本拠出は利益に含まれません。資産範囲内の移動は外部フローではありません。資産額に反映済みの収益や費用を二重計上しないでください。投資のみを対象とする従来の計算には現金と費用に関する独自の範囲があります。為替の影響は利用できる過去の評価額に依存します。適用範囲は現金管理と財務パフォーマンス・リターンの章を参照してください。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideChartsDenseRendering" datatype="html">
+        <source>On dense daily charts, visual markers highlight original positive and negative extremes without aggregating or changing the financial values. Missing observations are not zero; a gap after accumulation starts can make subsequent cumulative values unavailable. Monetary charts remain visible when an authorized user selects calendar percentages, but are hidden when monetary details are restricted.</source>
+        <target state="translated">日次データが密集したチャートでは、財務値を集約・変更せず、元の正負の極値をマーカーで示します。欠損値はゼロではありません。累積開始後に欠損があると、それ以降の累積値を表示できない場合があります。権限のある利用者がカレンダーの％表示を選んでも金額チャートは表示されます。金額詳細の閲覧権限が制限されている場合は非表示になります。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCashReturnPerimeter" datatype="html">
+        <source>Deposits and withdrawals are capital movements, not investment gains. Reconciliation sets a recorded balance; unresolved reconciliation can make patrimonial returns unavailable. Investment-only returns and patrimonial MWR use different boundaries. Base-currency cash is outside the investment-return boundary, while foreign-currency cash can contribute currency effects. Patrimonial MWR includes eligible managed cash and securities within a certified perimeter. Transfers within that perimeter are internal; transfers across its boundary can be external flows. Cash visibility is not the same as cash inclusion. Cash fees reduce wealth; the ROI/ROAI investment-only result excludes standalone fee activities.</source>
+        <target state="translated">入出金は資本の移動であり、投資利益には含まれません。照合によって記録残高を確定します。未解決の照合があると資産全体のリターンを表示できない場合があります。投資のみのリターンと資産全体のMWRでは対象範囲が異なります。基準通貨の現金は投資リターンの対象外ですが、外貨の現金は為替効果に寄与することがあります。資産全体のMWRには認証済み範囲内の対象となる管理現金と証券が含まれます。範囲内の振替は内部移動で、境界を越える振替は外部フローとなる場合があります。現金が表示されても計算に含まれるとは限りません。現金の手数料は資産を減らします。独立した手数料取引は投資のみのROI・ROAIの結果から除外されます。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/cash.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideRestoreBrokerProvenance" datatype="html">
+        <source>Complete NG portfolio backups can preserve broker import provenance together with supported activities and cash history. Use the full JSON backup rather than a partial activity CSV when this provenance must be retained. Older or incomplete backups cannot reconstruct missing provenance.</source>
+        <target state="translated">NGの完全なポートフォリオバックアップには、対応する取引と現金履歴に加えて、証券会社からのインポート元情報を保存できます。出所を保持するには部分的な取引CSVではなく完全なJSONバックアップを使用してください。古いバックアップや不完全なバックアップから欠けている出所情報を復元することはできません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/improvements.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuidePortfolioReplacement" datatype="html">
+        <source>Replacing an existing portfolio</source>
+        <target state="translated">既存のポートフォリオを置き換える</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/improvements.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuidePortfolioReplacementDescription" datatype="html">
+        <source>Import Data adds accepted records without deleting the existing portfolio. Replace Data instead removes and reconstructs the financial portfolio from a JSON backup. Export your current portfolio first, review the preview and explicitly confirm replacement. Nothing is deleted during preview. A reconstruction failure rolls back the transaction. Personal settings, login credentials, watchlists and configured benchmarks are preserved.</source>
+        <target state="translated">データのインポートでは既存のポートフォリオを削除せず、受け入れ可能なレコードを追加します。データの置き換えでは金融ポートフォリオを削除し、JSONバックアップから再構築します。先に現在のポートフォリオをエクスポートし、プレビューを確認して、置き換えを明示的に承認してください。プレビューでは何も削除されません。再構築に失敗した場合はトランザクションがロールバックされます。個人設定、ログイン情報、ウォッチリスト、設定済みベンチマークは保持されます。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/improvements.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideShortPositionLimits" datatype="html">
+        <source>Residual invested cost is not consistently calculated for some short-position openings, covers and reversals. ROI and ROAI percentages may therefore be unreliable in these cases.</source>
+        <target state="translated">一部の空売りポジションの新規建て、買い戻し、反転では、残存投資原価が一貫して計算されません。このような場合、ROIやROAIの割合が正確でないことがあります。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideMwrPatrimonialScope" datatype="html">
+        <source>The patrimonial calculation requires a certified portfolio boundary. It includes securities, eligible managed cash and supported pending settlements. Deposits and withdrawals crossing that boundary are external flows; purchases, sales and transfers within it are internal movements. Selecting MWR alone does not certify the boundary. Legacy or unavailable results may apply.</source>
+        <target state="translated">資産全体の計算には認証済みのポートフォリオ範囲が必要です。証券、対象となる管理現金、対応する未決済取引が含まれます。範囲をまたぐ入出金は外部フローで、その内部での購入、売却、振替は内部移動です。MWRを選ぶだけでは範囲は認証されません。従来方式の結果が使われる場合や、結果が得られない場合があります。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideMwrPatrimonialBasis" datatype="html">
+        <source>XIRR determines an annual rate from dated external flows and opening and closing valuations. The patrimonial portfolio displays the equivalent elapsed-period return; individual holding MWR remains annualized. Missing historical prices, cash evidence or exchange rates can make a result unavailable.</source>
+        <target state="translated">XIRRは日付付きの外部フローと期首・期末の評価額から年率を求めます。資産全体のポートフォリオには経過期間に相当するリターンが表示されます。個別保有銘柄のMWRは引き続き年率です。過去の価格、現金に関する資料、為替レートが欠けていると結果を算出できないことがあります。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideTimingExampleV2" datatype="html">
+        <source>Timing matters: invest 1,000 EUR, gain 20% over 365 days to reach 1,200, then invest another 1,000. Lose 10% over the next 365 days and finish at 1,980. Cumulative TWR is 8%. Annualized MWR is about -0.67%; if both contributions are external flows of a certified patrimonial portfolio, its two-year MWR is about -1.33%. Assume no other flows, costs or currency effects. More capital was exposed to the losing period.</source>
+        <target state="translated">1,000 EURを投資して365日で20％増の1,200 EURになり、その時点でさらに1,000 EURを投資します。次の365日で10％減り、残高は1,980 EURになります。累積TWRは8％、年率MWRは約−0.67％です。両方の拠出が認証済み資産ポートフォリオの外部フローなら、その2年間のMWRは約−1.33％です。他のフロー、費用、為替効果はないものとします。損失期間にはより多くの資本が投じられていました。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBenchmarksDefinitionV2" datatype="html">
+        <source>The traditional benchmark compares price changes from its available baseline, adjusted to your base currency. The activity-matched ROI, ROAI, TWR and MWR modes instead simulate investments in the benchmark using dated investment activity proxies. The simulation is price-based, without separate fees or distributions; its proxies are not evidence of external portfolio cash flows.</source>
+        <target state="translated">従来のベンチマークは、利用できる基準値からの価格変動を基準通貨に換算して比較します。取引に合わせたROI、ROAI、TWR、MWRでは、日付付きの投資取引を近似データとしてベンチマークへの投資をシミュレーションします。シミュレーションは価格に基づき、個別の手数料や分配金を含みません。近似データはポートフォリオの外部キャッシュフローの証明にはなりません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBenchmarkCautionV2" datatype="html">
+        <source>Compare the selected methods, dates, currency and financial boundaries. Activity-matched MWR is annualized, whereas patrimonial portfolio MWR is a period return. Traditional benchmark price changes are cumulative. Missing or stale data can limit the comparison; missing observations are not zero. A difference between lines does not by itself establish outperformance.</source>
+        <target state="translated">選択した方法、日付、通貨、財務範囲を確認して比較してください。取引に合わせたMWRは年率で、資産全体のMWRは期間リターンです。従来のベンチマークの価格変動は累積です。データが欠けていたり古かったりすると比較には制約があります。欠損値はゼロではありません。線の差だけで超過リターンがあるとは判断できません。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideTaxReturnPerimeter" datatype="html">
+        <source>Tax reduces monetary net investment performance while gross performance and gross dividend/interest amounts remain distinct. ROAI and ROI use this net result. TWR and legacy MWR percentage routines have no explicit tax adjustment. In patrimonial MWR, recorded taxes that reduce eligible portfolio wealth can reduce the return without being treated as external capital withdrawals. This depends on complete and reliable valuation and cash-flow evidence; it does not guarantee a comprehensive after-tax return. Use ROI or ROAI to review the investment-only net result after recorded taxes.</source>
+        <target state="translated">税金は金額ベースの純投資パフォーマンスを減らします。税引前パフォーマンスと配当・利息の総額は区別されます。ROAIとROIは純損益を使います。TWRと従来のMWRの割合計算に明示的な税調整はありません。資産全体のMWRでは、対象資産を減らす記録済みの税金が外部資本の引き出しとして扱われずにリターンを下げる場合があります。結果は完全で信頼できる評価額と資金フローデータに依存し、すべての税金を考慮したリターンを保証するものではありません。記録済みの税金を反映した投資のみの純損益にはROIまたはROAIを使用してください。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/tax.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngResourcesBrokerIntro" datatype="html">
+        <source>Ghostfolio-NG supports broker-specific CSV imports. Available operations depend on the broker and report format.</source>
+        <target state="translated">Ghostfolio-NG は証券会社ごとの CSV インポートに対応しています。利用できる操作は証券会社と報告書の形式によって異なります。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>

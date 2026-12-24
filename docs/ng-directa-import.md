@@ -2,7 +2,7 @@
 
 ## Scope and user workflow
 
-In Settings, the main **Import Data** button continues to open the existing Ghostfolio JSON restore. In NG, the adjacent vertical-ellipsis button offers **Import from Ghostfolio** and **Import from Directa**. Export and replacement keep their existing workflows. Both menu entries are translated in every supported locale; the detailed dialog and its grouped diagnostics are translated into all thirteen supported non-English locales. API error text is not rendered verbatim.
+In Settings, the main **Import Data** button continues to open the existing Ghostfolio JSON restore. In NG, the adjacent vertical-ellipsis button offers **Import from Ghostfolio**, **Import from Directa**, **Import from Questrade** and **Import from Interactive Brokers**. Directa and Questrade support financial imports within their documented scopes. Interactive Brokers provides an experimental read-only preview. Export and replacement keep their existing workflows. The import menu entries are translated in every supported locale; the detailed dialog and its grouped diagnostics are translated into all fourteen supported non-English locales. API error text is not rendered verbatim.
 
 Directa accepts the UTF-8 movement CSV, including its source-account metadata and the twelve validated columns. The supplied CSV and XLSX have matching columns and record counts; XLSX is not accepted by this first adapter. The private source files are never copied into the repository or test fixtures. Only instrument identities are sent to external verification providers; account metadata and protocols are not sent.
 

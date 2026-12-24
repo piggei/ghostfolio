@@ -31,6 +31,23 @@
   instruments without an owner can lack metadata or historical prices in the
   upstream export: verify them afterward.
 </p>
+<p i18n="@@ngGuideRestoreBrokerProvenance">
+  Complete NG portfolio backups can preserve broker import provenance together
+  with supported activities and cash history. Use the full JSON backup rather
+  than a partial activity CSV when this provenance must be retained. Older or
+  incomplete backups cannot reconstruct missing provenance.
+</p>
+<h3 class="h5 mt-4" i18n="@@ngGuidePortfolioReplacement">
+  Replacing an existing portfolio
+</h3>
+<p i18n="@@ngGuidePortfolioReplacementDescription">
+  Import Data adds accepted records without deleting the existing portfolio.
+  Replace Data instead removes and reconstructs the financial portfolio from a
+  JSON backup. Export your current portfolio first, review the preview and
+  explicitly confirm replacement. Nothing is deleted during preview. A
+  reconstruction failure rolls back the transaction. Personal settings, login
+  credentials, watchlists and configured benchmarks are preserved.
+</p>
 <h3 class="h5 mt-4" i18n="@@ngGuideCostBasis">
   Remaining cost basis after partial sales
 </h3>

@@ -7847,6 +7847,138 @@
     "8506456769353213391": {
       "sha256": "b44781e09fa5c5570670083ce076b58f041c238e68b46ea157036be3f9d6ce80",
       "reason": "New active message confirmed by independent Angular extraction."
+    },
+    "ngGuideBrokerOverviewV2": {
+      "sha256": "eb1bdd01dad849558c2f2926ec9f2818f19bcba79a95a37d68f165f3ac80c06c",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerDirectaTitle": {
+      "sha256": "afab55e917f68146c96213171c06b708e194b92038304897fabbb8705da90f2c",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerDirectaLimits": {
+      "sha256": "04c134154322c5c3b34845aafb67b05438247dc68ac121d1613bf66c9812e8e2",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerDirectaLink": {
+      "sha256": "d90933c9b1f9e3b53b7a8d332be1bedbee46a17b96a2a7cdded2497f83038cbf",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerQuestradeTitle": {
+      "sha256": "373a42fb4990ab9b069a8f47b485964bd84c0ba4e0a1f70a062f584fa033acec",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerQuestradeStart": {
+      "sha256": "3c3dc2070d295dd8a4ee4c2ebe1a8085b7243afc491735367ec12ddd07af1a9d",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerQuestradeAccount": {
+      "sha256": "57e242cb7abdd8cb7ca4d0350075af1d6e41fd0fd58ef28c4f198626e183407d",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerQuestradeOperations": {
+      "sha256": "3b7afd4d5ab2ae7c2166827f738a0d869ea4ff1c4319d0642a2c44c1e303326a",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerQuestradePreview": {
+      "sha256": "020b2b3ca0473f5caf0b296ad1096373f8c5918eb2ed77bd4a494a4ccf8db5d3",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerQuestradeExecution": {
+      "sha256": "961cba0de6f0bdbe111bc10342c566486253568eed21b82f500a82fc963a050a",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerQuestradeLimits": {
+      "sha256": "941a1d82e30e2a13b0e989ff77e0fe75fb3c047b2f83bcf725532fe79fc15761",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerQuestradeLink": {
+      "sha256": "38d81b4ffe044035777a41a30daf8648fafa20624a845c92a288a312fd91276e",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerIbkrTitle": {
+      "sha256": "8c62a5bd31f4e80bf8c6be9f7765f04b7f00e2a2ed5ef8687be9fe2139ab639b",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerIbkrStart": {
+      "sha256": "639d9ce4dcdd6f6a0512691bc57ba7edcac8dc83fef1ea64492ba101d13a25e4",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerIbkrCapabilities": {
+      "sha256": "0ed36614029016cd4f0ad22d33ca73dd71b62e68b7f459c6ea8fec6b1b615372",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerIbkrReadOnly": {
+      "sha256": "89f85ef4c1a35c383c7860f168109ddedb5d5f7fc4f9b43e3b1f5629d8b3d74a",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideBrokerIbkrLink": {
+      "sha256": "1bdf310ca1dd0b3941b5f915f02c4db0d2f3dfb549ea32c3e0bfa1c61948cb81",
+      "reason": "DOC-A3: new broker guide message from the updated Broker Import chapter."
+    },
+    "ngGuideCalendarFormulaV2": {
+      "sha256": "9671d57bcf4c3f8d2d7dc7de45bc066af262f692983f400180ad866fbcc44370",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideCalendarPercentagesV2": {
+      "sha256": "0fb332798bb83729c9a479e81e0a3bccae381047eb0cb47e48b77cfe28267289",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideCalendarFlowsV2": {
+      "sha256": "b4a4c88e00f82bccab21bfe07fef8208dd8a272dacf3cdb86527cf171ff7a98e",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideChartsDenseRendering": {
+      "sha256": "7f8a66be5c59240c84681c31b7d07038a7aec6a581ae5ada7a36cab719aae828",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideCashReturnPerimeter": {
+      "sha256": "b73260f6fa46f574c0452d2e3380daa1af028e665f91436a74a7bb9dd8d7ca69",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideRestoreBrokerProvenance": {
+      "sha256": "9e7fc28ca02004dcd8b03a3116061754dd2bf8f8b29a5a5013dfd9cc225bdd16",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuidePortfolioReplacement": {
+      "sha256": "d53d4e2dd43930e1bad0dd4f767e2e0ad4c034a72644414eeba6f92e27bc4d4f",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuidePortfolioReplacementDescription": {
+      "sha256": "bcd6ec4aabe9c14b746154e5ab92e12ff23d4fd0e7144ccee427778b72b2925d",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideShortPositionLimits": {
+      "sha256": "2a93df3b4fb9d7969687df660edcb78eb4d8fd5d9a6015d6509436624c284d60",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideMwrPatrimonialScope": {
+      "sha256": "2b4fd7d5eb75ebe9ba168bf0877039350d3a869e3e0d9559e995f33207a9fd57",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideMwrPatrimonialBasis": {
+      "sha256": "2aff0da6f526b37dd1e23140a0f6b580b6be13f6d1ce8cbad535bc8791b521b8",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideTimingExampleV2": {
+      "sha256": "d3ad3eff3d7df77e0555b7ea75c1007c01e12ad3fb71ecbce3c283ec69ee6b9b",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideBenchmarksDefinitionV2": {
+      "sha256": "833a4d4b6fff909bff8e63b421b3d8e64c16e478c24cd1fb03179c865af2b1b5",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideBenchmarkCautionV2": {
+      "sha256": "ea5c2267a552a7e765605ab2b969c2fed9df6e1c8233e033ac1b4dd040fb6fe8",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngGuideTaxReturnPerimeter": {
+      "sha256": "24a5d50c2fd5d837cfacf044f83377b4eea25bc11d55e7610151fe2d84c56911",
+      "reason": "Add a message from the Ghostfolio-NG financial and portfolio data guide update."
+    },
+    "ngResourcesBrokerIntro": {
+      "sha256": "0c79303a38b519612749ab8e358a0777df587f60cfc426b4f9748e10639589be",
+      "reason": "Add the broker import introduction used by the Resources guide."
     }
   },
   "source_corrections": {
@@ -14755,6 +14887,139 @@
       "source_context_sha256": "89f6b67549ae20edb7a53f4d3f8e790c93df375be5fba894aa83af1a688c8c3f",
       "consumer": "Historical Questrade read-only preview notice",
       "reason": "Replaced by extracted identifier questrade_execution_notice when Questrade import execution was implemented; retained for translation history."
+    },
+    "ngGuideBrokerOverview": {
+      "classification": "retained-obsolete",
+      "source": "The extensible broker import framework starts with Directa CSV. Each adapter reads a broker format; a shared preview verifies instruments, costs, duplicates and cash before import.",
+      "source_context_sha256": "b9d25f3b0074d3b021176835704f71ece10b70805a1b4f063fdb84cab9e39d87",
+      "consumer": "Historical Broker Import guide translations",
+      "reason": "DOC-A3: replaced by broker-specific guidance; preserve historical translations."
+    },
+    "ngGuideBrokerLimits": {
+      "classification": "retained-obsolete",
+      "source": "Directa is the first adapter, not universal broker coverage. Qualification covers the supported Movimenti export, not every historical format. Other currencies, unverifiable instruments and unresolved associations remain blocked.",
+      "source_context_sha256": "783e723fe216a2c2ec17712b118b33712846d51f4ed2a3983396534d5212f006",
+      "consumer": "Historical Broker Import guide translations",
+      "reason": "DOC-A3: replaced by broker-specific guidance; preserve historical translations."
+    },
+    "1686093655826632634": {
+      "classification": "outside-client-graph",
+      "source": "Return on Investment (ROI)",
+      "source_context_sha256": "43004036f569621a31c7591fb409b43385ee1544723547ca2736eb9baea69b3f",
+      "consumer": "Retained GfFinancialContextComponent",
+      "consumer_path": "apps/client/src/app/components/financial-context/financial-context.component.ts",
+      "consumer_marker": "Return on Investment (ROI)",
+      "reason": "Commit 10746f112 removed the financial context component from Overview and Portfolio while preserving its implementation. The message remains in the retained component outside the current client application graph. Preserve the historical translations."
+    },
+    "205450331484872693": {
+      "classification": "outside-client-graph",
+      "source": "Money-Weighted Return (MWR)",
+      "source_context_sha256": "31383a69b4164b1d0dd8b938b2f9f1baf4f27d821d62c6d032de5d43e71d22f6",
+      "consumer": "Retained GfFinancialContextComponent",
+      "consumer_path": "apps/client/src/app/components/financial-context/financial-context.component.ts",
+      "consumer_marker": "Money-Weighted Return (MWR)",
+      "reason": "Commit 10746f112 removed the financial context component from Overview and Portfolio while preserving its implementation. The message remains in the retained component outside the current client application graph. Preserve the historical translations."
+    },
+    "3422155993729483715": {
+      "classification": "outside-client-graph",
+      "source": "Return on Average Investment (ROAI)",
+      "source_context_sha256": "14bf87cdacd74c78b27c3f6c0672059e1a4335eddd48005132acfb0b598d97b4",
+      "consumer": "Retained GfFinancialContextComponent",
+      "consumer_path": "apps/client/src/app/components/financial-context/financial-context.component.ts",
+      "consumer_marker": "Return on Average Investment (ROAI)",
+      "reason": "Commit 10746f112 removed the financial context component from Overview and Portfolio while preserving its implementation. The message remains in the retained component outside the current client application graph. Preserve the historical translations."
+    },
+    "4713489875713789390": {
+      "classification": "outside-client-graph",
+      "source": "Time-Weighted Return (TWR)",
+      "source_context_sha256": "3c2d49bbc89058bc698f8a65cbee46261d337cdcde604ceeaea112fd6e6d1b9f",
+      "consumer": "Retained GfFinancialContextComponent",
+      "consumer_path": "apps/client/src/app/components/financial-context/financial-context.component.ts",
+      "consumer_marker": "Time-Weighted Return (TWR)",
+      "reason": "Commit 10746f112 removed the financial context component from Overview and Portfolio while preserving its implementation. The message remains in the retained component outside the current client application graph. Preserve the historical translations."
+    },
+    "f03UnknownBasis": {
+      "classification": "outside-client-graph",
+      "source": "This response does not identify a reliable return basis.",
+      "source_context_sha256": "baa117b6d4cf38ec41e68ce6a4223e6f64c8e4118b5f69dd25dbecdf9d1ff888",
+      "consumer": "Retained GfFinancialContextComponent",
+      "consumer_path": "apps/client/src/app/components/financial-context/financial-context.html",
+      "consumer_marker": "@@f03UnknownBasis",
+      "reason": "Commit 10746f112 removed the financial context component from Overview and Portfolio while preserving its implementation. The message remains in the retained component outside the current client application graph. Preserve the historical translations."
+    },
+    "ngFinancialCurrency": {
+      "classification": "outside-client-graph",
+      "source": "Currency",
+      "source_context_sha256": "79f05a11d005af215722e0cae6be416e1b5ac916878cccb49aba2eba181b7ca1",
+      "consumer": "Retained GfFinancialContextComponent",
+      "consumer_path": "apps/client/src/app/components/financial-context/financial-context.html",
+      "consumer_marker": "@@ngFinancialCurrency",
+      "reason": "Commit 10746f112 removed the financial context component from Overview and Portfolio while preserving its implementation. The message remains in the retained component outside the current client application graph. Preserve the historical translations."
+    },
+    "ngFinancialMethodLabel": {
+      "classification": "outside-client-graph",
+      "source": "Calculation method",
+      "source_context_sha256": "a8ae84900dd5c6a7ae1b72695983bcb3cb2d6a851f665070645bff90d02aeea6",
+      "consumer": "Retained GfFinancialContextComponent",
+      "consumer_path": "apps/client/src/app/components/financial-context/financial-context.html",
+      "consumer_marker": "@@ngFinancialMethodLabel",
+      "reason": "Commit 10746f112 removed the financial context component from Overview and Portfolio while preserving its implementation. The message remains in the retained component outside the current client application graph. Preserve the historical translations."
+    },
+    "ngGuideBenchmarkCaution": {
+      "classification": "retained-obsolete",
+      "source": "The portfolio line uses your selected performance method; the benchmark remains a price-based comparison, not an identical investor experience. MWR is annualized while the benchmark price change is cumulative. Missing baseline prices or exchange data can limit the comparison. Check dates, currency, income and cost treatment before interpreting a gap as outperformance.",
+      "source_context_sha256": "4ddc22cb7de01115a1b1c029b5af88999d9ef100801138443d98d876219c446f",
+      "consumer": "Historical Ghostfolio-NG guide translations",
+      "reason": "Replaced by ngGuideBenchmarkCautionV2 in the guide update. Retain the historical translations."
+    },
+    "ngGuideBenchmarksDefinition": {
+      "classification": "retained-obsolete",
+      "source": "In Analysis, choose an available benchmark in the comparator. Its line is the benchmark price change from its first available point in the portfolio range, adjusted for the benchmark currency’s change against your base currency. It is not recalculated with your deposits, fees, taxes or MWR timing, and no separate dividend reinvestment is added by the comparator. The market-data provider determines the supplied price series. For example, a price from 100 to 110 with unchanged currency gives a +10% benchmark.",
+      "source_context_sha256": "260636d4e705745e71508065eea35283a3b5cf087fb38701b361cf71a9d6575d",
+      "consumer": "Historical Ghostfolio-NG guide translations",
+      "reason": "Replaced by ngGuideBenchmarksDefinitionV2 in the guide update. Retain the historical translations."
+    },
+    "ngGuideCalendarFlows": {
+      "classification": "retained-obsolete",
+      "source": "The calendar reuses net investment performance: contributions themselves are not gains, investment dividends and applicable investment fees/taxes affect net amounts, and foreign-currency conversion affects the currency-adjusted series. It is not a bank-account balance calendar or a complete change-in-wealth statement; the cash and standalone-fee boundaries described in Cash Management still apply.",
+      "source_context_sha256": "65c621e911e6c971e173df84778828face292615d03ef4c22993209252ac4d2f",
+      "consumer": "Historical Ghostfolio-NG guide translations",
+      "reason": "Replaced by ngGuideCalendarFlowsV2 in the guide update. Retain the historical translations."
+    },
+    "ngGuideCalendarFormula": {
+      "classification": "retained-obsolete",
+      "source": "Each day’s monetary PnL is the difference between two consecutive calendar dates’ cumulative net performance including currency effects. Weekly and monthly amounts sum those daily differences. A gap in historical dates is not assigned entirely to the next day; incomplete elapsed daily data can make period totals unavailable. Non-trading days are included when valuations are available and may still reflect income, costs or currency changes.",
+      "source_context_sha256": "69dee618bdfff85a47458b87b01f7cefd1f98a006a4327323f578436bcacaa8d",
+      "consumer": "Historical Ghostfolio-NG guide translations",
+      "reason": "Replaced by ngGuideCalendarFormulaV2 in the guide update. Retain the historical translations."
+    },
+    "ngGuideCalendarPercentages": {
+      "classification": "retained-obsolete",
+      "source": "The % view requests a separate ROAI calculation for each period; it is not the daily monetary PnL divided by yesterday’s balance, nor the change in a cumulative percentage. In this version it is available only when ROAI is selected. With ROI, TWR or MWR, percentage cells may show a dash even when monetary PnL is available. Percentages must not be added to obtain a monthly return.",
+      "source_context_sha256": "b477ee57fa8ae7fba9c13882cd24b8c8fb72eb8e67204daeb6f5a53e55529f89",
+      "consumer": "Historical Ghostfolio-NG guide translations",
+      "reason": "Replaced by ngGuideCalendarPercentagesV2 in the guide update. Retain the historical translations."
+    },
+    "ngGuideCashBoundary": {
+      "classification": "retained-obsolete",
+      "source": "Deposits, withdrawals and reconciliations change recorded wealth, not investment gains. Base-currency cash is outside the investment-return boundary; foreign-currency cash can contribute currency effects. Cash visibility and inclusion settings are separate from the selected return method. Cash fees reduce cash and appear in fee totals, but the ROI/ROAI investment-only result excludes standalone fee activities: the change in total wealth need not equal the investment-only result.",
+      "source_context_sha256": "9271954d6be34f1f8e11166e065315b90afa38ca43de0c6e6555c305476d76c9",
+      "consumer": "Historical Ghostfolio-NG guide translations",
+      "reason": "Replaced by ngGuideCashReturnPerimeter in the guide update. Retain the historical translations."
+    },
+    "ngGuideTaxPerformance": {
+      "classification": "retained-obsolete",
+      "source": "Tax reduces monetary net investment performance while gross performance and gross dividend/interest amounts remain distinct. ROAI and ROI use this net result. The current TWR and MWR percentage routines have no explicit tax adjustment: do not interpret those percentages as after-tax returns. Use ROAI or ROI when reviewing the net result after recorded taxes.",
+      "source_context_sha256": "2604922c4fb642a8d69c9578e1de87d58ca4c60f613fb257176cc00f56486e0c",
+      "consumer": "Historical Ghostfolio-NG guide translations",
+      "reason": "Replaced by ngGuideTaxReturnPerimeter in the guide update. Retain the historical translations."
+    },
+    "ngGuideTimingExample": {
+      "classification": "retained-obsolete",
+      "source": "Timing matters: invest 1,000 EUR, gain 20% over 365 days to reach 1,200, then invest another 1,000. Lose 10% over the next 365 days and finish at 1,980. TWR is 1.20 × 0.90 − 1 = +8% over both periods, about +3.92% annualized for comparison. MWR solves −1,000 − 1,000 ÷ (1 + r) + 1,980 ÷ (1 + r)² = 0 and is about −0.67% annually. More money was exposed to the losing period. The application’s cumulative TWR and annualized MWR have different time bases; compare them accordingly.",
+      "source_context_sha256": "ca3684e2dff801f16a9eaa85d68bf7fbb88e19626099063437085e9e7f5c3527",
+      "consumer": "Historical Ghostfolio-NG guide translations",
+      "reason": "Replaced by ngGuideTimingExampleV2 in the guide update. Retain the historical translations."
     }
   }
 }

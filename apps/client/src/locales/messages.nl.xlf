@@ -14463,6 +14463,237 @@
           <context context-type="linenumber">618</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="ngGuideBrokerOverviewV2" datatype="html">
+        <source>Ghostfolio-NG supports broker-specific CSV reports through a shared import framework. Directa and Questrade support financial imports for validated operations. Interactive Brokers currently provides an experimental read-only preview.</source>
+        <target state="translated">Ghostfolio-NG ondersteunt brokerspecifieke CSV-rapporten via een gedeeld importframework. Directa en Questrade ondersteunen financiële import van gevalideerde transacties. Interactive Brokers biedt momenteel een experimenteel alleen-lezen voorbeeld.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerDirectaTitle" datatype="html">
+        <source>Directa — Full support</source>
+        <target state="translated">Directa — Volledige ondersteuning</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerDirectaLimits" datatype="html">
+        <source>Directa support covers the documented Movimenti export, not every historical format. Other currencies, unverifiable instruments and unresolved associations remain blocked.</source>
+        <target state="translated">Directa-ondersteuning omvat de gedocumenteerde Movimenti-export, niet alle historische formaten. Andere valuta, niet-verifieerbare instrumenten en onopgeloste koppelingen blijven geblokkeerd.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerDirectaLink" datatype="html">
+        <source>Directa import guide</source>
+        <target state="translated">Directa-importhandleiding</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeTitle" datatype="html">
+        <source>Questrade — Full CSV Import</source>
+        <target state="translated">Questrade — Volledige CSV-import</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeStart" datatype="html">
+        <source>In Settings, open the three-dot menu next to Import Data and choose Import from Questrade. Upload a supported Account Activity CSV report.</source>
+        <target state="translated">Open in Instellingen het menu met drie puntjes naast Gegevens importeren en kies Importeren uit Questrade. Upload een ondersteund Account Activity-CSV-rapport.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeAccount" datatype="html">
+        <source>Select a CAD or USD source account and currency group. The destination account must use the same currency and have Cash Management initialized. Importing does not convert currencies.</source>
+        <target state="translated">Selecteer een bronrekening en valutagroep in CAD of USD. De doelrekening moet dezelfde valuta gebruiken en geïnitialiseerd kasbeheer hebben. Bij import worden geen valuta omgerekend.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeOperations" datatype="html">
+        <source>Financial execution supports validated buy and sell transactions. Dividends, transfers, currency conversions and other unsupported operations are not automatically imported.</source>
+        <target state="translated">Financiële uitvoering ondersteunt gevalideerde koop- en verkooptransacties. Dividenden, overboekingen, valutaconversies en andere niet-ondersteunde transacties worden niet automatisch geïmporteerd.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradePreview" datatype="html">
+        <source>Review the original rows, confirm instrument listings and check financial reconciliation, duplicates, blocking issues and projected cash balances. Accept trade-date cash accounting and explicitly confirm a negative balance when required.</source>
+        <target state="translated">Controleer de oorspronkelijke regels, bevestig de beursnoteringen van instrumenten en controleer de financiële afstemming, duplicaten, blokkerende problemen en verwachte kassaldi. Accepteer kasboekingen op transactiedatum en bevestig zo nodig expliciet een negatief saldo.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeExecution" datatype="html">
+        <source>Only explicitly confirmed and validated operations are saved. Activities, cash movements and import provenance are persisted atomically. NG portfolio backups preserve the provenance needed for duplicate detection after restoration.</source>
+        <target state="translated">Alleen expliciet bevestigde en gevalideerde transacties worden opgeslagen. Activiteiten, kasmutaties en importherkomst worden atomair opgeslagen. NG-portefeuilleback-ups bewaren de herkomstgegevens die nodig zijn voor duplicaatdetectie na herstel.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeLimits" datatype="html">
+        <source>Reconciliation of supported rows does not establish that the account history is complete. Changed records and unresolved instruments require review. If the execution plan changes, preview the report again.</source>
+        <target state="translated">Afstemming van ondersteunde regels bewijst niet dat de rekeninghistorie volledig is. Gewijzigde records en niet-geïdentificeerde instrumenten moeten worden beoordeeld. Als het uitvoeringsplan verandert, bekijk het rapport opnieuw als voorbeeld.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerQuestradeLink" datatype="html">
+        <source>Questrade import guide</source>
+        <target state="translated">Questrade-importhandleiding</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrTitle" datatype="html">
+        <source>Interactive Brokers — Experimental Preview</source>
+        <target state="translated">Interactive Brokers — Experimenteel voorbeeld</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrStart" datatype="html">
+        <source>In Settings, open the three-dot menu next to Import Data and choose Import from Interactive Brokers. Upload a supported Activity Flex CSV report configured according to the dedicated guide.</source>
+        <target state="translated">Open in Instellingen het menu met drie puntjes naast Gegevens importeren en kies Importeren uit Interactive Brokers. Upload een ondersteund Activity Flex-CSV-rapport dat volgens de specifieke handleiding is geconfigureerd.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrCapabilities" datatype="html">
+        <source>The preview examines report sections, instrument identity, currencies, supported capabilities and cash reconciliation. Missing or unsupported information remains visible in the diagnostics.</source>
+        <target state="translated">Het voorbeeld onderzoekt rapportsecties, instrumentidentiteit, valuta, ondersteunde functies en kasafstemming. Ontbrekende of niet-ondersteunde informatie blijft zichtbaar in de diagnostiek.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrReadOnly" datatype="html">
+        <source>Preview only: financial transactions cannot be imported or persisted. Complete real-world report qualification remains pending.</source>
+        <target state="translated">Alleen voorbeeld: financiële transacties kunnen niet worden geïmporteerd of opgeslagen. Volledige kwalificatie met echte rapporten moet nog plaatsvinden.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerIbkrLink" datatype="html">
+        <source>IBKR Flex configuration guide</source>
+        <target state="translated">IBKR Flex-configuratiehandleiding</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarFormulaV2" datatype="html">
+        <source>Monetary PnL uses the daily net result for the applicable financial perimeter. In the patrimonial path it is closing wealth minus opening wealth minus net external capital flows. In the legacy path it is the difference between consecutive cumulative net investment results including currency effects. Weekly and monthly amounts sum daily results. Missing elapsed observations can make totals unavailable; a gap is not assigned to the next day. Non-trading days can still reflect income, costs or currency changes.</source>
+        <target state="translated">De PnL in geld gebruikt het netto dagresultaat binnen de toepasselijke financiële afbakening. Voor het vermogen is dit het eindvermogen min het beginvermogen en de netto externe kapitaalstromen. In de oude berekening is dit het verschil tussen opeenvolgende cumulatieve netto beleggingsresultaten, inclusief valuta-effecten. Week- en maandbedragen tellen de dagresultaten op. Ontbrekende waarnemingen kunnen totalen onbeschikbaar maken en worden niet aan de volgende dag toegerekend. Ook dagen zonder handel kunnen inkomsten, kosten of valutawijzigingen bevatten.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarPercentagesV2" datatype="html">
+        <source>The % view requests a separate return for each period using the selected performance method (ROI, ROAI, TWR or MWR). Availability depends on the calculation path and sufficient financial evidence. It is not monetary PnL divided by yesterday’s balance or a difference of cumulative percentages. Percentages must not be added to obtain a monthly return. An available partial-period return, when shown, has its own date range and does not replace an unavailable full-period return.</source>
+        <target state="translated">De procentweergave vraagt voor elke periode een afzonderlijk rendement volgens de gekozen methode (ROI, ROAI, TWR of MWR). Beschikbaarheid hangt af van de berekening en voldoende financiële gegevens. Het rendement is geen geldelijke PnL gedeeld door het vorige saldo en geen verschil tussen cumulatieve percentages. Tel percentages niet op voor het maandrendement. Een getoond rendement voor een deelperiode heeft eigen datums en vervangt geen ontbrekend rendement voor de hele periode.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarFlowsV2" datatype="html">
+        <source>External capital contributions are not gains. In the patrimonial perimeter, internal movements are not external flows, and income and expenses already reflected in wealth must not be counted twice. The legacy investment-only perimeter retains its own cash and cost boundaries. Currency effects depend on the available historical valuations. See Cash Management and Financial Performance and Returns for the applicable boundaries.</source>
+        <target state="translated">Externe kapitaalstortingen zijn geen winst. Binnen de vermogensafbakening zijn interne bewegingen geen externe stromen. Inkomsten en uitgaven die al in het vermogen zijn verwerkt, mogen niet dubbel tellen. De oude berekening voor alleen beleggingen heeft eigen regels voor kasmiddelen en kosten. Valuta-effecten hangen af van beschikbare historische waarderingen. Raadpleeg Kasbeheer en Financiële prestaties en rendementen.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideChartsDenseRendering" datatype="html">
+        <source>On dense daily charts, visual markers highlight original positive and negative extremes without aggregating or changing the financial values. Missing observations are not zero; a gap after accumulation starts can make subsequent cumulative values unavailable. Monetary charts remain visible when an authorized user selects calendar percentages, but are hidden when monetary details are restricted.</source>
+        <target state="translated">In drukke daggrafieken markeren symbolen de oorspronkelijke positieve en negatieve uitschieters zonder financiële waarden samen te voegen of te wijzigen. Een ontbrekende waarneming is geen nul. Een gat na het begin van de cumulatie kan latere cumulatieve waarden onbeschikbaar maken. Geldgrafieken blijven zichtbaar als een bevoegde gebruiker kalenderpercentages selecteert en worden verborgen bij beperkte toegang tot bedragen.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCashReturnPerimeter" datatype="html">
+        <source>Deposits and withdrawals are capital movements, not investment gains. Reconciliation sets a recorded balance; unresolved reconciliation can make patrimonial returns unavailable. Investment-only returns and patrimonial MWR use different boundaries. Base-currency cash is outside the investment-return boundary, while foreign-currency cash can contribute currency effects. Patrimonial MWR includes eligible managed cash and securities within a certified perimeter. Transfers within that perimeter are internal; transfers across its boundary can be external flows. Cash visibility is not the same as cash inclusion. Cash fees reduce wealth; the ROI/ROAI investment-only result excludes standalone fee activities.</source>
+        <target state="translated">Stortingen en opnames zijn kapitaalbewegingen. Afstemming legt het geregistreerde saldo vast. Een onopgeloste afstemming kan vermogensrendementen onbeschikbaar maken. Rendement op beleggingen en vermogens-MWR hebben verschillende afbakeningen. Geld in de basisvaluta valt buiten het beleggingsrendement, terwijl vreemd geld valuta-effecten kan opleveren. Vermogens-MWR omvat in aanmerking komende beheerde kasmiddelen en effecten binnen een gecertificeerde afbakening. Overboekingen daarbinnen zijn intern en overboekingen over de grens kunnen externe stromen zijn. Zichtbare kasmiddelen tellen niet noodzakelijk mee. Kaskosten verlagen het vermogen. Afzonderlijke kostenboekingen tellen niet mee bij het beleggingsresultaat voor ROI en ROAI.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/cash.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideRestoreBrokerProvenance" datatype="html">
+        <source>Complete NG portfolio backups can preserve broker import provenance together with supported activities and cash history. Use the full JSON backup rather than a partial activity CSV when this provenance must be retained. Older or incomplete backups cannot reconstruct missing provenance.</source>
+        <target state="translated">Volledige back-ups van een NG-portefeuille kunnen de herkomst van brokerimports, ondersteunde transacties en de kasgeschiedenis bewaren. Gebruik hiervoor de volledige JSON-back-up in plaats van een gedeeltelijk transactie-CSV-bestand. Oude of onvolledige back-ups kunnen ontbrekende herkomstgegevens niet herstellen.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/improvements.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuidePortfolioReplacement" datatype="html">
+        <source>Replacing an existing portfolio</source>
+        <target state="translated">Een bestaande portefeuille vervangen</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/improvements.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuidePortfolioReplacementDescription" datatype="html">
+        <source>Import Data adds accepted records without deleting the existing portfolio. Replace Data instead removes and reconstructs the financial portfolio from a JSON backup. Export your current portfolio first, review the preview and explicitly confirm replacement. Nothing is deleted during preview. A reconstruction failure rolls back the transaction. Personal settings, login credentials, watchlists and configured benchmarks are preserved.</source>
+        <target state="translated">Gegevens importeren voegt geaccepteerde records toe zonder de bestaande portefeuille te verwijderen. Gegevens vervangen verwijdert de financiële portefeuille en bouwt die opnieuw op vanuit een JSON-back-up. Exporteer eerst de huidige portefeuille, bekijk het voorbeeld en bevestig de vervanging uitdrukkelijk. Tijdens het voorbeeld wordt niets verwijderd. Als het herstel mislukt, wordt de transactie teruggedraaid. Persoonlijke instellingen, inloggegevens, volglijsten en ingestelde benchmarks blijven behouden.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/improvements.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideShortPositionLimits" datatype="html">
+        <source>Residual invested cost is not consistently calculated for some short-position openings, covers and reversals. ROI and ROAI percentages may therefore be unreliable in these cases.</source>
+        <target state="translated">De resterende beleggingskosten worden bij het openen, afdekken en omkeren van sommige shortposities niet consequent berekend. ROI- en ROAI-percentages kunnen daardoor onbetrouwbaar zijn.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideMwrPatrimonialScope" datatype="html">
+        <source>The patrimonial calculation requires a certified portfolio boundary. It includes securities, eligible managed cash and supported pending settlements. Deposits and withdrawals crossing that boundary are external flows; purchases, sales and transfers within it are internal movements. Selecting MWR alone does not certify the boundary. Legacy or unavailable results may apply.</source>
+        <target state="translated">De vermogensberekening vereist een gecertificeerde portefeuilleafbakening. Deze omvat effecten, in aanmerking komende beheerde kasmiddelen en ondersteunde openstaande afwikkelingen. Stortingen en opnames over de grens zijn externe stromen. Aankopen, verkopen en overboekingen binnen de grens zijn interne bewegingen. Alleen MWR selecteren certificeert de afbakening niet. Het oude resultaat kan van toepassing zijn of het resultaat kan ontbreken.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideMwrPatrimonialBasis" datatype="html">
+        <source>XIRR determines an annual rate from dated external flows and opening and closing valuations. The patrimonial portfolio displays the equivalent elapsed-period return; individual holding MWR remains annualized. Missing historical prices, cash evidence or exchange rates can make a result unavailable.</source>
+        <target state="translated">XIRR berekent een jaarrendement uit gedateerde externe stromen en de begin- en eindwaardering. De vermogensportefeuille toont het equivalente rendement over de verstreken periode. De MWR van afzonderlijke posities blijft op jaarbasis. Ontbrekende historische koersen, kasgegevens of wisselkoersen kunnen een resultaat verhinderen.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideTimingExampleV2" datatype="html">
+        <source>Timing matters: invest 1,000 EUR, gain 20% over 365 days to reach 1,200, then invest another 1,000. Lose 10% over the next 365 days and finish at 1,980. Cumulative TWR is 8%. Annualized MWR is about -0.67%; if both contributions are external flows of a certified patrimonial portfolio, its two-year MWR is about -1.33%. Assume no other flows, costs or currency effects. More capital was exposed to the losing period.</source>
+        <target state="translated">Beleg 1.000 EUR, behaal in 365 dagen 20% winst tot 1.200 EUR en beleg daarna nog eens 1.000 EUR. Verlies 10% in de volgende 365 dagen en eindig met 1.980 EUR. Het cumulatieve TWR is 8%. Het MWR op jaarbasis is ongeveer −0,67%. Als beide stortingen externe stromen van een gecertificeerde vermogensportefeuille zijn, is het tweejarige MWR ongeveer −1,33%. Andere stromen, kosten en valuta-effecten zijn uitgesloten. Tijdens de verliesperiode stond meer kapitaal bloot aan het verlies.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBenchmarksDefinitionV2" datatype="html">
+        <source>The traditional benchmark compares price changes from its available baseline, adjusted to your base currency. The activity-matched ROI, ROAI, TWR and MWR modes instead simulate investments in the benchmark using dated investment activity proxies. The simulation is price-based, without separate fees or distributions; its proxies are not evidence of external portfolio cash flows.</source>
+        <target state="translated">De traditionele benchmark vergelijkt koersbewegingen vanaf de beschikbare basis, omgerekend naar de basisvaluta. De op transacties afgestemde ROI-, ROAI-, TWR- en MWR-modi simuleren benchmarkbeleggingen aan de hand van gedateerde beleggingstransacties als benadering. De simulatie gebruikt prijzen zonder afzonderlijke kosten of uitkeringen. De benaderingen bewijzen geen externe kasstromen van de portefeuille.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBenchmarkCautionV2" datatype="html">
+        <source>Compare the selected methods, dates, currency and financial boundaries. Activity-matched MWR is annualized, whereas patrimonial portfolio MWR is a period return. Traditional benchmark price changes are cumulative. Missing or stale data can limit the comparison; missing observations are not zero. A difference between lines does not by itself establish outperformance.</source>
+        <target state="translated">Vergelijk methoden, datums, valuta en financiële afbakening. De op transacties afgestemde MWR is op jaarbasis. De vermogens-MWR is een perioderendement. De koerswijzigingen van de traditionele benchmark zijn cumulatief. Ontbrekende of verouderde gegevens kunnen de vergelijking beperken. Ontbrekende waarnemingen zijn geen nul. Een verschil tussen de lijnen bewijst op zichzelf geen beter rendement.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideTaxReturnPerimeter" datatype="html">
+        <source>Tax reduces monetary net investment performance while gross performance and gross dividend/interest amounts remain distinct. ROAI and ROI use this net result. TWR and legacy MWR percentage routines have no explicit tax adjustment. In patrimonial MWR, recorded taxes that reduce eligible portfolio wealth can reduce the return without being treated as external capital withdrawals. This depends on complete and reliable valuation and cash-flow evidence; it does not guarantee a comprehensive after-tax return. Use ROI or ROAI to review the investment-only net result after recorded taxes.</source>
+        <target state="translated">Belastingen verlagen het netto beleggingsresultaat in geld. Brutoresultaten en brutobedragen van dividend en rente blijven afzonderlijk. ROAI en ROI gebruiken het nettoresultaat. De procentberekeningen voor TWR en de oude MWR bevatten geen expliciete belastingcorrectie. Voor vermogens-MWR kunnen geregistreerde belastingen die het meetellende vermogen verlagen het rendement drukken zonder als externe kapitaalopnames te gelden. Dit vereist volledige en betrouwbare waarderingen en kasstroomgegevens en garandeert geen volledig rendement na belasting. Gebruik ROI of ROAI voor het nettoresultaat van alleen de beleggingen na geregistreerde belastingen.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/tax.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngResourcesBrokerIntro" datatype="html">
+        <source>Ghostfolio-NG supports broker-specific CSV imports. Available operations depend on the broker and report format.</source>
+        <target state="translated">Ghostfolio-NG ondersteunt brokerspecifieke CSV-import. De beschikbare handelingen hangen af van de broker en het rapportformaat.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>

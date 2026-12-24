@@ -14,7 +14,7 @@ This document describes the integrated Ghostfolio-NG feature set, rather than ch
 
 Track deposits, withdrawals, reconciliations, and cash transfers alongside investment activities. Account-level preferences control cash balance updates and whether cash is included in portfolio analyses. These preferences can be configured directly when creating or editing accounts. Cash transactions support a dedicated CSV preview, import, and export workflow. Portfolio JSON restoration is also supported.
 
-Cash movements and investment performance are distinct: moving money into an account does not itself create an investment gain. See [upstream PR #8305](https://github.com/ghostfolio/ghostfolio/pull/8305).
+Cash movements and investment performance are distinct: moving money into an account does not itself create an investment gain. The patrimonial MWR includes eligible managed cash in its valuation perimeter. Contributions and withdrawals crossing that perimeter are external flows; movements entirely within it are not. Cash visibility and inclusion in financial calculations are separate concepts. See [upstream PR #8305](https://github.com/ghostfolio/ghostfolio/pull/8305).
 
 ### Tax Management
 
@@ -22,11 +22,27 @@ Cash movements and investment performance are distinct: moving money into an acc
 
 Record tax amounts separately from fees on buy, sell, dividend, and interest activities. Taxes are retained in supported activity import/export workflows and included in monetary net investment performance. When linked cash updating is enabled, applicable taxes are reflected in the cash movement.
 
-This is tax _recording_, not an automatic tax-rate or filing system. Current TWR and MWR percentage calculations do not explicitly account for the recorded Tax field; use ROI/ROAI when reviewing percentage returns net of recorded taxes. See [upstream PR #8252](https://github.com/ghostfolio/ghostfolio/pull/8252) and the [cash/tax integration notes](docs/ng-cash-activity-tax-integration.md).
+This is tax _recording_, not an automatic tax-rate or filing system. ROI and ROAI use net investment performance, including recorded taxes. TWR and legacy MWR do not explicitly adjust their percentage calculations for the Tax field. In patrimonial MWR, internal tax payments that reduce eligible portfolio wealth can reduce the measured return. This depends on complete accounting and valuation evidence and is not a universal after-tax return guarantee. See [upstream PR #8252](https://github.com/ghostfolio/ghostfolio/pull/8252) and the [cash/tax integration notes](docs/ng-cash-activity-tax-integration.md).
 
-### Directa Broker Import
+### Broker Import
 
-The extensible **Broker Import** framework starts with the Directa adapter. In Settings, open the three-dot menu next to **Import Data** and select **Import from Directa**; the main button continues to import Ghostfolio and NG backups.
+Ghostfolio-NG provides an extensible broker CSV import framework.
+Support depends on the selected broker, report format and financial
+operations.
+
+| Broker              | Supported report                   | Status                                   |
+| ------------------- | ---------------------------------- | ---------------------------------------- |
+| Directa             | Movimenti CSV (EUR)                | Full support for supported operations    |
+| Questrade           | Account Activity CSV (CAD and USD) | Full CSV import for supported operations |
+| Interactive Brokers | Activity Flex CSV                  | Experimental read-only preview           |
+
+Open Settings and use the three-dot menu next to **Import Data**
+to select the broker. The main button continues to import Ghostfolio
+and NG backups.
+
+#### Directa — Full support
+
+The Directa adapter supports the documented Movimenti CSV export. In Settings, open the three-dot menu next to **Import Data** and select **Import from Directa**; the main button continues to import Ghostfolio and NG backups.
 
 Upload the supported Directa Movimenti UTF-8, semicolon-separated, twelve-column CSV for an EUR account. A guided preview resolves unique verified instrument listings automatically and asks you to select among valid alternatives. Unverifiable instruments and ambiguous operations remain blocked. Review purchases, sales, dividends, fees, withholding taxes, supported standalone charges, cash movements, duplicates and reconciliation before explicitly confirming an atomic import.
 
@@ -34,17 +50,46 @@ Upload the supported Directa Movimenti UTF-8, semicolon-separated, twelve-column
 
 Read **About → Ghostfolio-NG → Broker Import** in the application, or the [Directa import guide and limitations](docs/ng-directa-import.md) and [qualification report](docs/ng-directa-phase2-validation.md). **[Proposed upstream in PR #8491](https://github.com/ghostfolio/ghostfolio/pull/8491)** with a reduced accounting scope: NG additionally integrates Cash Management, detailed provenance and cash reconciliation. The proposal does not imply acceptance or official upstream support.
 
+#### Questrade — Full CSV Import
+
+Import supported buy and sell transactions from Questrade Account
+Activity CSV reports. Select a CAD or USD source group and a destination
+account with a matching currency and initialized Cash Management.
+
+The guided preview provides instrument verification, financial
+reconciliation, duplicate detection and cash balance projection.
+Trade-date cash accounting and any required negative balance
+confirmation must be explicitly accepted.
+
+Confirmed operations, cash movements and import provenance are saved
+atomically. NG portfolio backups preserve broker import provenance.
+Unsupported or unresolved records must be reviewed before execution.
+
+See the [Questrade import guide](docs/ng-questrade-import.md).
+
+#### Interactive Brokers — Experimental Preview
+
+Inspect supported Activity Flex CSV reports through a read-only
+preview. The adapter provides multi-section parsing, instrument
+identity checks, currency recognition, capability validation and
+cash reconciliation analysis.
+
+**Preview only:** financial transactions cannot be imported or
+persisted. Complete real-world report qualification remains pending.
+
+See the [IBKR Flex configuration guide](docs/ng-ibkr-flex-import.md).
+
 ### PnL calendar and charts
 
 ![Profit and Loss Calendar](apps/client/src/assets/images/ghostfolio-ng/profit-loss-calendar.webp)
 
 Open **Home → PnL** to explore portfolio profit and loss in daily, weekly, monthly, or rolling 30-day views. Switch between monetary amounts and percentage values when permitted by the selected view and performance method.
 
-The calendar represents investment performance, not account deposits or total cash balance changes. Percentage values are calculated separately using ROAI and may be unavailable with other selected performance methods. See [upstream PR #8158](https://github.com/ghostfolio/ghostfolio/pull/8158).
+The calendar distinguishes financial performance from external capital movements. Patrimonial PnL measures changes in eligible wealth after accounting for external flows; legacy PnL follows changes in cumulative net investment performance. Percentage returns are calculated separately for the selected period and performance method (ROI, ROAI, TWR or MWR), subject to the required financial evidence. An unavailable return must not be interpreted as zero. See [upstream PR #8158](https://github.com/ghostfolio/ghostfolio/pull/8158).
 
 ![Daily and cumulative PnL charts with a shared period selector](apps/client/src/assets/images/ghostfolio-ng/profit-loss-charts.webp)
 
-Daily PnL shows the net change for each day, and Cumulative PnL shows how the result builds up over the selected period. Both charts share a period selector. Use Calendar to follow the calendar period, choose a preset, or enter custom dates. Presenter View hides the monetary charts.
+Daily PnL shows the net change for each day, and Cumulative PnL shows how the result builds up over the selected period. Both charts share a period selector. Use Calendar to follow the calendar period, choose a preset, or enter custom dates. Monetary charts are hidden when the active privacy settings restrict monetary details. Missing observations are not replaced with zero; gaps can also make subsequent cumulative values unavailable. Adaptive rendering highlights original daily extrema in dense charts without summing, averaging or replacing financial data.
 
 ### Portfolio Targets
 
@@ -78,7 +123,7 @@ For additional instructions, see **About → Ghostfolio-NG → Portfolio Targets
 
 Ghostfolio-NG enriches ETF country and sector allocations using composition data published by supported ETF issuers.
 
-The initial implementation supports selected ETFs from **iShares (BlackRock)**, **Vanguard**, and **Xtrackers (DWS)**.
+The current implementation supports selected ETFs from **iShares (BlackRock)**, **Vanguard**, **Xtrackers (DWS)**, **WisdomTree**, **Invesco**, and **Amundi**.
 
 Country and sector exposures are normalized to Ghostfolio's existing classifications and integrated into the portfolio allocation views. Incomplete allocations are preserved without artificially scaling them to 100%, and unclassified country exposure remains visible.
 
@@ -94,14 +139,38 @@ For implementation details, data-quality safeguards and limitations, see the [ET
 
 Choose between four return calculations in **Settings → Experimental Features → Performance Calculation**:
 
-| Method   | Interpretation                                                                                  |
-| -------- | ----------------------------------------------------------------------------------------------- |
-| **ROI**  | Net investment performance relative to invested capital.                                        |
-| **ROAI** | Net investment performance relative to average invested capital, weighted by accounting days.   |
-| **TWR**  | Time-weighted return, linking subperiod returns to reduce the influence of contribution timing. |
-| **MWR**  | Money-weighted return, using dated cash flows and an annualized XIRR calculation.               |
+| Method   | Interpretation                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **ROI**  | Net investment performance relative to invested capital.                                                                       |
+| **ROAI** | Net investment performance relative to average invested capital, weighted by accounting days.                                  |
+| **TWR**  | Time-weighted return, linking subperiod returns to reduce the influence of contribution timing.                                |
+| **MWR**  | Money-weighted return using dated flows, with patrimonial period returns and annualized legacy or position-level calculations. |
 
-The methods are not interchangeable: TWR is cumulative in this implementation, while MWR is annualized. Return calculations and benchmark comparisons can have different cash-flow, tax, fee, and currency boundaries. See [upstream PRs #8211, #8220, #8221, #8233, and #8288](#upstream-contributions).
+The methods are not interchangeable. TWR is cumulative. Patrimonial MWR reports the return for the measured period, while legacy MWR and individual-position MWR retain their annualized interpretation. Patrimonial returns require reliable valuations and external-flow classification; unavailable results are distinct from measured zero returns.
+
+Benchmark comparisons include traditional price-based performance and activity-matched ROI, ROAI, TWR and MWR simulations. Activity-matched benchmarks do not necessarily reproduce the external flows of the patrimonial portfolio. Compare results only after considering their valuation perimeter, time basis, currency, fees and taxes.
+
+For implementation details and limitations, see the [patrimonial MWR technical documentation](docs/ng/ng-patrimonial-mwr.md). See [upstream PRs #8211, #8220, #8221, #8233, and #8288](#upstream-contributions).
+
+### Portfolio Backup, Restore and Replacement
+
+Use Export Data to create a private JSON portfolio backup.
+Import Data restores accepted records without deleting the
+existing portfolio. Complete NG backups can preserve supported
+cash ledgers and broker import provenance.
+
+Replace Data is a separate operation that permanently replaces
+the existing financial portfolio with the selected backup.
+Review the deletion and restoration preview and explicitly
+confirm replacement. Export the current portfolio first.
+
+Deletion and reconstruction take place within one database
+transaction. A failure rolls back the operation. Personal
+settings, login credentials, watchlists, configured benchmarks
+and historical manual asset profiles and prices are preserved.
+
+See the [portfolio replacement guide](docs/ng-portfolio-data-replacement.md) and Resources → Guides
+in the application.
 
 ## Additional Improvements
 
@@ -161,10 +230,32 @@ For installation, configuration, updates and backup instructions, see the [Home 
 
 Ghostfolio-NG integration releases and Home Assistant add-on releases have independent version numbers. The automated publication workflow connects the two distributions while preserving their individual release identities.
 
+## Spookyfolio — Mobile Companion
+
+[Spookyfolio](https://github.com/piggei/spookyfolio) is a
+separately maintained mobile application for compatible
+Ghostfolio and Ghostfolio-NG servers.
+
+It connects to the configured server rather than embedding
+the web application. Available features depend on the server
+edition, version and supported API capabilities.
+
+Android releases and experimental iOS packages are maintained
+in the Spookyfolio repository. See its documentation and
+[releases](https://github.com/piggei/spookyfolio/releases)
+for installation instructions, compatibility and platform
+qualification status.
+
+Spookyfolio and Ghostfolio-NG have independent release
+versions and distribution procedures.
+
 ## Documentation
 
 - **In-app user guide:** open **About → Ghostfolio-NG** in a Ghostfolio-NG build for step-by-step instructions, worked examples, and current feature limitations.
 - **[Technical guide and traceability](docs/ghostfolio-ng-guide-traceability.md):** implementation details, behavior boundaries, regression references, and links to the relevant upstream contributions.
+- **[Directa import guide](docs/ng-directa-import.md):** supported CSV format, financial import and limitations.
+- **[Questrade import guide](docs/ng-questrade-import.md):** supported Account Activity CSV imports, reconciliation and execution requirements.
+- **[IBKR Flex configuration guide](docs/ng-ibkr-flex-import.md):** experimental read-only preview and report configuration.
 - **[Cash/tax integration notes](docs/ng-cash-activity-tax-integration.md):** details of the interaction between recorded taxes and linked cash movements.
 - **[Docker integration guide](docker/INTEGRATION.md):** installation, release artifacts, image tags, and update guidance.
 - **[Original Ghostfolio README](README.md):** upstream application information and general project documentation.

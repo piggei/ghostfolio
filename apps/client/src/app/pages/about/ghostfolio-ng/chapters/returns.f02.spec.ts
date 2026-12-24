@@ -28,6 +28,11 @@ describe('F02 current and legacy MWR guidance', () => {
       'Legacy MWR'
     );
     expect(legacy.textContent).toContain('Base-currency cash remains outside');
-    expect(legacy.textContent).toContain('Worked examples');
+    expect(legacy.textContent).not.toContain('Worked examples');
+    expect(element.textContent).toContain('Worked examples');
+    expect(element.textContent).toContain('Activity-matched MWR is annualized');
+    expect(
+      element.querySelector('[data-testid="ng-patrimonial-mwr"]')?.textContent
+    ).toContain('certified portfolio boundary');
   });
 });

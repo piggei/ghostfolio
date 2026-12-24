@@ -17,19 +17,31 @@ const ids = new Set(
     )
   )
 );
+const { extraction_exceptions: extractionExceptions } = JSON.parse(
+  readFileSync('scripts/ng-localization-allowlist.json', 'utf8')
+);
+const retainedObsoleteIds = new Set(
+  Object.entries(extractionExceptions)
+    .filter(([, entry]) => entry.classification === 'retained-obsolete')
+    .map(([id]) => id)
+);
 const catalog = (locale) =>
   readFileSync(
     `apps/client/src/locales/messages${locale ? '.' + locale : ''}.xlf`,
     'utf8'
   );
-const units = (locale) => [
-  ...catalog(locale).matchAll(
-    /<trans-unit id="(ngGuide\w+)"[\s\S]*?<\/trans-unit>/g
-  )
-];
+const units = (locale) =>
+  [
+    ...catalog(locale).matchAll(
+      /<trans-unit id="(ngGuide\w+)"[\s\S]*?<\/trans-unit>/g
+    )
+  ].filter(([, id]) => !retainedObsoleteIds.has(id));
 
 test('every guide message has exactly one English source and one Italian translation', () => {
   assert.ok(ids.size > 80, 'The complete guide must be localized');
+  for (const id of ids) {
+    assert.ok(!retainedObsoleteIds.has(id), `${id} is still used by the guide`);
+  }
   for (const locale of ['', 'it']) {
     const entries = units(locale);
     assert.equal(entries.length, ids.size);
