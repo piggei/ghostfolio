@@ -1,4 +1,5 @@
 import { JwtStrategy } from '@ghostfolio/api/app/endpoints/auth/jwt.strategy';
+import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
 import { ImpersonationWriteGuard } from '@ghostfolio/api/guards/impersonation-write.guard';
 import { AccessService } from '@ghostfolio/api/services/access/access.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
@@ -15,10 +16,12 @@ import { createDefaultPortfolioTarget } from '@ghostfolio/common/portfolio-targe
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { Test } from '@nestjs/testing';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { Prisma } from '@prisma/client';
 import { randomBytes, randomUUID } from 'node:crypto';
 
 import { UserController } from './user.controller';
@@ -32,6 +35,7 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
   const ownerId = randomUUID();
   const demoId = randomUUID();
   const accessId = randomUUID();
+  const emitter = new EventEmitter2();
   const previous = {
     baseCurrency: 'EUR',
     language: 'en',
@@ -115,7 +119,7 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
           useValue: new UserService(
             null,
             configuration,
-            null,
+            emitter,
             null,
             prisma,
             properties,
@@ -338,6 +342,111 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
     };
     await concurrentPuts({ portfolioTargets }, { locale: 'de-DE' });
     await expectStored({ ...previous, locale: 'de-DE', portfolioTargets });
+  }, 30_000);
+
+  it.each(['missing', 'null'] as const)(
+    'serializes initialization of a %s settings document',
+    async (initial) => {
+      if (initial === 'missing') {
+        await prisma.settings.delete({ where: { userId: ownerId } });
+      } else {
+        await prisma.settings.update({
+          where: { userId: ownerId },
+          data: { settings: Prisma.DbNull }
+        });
+      }
+      await concurrentPuts({ colorScheme: 'DARK' }, { locale: 'de-DE' });
+      await expectStored({ colorScheme: 'DARK', locale: 'de-DE' });
+      expect(await prisma.settings.count({ where: { userId: ownerId } })).toBe(
+        1
+      );
+    },
+    30_000
+  );
+
+  it('preserves disjoint nested X-Ray changes', async () => {
+    await concurrentPuts(
+      { xRayRules: { AssetClassClusterRiskEquity: { thresholdMin: 0.6 } } },
+      { xRayRules: { AssetClassClusterRiskEquity: { thresholdMax: 0.9 } } }
+    );
+    const row = await prisma.settings.findUniqueOrThrow({
+      where: { userId: ownerId }
+    });
+    expect(row.settings).toMatchObject({
+      xRayRules: {
+        AssetClassClusterRiskEquity: {
+          thresholdMin: 0.6,
+          thresholdMax: 0.9
+        }
+      }
+    });
+    const response = await fetch(`${baseUrl}/api/v1/user`, {
+      headers: { Authorization: `Bearer ${jwt.sign({ id: ownerId })}` }
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      settings: {
+        xRayRules: {
+          AssetClassClusterRiskEquity: {
+            thresholdMin: 0.6,
+            thresholdMax: 0.9
+          }
+        }
+      }
+    });
+  }, 30_000);
+
+  it('publishes the currency change once and only after the committed write', async () => {
+    const eventName = PortfolioChangedEvent.getName();
+    const listener = jest.fn(async (event: PortfolioChangedEvent) => {
+      const row = await prisma.settings.findUniqueOrThrow({
+        where: { userId: event.getUserId() }
+      });
+      return row.settings;
+    });
+    emitter.on(eventName, listener);
+    try {
+      await concurrentPuts({ baseCurrency: 'CHF' }, { locale: 'de-DE' });
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(listener.mock.calls[0][0].getUserId()).toBe(ownerId);
+      expect(await listener.mock.results[0].value).toMatchObject({
+        baseCurrency: 'CHF'
+      });
+      await expectStored({ ...previous, baseCurrency: 'CHF', locale: 'de-DE' });
+    } finally {
+      emitter.off(eventName, listener);
+    }
+  }, 30_000);
+
+  it('does not publish an event or change persisted settings when the database rejects a write', async () => {
+    const eventName = PortfolioChangedEvent.getName();
+    const listener = jest.fn();
+    const before = await prisma.settings.findUniqueOrThrow({
+      where: { userId: ownerId }
+    });
+    // Disposable database only: force a real PostgreSQL write failure.
+    await prisma.$executeRaw`
+      ALTER TABLE "Settings" ADD CONSTRAINT "settings_ci_reject_chf"
+      CHECK (("settings"->>'baseCurrency') IS DISTINCT FROM 'CHF')
+    `;
+    emitter.on(eventName, listener);
+    try {
+      const response = await put({ baseCurrency: 'CHF' }, ownerId);
+      expect(response.status).toBe(500);
+      await response.text();
+      expect(listener).not.toHaveBeenCalled();
+      expect(
+        await prisma.settings.findUniqueOrThrow({ where: { userId: ownerId } })
+      ).toEqual(before);
+    } finally {
+      emitter.off(eventName, listener);
+      await prisma.$executeRaw`
+        ALTER TABLE "Settings" DROP CONSTRAINT "settings_ci_reject_chf"
+      `;
+    }
+    const response = await put({ locale: 'de-DE' }, ownerId);
+    expect(response.status).toBe(200);
+    await expectStored({ ...previous, locale: 'de-DE' });
   }, 30_000);
 
   it('rejects unauthorized, impersonated, invalid and standard-edition mobile writes', async () => {

@@ -71,14 +71,14 @@ jobs:
           assert.equal(report.numTotalTestSuites, 1);
           assert.equal(report.numPassedTestSuites, 1);
           assert.equal(report.numPendingTestSuites, 0);
-          assert.equal(report.numTotalTests, 7);
-          assert.equal(report.numPassedTests, 7);
+          assert.equal(report.numTotalTests, 12);
+          assert.equal(report.numPassedTests, 12);
           assert.equal(report.numPendingTests, 0);
           assert.equal(report.numFailedTests, 0);
           assert.equal(report.numTodoTests, 0);
-          assert.equal(report.testResults[0].assertionResults.length, 7);
+          assert.equal(report.testResults[0].assertionResults.length, 12);
           assert(report.testResults[0].assertionResults.every((test) => test.status === 'passed'));
-          console.log('Qualified: all seven REST PostgreSQL tests ran and passed.');
+          console.log('Qualified: all twelve REST PostgreSQL tests ran and passed.');
           NODE
       - name: Verify existing user settings unit contracts
         run: |
@@ -91,11 +91,55 @@ jobs:
             apps/api/src/app/endpoints/users/user-targets-settings.spec.ts \
             apps/api/src/services/user/user.service.spec.ts \
             apps/api/src/services/user/user-settings.helper.spec.ts
+      - name: Create isolated restore database
+        shell: bash
+        run: |
+          docker exec "${{ job.services.postgres.id }}" \
+            psql -U settings_ci -d postgres -v ON_ERROR_STOP=1 \
+            -c 'CREATE DATABASE cash_test_settings_ci'
+      - name: Verify portfolio restore and concurrent settings
+        env:
+          DATABASE_URL: postgresql://settings_ci:settings_ci_disposable@127.0.0.1:5433/cash_test_settings_ci
+          DIRECT_URL: postgresql://settings_ci:settings_ci_disposable@127.0.0.1:5433/cash_test_settings_ci
+          CASH_TEST_DATABASE_URL: postgresql://settings_ci:settings_ci_disposable@127.0.0.1:5433/cash_test_settings_ci
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx prisma migrate deploy --config .config/prisma.ts
+          node -r dotenv/config node_modules/jest/bin/jest.js \
+            --config apps/api/jest.config.ts \
+            --runInBand --no-cache --testTimeout=30000 \
+            --json --outputFile="$RUNNER_TEMP/ng-user-settings-restore-jest.json" \
+            --runTestsByPath \
+            apps/api/src/services/import/portfolio-restore.integration.spec.ts
+          node - "$RUNNER_TEMP/ng-user-settings-restore-jest.json" <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          assert.equal(report.success, true);
+          assert.equal(report.numTotalTestSuites, 1);
+          assert.equal(report.numPassedTestSuites, 1);
+          assert.equal(report.numPendingTestSuites, 0);
+          assert.equal(report.numPendingTests, 0);
+          assert.equal(report.numTodoTests, 0);
+          assert.equal(report.numFailedTests, 0);
+          assert.equal(report.numPassedTests, report.numTotalTests);
+          const tests = report.testResults[0].assertionResults;
+          for (const title of [
+            'serializes an actual restore and a concurrent user settings update',
+            'rejects a stale restore preview after a committed user settings update'
+          ]) {
+            assert(tests.some(test => test.title === title && test.status === 'passed'));
+          }
+          console.log('Qualified: all restore tests including both concurrency cases.');
+          NODE
       - name: Preserve Jest evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ng-user-settings-jest-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/ng-user-settings-jest.json
+          path: |
+            ${{ runner.temp }}/ng-user-settings-jest.json
+            ${{ runner.temp }}/ng-user-settings-restore-jest.json
           if-no-files-found: warn
           retention-days: 7

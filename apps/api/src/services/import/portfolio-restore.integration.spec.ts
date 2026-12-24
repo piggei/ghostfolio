@@ -3,6 +3,7 @@ import { ExportService } from '@ghostfolio/api/app/endpoints/export/export.servi
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { PROPERTY_BENCHMARKS } from '@ghostfolio/common/config';
 import type { ExportResponse } from '@ghostfolio/common/interfaces';
 
@@ -10,6 +11,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { PortfolioRestoreDto } from './portfolio-restore.dto';
 import { PortfolioRestoreService } from './portfolio-restore.service';
@@ -1781,6 +1783,151 @@ describeDb('Portfolio JSON restore with PostgreSQL', () => {
     expect(balances[0].value).toBe(123);
     expect(balances.at(-1).value).toBe(4699);
   });
+
+  function createSettingsService() {
+    return new UserService(
+      null,
+      null,
+      emitter,
+      null,
+      prisma,
+      null,
+      null,
+      null,
+      null
+    );
+  }
+
+  it('serializes an actual restore and a concurrent user settings update', async () => {
+    await prisma.settings.create({
+      data: { userId, settings: { baseCurrency: 'CHF', locale: 'it-IT' } }
+    });
+    const input = fixture();
+    const plan = await service.run(input, userId, true);
+    expect(plan.errors).toEqual([]);
+
+    let release!: () => void;
+    let entered!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const acquired = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    const original = cash.restoreInTransaction.bind(cash);
+    const spy = jest
+      .spyOn(cash, 'restoreInTransaction')
+      .mockImplementationOnce(async (...args) => {
+        entered();
+        await gate;
+        return original(...args);
+      });
+
+    let pendingRestore: ReturnType<typeof service.run> | undefined;
+    let pendingSettings: ReturnType<UserService['updateUserSetting']> | undefined;
+    try {
+      pendingRestore = service.run(
+        { ...input, digest: plan.digest },
+        userId,
+        false
+      );
+      await Promise.race([
+        acquired,
+        pendingRestore.then(() => {
+          throw new Error('Restore did not enter the locked cash write');
+        }),
+        delay(5000, undefined, { ref: false }).then(() => {
+          throw new Error('Restore lock synchronization timed out');
+        })
+      ]);
+
+      // This call uses the actual settings transaction on another connection.
+      pendingSettings = createSettingsService().updateUserSetting({
+        userId,
+        data: { locale: 'de-DE' },
+        emitPortfolioChangedEvent: false
+      });
+      void pendingSettings.catch(() => undefined);
+
+      // Verify real database lock contention, rather than assuming a sleep
+      // or merely running two promises at the same time.
+      let waiting = false;
+      const deadline = Date.now() + 5000;
+      while (!waiting && Date.now() < deadline) {
+        const [row] = await prisma.$queryRaw<{ waiting: boolean }[]>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_stat_activity
+            WHERE datname = current_database()
+              AND wait_event_type = 'Lock'
+              AND query LIKE '%FOR UPDATE%'
+              AND query LIKE '%"User"%'
+              AND cardinality(pg_blocking_pids(pid)) > 0
+          ) AS waiting
+        `;
+        waiting = row.waiting;
+        if (!waiting) await delay(25);
+      }
+      expect(waiting).toBe(true);
+      release();
+      await expect(pendingRestore).resolves.toMatchObject({ restored: true });
+      await expect(pendingSettings).resolves.toMatchObject({
+        baseCurrency: 'EUR',
+        performanceCalculationType: 'TWR',
+        locale: 'de-DE'
+      });
+      expect(
+        (await prisma.settings.findUniqueOrThrow({ where: { userId } }))
+          .settings
+      ).toMatchObject({
+        baseCurrency: 'EUR',
+        performanceCalculationType: 'TWR',
+        locale: 'de-DE'
+      });
+      expect(await prisma.account.count({ where: { userId } })).toBe(1);
+      expect(await prisma.order.count({ where: { userId } })).toBe(1);
+    } finally {
+      release();
+      spy.mockRestore();
+      await Promise.allSettled([pendingRestore, pendingSettings]);
+    }
+  }, 30_000);
+
+  it('rejects a stale restore preview after a committed user settings update', async () => {
+    const input = fixture();
+    const plan = await service.run(input, userId, true);
+    expect(plan.errors).toEqual([]);
+
+    await createSettingsService().updateUserSetting({
+      userId,
+      data: { locale: 'de-DE' },
+      emitPortfolioChangedEvent: false
+    });
+    const before = await prisma.settings.findUniqueOrThrow({
+      where: { userId }
+    });
+    await expect(
+      service.run({ ...input, digest: plan.digest }, userId, false)
+    ).rejects.toMatchObject({ status: 409 });
+
+    expect(await prisma.settings.findUnique({ where: { userId } })).toEqual(
+      before
+    );
+    expect(await prisma.account.count({ where: { userId } })).toBe(0);
+    expect(await prisma.order.count({ where: { userId } })).toBe(0);
+
+    const updated = await service.run(input, userId, true);
+    expect(updated.errors).toEqual([]);
+    await expect(
+      service.run({ ...input, digest: updated.digest }, userId, false)
+    ).resolves.toMatchObject({ restored: true });
+    expect(
+      (await prisma.settings.findUniqueOrThrow({ where: { userId } })).settings
+    ).toMatchObject({
+      baseCurrency: 'EUR',
+      performanceCalculationType: 'TWR',
+      locale: 'de-DE'
+    });
+  }, 30_000);
 
   it('restores settings for a new user with an empty default account', async () => {
     await prisma.account.create({
