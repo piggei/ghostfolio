@@ -322,7 +322,9 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
           portfolioTargets: {
             version: 1,
             activeProfileId: 'global',
-            profiles: [oldProfile]
+            profiles: [
+              { ...oldProfile, allocations: { ...oldProfile.allocations } }
+            ]
           }
         }
       }
