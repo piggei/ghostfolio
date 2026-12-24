@@ -1,5 +1,6 @@
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
+import { mergeUserSettings } from '@ghostfolio/api/services/user/user-settings.helper';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { UpdateUserSettingDto } from '@ghostfolio/common/dtos';
 import { UserSettings } from '@ghostfolio/common/interfaces';
@@ -38,6 +39,9 @@ describe('UserController benchmark comparison settings', () => {
       }
     } as unknown as RequestWithUser;
 
+    updateUserSetting.mockImplementation(({ data }) =>
+      Promise.resolve(mergeUserSettings(settings, data))
+    );
     const userService = {
       updateUserSetting
     } as unknown as UserService;
@@ -56,9 +60,16 @@ describe('UserController benchmark comparison settings', () => {
     data: UpdateUserSettingDto,
     isActive = false
   ) {
-    return controller.updateUserSetting(data, {
+    const saved = await controller.updateUserSetting(data, {
       isActive
     } as ImpersonationContext);
+    expect(updateUserSetting).toHaveBeenLastCalledWith({
+      data,
+      emitPortfolioChangedEvent: 'baseCurrency' in data,
+      subscriptionType: undefined,
+      userId: 'benchmark-test-user'
+    });
+    return saved;
   }
 
   beforeEach(() => {
@@ -72,15 +83,9 @@ describe('UserController benchmark comparison settings', () => {
     async (mode) => {
       const controller = createController();
 
-      await update(controller, { benchmarkComparisonMode: mode });
+      const saved = await update(controller, { benchmarkComparisonMode: mode });
 
-      expect(updateUserSetting).toHaveBeenCalledWith({
-        emitPortfolioChangedEvent: false,
-        userId: 'benchmark-test-user',
-        userSettings: {
-          benchmarkComparisonMode: mode
-        }
-      });
+      expect(saved).toEqual({ benchmarkComparisonMode: mode });
     }
   );
 
@@ -94,27 +99,19 @@ describe('UserController benchmark comparison settings', () => {
       settings: { ...settings, isExperimentalFeatures: true }
     });
 
-    await update(controller, { isExperimentalFeatures: false });
+    const saved = await update(controller, { isExperimentalFeatures: false });
 
-    expect(updateUserSetting).toHaveBeenCalledWith({
-      emitPortfolioChangedEvent: false,
-      userId: 'benchmark-test-user',
-      userSettings: settings
-    });
+    expect(saved).toEqual(settings);
   });
 
   it('retains the selected mode without the legacy flag', async () => {
     const controller = createController();
-    await update(controller, {
+    const saved = await update(controller, {
       benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROAI'
     });
 
-    expect(updateUserSetting).toHaveBeenCalledWith({
-      emitPortfolioChangedEvent: false,
-      userId: 'benchmark-test-user',
-      userSettings: {
-        benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROAI'
-      }
+    expect(saved).toEqual({
+      benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROAI'
     });
   });
 
@@ -126,19 +123,15 @@ describe('UserController benchmark comparison settings', () => {
     };
     const controller = createController({ settings });
 
-    await update(controller, {
+    const saved = await update(controller, {
       hideOverviewHoldings: true,
       hidePnlCalendar: true
     });
 
-    expect(updateUserSetting).toHaveBeenCalledWith({
-      emitPortfolioChangedEvent: false,
-      userId: 'benchmark-test-user',
-      userSettings: {
-        ...settings,
-        hideOverviewHoldings: true,
-        hidePnlCalendar: true
-      }
+    expect(saved).toEqual({
+      ...settings,
+      hideOverviewHoldings: true,
+      hidePnlCalendar: true
     });
   });
 
@@ -157,26 +150,18 @@ describe('UserController benchmark comparison settings', () => {
         }
       });
 
-      await update(controller, { [key]: false });
+      const saved = await update(controller, { [key]: false });
 
-      expect(updateUserSetting).toHaveBeenCalledWith({
-        emitPortfolioChangedEvent: false,
-        userId: 'benchmark-test-user',
-        userSettings: { [otherKey]: true }
-      });
+      expect(saved).toEqual({ [otherKey]: true });
     }
   );
 
   it('allows personal dashboard preferences during impersonation', async () => {
     const controller = createController();
 
-    await update(controller, { hidePnlCalendar: true }, true);
+    const saved = await update(controller, { hidePnlCalendar: true }, true);
 
-    expect(updateUserSetting).toHaveBeenCalledWith({
-      emitPortfolioChangedEvent: false,
-      userId: 'benchmark-test-user',
-      userSettings: { hidePnlCalendar: true }
-    });
+    expect(saved).toEqual({ hidePnlCalendar: true });
   });
 
   it('rejects dashboard preference updates without permission', async () => {
@@ -225,19 +210,15 @@ describe('UserController benchmark comparison settings', () => {
       settings: { isExperimentalFeatures: true }
     });
 
-    await update(
+    const saved = await update(
       controller,
       { benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROI' },
       true
     );
 
-    expect(updateUserSetting).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userSettings: expect.objectContaining({
-          benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROI'
-        })
-      })
-    );
+    expect(saved).toMatchObject({
+      benchmarkComparisonMode: 'ACTIVITY_MATCHED_ROI'
+    });
   });
 
   it('rejects portfolio settings during impersonation', async () => {
@@ -259,14 +240,10 @@ describe('UserController benchmark comparison settings', () => {
       ).rejects.toThrow('Benchmark method requires Ghostfolio-NG');
       expect(updateUserSetting).not.toHaveBeenCalled();
       ngEnabled = true;
-      await update(controller, { benchmarkComparisonMode: mode });
-      expect(updateUserSetting).toHaveBeenCalledWith(
-        expect.objectContaining({
-          userSettings: {
-            benchmarkComparisonMode: mode
-          }
-        })
-      );
+      const saved = await update(controller, { benchmarkComparisonMode: mode });
+      expect(saved).toEqual({
+        benchmarkComparisonMode: mode
+      });
     }
   );
 });

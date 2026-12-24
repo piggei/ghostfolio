@@ -80,6 +80,17 @@ jobs:
           assert(report.testResults[0].assertionResults.every((test) => test.status === 'passed'));
           console.log('Qualified: all seven REST PostgreSQL tests ran and passed.');
           NODE
+      - name: Verify existing user settings unit contracts
+        run: |
+          node -r dotenv/config node_modules/jest/bin/jest.js \
+            --config apps/api/jest.config.ts \
+            --runInBand --no-cache --testTimeout=30000 \
+            --runTestsByPath \
+            apps/api/src/app/endpoints/users/user.controller.spec.ts \
+            apps/api/src/app/endpoints/users/user-spookyfolio-settings.spec.ts \
+            apps/api/src/app/endpoints/users/user-targets-settings.spec.ts \
+            apps/api/src/services/user/user.service.spec.ts \
+            apps/api/src/services/user/user-settings.helper.spec.ts
       - name: Preserve Jest evidence
         if: always()
         uses: actions/upload-artifact@v4
