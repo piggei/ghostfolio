@@ -12,52 +12,64 @@ import { PerformanceCalculationType } from '@ghostfolio/common/types/performance
 
 import { merge } from 'lodash-es';
 
+// Keep the legacy truthiness semantics, including zero and empty strings.
+// A nullish-only default would change existing financial settings behavior.
+function defaultIfFalsy<T>(value: T, fallback: T): T {
+  if (value) {
+    return value;
+  }
+
+  return fallback;
+}
+
 /** Resolve the same defaults as the authenticated user read path. */
 export function applyUserSettingsDefaults(settings: UserSettings): void {
   // Set default value for annual interest rate
-  if (!settings.annualInterestRate) {
-    settings.annualInterestRate = 5;
-  }
+  settings.annualInterestRate = defaultIfFalsy(settings.annualInterestRate, 5);
 
   // Set default value for base currency
-  if (!settings.baseCurrency) {
-    settings.baseCurrency = DEFAULT_CURRENCY;
-  }
+  settings.baseCurrency = defaultIfFalsy(
+    settings.baseCurrency,
+    DEFAULT_CURRENCY
+  );
 
   // Set default value for date range
   settings.dateRange =
-    settings.viewMode === 'ZEN' ? 'max' : (settings.dateRange ?? DEFAULT_DATE_RANGE);
+    settings.viewMode === 'ZEN'
+      ? 'max'
+      : (settings.dateRange ?? DEFAULT_DATE_RANGE);
 
   // Set default value for performance calculation type
-  if (!settings.performanceCalculationType) {
-    settings.performanceCalculationType = PerformanceCalculationType.ROAI;
-  }
+  settings.performanceCalculationType = defaultIfFalsy(
+    settings.performanceCalculationType,
+    PerformanceCalculationType.ROAI
+  );
 
   // Set default value for projected total amount
-  if (!settings.projectedTotalAmount) {
-    settings.projectedTotalAmount = 0;
-  }
+  settings.projectedTotalAmount = defaultIfFalsy(
+    settings.projectedTotalAmount,
+    0
+  );
 
   // Set default value for safe withdrawal rate
-  if (!settings.safeWithdrawalRate) {
-    settings.safeWithdrawalRate = 0.04;
-  }
+  settings.safeWithdrawalRate = defaultIfFalsy(
+    settings.safeWithdrawalRate,
+    0.04
+  );
 
   // Set default value for savings rate
-  if (!settings.savingsRate) {
-    settings.savingsRate = 0;
-  }
+  settings.savingsRate = defaultIfFalsy(settings.savingsRate, 0);
 
   // Set default value for view mode
-  if (!settings.viewMode) {
-    settings.viewMode = 'DEFAULT';
-  }
+  settings.viewMode = defaultIfFalsy(settings.viewMode, 'DEFAULT');
 
   settings.xRayRules = getXRayRulesSettings(settings);
 }
 
 /** Apply the existing subscription projection before merging a request. */
-export function applyBasicUserSettingsRestrictions(settings: UserSettings): void {
+export function applyBasicUserSettingsRestrictions(
+  settings: UserSettings
+): void {
   settings.benchmark = undefined;
   settings.holdingsViewMode = undefined;
   settings.isGhostfolioAiEnabled = undefined;

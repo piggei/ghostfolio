@@ -552,9 +552,11 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
           colorScheme: 'DARK'
         });
         expect(
-          (await prisma.settings.findUniqueOrThrow({
-            where: { userId: otherId }
-          })).settings
+          (
+            await prisma.settings.findUniqueOrThrow({
+              where: { userId: otherId }
+            })
+          ).settings
         ).toMatchObject({
           baseCurrency: 'USD',
           locale: 'en-US',
@@ -563,9 +565,11 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
         // The first user is still blocked even after the second has committed.
         await expectBlockedBy(pid);
         expect(
-          (await prisma.settings.findUniqueOrThrow({
-            where: { userId: ownerId }
-          })).settings
+          (
+            await prisma.settings.findUniqueOrThrow({
+              where: { userId: ownerId }
+            })
+          ).settings
         ).toEqual(previous);
         release();
         const response = await pending;

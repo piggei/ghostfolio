@@ -31,6 +31,31 @@ describe('prepareUserSettingsUpdate', () => {
     expect(current).toEqual({});
   });
 
+  it('preserves legacy falsy defaults without changing explicit PUT values', () => {
+    const current: UserSettings = {
+      annualInterestRate: 0,
+      baseCurrency: '',
+      projectedTotalAmount: 0,
+      safeWithdrawalRate: 0,
+      savingsRate: 0
+    };
+    expect(prepareUserSettingsUpdate({ current, data: {} })).toMatchObject({
+      annualInterestRate: 5,
+      baseCurrency: DEFAULT_CURRENCY,
+      projectedTotalAmount: 0,
+      safeWithdrawalRate: 0.04,
+      savingsRate: 0
+    });
+    expect(
+      prepareUserSettingsUpdate({
+        current,
+        data: { annualInterestRate: 0, safeWithdrawalRate: 0 }
+      })
+    ).toMatchObject({ annualInterestRate: 0, safeWithdrawalRate: 0 });
+    expect(current.annualInterestRate).toBe(0);
+    expect(current.safeWithdrawalRate).toBe(0);
+  });
+
   it('uses the latest base settings when resolving derived X-Ray defaults', () => {
     const saved = prepareUserSettingsUpdate({
       current: { baseCurrency: 'EUR', locale: 'it-IT', viewMode: 'ZEN' },

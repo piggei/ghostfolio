@@ -1824,7 +1824,8 @@ describeDb('Portfolio JSON restore with PostgreSQL', () => {
       });
 
     let pendingRestore: ReturnType<typeof service.run> | undefined;
-    let pendingSettings: ReturnType<UserService['updateUserSetting']> | undefined;
+    let pendingSettings:
+      ReturnType<UserService['updateUserSetting']> | undefined;
     try {
       pendingRestore = service.run(
         { ...input, digest: plan.digest },

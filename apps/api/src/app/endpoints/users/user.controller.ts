@@ -20,7 +20,11 @@ import {
   UpdateUserSettingDto
 } from '@ghostfolio/common/dtos';
 import { isUserSettingOfAuthenticatedUser } from '@ghostfolio/common/helper';
-import { AccessTokenResponse, User, UserItem } from '@ghostfolio/common/interfaces';
+import {
+  AccessTokenResponse,
+  User,
+  UserItem
+} from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import type {
   ImpersonationContext,

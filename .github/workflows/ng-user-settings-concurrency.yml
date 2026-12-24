@@ -90,7 +90,8 @@ jobs:
             apps/api/src/app/endpoints/users/user-spookyfolio-settings.spec.ts \
             apps/api/src/app/endpoints/users/user-targets-settings.spec.ts \
             apps/api/src/services/user/user.service.spec.ts \
-            apps/api/src/services/user/user-settings.helper.spec.ts
+            apps/api/src/services/user/user-settings.helper.spec.ts \
+            apps/api/src/services/user/user-setting-notification.spec.ts
       - name: Create isolated restore database
         shell: bash
         run: |

@@ -8,13 +8,31 @@ describe('User settings post-commit notification', () => {
   it('waits after persistence, but preserves the saved settings if notification fails', async () => {
     const settings = { baseCurrency: 'EUR' };
     const upsert = jest.fn().mockResolvedValue({ settings });
+    const tx = {
+      $queryRaw: jest.fn().mockResolvedValue([{ id: 'user-1' }]),
+      settings: {
+        findUnique: jest.fn().mockResolvedValue({ settings }),
+        upsert
+      }
+    };
+    let committed = false;
+    const transaction = jest.fn(
+      async (
+        run: (client: typeof tx) => Promise<{ settings: typeof settings }>
+      ) => {
+        committed = false;
+        const result = await run(tx);
+        committed = true;
+        return result;
+      }
+    );
     const emitter = new EventEmitter2();
     const service = new UserService(
       null,
       null,
       emitter,
       null,
-      { settings: { upsert } } as never,
+      { $transaction: transaction } as never,
       null,
       null,
       null,
@@ -24,7 +42,9 @@ describe('User settings post-commit notification', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
+    let committedAtNotification = false;
     const listener = jest.fn(async () => {
+      committedAtNotification = committed;
       await gate;
       throw new Error('synthetic notification failure');
     });
@@ -33,7 +53,7 @@ describe('User settings post-commit notification', () => {
     const pending = service.updateUserSetting({
       emitPortfolioChangedEvent: true,
       userId: 'user-1',
-      userSettings: settings as never
+      data: settings
     });
     void pending.then(
       () => {
@@ -45,8 +65,15 @@ describe('User settings post-commit notification', () => {
     );
     try {
       await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(transaction).toHaveBeenCalledTimes(1);
+      expect(tx.$queryRaw).toHaveBeenCalledTimes(1);
+      expect(tx.settings.findUnique).toHaveBeenCalledWith({
+        where: { userId: 'user-1' }
+      });
       expect(upsert).toHaveBeenCalledTimes(1);
+      expect(committed).toBe(true);
       expect(listener).toHaveBeenCalledTimes(1);
+      expect(committedAtNotification).toBe(true);
       expect(settled).toBe(false);
     } finally {
       release();
@@ -58,9 +85,10 @@ describe('User settings post-commit notification', () => {
       service.updateUserSetting({
         emitPortfolioChangedEvent: true,
         userId: 'user-1',
-        userSettings: settings as never
+        data: settings
       })
     ).rejects.toThrow('database write failed');
+    expect(committed).toBe(false);
     expect(listener).toHaveBeenCalledTimes(1);
   });
 });
