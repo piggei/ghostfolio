@@ -6,7 +6,13 @@ import { Prisma } from '@prisma/client';
 
 import { ExchangeRateDataService } from './exchange-rate-data.service';
 
-describe('NG causal FX real PostgreSQL', () => {
+// This integration suite requires an explicitly configured disposable database.
+const describeDb =
+  process.env.CAUSAL_FX_TEST_DATABASE_URL !== undefined
+    ? describe
+    : describe.skip;
+
+describeDb('NG causal FX real PostgreSQL', () => {
   let prisma: PrismaService;
   let service: ExchangeRateDataService;
   const day = (s: string) => new Date(`${s}T00:00:00Z`);
