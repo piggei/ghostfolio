@@ -1,5 +1,47 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.108.0
+
+### Official Ghostfolio updates
+
+#### [Ghostfolio 3.108.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.108.0)
+
+##### Added
+
+- Set up the language localization for Swedish (`sv`)
+- Added a confirmation message to the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Added a tool to get the scratchpad to the server of the Model Context Protocol (MCP) (experimental)
+
+##### Changed
+
+- Improved the usability of the splits table in the asset profile dialog of the admin control panel by adding an actions menu and a confirmation dialog for the deletion (experimental)
+- Skipped the _EOD Historical Data_ and _Financial Modeling Prep_ services without an API key in the get quotes and get historical functionality of the data provider service
+- Upgraded `@rekog/mcp-nest` from version `2.0.9` to `2.3.0`
+- Upgraded `Nx` from version `23.3.1` to `24.1.1`
+
+##### Fixed
+
+- Fixed the values in base currency in the holding detail dialog if the exchange rate is missing
+- Fixed the missing localization of the portfolio proportion charts in the asset profile details dialog of the admin control panel
+- Fixed the cash balance update in the transfer between accounts and in the creation of an activity if the exchange rate is missing
+
+##### Special Thanks
+
+- @0xNorin
+
+### Integration-specific changes
+
+- fix(test): gate causal FX PostgreSQL integration on explicit configuration (f5a1eebae)
+- fix(deps): mitigate effect and underscore vulnerabilities (a11e37d22)
+- fix(deps): mitigate inherited dependency vulnerabilities (f72646244)
+- refactor(ui): simplify portfolio performance labels (10746f112)
+- fix(data-gathering): validate historical job dates (98bd192c8)
+- merge: integrate Ghostfolio upstream 3.108.0 into NG (6e93f609b)
+- fix(subscription): adopt upstream active subscription guard (11314246a)
+- fix(subscription): adopt upstream active subscription guard (06e86028d)
+- fix(data-provider): adopt upstream API key guard (e2db944e2)
+- fix(data-provider): adopt upstream API key guard (117ad8064)
+
 ## 3.107.1
 
 ### Integration-specific changes
