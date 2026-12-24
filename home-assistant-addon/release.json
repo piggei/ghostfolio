@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
   "identity": {
-    "integration_tag": "integration-3.108.0-54",
-    "source_commit": "f5a1eebaec4225043e270e5c67cf5419b50e6e13",
-    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:38a2f40161884a215b4199ec24aed82f3a32065477370ff234c6abd2b0fbdaeb",
+    "integration_tag": "integration-3.108.0-55",
+    "source_commit": "58655fca6cbbe13698ad571f95aec99f239091e6",
+    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:b50c3667f59fe5a78f12dd0a7574c8f205c5e2de6d0374fb0989f43fac523b7f",
     "ghostfolio_version": "3.108.0",
     "addon_source_revision": "f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa"
   },
-  "addon_version": "3.108.0",
+  "addon_version": "3.108.1",
   "state": "activated",
   "qualified": {
     "amd64": {
       "os": "linux",
       "architecture": "amd64",
-      "digest": "sha256:7bba90d9ac82bc1ec53f4666ac5df1c19e7615abb8091a2081f8c04a82a49b49"
+      "digest": "sha256:89e830e6877e424e70eba7149375b65a5570ad497f2a165c33f14d89a0076bad"
     },
     "aarch64": {
       "os": "linux",
       "architecture": "arm64",
-      "digest": "sha256:4f96e59e714c31b16b4ea97a485bb7e9880829b9d2122b0de923483ebca36e53"
+      "digest": "sha256:e5fa4aa02c54b7a02ecf49dc081e37e8a68142cfd485b045b99df976206baef9"
     }
   },
   "published": {
     "amd64": {
       "os": "linux",
       "architecture": "amd64",
-      "digest": "sha256:7bba90d9ac82bc1ec53f4666ac5df1c19e7615abb8091a2081f8c04a82a49b49"
+      "digest": "sha256:89e830e6877e424e70eba7149375b65a5570ad497f2a165c33f14d89a0076bad"
     },
     "aarch64": {
       "os": "linux",
       "architecture": "arm64",
-      "digest": "sha256:4f96e59e714c31b16b4ea97a485bb7e9880829b9d2122b0de923483ebca36e53"
+      "digest": "sha256:e5fa4aa02c54b7a02ecf49dc081e37e8a68142cfd485b045b99df976206baef9"
     }
   }
 }

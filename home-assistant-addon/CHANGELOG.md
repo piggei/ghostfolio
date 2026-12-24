@@ -1,5 +1,13 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.108.1
+
+### Integration-specific changes
+
+- fix(ng): separate mobile navigation preferences from web settings (58655fca6)
+- docs(ng): consolidate feature guides and localization (e027af51b)
+- docs(release): consolidate broker import release notes (8a92ebae0)
+
 ## 3.108.0
 
 ### Official Ghostfolio updates
