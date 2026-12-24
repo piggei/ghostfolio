@@ -1,0 +1,90 @@
+name: NG user settings concurrency
+
+on:
+  push:
+    branches:
+      - fix/ng-atomic-user-settings-updates
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ng-user-settings-concurrency-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  postgres:
+    if: github.repository == 'piggei/ghostfolio' && github.ref == 'refs/heads/fix/ng-atomic-user-settings-updates'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: settings_ci
+          POSTGRES_PASSWORD: settings_ci_disposable
+          POSTGRES_DB: spookyfolio_test_settings
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://settings_ci:settings_ci_disposable@127.0.0.1:5433/spookyfolio_test_settings
+      DIRECT_URL: postgresql://settings_ci:settings_ci_disposable@127.0.0.1:5433/spookyfolio_test_settings
+      SPOOKYFOLIO_TEST_DATABASE_URL: postgresql://settings_ci:settings_ci_disposable@127.0.0.1:5433/spookyfolio_test_settings
+      DOTENV_CONFIG_PATH: .env.example
+      HUSKY: '0'
+      NX_DAEMON: 'false'
+      TEST_TZ: UTC
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Migrate disposable database
+        run: npx prisma migrate deploy --config .config/prisma.ts
+      - name: Execute REST concurrency regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SPOOKYFOLIO_TEST_DATABASE_URL"
+          node -r dotenv/config node_modules/jest/bin/jest.js \
+            --config apps/api/jest.config.ts \
+            --runInBand --no-cache --testTimeout=30000 \
+            --json --outputFile="$RUNNER_TEMP/ng-user-settings-jest.json" \
+            --runTestsByPath \
+            apps/api/src/app/endpoints/users/user-spookyfolio-settings.integration.spec.ts
+          node - "$RUNNER_TEMP/ng-user-settings-jest.json" <<'NODE'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const report = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+          assert.equal(report.success, true);
+          assert.equal(report.numTotalTestSuites, 1);
+          assert.equal(report.numPassedTestSuites, 1);
+          assert.equal(report.numPendingTestSuites, 0);
+          assert.equal(report.numTotalTests, 7);
+          assert.equal(report.numPassedTests, 7);
+          assert.equal(report.numPendingTests, 0);
+          assert.equal(report.numFailedTests, 0);
+          assert.equal(report.numTodoTests, 0);
+          assert.equal(report.testResults[0].assertionResults.length, 7);
+          assert(report.testResults[0].assertionResults.every((test) => test.status === 'passed'));
+          console.log('Qualified: all seven REST PostgreSQL tests ran and passed.');
+          NODE
+      - name: Preserve Jest evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ng-user-settings-jest-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ng-user-settings-jest.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -10,6 +10,7 @@ import { TagService } from '@ghostfolio/api/services/tag/tag.service';
 import { UserService } from '@ghostfolio/api/services/user/user.service';
 import { HEADER_KEY_IMPERSONATION } from '@ghostfolio/common/config';
 import { UserSettings } from '@ghostfolio/common/interfaces';
+import { createDefaultPortfolioTarget } from '@ghostfolio/common/portfolio-targets/portfolio-targets-presets';
 
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -161,7 +162,12 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
     }
   });
 
-  async function put(body: object, userId?: string, access?: string) {
+  async function put(
+    body: object,
+    userId?: string,
+    access?: string,
+    signal?: AbortSignal
+  ) {
     const headers = new Headers({ 'Content-Type': 'application/json' });
     if (userId)
       headers.set('Authorization', `Bearer ${jwt.sign({ id: userId })}`);
@@ -169,8 +175,57 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
     return fetch(`${baseUrl}/api/v1/user/setting`, {
       body: JSON.stringify(body),
       headers,
-      method: 'PUT'
+      method: 'PUT',
+      signal
     });
+  }
+
+  // Both authenticated requests must reach the real persistence service before
+  // either is allowed to write. Do not mock Prisma or the settings merge.
+  async function concurrentPuts(first: object, second: object) {
+    const service = app.get(UserService);
+    const original = service.updateUserSetting.bind(service);
+    let arrivals = 0;
+    let expired = false;
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const timeout = setTimeout(() => {
+      expired = true;
+      release();
+    }, 10_000);
+    const spy = jest
+      .spyOn(service, 'updateUserSetting')
+      .mockImplementation(async (args) => {
+        if (++arrivals === 2) release();
+        await gate;
+        if (expired || arrivals !== 2) {
+          throw new Error(
+            'Both authenticated PUT requests must reach persistence'
+          );
+        }
+        return original(args);
+      });
+
+    try {
+      const results = await Promise.allSettled([
+        put(first, ownerId, undefined, AbortSignal.timeout(20_000)),
+        put(second, ownerId, undefined, AbortSignal.timeout(20_000))
+      ]);
+      if (expired || arrivals !== 2) {
+        throw new Error('Concurrent PUT synchronization failed');
+      }
+      const responses = results.map((result) => {
+        if (result.status === 'rejected') throw result.reason;
+        return result.value;
+      });
+      await Promise.all(responses.map((response) => response.text()));
+      expect(responses.map((response) => response.status)).toEqual([200, 200]);
+    } finally {
+      clearTimeout(timeout);
+      spy.mockRestore();
+    }
   }
 
   async function expectStored(expected: UserSettings) {
@@ -213,6 +268,75 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
       await expectStored({ ...previous, locale });
     }
   });
+
+  it.each([true, false])(
+    'preserves disjoint concurrent common settings updates (NG=%s)',
+    async (edition) => {
+      ng = edition;
+      await concurrentPuts({ colorScheme: 'DARK' }, { locale: 'de-DE' });
+      await expectStored({ ...previous, colorScheme: 'DARK', locale: 'de-DE' });
+    },
+    30_000
+  );
+
+  it('preserves sibling legacy Spookyfolio settings across concurrent writes', async () => {
+    await concurrentPuts(
+      { spookyfolio: { showPnl: true } },
+      { spookyfolio: { showTargets: true } }
+    );
+    await expectStored({
+      ...previous,
+      spookyfolio: { showPnl: true, showTargets: true }
+    });
+  }, 30_000);
+
+  it('preserves explicit resets across concurrent unrelated writes', async () => {
+    await prisma.settings.update({
+      where: { userId: ownerId },
+      data: { settings: { ...previous, retirementDate: '2030-01-01' } }
+    });
+    await concurrentPuts(
+      { hidePnlCalendar: false, retirementDate: null },
+      { locale: 'de-DE' }
+    );
+    const row = await prisma.settings.findUniqueOrThrow({
+      where: { userId: ownerId }
+    });
+    expect(row.settings).not.toHaveProperty('hidePnlCalendar');
+    expect(row.settings).not.toHaveProperty('retirementDate');
+    await expectStored({
+      baseCurrency: previous.baseCurrency,
+      language: previous.language,
+      locale: 'de-DE',
+      spookyfolio: previous.spookyfolio
+    });
+  }, 30_000);
+
+  it('preserves complete Portfolio Targets replacement across concurrent unrelated writes', async () => {
+    const oldProfile = createDefaultPortfolioTarget();
+    await prisma.settings.update({
+      where: { userId: ownerId },
+      data: {
+        settings: {
+          ...previous,
+          portfolioTargets: {
+            version: 1,
+            activeProfileId: 'global',
+            profiles: [oldProfile]
+          }
+        }
+      }
+    });
+    const profile = { ...oldProfile, name: 'Custom' };
+    delete profile.presetId;
+    const portfolioTargets = {
+      version: 1 as const,
+      activeProfileId: 'global',
+      profiles: [profile]
+    };
+    await concurrentPuts({ portfolioTargets }, { locale: 'de-DE' });
+    await expectStored({ ...previous, locale: 'de-DE', portfolioTargets });
+  }, 30_000);
 
   it('rejects unauthorized, impersonated, invalid and standard-edition mobile writes', async () => {
     const patch = { spookyfolio: { showPnl: true } };
