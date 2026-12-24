@@ -23,6 +23,7 @@ import { Test } from '@nestjs/testing';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { Prisma } from '@prisma/client';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 
 import { UserController } from './user.controller';
 
@@ -34,6 +35,7 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
   const jwt = new JwtService({ secret });
   const ownerId = randomUUID();
   const demoId = randomUUID();
+  const otherId = randomUUID();
   const accessId = randomUUID();
   const emitter = new EventEmitter2();
   const previous = {
@@ -67,7 +69,7 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
     );
     expect(await prisma.user.count()).toBe(0);
     await prisma.user.createMany({
-      data: [{ id: ownerId }, { id: demoId, role: 'DEMO' }]
+      data: [{ id: ownerId }, { id: otherId }, { id: demoId, role: 'DEMO' }]
     });
     fixturesCreated = true;
     await prisma.access.create({
@@ -157,7 +159,7 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
     try {
       if (fixturesCreated) {
         await prisma.user.deleteMany({
-          where: { id: { in: [ownerId, demoId] } }
+          where: { id: { in: [ownerId, otherId, demoId] } }
         });
       }
     } finally {
@@ -448,6 +450,243 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
     expect(response.status).toBe(200);
     await expectStored({ ...previous, locale: 'de-DE' });
   }, 30_000);
+
+  // Independent connection pool models a second backend instance (or restore).
+  // The holder deliberately touches no financial or settings data.
+  async function withOwnerLock(
+    exercise: (pid: number, release: () => void) => Promise<void>
+  ) {
+    const blocker = new PrismaService(
+      new ConfigService({ DATABASE_URL: databaseUrl })
+    );
+    let release!: () => void;
+    let acquired!: (pid: number) => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const ready = new Promise<number>((resolve) => {
+      acquired = resolve;
+    });
+    const held = blocker.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`
+          SELECT "id" FROM "User" WHERE "id" = ${ownerId} FOR UPDATE
+        `;
+        const [row] = await tx.$queryRaw<{ pid: number }[]>`
+          SELECT pg_backend_pid() AS pid
+        `;
+        acquired(row.pid);
+        await gate;
+      },
+      { timeout: 40_000, maxWait: 5000 }
+    );
+    try {
+      const pid = await Promise.race([
+        ready,
+        held.then(() => {
+          throw new Error('Owner lock was released before the test started');
+        }),
+        delay(5000, undefined, { ref: false }).then(() => {
+          throw new Error('Owner lock acquisition timed out');
+        })
+      ]);
+      await exercise(pid, release);
+    } finally {
+      release();
+      try {
+        await held;
+      } finally {
+        await blocker.$disconnect();
+      }
+    }
+  }
+
+  async function expectBlockedBy(pid: number) {
+    const deadline = Date.now() + 5000;
+    while (Date.now() < deadline) {
+      const [row] = await prisma.$queryRaw<{ waiting: boolean }[]>`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_stat_activity
+          WHERE datname = current_database()
+            AND wait_event_type = 'Lock'
+            AND query LIKE '%FOR UPDATE%'
+            AND query LIKE '%"User"%'
+            AND ${pid} = ANY(pg_blocking_pids(pid))
+        ) AS waiting
+      `;
+      if (row.waiting) return;
+      await delay(25);
+    }
+    throw new Error('Expected settings transaction to wait on owner lock');
+  }
+
+  it('allows another user to commit while the first user waits for its owner lock', async () => {
+    await prisma.settings.upsert({
+      where: { userId: otherId },
+      create: {
+        userId: otherId,
+        settings: { baseCurrency: 'USD', locale: 'en-US' }
+      },
+      update: { settings: { baseCurrency: 'USD', locale: 'en-US' } }
+    });
+    await withOwnerLock(async (pid, release) => {
+      const pending = put(
+        { locale: 'de-DE' },
+        ownerId,
+        undefined,
+        AbortSignal.timeout(25_000)
+      );
+      void pending.catch(() => undefined);
+      try {
+        await expectBlockedBy(pid);
+        const other = await put(
+          { colorScheme: 'DARK' },
+          otherId,
+          undefined,
+          AbortSignal.timeout(5000)
+        );
+        expect(other.status).toBe(200);
+        expect(await other.json()).toMatchObject({
+          baseCurrency: 'USD',
+          locale: 'en-US',
+          colorScheme: 'DARK'
+        });
+        expect(
+          (await prisma.settings.findUniqueOrThrow({
+            where: { userId: otherId }
+          })).settings
+        ).toMatchObject({
+          baseCurrency: 'USD',
+          locale: 'en-US',
+          colorScheme: 'DARK'
+        });
+        // The first user is still blocked even after the second has committed.
+        await expectBlockedBy(pid);
+        expect(
+          (await prisma.settings.findUniqueOrThrow({
+            where: { userId: ownerId }
+          })).settings
+        ).toEqual(previous);
+        release();
+        const response = await pending;
+        expect(response.status).toBe(200);
+        await response.text();
+        await expectStored({ ...previous, locale: 'de-DE' });
+      } finally {
+        release();
+        await pending.catch(() => undefined);
+      }
+    });
+  }, 35_000);
+
+  it('does not commit or emit after the settings transaction expires under a real owner lock', async () => {
+    const eventName = PortfolioChangedEvent.getName();
+    const listener = jest.fn();
+    const before = await prisma.settings.findUniqueOrThrow({
+      where: { userId: ownerId }
+    });
+    emitter.on(eventName, listener);
+    try {
+      await withOwnerLock(async (pid, release) => {
+        const pending = put(
+          { baseCurrency: 'CHF' },
+          ownerId,
+          undefined,
+          AbortSignal.timeout(32_000)
+        );
+        void pending.catch(() => undefined);
+        try {
+          await expectBlockedBy(pid);
+          // Keep the real lock beyond the production 15-second transaction
+          // timeout. Release it even if the driver reports expiry only after
+          // the pending SQL statement returns.
+          await delay(16_000);
+          release();
+          const response = await pending;
+          expect(response.status).toBe(500);
+          await response.text();
+          expect(listener).not.toHaveBeenCalled();
+          expect(
+            await prisma.settings.findUniqueOrThrow({
+              where: { userId: ownerId }
+            })
+          ).toEqual(before);
+        } finally {
+          release();
+          await pending.catch(() => undefined);
+        }
+      });
+      const response = await put({ baseCurrency: 'CHF' }, ownerId);
+      expect(response.status).toBe(200);
+      await response.text();
+      expect(listener).toHaveBeenCalledTimes(1);
+      await expectStored({ ...previous, baseCurrency: 'CHF' });
+    } finally {
+      emitter.off(eventName, listener);
+    }
+  }, 50_000);
+
+  it('preserves every disjoint update in a concurrent authenticated request burst', async () => {
+    const updates: UserSettings[] = [
+      { colorScheme: 'DARK' },
+      { locale: 'de-DE' },
+      { language: 'de' },
+      { hideOverviewHoldings: true },
+      { holdingsViewMode: 'CHART' },
+      { annualInterestRate: 7 },
+      { emergencyFund: 1234 },
+      { savingsRate: 0.2 }
+    ];
+    const expected = Object.assign({}, previous, ...updates);
+    const startSequential = performance.now();
+    for (const data of updates) {
+      const response = await put(
+        data,
+        ownerId,
+        undefined,
+        AbortSignal.timeout(20_000)
+      );
+      expect(response.status).toBe(200);
+      await response.text();
+    }
+    const sequentialMs = performance.now() - startSequential;
+    await expectStored(expected);
+    await prisma.settings.update({
+      where: { userId: ownerId },
+      data: { settings: previous }
+    });
+
+    const startConcurrent = performance.now();
+    const timings = await Promise.allSettled(
+      updates.map(async (data) => {
+        const start = performance.now();
+        const response = await put(
+          data,
+          ownerId,
+          undefined,
+          AbortSignal.timeout(20_000)
+        );
+        expect(response.status).toBe(200);
+        await response.text();
+        return performance.now() - start;
+      })
+    );
+    const concurrentMs = performance.now() - startConcurrent;
+    const requestMs = timings.map((result) => {
+      if (result.status === 'rejected') throw result.reason;
+      return result.value;
+    });
+    await expectStored(expected);
+    console.info(
+      'SETTINGS_BURST_TIMINGS ' +
+        JSON.stringify({
+          requests: updates.length,
+          sequentialMs,
+          concurrentMs,
+          maxConcurrentRequestMs: Math.max(...requestMs)
+        })
+    );
+  }, 50_000);
 
   it('rejects unauthorized, impersonated, invalid and standard-edition mobile writes', async () => {
     const patch = { spookyfolio: { showPnl: true } };
