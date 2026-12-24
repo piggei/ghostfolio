@@ -15020,6 +15020,34 @@
       "source_context_sha256": "ca3684e2dff801f16a9eaa85d68bf7fbb88e19626099063437085e9e7f5c3527",
       "consumer": "Historical Ghostfolio-NG guide translations",
       "reason": "Replaced by ngGuideTimingExampleV2 in the guide update. Retain the historical translations."
+    },
+    "ngSpookyfolioShowPnl": {
+      "classification": "retained-obsolete",
+      "source": "Show P&L tab",
+      "source_context_sha256": "8e6f91d20435cdd768354ac465e73714b7dd4274f44fe98a9e3d4e81923645b8",
+      "consumer": "Historical web settings for Spookyfolio navigation",
+      "reason": "NG-B removes the web controls for mobile navigation. Spookyfolio 0.7.2 stores these choices locally. Preserve the historical translations."
+    },
+    "ngSpookyfolioShowPnlHint": {
+      "classification": "retained-obsolete",
+      "source": "Show the profit and loss tab in the mobile app",
+      "source_context_sha256": "e10739849e109715f8d7cf60be6977ed215a8705caf8a730afb2e692ed0a7497",
+      "consumer": "Historical web settings for Spookyfolio navigation",
+      "reason": "NG-B removes the web controls for mobile navigation. Spookyfolio 0.7.2 stores these choices locally. Preserve the historical translations."
+    },
+    "ngSpookyfolioShowTargets": {
+      "classification": "retained-obsolete",
+      "source": "Show portfolio targets tab",
+      "source_context_sha256": "78d1a08df129f868d443a2e1a4ef7ae39f036e162613ca8c69747e5fec8adb47",
+      "consumer": "Historical web settings for Spookyfolio navigation",
+      "reason": "NG-B removes the web controls for mobile navigation. Spookyfolio 0.7.2 stores these choices locally. Preserve the historical translations."
+    },
+    "ngSpookyfolioShowTargetsHint": {
+      "classification": "retained-obsolete",
+      "source": "Show the portfolio targets tab in the mobile app",
+      "source_context_sha256": "f3ea7ffeb35244c249dead9858410beaa107bde35fbd29ac8a31ca6a57c976ef",
+      "consumer": "Historical web settings for Spookyfolio navigation",
+      "reason": "NG-B removes the web controls for mobile navigation. Spookyfolio 0.7.2 stores these choices locally. Preserve the historical translations."
     }
   }
 }

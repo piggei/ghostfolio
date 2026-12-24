@@ -110,7 +110,6 @@ export class GfUserAccountSettingsComponent implements OnInit {
   protected readonly isFingerprintSupported = this.doesBrowserSupportAuthn();
   protected isLoading = true;
   protected isUpdatingOverviewVisibility = false;
-  protected isUpdatingSpookyfolioPreferences = false;
   protected readonly isGhostfolioNg: boolean;
   protected isWebAuthnEnabled: boolean;
   protected readonly language = document.documentElement.lang;
@@ -378,48 +377,6 @@ export class GfUserAccountSettingsComponent implements OnInit {
       .subscribe((user) => {
         this.user = user;
         event.source.checked = !user.settings[key];
-      });
-  }
-
-  protected onSpookyfolioVisibilityChange(
-    key: 'showPnl' | 'showTargets',
-    event: MatSlideToggleChange
-  ) {
-    if (
-      !this.isGhostfolioNg ||
-      this.hasImpersonationId ||
-      !this.hasPermissionToUpdateUserSettings ||
-      this.isUpdatingSpookyfolioPreferences
-    ) {
-      event.source.checked = this.user.settings.spookyfolio?.[key] !== false;
-      return;
-    }
-
-    this.isUpdatingSpookyfolioPreferences = true;
-
-    this.dataService
-      .putUserSetting({ spookyfolio: { [key]: event.checked } })
-      .pipe(
-        switchMap(() => this.userService.get(true)),
-        catchError(() => {
-          event.source.checked =
-            this.user.settings.spookyfolio?.[key] !== false;
-          this.snackBar.open(
-            $localize`Oops! Something went wrong.`,
-            undefined,
-            { duration: ms('3 seconds') }
-          );
-          return EMPTY;
-        }),
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => {
-          this.isUpdatingSpookyfolioPreferences = false;
-          this.changeDetectorRef.markForCheck();
-        })
-      )
-      .subscribe((user) => {
-        this.user = user;
-        event.source.checked = user.settings.spookyfolio?.[key] !== false;
       });
   }
 

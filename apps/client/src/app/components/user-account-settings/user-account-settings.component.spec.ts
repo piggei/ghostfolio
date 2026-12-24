@@ -167,58 +167,61 @@ describe('NG benchmark settings selector', () => {
     return toggle;
   }
 
-  it('defaults Spookyfolio preferences to visible and sends independent updates', async () => {
-    const { fixture, putUserSetting } = await create(true, false, {
-      userPermissions: [permissions.updateUserSettings]
-    });
-    const pnl = visibilityToggle(fixture, 'spookyfolioPnl');
-    const targets = visibilityToggle(fixture, 'spookyfolioTargets');
-    expect(pnl.checked).toBe(true);
-    expect(targets.checked).toBe(true);
-    expect(pnl.disabled).toBe(false);
-    expect(targets.disabled).toBe(false);
-    pnl.change.emit({ source: pnl, checked: false });
-    targets.change.emit({ source: targets, checked: false });
-    expect(putUserSetting.mock.calls).toEqual([
-      [{ spookyfolio: { showPnl: false } }],
-      [{ spookyfolio: { showTargets: false } }]
-    ]);
-  });
-
-  it('preserves saved Spookyfolio preferences in Zen without write permission', async () => {
-    const { fixture, putUserSetting } = await create(true, false, {
-      settings: {
-        viewMode: 'ZEN',
-        spookyfolio: { showPnl: false, showTargets: true }
-      }
-    });
-    const pnl = visibilityToggle(fixture, 'spookyfolioPnl');
-    const targets = visibilityToggle(fixture, 'spookyfolioTargets');
-    expect(pnl.checked).toBe(false);
-    expect(targets.checked).toBe(true);
-    expect(pnl.disabled).toBe(true);
-    expect(targets.disabled).toBe(true);
-    pnl.change.emit({ source: pnl, checked: true });
-    expect(putUserSetting).not.toHaveBeenCalled();
-  });
-
   it.each([
-    { ng: false, impersonated: false },
-    { ng: true, impersonated: true }
+    { ng: true, impersonated: false },
+    { ng: true, impersonated: true },
+    { ng: false, impersonated: false }
   ])(
-    'hides Spookyfolio preferences outside the authorized NG context: %p',
+    'keeps web controls and omits the mobile section: %p',
     async ({ ng, impersonated }) => {
-      const { fixture, putUserSetting } = await create(ng, false, {
+      const { fixture, putUserSetting, user } = await create(ng, false, {
         impersonated,
-        userPermissions: [permissions.updateUserSettings],
-        settings: { spookyfolio: { showPnl: false } }
+        userPermissions: [
+          permissions.updateUserSettings,
+          permissions.updateViewMode
+        ],
+        settings: {
+          isRestrictedView: true,
+          viewMode: 'ZEN',
+          spookyfolio: { showPnl: false, showTargets: true }
+        }
       });
-      const names = fixture.debugElement
-        .queryAll(By.directive(MatSlideToggle))
-        .map((element) => (element.componentInstance as MatSlideToggle).name);
-      expect(names).not.toContain('spookyfolioPnl');
-      expect(names).not.toContain('spookyfolioTargets');
+      const page = fixture.nativeElement as HTMLElement;
+      expect(page.textContent).not.toContain('Spookyfolio');
+      expect(
+        page.querySelector('#spookyfolioPnl-label, #spookyfolioTargets-label')
+      ).toBeNull();
+      expect(visibilityToggle(fixture, 'showOverviewHoldings').checked).toBe(
+        true
+      );
+      expect(visibilityToggle(fixture, 'showPnlCalendar').checked).toBe(true);
       expect(putUserSetting).not.toHaveBeenCalled();
+
+      const sharedToggles = ['Presenter View', 'Zen Mode'].map((label) => {
+        const element = fixture.debugElement
+          .queryAll(By.directive(MatSlideToggle))
+          .find(({ nativeElement }) =>
+            (nativeElement as HTMLElement)
+              .closest('.row')
+              ?.textContent.includes(label)
+          );
+        return requiredTestValue(element).componentInstance as MatSlideToggle;
+      });
+
+      for (const toggle of sharedToggles) {
+        expect(toggle.checked).toBe(true);
+        expect(toggle.disabled).toBe(false);
+        toggle.change.emit({ source: toggle, checked: false });
+      }
+
+      expect(putUserSetting.mock.calls).toEqual([
+        [{ isRestrictedView: false }],
+        [{ viewMode: 'DEFAULT' }]
+      ]);
+      expect(user.settings.spookyfolio).toEqual({
+        showPnl: false,
+        showTargets: true
+      });
     }
   );
 

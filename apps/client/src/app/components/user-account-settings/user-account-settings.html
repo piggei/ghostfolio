@@ -361,66 +361,6 @@
           />
         </div>
       </div>
-      @if (isGhostfolioNg && !hasImpersonationId) {
-        <div class="mt-4 fw-bold">Spookyfolio</div>
-        <div class="align-items-baseline g-0 mt-4 py-1 row">
-          <div class="col col-sm-6 pe-1">
-            <div i18n="@@ngSpookyfolioShowPnl" id="spookyfolioPnl-label">
-              Show P&amp;L tab
-            </div>
-            <div
-              class="hint-text text-body-secondary"
-              i18n="@@ngSpookyfolioShowPnlHint"
-            >
-              Show the profit and loss tab in the mobile app
-            </div>
-          </div>
-          <div class="col-auto col-sm-6 ps-1">
-            <mat-slide-toggle
-              aria-labelledby="spookyfolioPnl-label"
-              color="primary"
-              hideIcon="true"
-              name="spookyfolioPnl"
-              [checked]="user.settings.spookyfolio?.showPnl !== false"
-              [disabled]="
-                !hasPermissionToUpdateUserSettings ||
-                isUpdatingSpookyfolioPreferences
-              "
-              (change)="onSpookyfolioVisibilityChange('showPnl', $event)"
-            />
-          </div>
-        </div>
-        <div class="align-items-baseline g-0 mt-4 py-1 row">
-          <div class="col col-sm-6 pe-1">
-            <div
-              i18n="@@ngSpookyfolioShowTargets"
-              id="spookyfolioTargets-label"
-            >
-              Show portfolio targets tab
-            </div>
-            <div
-              class="hint-text text-body-secondary"
-              i18n="@@ngSpookyfolioShowTargetsHint"
-            >
-              Show the portfolio targets tab in the mobile app
-            </div>
-          </div>
-          <div class="col-auto col-sm-6 ps-1">
-            <mat-slide-toggle
-              aria-labelledby="spookyfolioTargets-label"
-              color="primary"
-              hideIcon="true"
-              name="spookyfolioTargets"
-              [checked]="user.settings.spookyfolio?.showTargets !== false"
-              [disabled]="
-                !hasPermissionToUpdateUserSettings ||
-                isUpdatingSpookyfolioPreferences
-              "
-              (change)="onSpookyfolioVisibilityChange('showTargets', $event)"
-            />
-          </div>
-        </div>
-      }
       <div class="align-items-baseline g-0 mt-4 py-1 row">
         <div class="col col-sm-6 pe-1">
           <div i18n>Biometric Authentication</div>
