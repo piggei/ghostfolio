@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generation": 159,
+  "generation": 160,
   "baseline_version": "3.97.0",
   "current_release": "integration-3.107.0-52",
   "releases": [
@@ -945,6 +945,19 @@
           "digest": "sha256:41e122fe3e16777bd07cc5ebabab8dcd6466d1b7b923f02e18618dd47ad76adc"
         }
       }
+    },
+    {
+      "identity": {
+        "integration_tag": "integration-3.108.0-54",
+        "source_commit": "f5a1eebaec4225043e270e5c67cf5419b50e6e13",
+        "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:38a2f40161884a215b4199ec24aed82f3a32065477370ff234c6abd2b0fbdaeb",
+        "ghostfolio_version": "3.108.0",
+        "addon_source_revision": "f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa"
+      },
+      "addon_version": "3.108.0",
+      "state": "reserved",
+      "qualified": {},
+      "published": {}
     }
   ]
 }
