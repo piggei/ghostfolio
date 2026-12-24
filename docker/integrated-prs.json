@@ -103,6 +103,26 @@
       "integrationCommit": "b6ebe398b164fdb4a34743e9129c966dd7fdd23a",
       "description": "Adds issuer-specific ETF composition enhancers for selected iShares, Vanguard, and Xtrackers funds, with country and sector normalization, coverage validation, and preservation of unclassified exposures. The shared normalizer is proposed separately in upstream PR #8469.",
       "documentationRef": "0fa814791d7f4619fa4a69325850ba380e4dd937"
+    },
+    {
+      "id": "questrade-csv-import",
+      "title": "Questrade — Full CSV Import",
+      "category": "Broker Import",
+      "source": "feat/questrade-import-ng",
+      "documentation": "docs/ng-questrade-import.md",
+      "integrationCommit": "5118bda80c9ac7f43b775a90510cc695e3baa5cf",
+      "documentationRef": "f3131a550fff989c9391d6c4acc7c4a6337d64a5",
+      "description": "Adds transactional multi-currency CSV imports, Cash Management reconciliation and persistent duplicate protection."
+    },
+    {
+      "id": "ibkr-flex-preview",
+      "title": "Interactive Brokers — Experimental Preview",
+      "category": "Broker Import",
+      "source": "integration/ghostfolio-all-pr",
+      "documentation": "docs/ng-ibkr-flex-import.md",
+      "integrationCommit": "ab5cab0ad2df5278570974af20455999d60bee67",
+      "documentationRef": "40e2798ef1ba6835256b7f6e5ecde4ffec95933a",
+      "description": "Adds a read-only Activity Flex CSV preview with instrument verification and cash reconciliation. Financial import execution is not supported."
     }
   ]
 }

@@ -504,10 +504,10 @@ test('release introduction uses the official Ghostfolio-NG description', () => {
   );
 });
 
-test('Directa release highlight documents supported scope and proposed upstream status', () => {
+test('Broker release highlights document supported scope and proposed upstream status', () => {
   const markdown = brokerImportReleaseNotes('example/ghostfolio');
 
-  assert.match(markdown, /^## Broker Import — Directa Support\n\n/);
+  assert.match(markdown, /^## Broker Import\n\n/);
   assert.match(markdown, /supported Directa Movimenti CSV export/);
   assert.match(
     markdown,
@@ -547,7 +547,7 @@ const releaseFixture = (name) =>
     'utf8'
   );
 
-test('current NG inventory preserves categorized PRs, local patches and the Directa introduction', () => {
+test('current NG inventory preserves categorized PRs, local patches and the broker introduction', () => {
   const manifest = JSON.parse(
     readFileSync('docker/integrated-prs.json', 'utf8')
   );
@@ -565,7 +565,16 @@ test('current NG inventory preserves categorized PRs, local patches and the Dire
     1
   );
   assert.equal(manifest.pullRequests.length, 13);
-  assert.equal(manifest.localPatches.length, 4);
+  assert.equal(manifest.localPatches.length, 6);
+  assert.equal(
+    manifest.localPatches.filter(({ id }) => id === 'questrade-csv-import')
+      .length,
+    1
+  );
+  assert.equal(
+    manifest.localPatches.filter(({ id }) => id === 'ibkr-flex-preview').length,
+    1
+  );
   assert.doesNotMatch(local, /#8491/);
 
   // Check the Markdown hierarchy without external dependencies.
@@ -591,7 +600,7 @@ test('current NG inventory preserves categorized PRs, local patches and the Dire
   assert.doesNotMatch(integrated, /\\n/);
 });
 
-test('full local release generation keeps the Directa introduction and categorized entry deterministic', (t) => {
+test('full local release generation keeps the broker introduction and categorized entry deterministic', (t) => {
   const root = dirname(dirname(fileURLToPath(import.meta.url)));
   const workdir = mkdtempSync(join(tmpdir(), 'ng-release-notes-'));
   t.after(() => rmSync(workdir, { recursive: true, force: true }));
@@ -656,12 +665,15 @@ test('full local release generation keeps the Directa introduction and categoriz
   assert.ok(local.endsWith(releaseFixture('local-patches').trimEnd()));
   assert.ok(notes.includes(releaseFixture('broker-introduction')));
   assert.ok(
-    notes.indexOf('## Broker Import — Directa Support') <
+    notes.indexOf('## Broker Import') <
       notes.indexOf('## Integrated Pull Requests')
   );
   assert.equal((integrated.match(/^- \[#8491 —/gm) || []).length, 1);
   assert.match(integrated, /Inclusion does not imply acceptance or merger/);
-  assert.doesNotMatch(local, /#8491|### Broker Import/);
+  assert.doesNotMatch(local, /#8491/);
+  assert.match(local, /### Broker Import/);
+  assert.match(local, /Questrade — Full CSV Import/);
+  assert.match(local, /Interactive Brokers — Experimental Preview/);
   assert.match(
     notes,
     /## Official Ghostfolio updates\n\nNo new official Ghostfolio release/
@@ -688,14 +700,23 @@ test('NG release highlights document account preferences and experimental IBKR',
 
   assert.match(markdown, /## Account Management Improvements/);
   assert.match(markdown, /creating or editing accounts/);
-  assert.match(markdown, /## Interactive Brokers — Experimental Preview/);
-  assert.match(markdown, /Activity Flex CSV/);
-  assert.match(markdown, /read-only preview/);
+  assert.doesNotMatch(markdown, /Interactive Brokers/);
+
+  const brokers = brokerImportReleaseNotes('piggei/ghostfolio');
+
+  assert.match(brokers, /### Directa — Full support/);
+  assert.match(brokers, /### Questrade — Full CSV Import/);
+  assert.match(brokers, /### Interactive Brokers — Experimental Preview/);
+  assert.match(brokers, /Questrade Account Activity CSV exports/);
+  assert.match(brokers, /ng-questrade-import\.md/);
+  assert.match(brokers, /committed atomically/);
+  assert.match(brokers, /Activity Flex CSV/);
+  assert.match(brokers, /read-only preview/);
   assert.match(
-    markdown,
+    brokers,
     /financial transactions cannot yet be imported or persisted/
   );
-  assert.match(markdown, /Real-world report qualification is still pending/);
-  assert.match(markdown, /ng-ibkr-flex-import\.md/);
-  assert.match(markdown, /ghostfolio\/ghostfolio\/discussions\/6004/);
+  assert.match(brokers, /Real-world report qualification is still pending/);
+  assert.match(brokers, /ng-ibkr-flex-import\.md/);
+  assert.match(brokers, /ghostfolio\/ghostfolio\/discussions\/6004/);
 });
