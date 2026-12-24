@@ -2,6 +2,7 @@ name: Cash PostgreSQL
 on:
   pull_request:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -43,3 +44,46 @@ jobs:
       - run: npx prisma migrate deploy --config .config/prisma.ts
       - run: node --test scripts/cash-test-report.test.mjs
       - run: node -r dotenv/config scripts/test-cash-postgres.mjs
+      - name: Create isolated user settings database
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec "${{ job.services.postgres.id }}" \
+            psql -U cash_ci -d postgres -v ON_ERROR_STOP=1 \
+            -c 'CREATE DATABASE spookyfolio_test_settings'
+      - name: Qualify concurrent user settings requests
+        env:
+          DATABASE_URL: postgresql://cash_ci:cash_ci_disposable@127.0.0.1:5433/spookyfolio_test_settings
+          DIRECT_URL: postgresql://cash_ci:cash_ci_disposable@127.0.0.1:5433/spookyfolio_test_settings
+          SPOOKYFOLIO_TEST_DATABASE_URL: postgresql://cash_ci:cash_ci_disposable@127.0.0.1:5433/spookyfolio_test_settings
+          DOTENV_CONFIG_PATH: .env.example
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx prisma migrate deploy --config .config/prisma.ts
+          spec=apps/api/src/app/endpoints/users/user-spookyfolio-settings.integration.spec.ts
+          report="$RUNNER_TEMP/user-settings-jest.json"
+          node -r dotenv/config node_modules/jest/bin/jest.js \
+            --config apps/api/jest.config.ts \
+            --runInBand --no-cache --testTimeout=30000 \
+            --json --outputFile="$report" --runTestsByPath "$spec"
+          node --input-type=module - "$report" "$spec" <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { assertCashTestReport } from './scripts/cash-test-report.mjs';
+
+          const report = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+          assertCashTestReport(report, [process.argv[3]]);
+          assert.equal(report.numTodoTests, 0);
+          assert.equal(report.numPassedTests, report.numTotalTests);
+          assert(report.numPassedTests >= 15);
+          console.log('User settings gate passed: all tests ran without skips.');
+          NODE
+      - name: Preserve user settings evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: user-settings-postgres-${{ matrix.timezone == 'UTC' && 'utc' || 'europe-rome' }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/user-settings-jest.json
+          if-no-files-found: warn
+          retention-days: 7

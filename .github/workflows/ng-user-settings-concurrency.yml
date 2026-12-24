@@ -210,3 +210,8 @@ jobs:
         run: |
           npx nx run api:copy-assets
           npx nx run api:build:production
+
+  permanent-cash-gate:
+    if: github.repository == 'piggei/ghostfolio' && github.ref == 'refs/heads/fix/ng-atomic-user-settings-updates'
+    needs: qualify
+    uses: ./.github/workflows/cash-postgres.yml
