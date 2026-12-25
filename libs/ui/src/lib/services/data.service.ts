@@ -62,6 +62,7 @@ import {
   InfoItem,
   LookupResponse,
   MarketDataOfMarketsResponse,
+  MarketSentimentResponse,
   OAuthAuthorizeConsentResponse,
   OAuthAuthorizePreviewResponse,
   OAuthResponse,
@@ -650,6 +651,10 @@ export class DataService {
           return data;
         })
       );
+  }
+
+  public fetchMarketSentiment(): Observable<MarketSentimentResponse> {
+    return this.http.get<MarketSentimentResponse>('/api/v1/market-data/sentiment');
   }
 
   public fetchMarketDataOfMarkets({

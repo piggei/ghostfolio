@@ -1,46 +1,48 @@
 <div class="container">
   <h1 class="d-none d-sm-block h3 mb-4 text-center" i18n>Markets</h1>
-  @if (
-    hasPermissionToAccessFearAndGreedIndex ||
-    hasPermissionToReadMarketDataOfMarkets
-  ) {
+  @if (sentimentVisible()) {
     <div class="mb-4 row">
       <div class="col-md-10 offset-md-1">
-        @if (hasPermissionToReadMarketDataOfMarkets) {
-          <div
-            class="align-items-center d-flex flex-grow-1 justify-content-end"
-          >
-            <gf-toggle
-              class="d-none d-lg-block"
-              [defaultValue]="fearAndGreedIndexMode"
-              [isLoading]="false"
-              [options]="fearAndGreedIndexModeOptions"
-              (valueChange)="onChangeFearAndGreedIndexMode($event.value)"
-            />
+        @if (sentiment(); as data) {
+          <div class="sentiment-layout align-items-center">
+            <div class="text-center">
+              <gf-fear-and-greed-gauge [score]="data.score" />
+              <small class="text-body-secondary" i18n>Fear &amp; Greed Index</small>
+            </div>
+            <div class="sentiment-history">
+              <div class="text-body-secondary text-center">
+                <small i18n>Last {{ numberOfDays }} Days</small>
+              </div>
+              <gf-line-chart
+                [aspectRatio]="3"
+                [colorScheme]="user?.settings?.colorScheme"
+                [historicalDataItems]="data.historicalData"
+                [label]="sentimentLabel"
+                [locale]="user?.settings?.locale ?? DEFAULT_LOCALE"
+                [sentimentBands]="true"
+                [showXAxis]="true"
+                [showYAxis]="true"
+                [yMax]="100"
+                [yMaxLabel]="greedLabel"
+                [yMin]="0"
+                [yMinLabel]="fearLabel"
+              />
+            </div>
           </div>
-          <div class="mb-2 text-body-secondary text-center">
-            <small i18n>Last {{ numberOfDays }} Days</small>
+          <div class="text-body-secondary text-center mt-2">
+            <small>
+              <a href="https://www.cnn.com/markets/fear-and-greed" rel="noopener noreferrer" target="_blank">CNN</a>
+              · {{ data.updatedAt | date: 'medium' }}
+              @if (data.stale) {
+                · <span i18n>Data may be outdated</span>
+              }
+            </small>
           </div>
-          <gf-line-chart
-            class="mb-3"
-            label="Fear & Greed Index"
-            [colorScheme]="user?.settings?.colorScheme"
-            [historicalDataItems]="historicalDataItems"
-            [isAnimated]="true"
-            [locale]="user?.settings?.locale ?? DEFAULT_LOCALE"
-            [showXAxis]="true"
-            [showYAxis]="true"
-            [yMax]="100"
-            [yMaxLabel]="greedLabel"
-            [yMin]="0"
-            [yMinLabel]="fearLabel"
-          />
+        } @else if (sentimentLoading()) {
+          <div class="text-body-secondary text-center" i18n>Loading...</div>
+        } @else {
+          <div class="text-body-secondary text-center" i18n>Fear &amp; Greed Index unavailable</div>
         }
-        <gf-fear-and-greed-index
-          class="d-flex justify-content-center"
-          [fearAndGreedIndex]="fearAndGreedIndex"
-          [isLoading]="isLoadingFearAndGreedIndex"
-        />
       </div>
     </div>
   }
