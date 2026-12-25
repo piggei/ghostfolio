@@ -172,6 +172,14 @@ and historical manual asset profiles and prices are preserved.
 See the [portfolio replacement guide](docs/ng-portfolio-data-replacement.md) and Resources → Guides
 in the application.
 
+### Fear & Greed Index
+
+The Markets page displays CNN's stock-market sentiment index (0–100), sourced by default from [FearGreedFlow's free JSON feed](https://feargreedflow.com/data), as a compact gauge alongside its historical chart for the last year. It is enabled by default in Ghostfolio-NG. Users can hide it in their account settings; Zen mode always hides it without changing their saved preference.
+
+Administrators can disable the feature globally with `ENABLE_FEATURE_FEAR_AND_GREED_INDEX=false`. The standard distribution retains its opt-in default. The internal `FEAR_AND_GREED_MODE` selector in ConfigurationService supports `OFF`, `LEGACY` (original stock and cryptocurrency view) and `CNN` (default when enabled). The existing environment flag overrides the selector to OFF when disabled. The internal `FEAR_AND_GREED_SOURCE` selector chooses `FEAR_GREED_FLOW` (default) or `CNN` (original direct adapter). The `CNN` mode identifies the index, independently of its source. The original API remains available for compatibility. No additional environment variable, database migration or API key is required.
+
+The server retrieves the selected external feed on demand and caches validated results under a source-specific cache key. The interface attributes the source actually returned by the server. No automatic fallback to the direct CNN feed is performed. If the feed is unavailable, the interface may display previously cached data marked as stale, or an unavailable state if no usable data remains. The index is informational and is not part of portfolio performance calculations. The external feed can change or become unavailable independently of Ghostfolio-NG.
+
 ## Additional Improvements
 
 Ghostfolio-NG also integrates improvements to realized performance after partial sales, same-day ROI invested-capital handling, editable fee descriptions, and resilience against background portfolio-snapshot refresh failures. Local integration patches preserve exchange-rate context in cached portfolio snapshots and align activity-tax handling with the Unified Cash Ledger.

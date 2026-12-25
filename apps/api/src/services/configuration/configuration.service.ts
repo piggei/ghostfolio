@@ -10,6 +10,10 @@ import {
   DEFAULT_PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_CONCURRENCY,
   DEFAULT_PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_TIMEOUT
 } from '@ghostfolio/common/config';
+import type {
+  FearAndGreedProviderMode,
+  MarketSentimentSource
+} from '@ghostfolio/common/types/fear-and-greed-index.type';
 
 import { Injectable } from '@nestjs/common';
 import { DataSource } from '@prisma/client';
@@ -38,11 +42,19 @@ const trustProxy = makeValidator<boolean | number | string>((input) => {
   return input;
 });
 
+// Internal selection for the enabled feature; no new environment setting.
+const FEAR_AND_GREED_MODE: FearAndGreedProviderMode = 'CNN';
+const FEAR_AND_GREED_SOURCE: MarketSentimentSource = 'FEAR_GREED_FLOW';
+
 @Injectable()
 export class ConfigurationService {
   private readonly environmentConfiguration: Environment;
 
   public constructor() {
+    const { GHOSTFOLIO_NG: isGhostfolioNg } = cleanEnv(process.env, {
+      GHOSTFOLIO_NG: bool({ default: false })
+    });
+
     this.environmentConfiguration = cleanEnv(process.env, {
       ACCESS_TOKEN_SALT: str(),
       API_KEY_ALPHA_VANTAGE: str({ default: '' }),
@@ -70,7 +82,7 @@ export class ConfigurationService {
       ENABLE_FEATURE_AUTH_OIDC: bool({ default: false }),
       ENABLE_FEATURE_AUTH_TOKEN: bool({ default: true }),
       ENABLE_FEATURE_CRON: bool({ default: true }),
-      ENABLE_FEATURE_FEAR_AND_GREED_INDEX: bool({ default: false }),
+      ENABLE_FEATURE_FEAR_AND_GREED_INDEX: bool({ default: isGhostfolioNg }),
       ENABLE_FEATURE_GATHER_NEW_EXCHANGE_RATES: bool({ default: true }),
       // TODO: Change the default to true, when the server of the Model Context
       // Protocol (MCP) was moved from experimental to general availability
@@ -159,6 +171,16 @@ export class ConfigurationService {
       TWITTER_API_KEY: str({ default: '' }),
       TWITTER_API_SECRET: str({ default: '' })
     });
+  }
+
+  public getFearAndGreedMode(): FearAndGreedProviderMode {
+    return this.get('ENABLE_FEATURE_FEAR_AND_GREED_INDEX')
+      ? FEAR_AND_GREED_MODE
+      : 'OFF';
+  }
+
+  public getFearAndGreedSource(): MarketSentimentSource {
+    return FEAR_AND_GREED_SOURCE;
   }
 
   public get<K extends keyof Environment>(key: K): Environment[K] {

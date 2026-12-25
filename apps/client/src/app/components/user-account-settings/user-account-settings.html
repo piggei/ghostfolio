@@ -361,6 +361,40 @@
           />
         </div>
       </div>
+      @if (isGhostfolioNg) {
+        <div class="align-items-baseline g-0 mt-4 py-1 row">
+          <div class="col col-sm-6 pe-1">
+            <div
+              i18n="@@ngShowFearAndGreedIndex"
+              id="showFearAndGreedIndex-label"
+            >
+              Show Fear &amp; Greed Index
+            </div>
+            <div
+              class="hint-text text-body-secondary"
+              i18n="@@ngShowFearAndGreedIndexHint"
+            >
+              Show market sentiment on the Markets page
+            </div>
+          </div>
+          <div class="col-auto col-sm-6 ps-1">
+            <mat-slide-toggle
+              aria-labelledby="showFearAndGreedIndex-label"
+              color="primary"
+              hideIcon="true"
+              name="showFearAndGreedIndex"
+              [checked]="!user.settings.hideFearAndGreedIndex"
+              [disabled]="
+                !hasPermissionToUpdateUserSettings ||
+                isUpdatingOverviewVisibility
+              "
+              (change)="
+                onOverviewVisibilityChange('hideFearAndGreedIndex', $event)
+              "
+            />
+          </div>
+        </div>
+      }
       <div class="align-items-baseline g-0 mt-4 py-1 row">
         <div class="col col-sm-6 pe-1">
           <div i18n>Biometric Authentication</div>

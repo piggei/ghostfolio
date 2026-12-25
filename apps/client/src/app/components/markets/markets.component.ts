@@ -6,16 +6,19 @@ import {
   InfoItem,
   LineChartItem,
   MarketDataOfMarketsResponse,
+  MarketSentimentResponse,
   User
 } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
 import { FearAndGreedIndexMode, ToggleOption } from '@ghostfolio/common/types';
 import { GfBenchmarkComponent } from '@ghostfolio/ui/benchmark';
+import { GfFearAndGreedGaugeComponent } from '@ghostfolio/ui/fear-and-greed-gauge';
 import { GfFearAndGreedIndexComponent } from '@ghostfolio/ui/fear-and-greed-index';
 import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
 import { DataService } from '@ghostfolio/ui/services';
 import { GfToggleComponent } from '@ghostfolio/ui/toggle';
 
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -30,11 +33,14 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { isNumber } from 'lodash-es';
 import { DeviceDetectorService } from 'ngx-device-detector';
+import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DatePipe,
     GfBenchmarkComponent,
+    GfFearAndGreedGaugeComponent,
     GfFearAndGreedIndexComponent,
     GfLineChartComponent,
     GfToggleComponent
@@ -58,21 +64,24 @@ export class GfMarketsComponent implements OnInit {
       { label: $localize`Stocks`, value: 'STOCKS' },
       { label: $localize`Cryptocurrencies`, value: 'CRYPTOCURRENCIES' }
     ];
+  protected readonly legacyVisible = signal(false);
+  protected fearAndGreedIndex: number | undefined;
+  protected fearAndGreedIndexMode: FearAndGreedIndexMode = 'STOCKS';
+  protected hasPermissionToReadMarketDataOfMarkets = false;
+  protected historicalDataItems: LineChartItem[] = [];
+  protected isLoadingFearAndGreedIndex = false;
+  private fearAndGreedIndexData?: MarketDataOfMarketsResponse['fearAndGreedIndex'];
 
   protected readonly fearLabel = $localize`Fear`;
   protected readonly greedLabel = $localize`Greed`;
   protected readonly numberOfDays = 365;
-
-  protected fearAndGreedIndex: number | undefined;
-  protected fearAndGreedIndexMode: FearAndGreedIndexMode = 'STOCKS';
-  protected hasPermissionToAccessFearAndGreedIndex: boolean;
+  protected readonly sentimentLabel = $localize`:@@marketSentimentTitle:Fear & Greed Index`;
+  protected readonly sentiment =
+    signal<MarketSentimentResponse['sentiment']>(null);
+  protected readonly sentimentVisible = signal(false);
+  protected readonly sentimentLoading = signal(false);
   protected hasPermissionToOpenBenchmarkDetails = false;
-  protected hasPermissionToReadMarketDataOfMarkets: boolean;
-  protected historicalDataItems: LineChartItem[];
-  protected isLoadingFearAndGreedIndex = true;
   protected user: User;
-
-  private fearAndGreedIndexData: MarketDataOfMarketsResponse['fearAndGreedIndex'];
 
   private readonly info: InfoItem;
 
@@ -85,39 +94,91 @@ export class GfMarketsComponent implements OnInit {
   public constructor() {
     this.info = this.dataService.fetchInfo();
 
-    this.hasPermissionToAccessFearAndGreedIndex = hasPermission(
+    const featureEnabled = hasPermission(
       this.info?.globalPermissions,
       permissions.enableFearAndGreedIndex
     );
 
-    if (this.hasPermissionToAccessFearAndGreedIndex) {
-      this.fearAndGreedIndex = this.info.fearAndGreedStocksMarketPrice;
-    }
+    const mode =
+      this.info?.fearAndGreedMode ?? (featureEnabled ? 'LEGACY' : 'OFF');
 
     this.userService.stateChanged
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((state) => {
-        if (state?.user) {
-          this.user = state.user;
-
-          this.hasPermissionToOpenBenchmarkDetails = true;
-
+      .pipe(
+        map((state) => {
+          this.user = state?.user;
+          this.hasPermissionToOpenBenchmarkDetails = !!this.user;
           this.hasPermissionToReadMarketDataOfMarkets = hasPermission(
-            this.user.permissions,
+            this.user?.permissions,
             permissions.readMarketDataOfMarkets
           );
+          this.changeDetectorRef.markForCheck();
+          return {
+            userId: this.user?.id,
+            canReadLegacy: this.hasPermissionToReadMarketDataOfMarkets,
+            visible:
+              !!this.user &&
+              mode !== 'OFF' &&
+              this.user.settings?.viewMode !== 'ZEN' &&
+              !(
+                this.info?.isGhostfolioNg &&
+                this.user.settings?.hideFearAndGreedIndex
+              )
+          };
+        }),
+        distinctUntilChanged(
+          (previous, current) =>
+            previous.userId === current.userId &&
+            previous.visible === current.visible &&
+            previous.canReadLegacy === current.canReadLegacy
+        ),
+        switchMap(({ visible, canReadLegacy }) => {
+          const cnn = visible && mode === 'CNN';
+          const legacy = visible && mode === 'LEGACY';
+          this.sentimentVisible.set(cnn);
+          this.legacyVisible.set(legacy);
+          this.sentiment.set(null);
+          this.sentimentLoading.set(cnn);
+          this.fearAndGreedIndexData = undefined;
+          this.historicalDataItems = [];
+          this.fearAndGreedIndex = legacy
+            ? this.info.fearAndGreedStocksMarketPrice
+            : undefined;
+          this.isLoadingFearAndGreedIndex = legacy && canReadLegacy;
 
-          if (
-            this.hasPermissionToReadMarketDataOfMarkets &&
-            !this.fearAndGreedIndexData
-          ) {
-            this.fetchMarketDataOfMarkets();
-          } else {
-            this.isLoadingFearAndGreedIndex = false;
+          if (cnn) {
+            return this.dataService.fetchMarketSentiment().pipe(
+              map(({ sentiment }) => ({ sentiment, legacyData: undefined })),
+              catchError(() => of({ sentiment: null, legacyData: undefined }))
+            );
           }
 
-          this.changeDetectorRef.markForCheck();
+          if (legacy && canReadLegacy) {
+            return this.dataService
+              .fetchMarketDataOfMarkets({
+                includeHistoricalData: this.numberOfDays
+              })
+              .pipe(
+                map(({ fearAndGreedIndex }) => ({
+                  sentiment: null,
+                  legacyData: fearAndGreedIndex
+                })),
+                catchError(() => of({ sentiment: null, legacyData: undefined }))
+              );
+          }
+
+          return of({ sentiment: null, legacyData: undefined });
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(({ sentiment, legacyData }) => {
+        this.sentiment.set(sentiment);
+        this.sentimentLoading.set(false);
+        this.fearAndGreedIndexData = legacyData;
+        if (legacyData) {
+          this.initializeFearAndGreedIndex();
         }
+        this.isLoadingFearAndGreedIndex = false;
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -143,28 +204,13 @@ export class GfMarketsComponent implements OnInit {
     this.initializeFearAndGreedIndex();
   }
 
-  private fetchMarketDataOfMarkets() {
-    this.dataService
-      .fetchMarketDataOfMarkets({ includeHistoricalData: this.numberOfDays })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ fearAndGreedIndex }) => {
-        this.fearAndGreedIndexData = fearAndGreedIndex;
-
-        this.initializeFearAndGreedIndex();
-
-        this.isLoadingFearAndGreedIndex = false;
-
-        this.changeDetectorRef.markForCheck();
-      });
-  }
-
   private initializeFearAndGreedIndex() {
     this.fearAndGreedIndex =
-      this.fearAndGreedIndexData[this.fearAndGreedIndexMode]?.marketPrice;
+      this.fearAndGreedIndexData?.[this.fearAndGreedIndexMode]?.marketPrice;
 
     const historicalDataItems = (
-      this.fearAndGreedIndexData[this.fearAndGreedIndexMode]?.historicalData ??
-      []
+      this.fearAndGreedIndexData?.[this.fearAndGreedIndexMode]
+        ?.historicalData ?? []
     ).filter((item): item is LineChartItem => {
       return isNumber(item.value);
     });
