@@ -10,7 +10,6 @@ import {
   DEFAULT_PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_CONCURRENCY,
   DEFAULT_PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_TIMEOUT
 } from '@ghostfolio/common/config';
-
 import type { FearAndGreedProviderMode } from '@ghostfolio/common/types/fear-and-greed-index.type';
 
 import { Injectable } from '@nestjs/common';

@@ -16,7 +16,6 @@ import { GfFearAndGreedGaugeComponent } from '@ghostfolio/ui/fear-and-greed-gaug
 import { GfFearAndGreedIndexComponent } from '@ghostfolio/ui/fear-and-greed-index';
 import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
 import { DataService } from '@ghostfolio/ui/services';
-
 import { GfToggleComponent } from '@ghostfolio/ui/toggle';
 
 import { DatePipe } from '@angular/common';
@@ -60,10 +59,11 @@ export class GfMarketsComponent implements OnInit {
     () => this.deviceDetectorService.deviceInfo().deviceType
   );
 
-  protected readonly fearAndGreedIndexModeOptions: ToggleOption<FearAndGreedIndexMode>[] = [
-    { label: $localize`Stocks`, value: 'STOCKS' },
-    { label: $localize`Cryptocurrencies`, value: 'CRYPTOCURRENCIES' }
-  ];
+  protected readonly fearAndGreedIndexModeOptions: ToggleOption<FearAndGreedIndexMode>[] =
+    [
+      { label: $localize`Stocks`, value: 'STOCKS' },
+      { label: $localize`Cryptocurrencies`, value: 'CRYPTOCURRENCIES' }
+    ];
   protected readonly legacyVisible = signal(false);
   protected fearAndGreedIndex: number | undefined;
   protected fearAndGreedIndexMode: FearAndGreedIndexMode = 'STOCKS';
@@ -99,14 +99,18 @@ export class GfMarketsComponent implements OnInit {
       permissions.enableFearAndGreedIndex
     );
 
-    const mode = this.info?.fearAndGreedMode ?? (featureEnabled ? 'LEGACY' : 'OFF');
+    const mode =
+      this.info?.fearAndGreedMode ?? (featureEnabled ? 'LEGACY' : 'OFF');
 
     this.userService.stateChanged
       .pipe(
         map((state) => {
           this.user = state?.user;
           this.hasPermissionToOpenBenchmarkDetails = !!this.user;
-          this.hasPermissionToReadMarketDataOfMarkets = hasPermission(this.user?.permissions, permissions.readMarketDataOfMarkets);
+          this.hasPermissionToReadMarketDataOfMarkets = hasPermission(
+            this.user?.permissions,
+            permissions.readMarketDataOfMarkets
+          );
           this.changeDetectorRef.markForCheck();
           return {
             userId: this.user?.id,
@@ -136,7 +140,9 @@ export class GfMarketsComponent implements OnInit {
           this.sentimentLoading.set(cnn);
           this.fearAndGreedIndexData = undefined;
           this.historicalDataItems = [];
-          this.fearAndGreedIndex = legacy ? this.info.fearAndGreedStocksMarketPrice : undefined;
+          this.fearAndGreedIndex = legacy
+            ? this.info.fearAndGreedStocksMarketPrice
+            : undefined;
           this.isLoadingFearAndGreedIndex = legacy && canReadLegacy;
 
           if (cnn) {
@@ -147,10 +153,17 @@ export class GfMarketsComponent implements OnInit {
           }
 
           if (legacy && canReadLegacy) {
-            return this.dataService.fetchMarketDataOfMarkets({ includeHistoricalData: this.numberOfDays }).pipe(
-              map(({ fearAndGreedIndex }) => ({ sentiment: null, legacyData: fearAndGreedIndex })),
-              catchError(() => of({ sentiment: null, legacyData: undefined }))
-            );
+            return this.dataService
+              .fetchMarketDataOfMarkets({
+                includeHistoricalData: this.numberOfDays
+              })
+              .pipe(
+                map(({ fearAndGreedIndex }) => ({
+                  sentiment: null,
+                  legacyData: fearAndGreedIndex
+                })),
+                catchError(() => of({ sentiment: null, legacyData: undefined }))
+              );
           }
 
           return of({ sentiment: null, legacyData: undefined });
@@ -196,8 +209,8 @@ export class GfMarketsComponent implements OnInit {
       this.fearAndGreedIndexData?.[this.fearAndGreedIndexMode]?.marketPrice;
 
     const historicalDataItems = (
-      this.fearAndGreedIndexData?.[this.fearAndGreedIndexMode]?.historicalData ??
-      []
+      this.fearAndGreedIndexData?.[this.fearAndGreedIndexMode]
+        ?.historicalData ?? []
     ).filter((item): item is LineChartItem => {
       return isNumber(item.value);
     });

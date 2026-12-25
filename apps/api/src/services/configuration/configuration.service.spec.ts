@@ -137,7 +137,9 @@ describe('ConfigurationService', () => {
       expect(
         new ConfigurationService().get('ENABLE_FEATURE_FEAR_AND_GREED_INDEX')
       ).toBe(expected);
-      expect(new ConfigurationService().getFearAndGreedMode()).toBe(expected ? 'CNN' : 'OFF');
+      expect(new ConfigurationService().getFearAndGreedMode()).toBe(
+        expected ? 'CNN' : 'OFF'
+      );
     }
   );
 

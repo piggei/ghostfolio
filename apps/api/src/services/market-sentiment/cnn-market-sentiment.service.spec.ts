@@ -48,12 +48,15 @@ describe('CnnMarketSentimentService', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it.each(['OFF', 'LEGACY'] as const)('does not access cache or network in %s mode', async (inactiveMode) => {
-    mode = inactiveMode;
-    expect(await provider.get()).toBeUndefined();
-    expect(get).not.toHaveBeenCalled();
-    expect(fetch).not.toHaveBeenCalled();
-  });
+  it.each(['OFF', 'LEGACY'] as const)(
+    'does not access cache or network in %s mode',
+    async (inactiveMode) => {
+      mode = inactiveMode;
+      expect(await provider.get()).toBeUndefined();
+      expect(get).not.toHaveBeenCalled();
+      expect(fetch).not.toHaveBeenCalled();
+    }
+  );
 
   it('coalesces concurrent cold requests and caches the validated response', async () => {
     const results = await Promise.all([
