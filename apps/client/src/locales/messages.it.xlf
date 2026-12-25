@@ -14147,6 +14147,30 @@
           <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="ngShowFearAndGreedIndex" datatype="html">
+        <source>Show Fear &amp; Greed Index</source>
+        <target state="translated">Mostra Fear &amp; Greed Index</target>
+      </trans-unit>
+      <trans-unit id="ngShowFearAndGreedIndexHint" datatype="html">
+        <source>Show market sentiment on the Markets page</source>
+        <target state="translated">Visualizza il sentiment del mercato nella pagina Mercati</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentTitle" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Fear &amp; Greed Index</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentStale" datatype="html">
+        <source>Data may be outdated</source>
+        <target state="translated">I dati potrebbero non essere aggiornati</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentUnavailable" datatype="html">
+        <source>Fear &amp; Greed Index unavailable</source>
+        <target state="translated">Fear &amp; Greed Index non disponibile</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentLoading" datatype="html">
+        <source>Loading...</source>
+        <target state="translated">Caricamento...</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
