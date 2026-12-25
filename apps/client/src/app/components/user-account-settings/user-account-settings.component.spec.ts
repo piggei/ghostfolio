@@ -21,7 +21,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
 import { DeviceDetectorService } from 'ngx-device-detector';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 
 import { GfUserAccountSettingsComponent } from './user-account-settings.component';
 
@@ -93,7 +93,7 @@ describe('NG benchmark settings selector', () => {
           useValue: { deviceInfo: () => ({ deviceType: 'desktop' }) }
         },
         { provide: NotificationService, useValue: {} },
-        { provide: MatSnackBar, useValue: {} }
+        { provide: MatSnackBar, useValue: { open: jest.fn() } }
       ]
     })
       .overrideComponent(GfUserAccountSettingsComponent, {
@@ -241,6 +241,151 @@ describe('NG benchmark settings selector', () => {
       [{ hideOverviewHoldings: true }],
       [{ hidePnlCalendar: true }]
     ]);
+  });
+
+  it('keeps unrelated visibility switches enabled during a pending update', async () => {
+    const { fixture, putUserSetting } = await create(true, false, {
+      userPermissions: [permissions.updateUserSettings]
+    });
+
+    const pending = new Subject<object>();
+    putUserSetting.mockReturnValueOnce(pending.asObservable());
+
+    const holdings = visibilityToggle(fixture, 'showOverviewHoldings');
+    const calendar = visibilityToggle(fixture, 'showPnlCalendar');
+    const sentiment = visibilityToggle(fixture, 'showFearAndGreedIndex');
+
+    holdings.change.emit({ source: holdings, checked: false });
+    fixture.detectChanges();
+
+    expect(holdings.disabled).toBe(true);
+    expect(calendar.disabled).toBe(false);
+    expect(sentiment.disabled).toBe(false);
+    expect(calendar.checked).toBe(true);
+    expect(sentiment.checked).toBe(true);
+
+    pending.next({});
+    pending.complete();
+    fixture.detectChanges();
+
+    expect(holdings.disabled).toBe(false);
+    expect(calendar.disabled).toBe(false);
+    expect(sentiment.disabled).toBe(false);
+  });
+
+  it('queues independent visibility changes without resetting pending choices', async () => {
+    const { fixture, putUserSetting, user } = await create(true, false, {
+      userPermissions: [permissions.updateUserSettings]
+    });
+
+    const first = new Subject<object>();
+    const second = new Subject<object>();
+
+    putUserSetting
+      .mockReturnValueOnce(first.asObservable())
+      .mockReturnValueOnce(second.asObservable());
+
+    const holdings = visibilityToggle(fixture, 'showOverviewHoldings');
+    const calendar = visibilityToggle(fixture, 'showPnlCalendar');
+    const sentiment = visibilityToggle(fixture, 'showFearAndGreedIndex');
+
+    holdings.change.emit({ source: holdings, checked: false });
+    calendar.change.emit({ source: calendar, checked: false });
+    fixture.detectChanges();
+
+    expect(putUserSetting.mock.calls).toEqual([
+      [{ hideOverviewHoldings: true }]
+    ]);
+
+    expect(holdings.checked).toBe(false);
+    expect(calendar.checked).toBe(false);
+    expect(sentiment.checked).toBe(true);
+    expect(sentiment.disabled).toBe(false);
+
+    Object.assign(user.settings, { hideOverviewHoldings: true });
+
+    first.next({});
+    first.complete();
+    fixture.detectChanges();
+
+    expect(putUserSetting.mock.calls).toEqual([
+      [{ hideOverviewHoldings: true }],
+      [{ hidePnlCalendar: true }]
+    ]);
+
+    expect(holdings.disabled).toBe(false);
+    expect(calendar.disabled).toBe(true);
+    expect(calendar.checked).toBe(false);
+
+    Object.assign(user.settings, { hidePnlCalendar: true });
+
+    second.next({});
+    second.complete();
+    fixture.detectChanges();
+
+    expect(holdings.checked).toBe(false);
+    expect(calendar.checked).toBe(false);
+    expect(sentiment.checked).toBe(true);
+
+    expect(holdings.disabled).toBe(false);
+    expect(calendar.disabled).toBe(false);
+    expect(sentiment.disabled).toBe(false);
+  });
+
+  it('restores a failed visibility update and continues processing the queue', async () => {
+    const { fixture, putUserSetting, user } = await create(true, false, {
+      userPermissions: [permissions.updateUserSettings]
+    });
+
+    const first = new Subject<object>();
+    const second = new Subject<object>();
+
+    putUserSetting
+      .mockReturnValueOnce(first.asObservable())
+      .mockReturnValueOnce(second.asObservable());
+
+    const holdings = visibilityToggle(fixture, 'showOverviewHoldings');
+    const calendar = visibilityToggle(fixture, 'showPnlCalendar');
+    const sentiment = visibilityToggle(fixture, 'showFearAndGreedIndex');
+
+    holdings.change.emit({ source: holdings, checked: false });
+    calendar.change.emit({ source: calendar, checked: false });
+    fixture.detectChanges();
+
+    expect(holdings.checked).toBe(false);
+    expect(calendar.checked).toBe(false);
+    expect(sentiment.checked).toBe(true);
+
+    first.error(new Error('Settings update failed'));
+    fixture.detectChanges();
+
+    expect(TestBed.inject(MatSnackBar).open).toHaveBeenCalledTimes(1);
+
+    expect(putUserSetting.mock.calls).toEqual([
+      [{ hideOverviewHoldings: true }],
+      [{ hidePnlCalendar: true }]
+    ]);
+
+    expect(holdings.checked).toBe(true);
+    expect(holdings.disabled).toBe(false);
+    expect(calendar.checked).toBe(false);
+    expect(calendar.disabled).toBe(true);
+    expect(sentiment.checked).toBe(true);
+    expect(sentiment.disabled).toBe(false);
+
+    Object.assign(user.settings, { hidePnlCalendar: true });
+
+    second.next({});
+    second.complete();
+    fixture.detectChanges();
+
+    expect(holdings.checked).toBe(true);
+    expect(calendar.checked).toBe(false);
+    expect(sentiment.checked).toBe(true);
+
+    expect(holdings.disabled).toBe(false);
+    expect(calendar.disabled).toBe(false);
+    expect(sentiment.disabled).toBe(false);
   });
 
   it('shows the NG sentiment toggle by default and persists the inverse preference', async () => {

@@ -13449,6 +13449,12 @@
       <trans-unit id="marketSentimentLoading" datatype="html">
         <source>Loading...</source>
       </trans-unit>
+      <trans-unit id="marketSentimentLastUpdated" datatype="html">
+        <source>Last updated</source>
+      </trans-unit>
+      <trans-unit id="marketSentimentSource" datatype="html">
+        <source>Source</source>
+      </trans-unit>
     </body>
   </file>
 </xliff>

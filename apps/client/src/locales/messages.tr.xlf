@@ -14718,6 +14718,14 @@
         <source>Loading...</source>
         <target state="translated">Yükleniyor...</target>
       </trans-unit>
+      <trans-unit id="marketSentimentLastUpdated" datatype="html">
+        <source>Last updated</source>
+        <target>Son güncelleme</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentSource" datatype="html">
+        <source>Source</source>
+        <target>Kaynak</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

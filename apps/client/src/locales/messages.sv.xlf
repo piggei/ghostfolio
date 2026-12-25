@@ -15145,6 +15145,14 @@
         <source>Loading...</source>
         <target state="translated">Läser in...</target>
       </trans-unit>
+      <trans-unit id="marketSentimentLastUpdated" datatype="html">
+        <source>Last updated</source>
+        <target>Senast uppdaterad</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentSource" datatype="html">
+        <source>Source</source>
+        <target>Källa</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

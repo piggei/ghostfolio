@@ -1,7 +1,7 @@
 <div class="container">
   <h1 class="d-none d-sm-block h3 mb-4 text-center" i18n>Markets</h1>
   @if (sentimentVisible()) {
-    <div class="mb-4 row">
+    <div class="mb-5 row">
       <div class="col-md-10 offset-md-1">
         @if (sentiment(); as data) {
           <div class="sentiment-layout align-items-center">
@@ -12,9 +12,6 @@
               >
             </div>
             <div class="sentiment-history">
-              <div class="text-body-secondary text-center">
-                <small i18n>Last {{ numberOfDays }} Days</small>
-              </div>
               <gf-line-chart
                 [aspectRatio]="3"
                 [colorScheme]="user?.settings?.colorScheme"
@@ -22,17 +19,27 @@
                 [label]="sentimentLabel"
                 [locale]="user?.settings?.locale ?? DEFAULT_LOCALE"
                 [sentimentBands]="true"
-                [showXAxis]="true"
+                [showXAxis]="false"
                 [showYAxis]="true"
                 [yMax]="100"
                 [yMaxLabel]="greedLabel"
                 [yMin]="0"
                 [yMinLabel]="fearLabel"
               />
+              <div class="text-body-secondary text-center">
+                <small i18n>Last {{ numberOfDays }} Days</small>
+              </div>
             </div>
           </div>
           <div class="text-body-secondary text-center mt-2">
             <small>
+              <ng-container i18n="@@marketSentimentLastUpdated"
+                >Last updated</ng-container
+              >:
+              {{ formatSentimentTimestamp(data.updatedAt) }}
+              ·
+              <ng-container i18n="@@marketSentimentSource">Source</ng-container
+              >:
               @if (data.source === 'FEAR_GREED_FLOW') {
                 <a
                   href="https://feargreedflow.com/data"
@@ -48,7 +55,6 @@
                   >CNN</a
                 >
               }
-              · {{ data.updatedAt | date: 'medium' }}
               @if (data.stale) {
                 ·
                 <span i18n="@@marketSentimentStale">Data may be outdated</span>

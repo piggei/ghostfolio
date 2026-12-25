@@ -14724,6 +14724,14 @@
         <source>Loading...</source>
         <target state="translated">Завантаження...</target>
       </trans-unit>
+      <trans-unit id="marketSentimentLastUpdated" datatype="html">
+        <source>Last updated</source>
+        <target>Останнє оновлення</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentSource" datatype="html">
+        <source>Source</source>
+        <target>Джерело</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

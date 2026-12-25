@@ -325,9 +325,10 @@
             color="primary"
             hideIcon="true"
             name="showOverviewHoldings"
-            [checked]="!user.settings.hideOverviewHoldings"
+            [checked]="isOverviewVisible('hideOverviewHoldings')"
             [disabled]="
-              !hasPermissionToUpdateUserSettings || isUpdatingOverviewVisibility
+              !hasPermissionToUpdateUserSettings ||
+              pendingOverviewVisibility.has('hideOverviewHoldings')
             "
             (change)="
               onOverviewVisibilityChange('hideOverviewHoldings', $event)
@@ -353,9 +354,10 @@
             color="primary"
             hideIcon="true"
             name="showPnlCalendar"
-            [checked]="!user.settings.hidePnlCalendar"
+            [checked]="isOverviewVisible('hidePnlCalendar')"
             [disabled]="
-              !hasPermissionToUpdateUserSettings || isUpdatingOverviewVisibility
+              !hasPermissionToUpdateUserSettings ||
+              pendingOverviewVisibility.has('hidePnlCalendar')
             "
             (change)="onOverviewVisibilityChange('hidePnlCalendar', $event)"
           />
@@ -383,10 +385,10 @@
               color="primary"
               hideIcon="true"
               name="showFearAndGreedIndex"
-              [checked]="!user.settings.hideFearAndGreedIndex"
+              [checked]="isOverviewVisible('hideFearAndGreedIndex')"
               [disabled]="
                 !hasPermissionToUpdateUserSettings ||
-                isUpdatingOverviewVisibility
+                pendingOverviewVisibility.has('hideFearAndGreedIndex')
               "
               (change)="
                 onOverviewVisibilityChange('hideFearAndGreedIndex', $event)

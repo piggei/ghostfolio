@@ -18,7 +18,6 @@ import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
 import { DataService } from '@ghostfolio/ui/services';
 import { GfToggleComponent } from '@ghostfolio/ui/toggle';
 
-import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -38,7 +37,6 @@ import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
     GfBenchmarkComponent,
     GfFearAndGreedGaugeComponent,
     GfFearAndGreedIndexComponent,
@@ -194,6 +192,16 @@ export class GfMarketsComponent implements OnInit {
           this.benchmarks.set(benchmarks ?? []);
         }
       });
+  }
+
+  protected formatSentimentTimestamp(timestamp: string): string {
+    return new Intl.DateTimeFormat(
+      this.user?.settings?.locale ?? DEFAULT_LOCALE,
+      {
+        dateStyle: 'short',
+        timeStyle: 'short'
+      }
+    ).format(new Date(timestamp));
   }
 
   protected onChangeFearAndGreedIndexMode(

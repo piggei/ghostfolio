@@ -14715,6 +14715,14 @@
         <source>Loading...</source>
         <target state="translated">Cargando...</target>
       </trans-unit>
+      <trans-unit id="marketSentimentLastUpdated" datatype="html">
+        <source>Last updated</source>
+        <target>Última actualización</target>
+      </trans-unit>
+      <trans-unit id="marketSentimentSource" datatype="html">
+        <source>Source</source>
+        <target>Fuente</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
