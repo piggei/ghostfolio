@@ -65,7 +65,7 @@ jobs:
 
       - name: Client settings tests
         if: ${{ !cancelled() }}
-        run: npx dotenv run -f .env.example -- npx nx test client --runInBand --testPathPatterns=user-account-settings.component.spec
+        run: npx dotenv run -f .env.example -- npx nx test client --runInBand --testPathPatterns='user-account-settings.component.spec|markets.component.spec'
 
       - name: Build production API
         if: ${{ !cancelled() }}
