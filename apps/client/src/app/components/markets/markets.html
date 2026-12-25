@@ -33,12 +33,21 @@
           </div>
           <div class="text-body-secondary text-center mt-2">
             <small>
-              <a
-                href="https://www.cnn.com/markets/fear-and-greed"
-                rel="noopener noreferrer"
-                target="_blank"
-                >CNN</a
-              >
+              @if (data.source === 'FEAR_GREED_FLOW') {
+                <a
+                  href="https://feargreedflow.com/data"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  >FearGreedFlow</a
+                >
+              } @else if (!data.source || data.source === 'CNN') {
+                <a
+                  href="https://www.cnn.com/markets/fear-and-greed"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  >CNN</a
+                >
+              }
               · {{ data.updatedAt | date: 'medium' }}
               @if (data.stale) {
                 ·

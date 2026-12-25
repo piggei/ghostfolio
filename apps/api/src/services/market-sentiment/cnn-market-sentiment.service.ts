@@ -1,6 +1,7 @@
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { FetchService } from '@ghostfolio/api/services/fetch/fetch.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
+import type { MarketSentimentSource } from '@ghostfolio/common/types/fear-and-greed-index.type';
 
 import { Injectable, Logger } from '@nestjs/common';
 
@@ -8,12 +9,32 @@ import {
   CnnMarketSentiment,
   parseCnnMarketSentiment
 } from './cnn-market-sentiment.helper';
+import { parseFearGreedFlowMarketSentiment } from './fear-greed-flow-market-sentiment.helper';
 
-const URL = 'https://production.dataviz.cnn.io/index/fearandgreed/graphdata';
-const CACHE_KEY = 'market-sentiment-cnn-v1';
+const PROVIDERS = {
+  CNN: {
+    cacheKey: 'market-sentiment-cnn-v1',
+    parse: parseCnnMarketSentiment,
+    url: 'https://production.dataviz.cnn.io/index/fearandgreed/graphdata'
+  },
+  FEAR_GREED_FLOW: {
+    cacheKey: 'market-sentiment-fear-greed-flow-v1',
+    parse: parseFearGreedFlowMarketSentiment,
+    url: 'https://feargreedflow.com/api/fear-greed'
+  }
+} satisfies Record<
+  MarketSentimentSource,
+  {
+    cacheKey: string;
+    parse: (payload: unknown, now?: number) => CnnMarketSentiment;
+    url: string;
+  }
+>;
+
+const DAY = 86_400_000;
 const REFRESH_INTERVAL = 30 * 60_000;
 const FAILURE_INTERVAL = 5 * 60_000;
-const RETENTION = 7 * 86_400_000;
+const RETENTION = 7 * DAY;
 
 interface CachedSentiment {
   fetchedAt: number;
@@ -21,12 +42,15 @@ interface CachedSentiment {
 }
 
 export interface MarketSentimentResult extends CnnMarketSentiment {
+  source: MarketSentimentSource;
   stale: boolean;
 }
 
 @Injectable()
 export class CnnMarketSentimentService {
   private readonly logger = new Logger(CnnMarketSentimentService.name);
+  private readonly provider: (typeof PROVIDERS)[MarketSentimentSource];
+  private readonly source: MarketSentimentSource;
   private cached?: CachedSentiment;
   private retryAfter = 0;
   private pending?: Promise<MarketSentimentResult | undefined>;
@@ -35,7 +59,10 @@ export class CnnMarketSentimentService {
     private readonly configurationService: ConfigurationService,
     private readonly fetchService: FetchService,
     private readonly redisCacheService: RedisCacheService
-  ) {}
+  ) {
+    this.source = this.configurationService.getFearAndGreedSource();
+    this.provider = PROVIDERS[this.source];
+  }
 
   public async get(): Promise<MarketSentimentResult | undefined> {
     if (this.configurationService.getFearAndGreedMode() !== 'CNN') {
@@ -59,7 +86,7 @@ export class CnnMarketSentimentService {
     const now = Date.now();
 
     try {
-      const raw = await this.redisCacheService.get(CACHE_KEY);
+      const raw = await this.redisCacheService.get(this.provider.cacheKey);
 
       if (raw) {
         const candidate = JSON.parse(raw) as CachedSentiment;
@@ -70,19 +97,7 @@ export class CnnMarketSentimentService {
           candidate.fetchedAt > now - RETENTION &&
           (!this.cached || candidate.fetchedAt > this.cached.fetchedAt)
         ) {
-          const data = candidate.data;
-          const validated = parseCnnMarketSentiment(
-            {
-              fear_and_greed: { score: data.score, timestamp: data.updatedAt },
-              fear_and_greed_historical: {
-                data: data.historicalData.map(({ date, value }) => ({
-                  x: Date.parse(date),
-                  y: value
-                }))
-              }
-            },
-            now
-          );
+          const validated = this.validateCachedData(candidate.data, now);
 
           this.cached = { fetchedAt: candidate.fetchedAt, data: validated };
         }
@@ -101,7 +116,7 @@ export class CnnMarketSentimentService {
 
     try {
       const response = await this.fetchService.fetch(
-        URL,
+        this.provider.url,
         {
           headers: { Accept: 'application/json' },
           redirect: 'error',
@@ -113,16 +128,16 @@ export class CnnMarketSentimentService {
       );
 
       if (!response.ok) {
-        throw new Error('CNN sentiment HTTP ' + response.status);
+        throw new Error('Market sentiment HTTP ' + response.status);
       }
 
-      const data = parseCnnMarketSentiment(await response.json(), Date.now());
+      const data = this.provider.parse(await response.json(), Date.now());
 
       if (
         this.cached &&
         Date.parse(data.updatedAt) < Date.parse(this.cached.data.updatedAt)
       ) {
-        throw new Error('CNN sentiment timestamp regressed');
+        throw new Error('Market sentiment timestamp regressed');
       }
 
       this.cached = { fetchedAt: Date.now(), data };
@@ -130,7 +145,7 @@ export class CnnMarketSentimentService {
 
       try {
         await this.redisCacheService.set(
-          CACHE_KEY,
+          this.provider.cacheKey,
           JSON.stringify(this.cached),
           RETENTION
         );
@@ -141,10 +156,48 @@ export class CnnMarketSentimentService {
       return this.result(Date.now(), false);
     } catch {
       this.retryAfter = Date.now() + FAILURE_INTERVAL;
-      this.logger.warn('CNN market sentiment unavailable');
+      this.logger.warn(`Market sentiment unavailable (${this.source})`);
 
       return this.result(Date.now(), true);
     }
+  }
+
+  private validateCachedData(data: CnnMarketSentiment, now: number) {
+    if (this.source === 'FEAR_GREED_FLOW') {
+      const validated = parseFearGreedFlowMarketSentiment(
+        {
+          asOf: data.updatedAt,
+          dates: data.historicalData.map(({ date }) => {
+            if (!/^\d{4}-\d{2}-\d{2}T00:00:00\.000Z$/.test(date)) {
+              throw new Error('Invalid cached sentiment date');
+            }
+
+            return date.slice(0, 10);
+          }),
+          values: data.historicalData.map(({ value }) => value)
+        },
+        now
+      );
+
+      if (validated.score !== data.score) {
+        throw new Error('Inconsistent cached sentiment score');
+      }
+
+      return validated;
+    }
+
+    return parseCnnMarketSentiment(
+      {
+        fear_and_greed: { score: data.score, timestamp: data.updatedAt },
+        fear_and_greed_historical: {
+          data: data.historicalData.map(({ date, value }) => ({
+            x: Date.parse(date),
+            y: value
+          }))
+        }
+      },
+      now
+    );
   }
 
   private result(
@@ -158,10 +211,18 @@ export class CnnMarketSentimentService {
       return undefined;
     }
 
+    const end = Math.floor(now / DAY) * DAY;
+    const start = end - 364 * DAY;
+
     return {
       ...this.cached.data,
-      stale:
-        stale || now - Date.parse(this.cached.data.updatedAt) >= 3 * 86_400_000
+      historicalData: this.cached.data.historicalData.filter(({ date }) => {
+        const timestamp = Date.parse(date);
+
+        return timestamp >= start && timestamp <= end;
+      }),
+      source: this.source,
+      stale: stale || now - Date.parse(this.cached.data.updatedAt) >= 3 * DAY
     };
   }
 }

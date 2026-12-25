@@ -10,7 +10,10 @@ import {
   DEFAULT_PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_CONCURRENCY,
   DEFAULT_PROCESSOR_PORTFOLIO_SNAPSHOT_COMPUTATION_TIMEOUT
 } from '@ghostfolio/common/config';
-import type { FearAndGreedProviderMode } from '@ghostfolio/common/types/fear-and-greed-index.type';
+import type {
+  FearAndGreedProviderMode,
+  MarketSentimentSource
+} from '@ghostfolio/common/types/fear-and-greed-index.type';
 
 import { Injectable } from '@nestjs/common';
 import { DataSource } from '@prisma/client';
@@ -41,6 +44,7 @@ const trustProxy = makeValidator<boolean | number | string>((input) => {
 
 // Internal selection for the enabled feature; no new environment setting.
 const FEAR_AND_GREED_MODE: FearAndGreedProviderMode = 'CNN';
+const FEAR_AND_GREED_SOURCE: MarketSentimentSource = 'FEAR_GREED_FLOW';
 
 @Injectable()
 export class ConfigurationService {
@@ -173,6 +177,10 @@ export class ConfigurationService {
     return this.get('ENABLE_FEATURE_FEAR_AND_GREED_INDEX')
       ? FEAR_AND_GREED_MODE
       : 'OFF';
+  }
+
+  public getFearAndGreedSource(): MarketSentimentSource {
+    return FEAR_AND_GREED_SOURCE;
   }
 
   public get<K extends keyof Environment>(key: K): Environment[K] {

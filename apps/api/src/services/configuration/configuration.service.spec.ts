@@ -143,6 +143,12 @@ describe('ConfigurationService', () => {
     }
   );
 
+  it('selects FearGreedFlow for the enabled CNN index', () => {
+    expect(new ConfigurationService().getFearAndGreedSource()).toBe(
+      'FEAR_GREED_FLOW'
+    );
+  });
+
   it('should enable Ghostfolio NG when explicitly configured', () => {
     process.env.GHOSTFOLIO_NG = 'true';
 

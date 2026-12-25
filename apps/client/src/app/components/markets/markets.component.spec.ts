@@ -1,4 +1,5 @@
 import { UserService } from '@ghostfolio/client/services/user/user.service';
+import type { MarketSentimentResponse } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
 import type { FearAndGreedProviderMode } from '@ghostfolio/common/types/fear-and-greed-index.type';
 import { GfBenchmarkComponent } from '@ghostfolio/ui/benchmark';
@@ -48,7 +49,7 @@ describe('Markets provider selection', () => {
     enabled = true
   ) {
     const stateChanged = new BehaviorSubject({ user: initialUser });
-    const cnn = new Subject<{ sentiment: null }>();
+    const cnn = new Subject<MarketSentimentResponse>();
     const fetchMarketSentiment = jest.fn(() => cnn.asObservable());
     const fetchMarketDataOfMarkets = jest.fn(() =>
       of({
@@ -161,6 +162,36 @@ describe('Markets provider selection', () => {
       fixture.detectChanges();
       expect(selected).toHaveBeenCalledTimes(2);
       expect(inactive).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['FEAR_GREED_FLOW', 'CNN', undefined] as const)(
+    'attributes the returned source %s',
+    async (source) => {
+      const { cnn, fixture, host } = await create('CNN');
+      cnn.next({
+        sentiment: {
+          historicalData: [],
+          score: 54.3,
+          source,
+          stale: false,
+          updatedAt: '2026-12-24T23:59:55.000Z'
+        }
+      });
+      fixture.detectChanges();
+
+      const expected =
+        source === 'FEAR_GREED_FLOW'
+          ? 'https://feargreedflow.com/data'
+          : 'https://www.cnn.com/markets/fear-and-greed';
+
+      const other =
+        source === 'FEAR_GREED_FLOW'
+          ? 'https://www.cnn.com/markets/fear-and-greed'
+          : 'https://feargreedflow.com/data';
+
+      expect(host.querySelector(`a[href="${expected}"]`)).not.toBeNull();
+      expect(host.querySelector(`a[href="${other}"]`)).toBeNull();
     }
   );
 
