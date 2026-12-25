@@ -38,7 +38,7 @@ export class CnnMarketSentimentService {
   ) {}
 
   public async get(): Promise<MarketSentimentResult | undefined> {
-    if (!this.configurationService.get('ENABLE_FEATURE_FEAR_AND_GREED_INDEX')) {
+    if (this.configurationService.getFearAndGreedMode() !== 'CNN') {
       return undefined;
     }
 

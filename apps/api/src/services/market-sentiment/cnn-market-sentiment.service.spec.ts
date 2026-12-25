@@ -11,7 +11,7 @@ jest.mock('@ghostfolio/api/services/fetch/fetch.service', () => {
 describe('CnnMarketSentimentService', () => {
   const now = Date.parse('2026-12-24T18:00:00Z');
   const minute = 60_000;
-  let enabled: boolean;
+  let mode: 'OFF' | 'LEGACY' | 'CNN';
   let fetch: jest.Mock;
   let get: jest.Mock;
   let set: jest.Mock;
@@ -35,21 +35,21 @@ describe('CnnMarketSentimentService', () => {
 
   beforeEach(() => {
     jest.spyOn(Date, 'now').mockReturnValue(now);
-    enabled = true;
+    mode = 'CNN';
     fetch = jest.fn().mockImplementation(async () => response());
     get = jest.fn().mockResolvedValue(undefined);
     set = jest.fn().mockResolvedValue(undefined);
     configuration = {
-      get: (key: string) =>
-        key === 'ENABLE_FEATURE_FEAR_AND_GREED_INDEX' ? enabled : 3000
+      get: () => 3000,
+      getFearAndGreedMode: () => mode
     } as unknown as ConfigurationService;
     provider = createProvider();
   });
 
   afterEach(() => jest.restoreAllMocks());
 
-  it('does not access cache or network when the existing server flag is disabled', async () => {
-    enabled = false;
+  it.each(['OFF', 'LEGACY'] as const)('does not access cache or network in %s mode', async (inactiveMode) => {
+    mode = inactiveMode;
     expect(await provider.get()).toBeUndefined();
     expect(get).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();

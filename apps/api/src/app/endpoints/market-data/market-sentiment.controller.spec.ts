@@ -16,17 +16,23 @@ describe('MarketSentimentController', () => {
   const controller = (
     viewMode: string,
     hideFearAndGreedIndex = false,
-    ng = true
+    ng = true,
+    mode: 'OFF' | 'LEGACY' | 'CNN' = 'CNN'
   ) =>
     new MarketSentimentController(
       { get } as unknown as CnnMarketSentimentService,
       {
         user: { settings: { settings: { viewMode, hideFearAndGreedIndex } } }
       } as unknown as RequestWithUser,
-      { get: () => ng } as unknown as ConfigurationService
+      { get: () => ng, getFearAndGreedMode: () => mode } as unknown as ConfigurationService
     );
 
   beforeEach(() => get.mockReset());
+
+  it.each(['OFF', 'LEGACY'] as const)('does not call CNN in %s mode', async (mode) => {
+    expect(await controller('DEFAULT', false, true, mode).getMarketSentiment()).toEqual({ sentiment: null });
+    expect(get).not.toHaveBeenCalled();
+  });
 
   it('does not call the provider in Zen mode', async () => {
     expect(await controller('ZEN').getMarketSentiment()).toEqual({

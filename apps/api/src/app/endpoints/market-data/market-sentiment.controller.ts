@@ -22,6 +22,7 @@ export class MarketSentimentController {
     const settings = this.request.user.settings?.settings;
 
     if (
+      this.configurationService.getFearAndGreedMode() !== 'CNN' ||
       settings?.viewMode === 'ZEN' ||
       (this.configurationService.get('GHOSTFOLIO_NG') &&
         settings?.hideFearAndGreedIndex)
