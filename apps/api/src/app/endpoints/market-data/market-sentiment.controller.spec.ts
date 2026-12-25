@@ -4,6 +4,10 @@ import type { RequestWithUser } from '@ghostfolio/common/types';
 
 import { MarketSentimentController } from './market-sentiment.controller';
 
+jest.mock('@ghostfolio/api/services/market-sentiment/cnn-market-sentiment.service', () => {
+  return { CnnMarketSentimentService: jest.fn() };
+});
+
 describe('MarketSentimentController', () => {
   const get = jest.fn();
   const controller = (viewMode: string, hideFearAndGreedIndex = false, ng = true) => new MarketSentimentController(

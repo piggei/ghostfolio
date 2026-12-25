@@ -42,9 +42,7 @@ export class CnnMarketSentimentService {
       return undefined;
     }
 
-    if (!this.pending) {
-      this.pending = this.load();
-    }
+    this.pending ??= this.load();
 
     const pending = this.pending;
 

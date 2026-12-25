@@ -4,6 +4,10 @@ import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-ca
 
 import { CnnMarketSentimentService } from './cnn-market-sentiment.service';
 
+jest.mock('@ghostfolio/api/services/fetch/fetch.service', () => {
+  return { FetchService: jest.fn() };
+});
+
 describe('CnnMarketSentimentService', () => {
   const now = Date.parse('2026-12-24T18:00:00Z');
   const minute = 60_000;
