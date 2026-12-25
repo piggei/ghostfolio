@@ -43,6 +43,10 @@ export class ConfigurationService {
   private readonly environmentConfiguration: Environment;
 
   public constructor() {
+    const { GHOSTFOLIO_NG: isGhostfolioNg } = cleanEnv(process.env, {
+      GHOSTFOLIO_NG: bool({ default: false })
+    });
+
     this.environmentConfiguration = cleanEnv(process.env, {
       ACCESS_TOKEN_SALT: str(),
       API_KEY_ALPHA_VANTAGE: str({ default: '' }),
@@ -70,7 +74,7 @@ export class ConfigurationService {
       ENABLE_FEATURE_AUTH_OIDC: bool({ default: false }),
       ENABLE_FEATURE_AUTH_TOKEN: bool({ default: true }),
       ENABLE_FEATURE_CRON: bool({ default: true }),
-      ENABLE_FEATURE_FEAR_AND_GREED_INDEX: bool({ default: false }),
+      ENABLE_FEATURE_FEAR_AND_GREED_INDEX: bool({ default: isGhostfolioNg }),
       ENABLE_FEATURE_GATHER_NEW_EXCHANGE_RATES: bool({ default: true }),
       // TODO: Change the default to true, when the server of the Model Context
       // Protocol (MCP) was moved from experimental to general availability
