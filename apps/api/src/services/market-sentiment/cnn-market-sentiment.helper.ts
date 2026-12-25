@@ -15,7 +15,12 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 function score(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) {
+  if (
+    typeof value !== 'number' ||
+    !Number.isFinite(value) ||
+    value < 0 ||
+    value > 100
+  ) {
     throw new Error('Invalid CNN sentiment score');
   }
 
@@ -36,8 +41,11 @@ export function parseCnnMarketSentiment(
   const updatedAt =
     typeof current.timestamp === 'string' ? Date.parse(current.timestamp) : NaN;
 
-  if (!Number.isFinite(updatedAt) || updatedAt > now + 300_000 ||
-      updatedAt < now - 7 * DAY) {
+  if (
+    !Number.isFinite(updatedAt) ||
+    updatedAt > now + 300_000 ||
+    updatedAt < now - 7 * DAY
+  ) {
     throw new Error('Invalid or outdated CNN sentiment timestamp');
   }
 
@@ -54,8 +62,12 @@ export function parseCnnMarketSentiment(
   for (const raw of historical.data) {
     const point = record(raw);
 
-    if (typeof point.x !== 'number' || !Number.isSafeInteger(point.x) ||
-        point.x < 0 || point.x > now + 300_000) {
+    if (
+      typeof point.x !== 'number' ||
+      !Number.isSafeInteger(point.x) ||
+      point.x < 0 ||
+      point.x > now + 300_000
+    ) {
       throw new Error('Invalid CNN historical timestamp');
     }
 

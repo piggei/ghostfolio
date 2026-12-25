@@ -19,16 +19,19 @@ describe('CnnMarketSentimentService', () => {
   let provider: CnnMarketSentimentService;
 
   const response = (score = 54, timestamp = now) =>
-    new Response(JSON.stringify({
-      fear_and_greed: { score, timestamp: new Date(timestamp).toISOString() },
-      fear_and_greed_historical: { data: [{ x: now - 86_400_000, y: 45 }] }
-    }));
+    new Response(
+      JSON.stringify({
+        fear_and_greed: { score, timestamp: new Date(timestamp).toISOString() },
+        fear_and_greed_historical: { data: [{ x: now - 86_400_000, y: 45 }] }
+      })
+    );
 
-  const createProvider = () => new CnnMarketSentimentService(
-    configuration,
-    { fetch } as unknown as FetchService,
-    { get, set } as unknown as RedisCacheService
-  );
+  const createProvider = () =>
+    new CnnMarketSentimentService(
+      configuration,
+      { fetch } as unknown as FetchService,
+      { get, set } as unknown as RedisCacheService
+    );
 
   beforeEach(() => {
     jest.spyOn(Date, 'now').mockReturnValue(now);
@@ -37,7 +40,8 @@ describe('CnnMarketSentimentService', () => {
     get = jest.fn().mockResolvedValue(undefined);
     set = jest.fn().mockResolvedValue(undefined);
     configuration = {
-      get: (key: string) => key === 'ENABLE_FEATURE_FEAR_AND_GREED_INDEX' ? enabled : 3000
+      get: (key: string) =>
+        key === 'ENABLE_FEATURE_FEAR_AND_GREED_INDEX' ? enabled : 3000
     } as unknown as ConfigurationService;
     provider = createProvider();
   });
@@ -52,7 +56,11 @@ describe('CnnMarketSentimentService', () => {
   });
 
   it('coalesces concurrent cold requests and caches the validated response', async () => {
-    const results = await Promise.all([provider.get(), provider.get(), provider.get()]);
+    const results = await Promise.all([
+      provider.get(),
+      provider.get(),
+      provider.get()
+    ]);
     expect(results).toEqual(Array(3).fill(results[0]));
     expect(results[0]).toMatchObject({ score: 54, stale: false });
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -65,7 +73,10 @@ describe('CnnMarketSentimentService', () => {
   it('reuses shared cache in another instance', async () => {
     await provider.get();
     get.mockResolvedValue(set.mock.calls[0][1]);
-    expect(await createProvider().get()).toMatchObject({ score: 54, stale: false });
+    expect(await createProvider().get()).toMatchObject({
+      score: 54,
+      stale: false
+    });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 

@@ -654,7 +654,9 @@ export class DataService {
   }
 
   public fetchMarketSentiment(): Observable<MarketSentimentResponse> {
-    return this.http.get<MarketSentimentResponse>('/api/v1/market-data/sentiment');
+    return this.http.get<MarketSentimentResponse>(
+      '/api/v1/market-data/sentiment'
+    );
   }
 
   public fetchMarketDataOfMarkets({

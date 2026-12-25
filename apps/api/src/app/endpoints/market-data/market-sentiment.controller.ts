@@ -21,8 +21,11 @@ export class MarketSentimentController {
   public async getMarketSentiment() {
     const settings = this.request.user.settings?.settings;
 
-    if (settings?.viewMode === 'ZEN' ||
-        (this.configurationService.get('GHOSTFOLIO_NG') && settings?.hideFearAndGreedIndex)) {
+    if (
+      settings?.viewMode === 'ZEN' ||
+      (this.configurationService.get('GHOSTFOLIO_NG') &&
+        settings?.hideFearAndGreedIndex)
+    ) {
       return { sentiment: null };
     }
 

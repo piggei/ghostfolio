@@ -105,7 +105,9 @@ export class CnnMarketSentimentService {
         {
           headers: { Accept: 'application/json' },
           redirect: 'error',
-          signal: AbortSignal.timeout(this.configurationService.get('REQUEST_TIMEOUT'))
+          signal: AbortSignal.timeout(
+            this.configurationService.get('REQUEST_TIMEOUT')
+          )
         },
         { allowWebFetch: false }
       );
@@ -116,7 +118,10 @@ export class CnnMarketSentimentService {
 
       const data = parseCnnMarketSentiment(await response.json(), Date.now());
 
-      if (this.cached && Date.parse(data.updatedAt) < Date.parse(this.cached.data.updatedAt)) {
+      if (
+        this.cached &&
+        Date.parse(data.updatedAt) < Date.parse(this.cached.data.updatedAt)
+      ) {
         throw new Error('CNN sentiment timestamp regressed');
       }
 
@@ -124,7 +129,11 @@ export class CnnMarketSentimentService {
       this.retryAfter = 0;
 
       try {
-        await this.redisCacheService.set(CACHE_KEY, JSON.stringify(this.cached), RETENTION);
+        await this.redisCacheService.set(
+          CACHE_KEY,
+          JSON.stringify(this.cached),
+          RETENTION
+        );
       } catch {
         // The validated response is still usable in this API instance.
       }
@@ -138,14 +147,21 @@ export class CnnMarketSentimentService {
     }
   }
 
-  private result(now: number, stale: boolean): MarketSentimentResult | undefined {
-    if (!this.cached || now - Date.parse(this.cached.data.updatedAt) >= RETENTION) {
+  private result(
+    now: number,
+    stale: boolean
+  ): MarketSentimentResult | undefined {
+    if (
+      !this.cached ||
+      now - Date.parse(this.cached.data.updatedAt) >= RETENTION
+    ) {
       return undefined;
     }
 
     return {
       ...this.cached.data,
-      stale: stale || now - Date.parse(this.cached.data.updatedAt) >= 3 * 86_400_000
+      stale:
+        stale || now - Date.parse(this.cached.data.updatedAt) >= 3 * 86_400_000
     };
   }
 }

@@ -364,10 +364,16 @@
       @if (isGhostfolioNg) {
         <div class="align-items-baseline g-0 mt-4 py-1 row">
           <div class="col col-sm-6 pe-1">
-            <div i18n="@@ngShowFearAndGreedIndex" id="showFearAndGreedIndex-label">
+            <div
+              i18n="@@ngShowFearAndGreedIndex"
+              id="showFearAndGreedIndex-label"
+            >
               Show Fear &amp; Greed Index
             </div>
-            <div class="hint-text text-body-secondary" i18n="@@ngShowFearAndGreedIndexHint">
+            <div
+              class="hint-text text-body-secondary"
+              i18n="@@ngShowFearAndGreedIndexHint"
+            >
               Show market sentiment on the Markets page
             </div>
           </div>
@@ -378,8 +384,13 @@
               hideIcon="true"
               name="showFearAndGreedIndex"
               [checked]="!user.settings.hideFearAndGreedIndex"
-              [disabled]="!hasPermissionToUpdateUserSettings || isUpdatingOverviewVisibility"
-              (change)="onOverviewVisibilityChange('hideFearAndGreedIndex', $event)"
+              [disabled]="
+                !hasPermissionToUpdateUserSettings ||
+                isUpdatingOverviewVisibility
+              "
+              (change)="
+                onOverviewVisibilityChange('hideFearAndGreedIndex', $event)
+              "
             />
           </div>
         </div>

@@ -12,6 +12,7 @@ import { GfFearAndGreedGaugeComponent } from '@ghostfolio/ui/fear-and-greed-gaug
 import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
 import { DataService } from '@ghostfolio/ui/services';
 
+import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -24,9 +25,8 @@ import {
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
-import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { DeviceDetectorService } from 'ngx-device-detector';
+import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,7 +54,8 @@ export class GfMarketsComponent implements OnInit {
   protected readonly greedLabel = $localize`Greed`;
   protected readonly numberOfDays = 365;
   protected readonly sentimentLabel = $localize`:@@marketSentimentTitle:Fear & Greed Index`;
-  protected readonly sentiment = signal<MarketSentimentResponse['sentiment']>(null);
+  protected readonly sentiment =
+    signal<MarketSentimentResponse['sentiment']>(null);
   protected readonly sentimentVisible = signal(false);
   protected readonly sentimentLoading = signal(false);
   protected hasPermissionToOpenBenchmarkDetails = false;
@@ -84,12 +85,20 @@ export class GfMarketsComponent implements OnInit {
           this.changeDetectorRef.markForCheck();
           return {
             userId: this.user?.id,
-            visible: !!this.user && featureEnabled && this.user.settings?.viewMode !== 'ZEN' &&
-              !(this.info?.isGhostfolioNg && this.user.settings?.hideFearAndGreedIndex)
+            visible:
+              !!this.user &&
+              featureEnabled &&
+              this.user.settings?.viewMode !== 'ZEN' &&
+              !(
+                this.info?.isGhostfolioNg &&
+                this.user.settings?.hideFearAndGreedIndex
+              )
           };
         }),
-        distinctUntilChanged((previous, current) =>
-          previous.userId === current.userId && previous.visible === current.visible
+        distinctUntilChanged(
+          (previous, current) =>
+            previous.userId === current.userId &&
+            previous.visible === current.visible
         ),
         switchMap(({ visible }) => {
           this.sentimentVisible.set(visible);
@@ -97,9 +106,9 @@ export class GfMarketsComponent implements OnInit {
           this.sentimentLoading.set(visible);
 
           return visible
-            ? this.dataService.fetchMarketSentiment().pipe(
-                catchError(() => of({ sentiment: null }))
-              )
+            ? this.dataService
+                .fetchMarketSentiment()
+                .pipe(catchError(() => of({ sentiment: null })))
             : of({ sentiment: null });
         }),
         takeUntilDestroyed(this.destroyRef)

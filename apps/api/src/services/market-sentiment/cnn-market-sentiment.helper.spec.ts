@@ -27,19 +27,33 @@ describe('parseCnnMarketSentiment', () => {
     });
   });
 
-  it.each([-1, 101, NaN, Infinity, '50', null])('rejects invalid score %s', (value) => {
-    const input = payload();
-    expect(() => parseCnnMarketSentiment({
-      ...input,
-      fear_and_greed: { ...input.fear_and_greed, score: value }
-    }, now)).toThrow();
-  });
+  it.each([-1, 101, NaN, Infinity, '50', null])(
+    'rejects invalid score %s',
+    (value) => {
+      const input = payload();
+      expect(() =>
+        parseCnnMarketSentiment(
+          {
+            ...input,
+            fear_and_greed: { ...input.fear_and_greed, score: value }
+          },
+          now
+        )
+      ).toThrow();
+    }
+  );
 
   it('rejects empty or invalid historical observations', () => {
     const input = payload();
-    expect(() => parseCnnMarketSentiment({
-      ...input, fear_and_greed_historical: { data: [] }
-    }, now)).toThrow();
+    expect(() =>
+      parseCnnMarketSentiment(
+        {
+          ...input,
+          fear_and_greed_historical: { data: [] }
+        },
+        now
+      )
+    ).toThrow();
     input.fear_and_greed_historical.data[0].y = -1;
     expect(() => parseCnnMarketSentiment(input, now)).toThrow();
   });

@@ -2,7 +2,12 @@ import { resolveFearAndGreedIndex } from '@ghostfolio/common/helper';
 import { translate } from '@ghostfolio/ui/i18n';
 
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input
+} from '@angular/core';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,8 +33,10 @@ export class GfFearAndGreedGaugeComponent {
     { start: 75, end: 100, color: '#3fa269' }
   ].map(({ start, end, color }) => {
     const point = (value: number) => {
-      const radians = value * Math.PI / 100;
-      return [100 - 76 * Math.cos(radians), 91 - 76 * Math.sin(radians)].join(' ');
+      const radians = (value * Math.PI) / 100;
+      return [100 - 76 * Math.cos(radians), 91 - 76 * Math.sin(radians)].join(
+        ' '
+      );
     };
 
     return {
