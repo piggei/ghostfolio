@@ -36,7 +36,16 @@ jobs:
         run: npm ci
 
       - name: Check formatting
+        id: format
         run: npx nx format:check --base=58655fca6cbbe13698ad571f95aec99f239091e6 --head=HEAD
+
+      - name: Report exact formatting patch
+        if: ${{ failure() && steps.format.conclusion == 'failure' }}
+        run: |
+          npx nx format:write --base=58655fca6cbbe13698ad571f95aec99f239091e6 --head=HEAD
+          git diff --no-ext-diff > /tmp/ng-format.patch
+          cat /tmp/ng-format.patch
+          git apply --reverse /tmp/ng-format.patch
 
       - name: Lint
         if: ${{ !cancelled() }}
