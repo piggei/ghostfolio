@@ -65,6 +65,48 @@
     </div>
   }
 
+  @if (legacyVisible()) {
+    <div class="legacy-sentiment mb-4 row">
+      <div class="col-md-10 offset-md-1">
+        @if (hasPermissionToReadMarketDataOfMarkets) {
+          <div
+            class="align-items-center d-flex flex-grow-1 justify-content-end"
+          >
+            <gf-toggle
+              class="d-none d-lg-block"
+              [defaultValue]="fearAndGreedIndexMode"
+              [isLoading]="false"
+              [options]="fearAndGreedIndexModeOptions"
+              (valueChange)="onChangeFearAndGreedIndexMode($event.value)"
+            />
+          </div>
+          <div class="mb-2 text-body-secondary text-center">
+            <small i18n>Last {{ numberOfDays }} Days</small>
+          </div>
+          <gf-line-chart
+            class="mb-3"
+            label="Fear & Greed Index"
+            [colorScheme]="user?.settings?.colorScheme"
+            [historicalDataItems]="historicalDataItems"
+            [isAnimated]="true"
+            [locale]="user?.settings?.locale ?? DEFAULT_LOCALE"
+            [showXAxis]="true"
+            [showYAxis]="true"
+            [yMax]="100"
+            [yMaxLabel]="greedLabel"
+            [yMin]="0"
+            [yMinLabel]="fearLabel"
+          />
+        }
+        <gf-fear-and-greed-index
+          class="d-flex justify-content-center"
+          [fearAndGreedIndex]="fearAndGreedIndex"
+          [isLoading]="isLoadingFearAndGreedIndex"
+        />
+      </div>
+    </div>
+  }
+
   <div class="mb-3 row">
     <div class="col-md-10 offset-md-1">
       <gf-benchmark

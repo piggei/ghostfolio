@@ -1,6 +1,10 @@
 :host {
   display: block;
 
+  .legacy-sentiment gf-line-chart {
+    aspect-ratio: 16 / 9;
+  }
+
   .sentiment-layout {
     display: grid;
     gap: 1rem;

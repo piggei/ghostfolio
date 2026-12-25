@@ -1,16 +1,23 @@
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { DEFAULT_LOCALE } from '@ghostfolio/common/config';
+import { resetHours } from '@ghostfolio/common/helper';
 import {
   Benchmark,
   InfoItem,
+  LineChartItem,
+  MarketDataOfMarketsResponse,
   MarketSentimentResponse,
   User
 } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
+import { FearAndGreedIndexMode, ToggleOption } from '@ghostfolio/common/types';
 import { GfBenchmarkComponent } from '@ghostfolio/ui/benchmark';
 import { GfFearAndGreedGaugeComponent } from '@ghostfolio/ui/fear-and-greed-gauge';
+import { GfFearAndGreedIndexComponent } from '@ghostfolio/ui/fear-and-greed-index';
 import { GfLineChartComponent } from '@ghostfolio/ui/line-chart';
 import { DataService } from '@ghostfolio/ui/services';
+
+import { GfToggleComponent } from '@ghostfolio/ui/toggle';
 
 import { DatePipe } from '@angular/common';
 import {
@@ -25,6 +32,7 @@ import {
   signal
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { isNumber } from 'lodash-es';
 import { DeviceDetectorService } from 'ngx-device-detector';
 import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 
@@ -34,7 +42,9 @@ import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
     DatePipe,
     GfBenchmarkComponent,
     GfFearAndGreedGaugeComponent,
-    GfLineChartComponent
+    GfFearAndGreedIndexComponent,
+    GfLineChartComponent,
+    GfToggleComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'gf-markets',
@@ -49,6 +59,18 @@ export class GfMarketsComponent implements OnInit {
   protected readonly deviceType = computed(
     () => this.deviceDetectorService.deviceInfo().deviceType
   );
+
+  protected readonly fearAndGreedIndexModeOptions: ToggleOption<FearAndGreedIndexMode>[] = [
+    { label: $localize`Stocks`, value: 'STOCKS' },
+    { label: $localize`Cryptocurrencies`, value: 'CRYPTOCURRENCIES' }
+  ];
+  protected readonly legacyVisible = signal(false);
+  protected fearAndGreedIndex: number | undefined;
+  protected fearAndGreedIndexMode: FearAndGreedIndexMode = 'STOCKS';
+  protected hasPermissionToReadMarketDataOfMarkets = false;
+  protected historicalDataItems: LineChartItem[] = [];
+  protected isLoadingFearAndGreedIndex = false;
+  private fearAndGreedIndexData?: MarketDataOfMarketsResponse['fearAndGreedIndex'];
 
   protected readonly fearLabel = $localize`Fear`;
   protected readonly greedLabel = $localize`Greed`;
@@ -77,17 +99,21 @@ export class GfMarketsComponent implements OnInit {
       permissions.enableFearAndGreedIndex
     );
 
+    const mode = this.info?.fearAndGreedMode ?? (featureEnabled ? 'LEGACY' : 'OFF');
+
     this.userService.stateChanged
       .pipe(
         map((state) => {
           this.user = state?.user;
           this.hasPermissionToOpenBenchmarkDetails = !!this.user;
+          this.hasPermissionToReadMarketDataOfMarkets = hasPermission(this.user?.permissions, permissions.readMarketDataOfMarkets);
           this.changeDetectorRef.markForCheck();
           return {
             userId: this.user?.id,
+            canReadLegacy: this.hasPermissionToReadMarketDataOfMarkets,
             visible:
               !!this.user &&
-              featureEnabled &&
+              mode !== 'OFF' &&
               this.user.settings?.viewMode !== 'ZEN' &&
               !(
                 this.info?.isGhostfolioNg &&
@@ -98,24 +124,48 @@ export class GfMarketsComponent implements OnInit {
         distinctUntilChanged(
           (previous, current) =>
             previous.userId === current.userId &&
-            previous.visible === current.visible
+            previous.visible === current.visible &&
+            previous.canReadLegacy === current.canReadLegacy
         ),
-        switchMap(({ visible }) => {
-          this.sentimentVisible.set(visible);
+        switchMap(({ visible, canReadLegacy }) => {
+          const cnn = visible && mode === 'CNN';
+          const legacy = visible && mode === 'LEGACY';
+          this.sentimentVisible.set(cnn);
+          this.legacyVisible.set(legacy);
           this.sentiment.set(null);
-          this.sentimentLoading.set(visible);
+          this.sentimentLoading.set(cnn);
+          this.fearAndGreedIndexData = undefined;
+          this.historicalDataItems = [];
+          this.fearAndGreedIndex = legacy ? this.info.fearAndGreedStocksMarketPrice : undefined;
+          this.isLoadingFearAndGreedIndex = legacy && canReadLegacy;
 
-          return visible
-            ? this.dataService
-                .fetchMarketSentiment()
-                .pipe(catchError(() => of({ sentiment: null })))
-            : of({ sentiment: null });
+          if (cnn) {
+            return this.dataService.fetchMarketSentiment().pipe(
+              map(({ sentiment }) => ({ sentiment, legacyData: undefined })),
+              catchError(() => of({ sentiment: null, legacyData: undefined }))
+            );
+          }
+
+          if (legacy && canReadLegacy) {
+            return this.dataService.fetchMarketDataOfMarkets({ includeHistoricalData: this.numberOfDays }).pipe(
+              map(({ fearAndGreedIndex }) => ({ sentiment: null, legacyData: fearAndGreedIndex })),
+              catchError(() => of({ sentiment: null, legacyData: undefined }))
+            );
+          }
+
+          return of({ sentiment: null, legacyData: undefined });
         }),
         takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe(({ sentiment }) => {
+      .subscribe(({ sentiment, legacyData }) => {
         this.sentiment.set(sentiment);
         this.sentimentLoading.set(false);
+        this.fearAndGreedIndexData = legacyData;
+        if (legacyData) {
+          this.initializeFearAndGreedIndex();
+        }
+        this.isLoadingFearAndGreedIndex = false;
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -131,5 +181,34 @@ export class GfMarketsComponent implements OnInit {
           this.benchmarks.set(benchmarks ?? []);
         }
       });
+  }
+
+  protected onChangeFearAndGreedIndexMode(
+    aFearAndGreedIndexMode: FearAndGreedIndexMode
+  ) {
+    this.fearAndGreedIndexMode = aFearAndGreedIndexMode;
+
+    this.initializeFearAndGreedIndex();
+  }
+
+  private initializeFearAndGreedIndex() {
+    this.fearAndGreedIndex =
+      this.fearAndGreedIndexData?.[this.fearAndGreedIndexMode]?.marketPrice;
+
+    const historicalDataItems = (
+      this.fearAndGreedIndexData?.[this.fearAndGreedIndexMode]?.historicalData ??
+      []
+    ).filter((item): item is LineChartItem => {
+      return isNumber(item.value);
+    });
+
+    if (isNumber(this.fearAndGreedIndex)) {
+      historicalDataItems.push({
+        date: resetHours(new Date()).toISOString(),
+        value: this.fearAndGreedIndex
+      });
+    }
+
+    this.historicalDataItems = historicalDataItems;
   }
 }
