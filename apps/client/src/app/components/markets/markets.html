@@ -7,7 +7,7 @@
           <div class="sentiment-layout align-items-center">
             <div class="text-center">
               <gf-fear-and-greed-gauge [score]="data.score" />
-              <small class="text-body-secondary" i18n>Fear &amp; Greed Index</small>
+              <small class="text-body-secondary" i18n="@@marketSentimentTitle">Fear &amp; Greed Index</small>
             </div>
             <div class="sentiment-history">
               <div class="text-body-secondary text-center">
@@ -34,14 +34,14 @@
               <a href="https://www.cnn.com/markets/fear-and-greed" rel="noopener noreferrer" target="_blank">CNN</a>
               · {{ data.updatedAt | date: 'medium' }}
               @if (data.stale) {
-                · <span i18n>Data may be outdated</span>
+                · <span i18n="@@marketSentimentStale">Data may be outdated</span>
               }
             </small>
           </div>
         } @else if (sentimentLoading()) {
-          <div class="text-body-secondary text-center" i18n>Loading...</div>
+          <div class="text-body-secondary text-center" i18n="@@marketSentimentLoading">Loading...</div>
         } @else {
-          <div class="text-body-secondary text-center" i18n>Fear &amp; Greed Index unavailable</div>
+          <div class="text-body-secondary text-center" i18n="@@marketSentimentUnavailable">Fear &amp; Greed Index unavailable</div>
         }
       </div>
     </div>

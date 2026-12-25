@@ -87,7 +87,7 @@ describe('UpdateUserSettingDto benchmark comparison mode', () => {
 });
 
 describe('UpdateUserSettingDto dashboard visibility', () => {
-  it.each(['hideOverviewHoldings', 'hidePnlCalendar'] as const)(
+  it.each(['hideFearAndGreedIndex', 'hideOverviewHoldings', 'hidePnlCalendar'] as const)(
     'validates %s as an optional boolean',
     (key) => {
       for (const value of [undefined, true, false]) {

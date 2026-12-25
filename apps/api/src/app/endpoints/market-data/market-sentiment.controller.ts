@@ -1,4 +1,5 @@
 import { AllowDuringImpersonation } from '@ghostfolio/api/decorators/allow-during-impersonation.decorator';
+import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { CnnMarketSentimentService } from '@ghostfolio/api/services/market-sentiment/cnn-market-sentiment.service';
 import type { RequestWithUser } from '@ghostfolio/common/types';
 
@@ -11,13 +12,17 @@ import { AuthGuard } from '@nestjs/passport';
 export class MarketSentimentController {
   public constructor(
     private readonly cnnMarketSentimentService: CnnMarketSentimentService,
-    @Inject(REQUEST) private readonly request: RequestWithUser
+    @Inject(REQUEST) private readonly request: RequestWithUser,
+    private readonly configurationService: ConfigurationService
   ) {}
 
   @Get('sentiment')
   @UseGuards(AuthGuard('jwt'))
   public async getMarketSentiment() {
-    if (this.request.user.settings?.settings?.viewMode === 'ZEN') {
+    const settings = this.request.user.settings?.settings;
+
+    if (settings?.viewMode === 'ZEN' ||
+        (this.configurationService.get('GHOSTFOLIO_NG') && settings?.hideFearAndGreedIndex)) {
       return { sentiment: null };
     }
 

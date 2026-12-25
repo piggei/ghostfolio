@@ -53,7 +53,7 @@ export class GfMarketsComponent implements OnInit {
   protected readonly fearLabel = $localize`Fear`;
   protected readonly greedLabel = $localize`Greed`;
   protected readonly numberOfDays = 365;
-  protected readonly sentimentLabel = $localize`Fear & Greed Index`;
+  protected readonly sentimentLabel = $localize`:@@marketSentimentTitle:Fear & Greed Index`;
   protected readonly sentiment = signal<MarketSentimentResponse['sentiment']>(null);
   protected readonly sentimentVisible = signal(false);
   protected readonly sentimentLoading = signal(false);
@@ -84,7 +84,8 @@ export class GfMarketsComponent implements OnInit {
           this.changeDetectorRef.markForCheck();
           return {
             userId: this.user?.id,
-            visible: !!this.user && featureEnabled && this.user.settings?.viewMode !== 'ZEN'
+            visible: !!this.user && featureEnabled && this.user.settings?.viewMode !== 'ZEN' &&
+              !(this.info?.isGhostfolioNg && this.user.settings?.hideFearAndGreedIndex)
           };
         }),
         distinctUntilChanged((previous, current) =>

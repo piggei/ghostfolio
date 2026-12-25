@@ -340,7 +340,7 @@ export class GfUserAccountSettingsComponent implements OnInit {
   }
 
   protected onOverviewVisibilityChange(
-    key: 'hideOverviewHoldings' | 'hidePnlCalendar',
+    key: 'hideFearAndGreedIndex' | 'hideOverviewHoldings' | 'hidePnlCalendar',
     event: MatSlideToggleChange
   ) {
     if (

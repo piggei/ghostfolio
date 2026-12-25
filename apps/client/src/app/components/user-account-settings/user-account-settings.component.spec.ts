@@ -243,6 +243,33 @@ describe('NG benchmark settings selector', () => {
     ]);
   });
 
+  it('shows the NG sentiment toggle by default and persists the inverse preference', async () => {
+    const { fixture, putUserSetting } = await create(true, false, {
+      userPermissions: [permissions.updateUserSettings]
+    });
+    const toggle = visibilityToggle(fixture, 'showFearAndGreedIndex');
+    expect(toggle.checked).toBe(true);
+    expect(toggle.disabled).toBe(false);
+    toggle.change.emit({ source: toggle, checked: false });
+    expect(putUserSetting).toHaveBeenCalledWith({ hideFearAndGreedIndex: true });
+  });
+
+  it('retains the hidden sentiment preference in Zen and allows it to be restored', async () => {
+    const { fixture, putUserSetting } = await create(true, false, {
+      userPermissions: [permissions.updateUserSettings],
+      settings: { hideFearAndGreedIndex: true, viewMode: 'ZEN' }
+    });
+    const toggle = visibilityToggle(fixture, 'showFearAndGreedIndex');
+    expect(toggle.checked).toBe(false);
+    toggle.change.emit({ source: toggle, checked: true });
+    expect(putUserSetting).toHaveBeenCalledWith({ hideFearAndGreedIndex: false });
+  });
+
+  it('omits the NG sentiment toggle in standard mode', async () => {
+    const { fixture } = await create(false);
+    expect(fixture.debugElement.query(By.css('mat-slide-toggle[name="showFearAndGreedIndex"]'))).toBeNull();
+  });
+
   it('retains the saved preferences in Zen mode and restores visibility independently', async () => {
     const { fixture, putUserSetting } = await create(true, false, {
       userPermissions: [permissions.updateUserSettings],

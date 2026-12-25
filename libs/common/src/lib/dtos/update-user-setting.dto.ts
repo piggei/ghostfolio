@@ -98,6 +98,10 @@ export class UpdateUserSettingDto {
 
   @IsBoolean()
   @IsOptional()
+  hideFearAndGreedIndex?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
   hideOverviewHoldings?: boolean;
 
   @IsBoolean()
