@@ -3,6 +3,11 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      ng_qualification:
+        description: Enable NG qualification environments
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -12,6 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         timezone: [UTC, Europe/Rome]
+    environment:
+      name: ${{ inputs.ng_qualification && format('ng-qualify-postgres-{0}', matrix.timezone == 'UTC' && 'utc' || 'europe-rome') || '' }}
     services:
       postgres:
         image: postgres:15

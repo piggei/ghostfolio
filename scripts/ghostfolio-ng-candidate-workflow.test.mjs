@@ -73,3 +73,24 @@ test('candidate requires PostgreSQL qualification before Docker builds', () => {
     /docker\s+(?:push|login)|imagetools\s+create|git\s+(?:push|tag)|gh\s+release/
   );
 });
+
+test('NG qualification enables dedicated workspace and PostgreSQL environments', () => {
+  const postgres = readFileSync('.github/workflows/cash-postgres.yml', 'utf8');
+
+  assert.match(workflow, /name: ng-qualify-workspace/);
+  assert.match(workflow, /with:\n\s+ng_qualification: true/);
+  assert.match(
+    postgres,
+    /ng_qualification:[\s\S]*?type: boolean\n\s+default: false/
+  );
+  assert.ok(postgres.includes('inputs.ng_qualification &&'));
+  assert.ok(postgres.includes('ng-qualify-postgres-{0}'));
+  assert.ok(postgres.includes("|| ''"));
+
+  const concurrency = readFileSync(
+    '.github/workflows/ng-user-settings-concurrency.yml',
+    'utf8'
+  );
+
+  assert.doesNotMatch(concurrency, /ng_qualification: true/);
+});
