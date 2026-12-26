@@ -31,6 +31,8 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
+    environment:
+      name: ng-qualify-${{ matrix.arch }}
 
     steps:
       - name: Checkout source
