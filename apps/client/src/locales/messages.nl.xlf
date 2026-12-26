@@ -14726,6 +14726,50 @@
         <source>Source</source>
         <target>Bron</target>
       </trans-unit>
+      <trans-unit id="ngGuideMarketSentiment" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Fear &amp; Greed Index</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentIntro" datatype="html">
+        <source>Open Markets to explore stock-market sentiment on a scale from 0 to 100. The gauge displays the latest available score, while the historical chart shows its evolution over the last year.</source>
+        <target state="translated">Open Markten om het sentiment op de aandelenmarkt te bekijken op een schaal van 0 tot 100. De meter toont de laatst beschikbare score en de historische grafiek toont het verloop in het afgelopen jaar.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentScreenshotAlt" datatype="html">
+        <source>Fear and Greed Index gauge and annual historical chart</source>
+        <target state="translated">Fear &amp; Greed Index-meter en historische jaargrafiek</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentInterpretation" datatype="html">
+        <source>Understanding the index</source>
+        <target state="translated">De index begrijpen</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCategories" datatype="html">
+        <source>The five categories range from Extreme Fear to Extreme Greed. The score is displayed with up to one decimal place using your numeric locale. The index is informational and does not affect portfolio calculations.</source>
+        <target state="translated">De vijf categorieën lopen van extreme angst tot extreme hebzucht. De score wordt met maximaal één decimaal weergegeven volgens uw regionale getalnotatie. De index is informatief en heeft geen invloed op portefeuilleberekeningen.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentVisibility" datatype="html">
+        <source>Visibility and settings</source>
+        <target state="translated">Zichtbaarheid en instellingen</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSettings" datatype="html">
+        <source>The index is enabled by default in Ghostfolio-NG. You can hide it in your account settings. Zen mode always hides the indicator without changing your saved preference. Administrators can disable the feature globally.</source>
+        <target state="translated">De index is standaard ingeschakeld in Ghostfolio-NG. U kunt deze verbergen in uw accountinstellingen. De Zen-modus verbergt de indicator altijd zonder uw opgeslagen voorkeur te wijzigen. Beheerders kunnen de functie globaal uitschakelen.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentAvailability" datatype="html">
+        <source>Data source and availability</source>
+        <target state="translated">Gegevensbron en beschikbaarheid</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCache" datatype="html">
+        <source>The source and last update are displayed with the index. If the external provider becomes unavailable, previously validated data may be displayed temporarily and marked as stale. An unavailable value is not zero.</source>
+        <target state="translated">De bron en laatste update worden bij de index weergegeven. Als de externe aanbieder niet beschikbaar is, kunnen eerder gevalideerde gegevens tijdelijk als verouderd worden weergegeven. Een niet-beschikbare waarde is niet nul.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSource" datatype="html">
+        <source>Default data source:</source>
+        <target state="translated">Standaardgegevensbron:</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentUpstream" datatype="html">
+        <source>Proposed to upstream Ghostfolio:</source>
+        <target state="translated">Voorgesteld aan het oorspronkelijke Ghostfolio-project:</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

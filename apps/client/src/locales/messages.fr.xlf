@@ -14723,6 +14723,50 @@
         <source>Source</source>
         <target>Source</target>
       </trans-unit>
+      <trans-unit id="ngGuideMarketSentiment" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Indice Fear &amp; Greed</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentIntro" datatype="html">
+        <source>Open Markets to explore stock-market sentiment on a scale from 0 to 100. The gauge displays the latest available score, while the historical chart shows its evolution over the last year.</source>
+        <target state="translated">Ouvrez Marchés pour explorer le sentiment du marché boursier sur une échelle de 0 à 100. La jauge affiche le dernier score disponible et le graphique historique montre son évolution sur la dernière année.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentScreenshotAlt" datatype="html">
+        <source>Fear and Greed Index gauge and annual historical chart</source>
+        <target state="translated">Jauge de l’indice Fear &amp; Greed et graphique historique annuel</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentInterpretation" datatype="html">
+        <source>Understanding the index</source>
+        <target state="translated">Comprendre l’indice</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCategories" datatype="html">
+        <source>The five categories range from Extreme Fear to Extreme Greed. The score is displayed with up to one decimal place using your numeric locale. The index is informational and does not affect portfolio calculations.</source>
+        <target state="translated">Les cinq catégories vont de la peur extrême à l’avidité extrême. Le score est affiché avec au maximum une décimale selon vos paramètres régionaux numériques. L’indice est informatif et n’affecte pas les calculs du portefeuille.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentVisibility" datatype="html">
+        <source>Visibility and settings</source>
+        <target state="translated">Visibilité et paramètres</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSettings" datatype="html">
+        <source>The index is enabled by default in Ghostfolio-NG. You can hide it in your account settings. Zen mode always hides the indicator without changing your saved preference. Administrators can disable the feature globally.</source>
+        <target state="translated">L’indice est activé par défaut dans Ghostfolio-NG. Vous pouvez le masquer dans les paramètres de votre compte. Le mode Zen masque toujours l’indicateur sans modifier votre préférence enregistrée. Les administrateurs peuvent désactiver la fonctionnalité globalement.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentAvailability" datatype="html">
+        <source>Data source and availability</source>
+        <target state="translated">Source et disponibilité des données</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCache" datatype="html">
+        <source>The source and last update are displayed with the index. If the external provider becomes unavailable, previously validated data may be displayed temporarily and marked as stale. An unavailable value is not zero.</source>
+        <target state="translated">La source et la dernière mise à jour sont affichées avec l’indice. Si le fournisseur externe devient indisponible, les données précédemment validées peuvent être affichées temporairement et signalées comme obsolètes. Une valeur indisponible n’est pas égale à zéro.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSource" datatype="html">
+        <source>Default data source:</source>
+        <target state="translated">Source de données par défaut :</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentUpstream" datatype="html">
+        <source>Proposed to upstream Ghostfolio:</source>
+        <target state="translated">Proposé au projet Ghostfolio d’origine :</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

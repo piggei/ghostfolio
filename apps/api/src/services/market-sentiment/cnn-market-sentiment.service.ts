@@ -34,6 +34,8 @@ const PROVIDERS = {
 const DAY = 86_400_000;
 const REFRESH_INTERVAL = 30 * 60_000;
 const FAILURE_INTERVAL = 5 * 60_000;
+const CACHE_OPERATION_TIMEOUT = 1_000;
+const MAX_RESPONSE_BYTES = 1024 * 1024;
 const RETENTION = 7 * DAY;
 
 interface CachedSentiment {
@@ -82,11 +84,72 @@ export class CnnMarketSentimentService {
     }
   }
 
+  private async withCacheTimeout<T>(operation: Promise<T>): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+
+    try {
+      return await Promise.race([
+        operation,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            reject(new Error('Market sentiment cache operation timed out'));
+          }, CACHE_OPERATION_TIMEOUT);
+        })
+      ]);
+    } finally {
+      if (timer !== undefined) {
+        clearTimeout(timer);
+      }
+    }
+  }
+
+  private async readBoundedJson(response: Response): Promise<unknown> {
+    if (!response.body) {
+      throw new Error('Empty market sentiment response');
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    const chunks: string[] = [];
+    let totalBytes = 0;
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+
+        if (done) {
+          break;
+        }
+
+        totalBytes += value.byteLength;
+
+        if (totalBytes > MAX_RESPONSE_BYTES) {
+          throw new Error('Market sentiment response exceeds maximum size');
+        }
+
+        chunks.push(decoder.decode(value, { stream: true }));
+      }
+
+      chunks.push(decoder.decode());
+
+      return JSON.parse(chunks.join('')) as unknown;
+    } catch (error) {
+      // Cancellation must not delay the failure path.
+      void reader.cancel().catch(() => undefined);
+
+      throw error;
+    } finally {
+      reader.releaseLock();
+    }
+  }
+
   private async load(): Promise<MarketSentimentResult | undefined> {
     const now = Date.now();
 
     try {
-      const raw = await this.redisCacheService.get(this.provider.cacheKey);
+      const raw = await this.withCacheTimeout(
+        this.redisCacheService.get(this.provider.cacheKey)
+      );
 
       if (raw) {
         const candidate = JSON.parse(raw) as CachedSentiment;
@@ -98,8 +161,13 @@ export class CnnMarketSentimentService {
           (!this.cached || candidate.fetchedAt > this.cached.fetchedAt)
         ) {
           const validated = this.validateCachedData(candidate.data, now);
-
-          this.cached = { fetchedAt: candidate.fetchedAt, data: validated };
+          if (
+            !this.cached ||
+            Date.parse(validated.updatedAt) >=
+              Date.parse(this.cached.data.updatedAt)
+          ) {
+            this.cached = { fetchedAt: candidate.fetchedAt, data: validated };
+          }
         }
       }
     } catch {
@@ -131,7 +199,10 @@ export class CnnMarketSentimentService {
         throw new Error('Market sentiment HTTP ' + response.status);
       }
 
-      const data = this.provider.parse(await response.json(), Date.now());
+      const data = this.provider.parse(
+        await this.readBoundedJson(response),
+        Date.now()
+      );
 
       if (
         this.cached &&
@@ -144,10 +215,12 @@ export class CnnMarketSentimentService {
       this.retryAfter = 0;
 
       try {
-        await this.redisCacheService.set(
-          this.provider.cacheKey,
-          JSON.stringify(this.cached),
-          RETENTION
+        await this.withCacheTimeout(
+          this.redisCacheService.set(
+            this.provider.cacheKey,
+            JSON.stringify(this.cached),
+            RETENTION
+          )
         );
       } catch {
         // The validated response is still usable in this API instance.

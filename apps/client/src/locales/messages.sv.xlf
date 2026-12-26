@@ -15153,6 +15153,50 @@
         <source>Source</source>
         <target>Källa</target>
       </trans-unit>
+      <trans-unit id="ngGuideMarketSentiment" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Fear &amp; Greed Index</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentIntro" datatype="html">
+        <source>Open Markets to explore stock-market sentiment on a scale from 0 to 100. The gauge displays the latest available score, while the historical chart shows its evolution over the last year.</source>
+        <target state="translated">Öppna Marknader för att utforska aktiemarknadens sentiment på en skala från 0 till 100. Mätaren visar det senaste tillgängliga värdet och det historiska diagrammet visar utvecklingen under det senaste året.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentScreenshotAlt" datatype="html">
+        <source>Fear and Greed Index gauge and annual historical chart</source>
+        <target state="translated">Fear &amp; Greed Index med mätare och historiskt årsdiagram</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentInterpretation" datatype="html">
+        <source>Understanding the index</source>
+        <target state="translated">Förstå indexet</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCategories" datatype="html">
+        <source>The five categories range from Extreme Fear to Extreme Greed. The score is displayed with up to one decimal place using your numeric locale. The index is informational and does not affect portfolio calculations.</source>
+        <target state="translated">De fem kategorierna sträcker sig från extrem rädsla till extrem girighet. Värdet visas med högst en decimal enligt dina regionala talinställningar. Indexet är informativt och påverkar inte portföljberäkningarna.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentVisibility" datatype="html">
+        <source>Visibility and settings</source>
+        <target state="translated">Synlighet och inställningar</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSettings" datatype="html">
+        <source>The index is enabled by default in Ghostfolio-NG. You can hide it in your account settings. Zen mode always hides the indicator without changing your saved preference. Administrators can disable the feature globally.</source>
+        <target state="translated">Indexet är aktiverat som standard i Ghostfolio-NG. Du kan dölja det i kontoinställningarna. Zen-läget döljer alltid indikatorn utan att ändra din sparade inställning. Administratörer kan inaktivera funktionen globalt.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentAvailability" datatype="html">
+        <source>Data source and availability</source>
+        <target state="translated">Datakälla och tillgänglighet</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCache" datatype="html">
+        <source>The source and last update are displayed with the index. If the external provider becomes unavailable, previously validated data may be displayed temporarily and marked as stale. An unavailable value is not zero.</source>
+        <target state="translated">Källan och den senaste uppdateringen visas tillsammans med indexet. Om den externa leverantören blir otillgänglig kan tidigare validerade data tillfälligt visas som inaktuella. Ett otillgängligt värde är inte noll.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSource" datatype="html">
+        <source>Default data source:</source>
+        <target state="translated">Standarddatakälla:</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentUpstream" datatype="html">
+        <source>Proposed to upstream Ghostfolio:</source>
+        <target state="translated">Föreslaget till det ursprungliga Ghostfolio-projektet:</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -14732,6 +14732,50 @@
         <source>Source</source>
         <target>Джерело</target>
       </trans-unit>
+      <trans-unit id="ngGuideMarketSentiment" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Індекс Fear &amp; Greed</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentIntro" datatype="html">
+        <source>Open Markets to explore stock-market sentiment on a scale from 0 to 100. The gauge displays the latest available score, while the historical chart shows its evolution over the last year.</source>
+        <target state="translated">Відкрийте Ринки, щоб переглянути настрої фондового ринку за шкалою від 0 до 100. Індикатор показує останнє доступне значення, а історичний графік — його зміну за останній рік.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentScreenshotAlt" datatype="html">
+        <source>Fear and Greed Index gauge and annual historical chart</source>
+        <target state="translated">Індикатор Fear &amp; Greed та річний історичний графік</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentInterpretation" datatype="html">
+        <source>Understanding the index</source>
+        <target state="translated">Розуміння індексу</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCategories" datatype="html">
+        <source>The five categories range from Extreme Fear to Extreme Greed. The score is displayed with up to one decimal place using your numeric locale. The index is informational and does not affect portfolio calculations.</source>
+        <target state="translated">П’ять категорій охоплюють діапазон від крайнього страху до крайньої жадібності. Значення відображається з максимум одним десятковим знаком відповідно до регіональних налаштувань чисел. Індекс має інформаційний характер і не впливає на розрахунки портфеля.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentVisibility" datatype="html">
+        <source>Visibility and settings</source>
+        <target state="translated">Видимість і налаштування</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSettings" datatype="html">
+        <source>The index is enabled by default in Ghostfolio-NG. You can hide it in your account settings. Zen mode always hides the indicator without changing your saved preference. Administrators can disable the feature globally.</source>
+        <target state="translated">Індекс увімкнено за замовчуванням у Ghostfolio-NG. Його можна приховати в налаштуваннях облікового запису. Режим Zen завжди приховує індикатор, не змінюючи збереженого налаштування. Адміністратори можуть вимкнути функцію глобально.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentAvailability" datatype="html">
+        <source>Data source and availability</source>
+        <target state="translated">Джерело та доступність даних</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCache" datatype="html">
+        <source>The source and last update are displayed with the index. If the external provider becomes unavailable, previously validated data may be displayed temporarily and marked as stale. An unavailable value is not zero.</source>
+        <target state="translated">Джерело й час останнього оновлення відображаються разом з індексом. Якщо зовнішній постачальник недоступний, раніше перевірені дані можуть тимчасово відображатися як застарілі. Недоступне значення не дорівнює нулю.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSource" datatype="html">
+        <source>Default data source:</source>
+        <target state="translated">Джерело даних за замовчуванням:</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentUpstream" datatype="html">
+        <source>Proposed to upstream Ghostfolio:</source>
+        <target state="translated">Запропоновано оригінальному проєкту Ghostfolio:</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

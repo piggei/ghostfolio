@@ -92,9 +92,9 @@ export function parseCnnMarketSentiment(
   }
 
   const currentDay = utcDay(updatedAt);
-  const previous = points.get(currentDay);
+  const currentDayObservation = points.get(currentDay);
 
-  if (!previous || updatedAt >= previous.timestamp) {
+  if (!currentDayObservation || updatedAt >= currentDayObservation.timestamp) {
     points.set(currentDay, { timestamp: updatedAt, value: currentScore });
   }
 

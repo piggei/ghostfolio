@@ -14724,6 +14724,50 @@
         <source>Source</source>
         <target>Quelle</target>
       </trans-unit>
+      <trans-unit id="ngGuideMarketSentiment" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Fear &amp; Greed Index</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentIntro" datatype="html">
+        <source>Open Markets to explore stock-market sentiment on a scale from 0 to 100. The gauge displays the latest available score, while the historical chart shows its evolution over the last year.</source>
+        <target state="translated">Öffnen Sie Märkte, um die Stimmung am Aktienmarkt auf einer Skala von 0 bis 100 zu betrachten. Die Anzeige zeigt den letzten verfügbaren Wert, das historische Diagramm dessen Entwicklung im letzten Jahr.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentScreenshotAlt" datatype="html">
+        <source>Fear and Greed Index gauge and annual historical chart</source>
+        <target state="translated">Fear &amp; Greed Index mit Anzeige und Jahresdiagramm</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentInterpretation" datatype="html">
+        <source>Understanding the index</source>
+        <target state="translated">Den Index verstehen</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCategories" datatype="html">
+        <source>The five categories range from Extreme Fear to Extreme Greed. The score is displayed with up to one decimal place using your numeric locale. The index is informational and does not affect portfolio calculations.</source>
+        <target state="translated">Die fünf Kategorien reichen von extremer Angst bis zu extremer Gier. Der Wert wird mit höchstens einer Dezimalstelle gemäß Ihren regionalen Zahlenformaten angezeigt. Der Index dient der Information und beeinflusst keine Portfolioberechnungen.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentVisibility" datatype="html">
+        <source>Visibility and settings</source>
+        <target state="translated">Sichtbarkeit und Einstellungen</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSettings" datatype="html">
+        <source>The index is enabled by default in Ghostfolio-NG. You can hide it in your account settings. Zen mode always hides the indicator without changing your saved preference. Administrators can disable the feature globally.</source>
+        <target state="translated">Der Index ist in Ghostfolio-NG standardmäßig aktiviert. Sie können ihn in Ihren Kontoeinstellungen ausblenden. Der Zen-Modus blendet ihn immer aus, ohne die gespeicherte Einstellung zu ändern. Administratoren können die Funktion global deaktivieren.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentAvailability" datatype="html">
+        <source>Data source and availability</source>
+        <target state="translated">Datenquelle und Verfügbarkeit</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCache" datatype="html">
+        <source>The source and last update are displayed with the index. If the external provider becomes unavailable, previously validated data may be displayed temporarily and marked as stale. An unavailable value is not zero.</source>
+        <target state="translated">Quelle und letzte Aktualisierung werden beim Index angezeigt. Ist der externe Anbieter nicht verfügbar, können zuvor validierte Daten vorübergehend als veraltet angezeigt werden. Ein nicht verfügbarer Wert ist nicht null.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSource" datatype="html">
+        <source>Default data source:</source>
+        <target state="translated">Standarddatenquelle:</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentUpstream" datatype="html">
+        <source>Proposed to upstream Ghostfolio:</source>
+        <target state="translated">Für das ursprüngliche Ghostfolio-Projekt vorgeschlagen:</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

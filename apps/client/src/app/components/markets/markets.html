@@ -6,7 +6,10 @@
         @if (sentiment(); as data) {
           <div class="sentiment-layout align-items-center">
             <div class="text-center">
-              <gf-fear-and-greed-gauge [score]="data.score" />
+              <gf-fear-and-greed-gauge
+                [locale]="user?.settings?.locale ?? DEFAULT_LOCALE"
+                [score]="data.score"
+              />
               <small class="text-body-secondary" i18n="@@marketSentimentTitle"
                 >Fear &amp; Greed Index</small
               >

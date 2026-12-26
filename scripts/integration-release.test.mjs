@@ -564,7 +564,7 @@ test('current NG inventory preserves categorized PRs, local patches and the brok
     manifest.pullRequests.filter(({ number }) => number === 8491).length,
     1
   );
-  assert.equal(manifest.pullRequests.length, 13);
+  assert.equal(manifest.pullRequests.length, 14);
   assert.equal(manifest.localPatches.length, 6);
   assert.equal(
     manifest.localPatches.filter(({ id }) => id === 'questrade-csv-import')
@@ -699,6 +699,12 @@ test('NG release highlights document account preferences and experimental IBKR',
   const markdown = ngAdditionalReleaseNotes('piggei/ghostfolio');
 
   assert.match(markdown, /## Account Management Improvements/);
+  assert.match(markdown, /## Fear & Greed Index/);
+  assert.match(markdown, /FearGreedFlow/);
+  assert.match(markdown, /numeric locale/);
+  assert.match(markdown, /one decimal place/);
+  assert.match(markdown, /Zen mode/);
+  assert.match(markdown, /pull\/8693/);
   assert.match(markdown, /creating or editing accounts/);
   assert.doesNotMatch(markdown, /Interactive Brokers/);
 

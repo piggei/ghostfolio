@@ -78,6 +78,15 @@
       </li>
       <li>
         <a
+          fragment="market-sentiment"
+          i18n="@@ngGuideMarketSentiment"
+          [routerLink]="[]"
+          (click)="scrollToFragment('market-sentiment')"
+          >Fear &amp; Greed Index</a
+        >
+      </li>
+      <li>
+        <a
           fragment="other-improvements"
           i18n="@@ngGuideImprovements"
           [routerLink]="[]"
@@ -179,6 +188,21 @@
     tabindex="-1"
   >
     <gf-ng-guide-returns /><a
+      class="small"
+      fragment="chapters"
+      i18n="@@ngGuideBackToIndex"
+      [routerLink]="[]"
+      (click)="scrollToFragment('chapters')"
+      >Back to chapters</a
+    >
+  </section>
+  <section
+    aria-labelledby="market-sentiment-heading"
+    class="mb-5"
+    id="market-sentiment"
+    tabindex="-1"
+  >
+    <gf-ng-guide-market-sentiment /><a
       class="small"
       fragment="chapters"
       i18n="@@ngGuideBackToIndex"

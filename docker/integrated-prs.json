@@ -64,6 +64,11 @@
       "number": 8491,
       "title": "Add extensible broker CSV import with Directa support",
       "category": "Broker Import"
+    },
+    {
+      "number": 8693,
+      "title": "Enhance Fear & Greed Index with a gauge and historical market sentiment",
+      "category": "Portfolio features"
     }
   ],
   "localPatches": [

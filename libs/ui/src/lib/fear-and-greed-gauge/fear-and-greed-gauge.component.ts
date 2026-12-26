@@ -1,7 +1,6 @@
 import { resolveFearAndGreedIndex } from '@ghostfolio/common/helper';
 import { translate } from '@ghostfolio/ui/i18n';
 
-import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,13 +10,20 @@ import {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe],
   selector: 'gf-fear-and-greed-gauge',
   styleUrls: ['./fear-and-greed-gauge.component.scss'],
   templateUrl: './fear-and-greed-gauge.component.html'
 })
 export class GfFearAndGreedGaugeComponent {
+  public readonly locale = input.required<string>();
   public readonly score = input.required<number>();
+
+  protected readonly formattedScore = computed(() =>
+    this.score().toLocaleString(this.locale(), {
+      maximumFractionDigits: 1,
+      minimumFractionDigits: 0
+    })
+  );
 
   protected readonly sentiment = computed(() =>
     translate(resolveFearAndGreedIndex(this.score()).key)

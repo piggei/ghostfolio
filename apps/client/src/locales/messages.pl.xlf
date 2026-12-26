@@ -14726,6 +14726,50 @@
         <source>Source</source>
         <target>Źródło</target>
       </trans-unit>
+      <trans-unit id="ngGuideMarketSentiment" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Indeks Fear &amp; Greed</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentIntro" datatype="html">
+        <source>Open Markets to explore stock-market sentiment on a scale from 0 to 100. The gauge displays the latest available score, while the historical chart shows its evolution over the last year.</source>
+        <target state="translated">Otwórz Rynki, aby sprawdzić nastroje na rynku akcji w skali od 0 do 100. Wskaźnik pokazuje ostatnią dostępną wartość, a wykres historyczny jej zmiany w ciągu ostatniego roku.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentScreenshotAlt" datatype="html">
+        <source>Fear and Greed Index gauge and annual historical chart</source>
+        <target state="translated">Wskaźnik Fear &amp; Greed i roczny wykres historyczny</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentInterpretation" datatype="html">
+        <source>Understanding the index</source>
+        <target state="translated">Interpretacja indeksu</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCategories" datatype="html">
+        <source>The five categories range from Extreme Fear to Extreme Greed. The score is displayed with up to one decimal place using your numeric locale. The index is informational and does not affect portfolio calculations.</source>
+        <target state="translated">Pięć kategorii obejmuje zakres od skrajnego strachu do skrajnej chciwości. Wartość jest wyświetlana z maksymalnie jednym miejscem po przecinku zgodnie z ustawieniami regionalnymi liczb. Indeks ma charakter informacyjny i nie wpływa na obliczenia portfela.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentVisibility" datatype="html">
+        <source>Visibility and settings</source>
+        <target state="translated">Widoczność i ustawienia</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSettings" datatype="html">
+        <source>The index is enabled by default in Ghostfolio-NG. You can hide it in your account settings. Zen mode always hides the indicator without changing your saved preference. Administrators can disable the feature globally.</source>
+        <target state="translated">Indeks jest domyślnie włączony w Ghostfolio-NG. Możesz go ukryć w ustawieniach konta. Tryb Zen zawsze ukrywa wskaźnik bez zmiany zapisanej preferencji. Administratorzy mogą wyłączyć funkcję globalnie.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentAvailability" datatype="html">
+        <source>Data source and availability</source>
+        <target state="translated">Źródło i dostępność danych</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCache" datatype="html">
+        <source>The source and last update are displayed with the index. If the external provider becomes unavailable, previously validated data may be displayed temporarily and marked as stale. An unavailable value is not zero.</source>
+        <target state="translated">Źródło i czas ostatniej aktualizacji są wyświetlane przy indeksie. Jeśli zewnętrzny dostawca jest niedostępny, wcześniej zweryfikowane dane mogą być tymczasowo wyświetlane jako nieaktualne. Niedostępna wartość nie oznacza zera.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSource" datatype="html">
+        <source>Default data source:</source>
+        <target state="translated">Domyślne źródło danych:</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentUpstream" datatype="html">
+        <source>Proposed to upstream Ghostfolio:</source>
+        <target state="translated">Zaproponowano w oryginalnym projekcie Ghostfolio:</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

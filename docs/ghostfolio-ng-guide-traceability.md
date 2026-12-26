@@ -371,3 +371,23 @@ release procedures.
 
 This documentation update does not modify financial calculations,
 portfolio persistence, mobile API contracts or application settings.
+
+## Market sentiment documentation update (2026-12-26)
+
+The Fear & Greed Index chapter documents the gauge, historical
+chart, numerical presentation, user visibility preference,
+Zen mode and external provider availability.
+
+NG preserves its own endpoint architecture and visibility
+controls while incorporating selected resilience and numeric
+locale improvements from upstream PR #8693.
+
+References:
+
+- [Market sentiment integration](ng-market-sentiment.md)
+- [Upstream PR #8693](https://github.com/ghostfolio/ghostfolio/pull/8693)
+- Commit `e5117319e`: initial FearGreedFlow integration.
+- Commit `0dda08208`: NG layout and visibility refinements.
+- Commit `a4f011dec`: independently proposed upstream implementation.
+
+This integration does not modify portfolio financial formulas.

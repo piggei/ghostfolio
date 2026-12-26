@@ -14726,6 +14726,50 @@
         <source>Source</source>
         <target>Font</target>
       </trans-unit>
+      <trans-unit id="ngGuideMarketSentiment" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Índex Fear &amp; Greed</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentIntro" datatype="html">
+        <source>Open Markets to explore stock-market sentiment on a scale from 0 to 100. The gauge displays the latest available score, while the historical chart shows its evolution over the last year.</source>
+        <target state="translated">Obre Mercats per explorar el sentiment del mercat borsari en una escala de 0 a 100. L’indicador mostra la darrera puntuació disponible i el gràfic històric la seva evolució durant l’últim any.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentScreenshotAlt" datatype="html">
+        <source>Fear and Greed Index gauge and annual historical chart</source>
+        <target state="translated">Indicador Fear &amp; Greed i gràfic històric anual</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentInterpretation" datatype="html">
+        <source>Understanding the index</source>
+        <target state="translated">Interpretació de l’índex</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCategories" datatype="html">
+        <source>The five categories range from Extreme Fear to Extreme Greed. The score is displayed with up to one decimal place using your numeric locale. The index is informational and does not affect portfolio calculations.</source>
+        <target state="translated">Les cinc categories van de la por extrema a la cobdícia extrema. La puntuació es mostra amb un màxim d’un decimal segons la configuració regional numèrica. L’índex és informatiu i no afecta els càlculs de la cartera.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentVisibility" datatype="html">
+        <source>Visibility and settings</source>
+        <target state="translated">Visibilitat i configuració</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSettings" datatype="html">
+        <source>The index is enabled by default in Ghostfolio-NG. You can hide it in your account settings. Zen mode always hides the indicator without changing your saved preference. Administrators can disable the feature globally.</source>
+        <target state="translated">L’índex està activat per defecte a Ghostfolio-NG. El pots amagar a la configuració del compte. El mode Zen sempre amaga l’indicador sense modificar la preferència desada. Els administradors poden desactivar la funció globalment.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentAvailability" datatype="html">
+        <source>Data source and availability</source>
+        <target state="translated">Font i disponibilitat de les dades</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCache" datatype="html">
+        <source>The source and last update are displayed with the index. If the external provider becomes unavailable, previously validated data may be displayed temporarily and marked as stale. An unavailable value is not zero.</source>
+        <target state="translated">La font i la darrera actualització es mostren amb l’índex. Si el proveïdor extern no està disponible, les dades validades anteriorment es poden mostrar temporalment com a desactualitzades. Un valor no disponible no equival a zero.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSource" datatype="html">
+        <source>Default data source:</source>
+        <target state="translated">Font de dades per defecte:</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentUpstream" datatype="html">
+        <source>Proposed to upstream Ghostfolio:</source>
+        <target state="translated">Proposat al projecte Ghostfolio original:</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

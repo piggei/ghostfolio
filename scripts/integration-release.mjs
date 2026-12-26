@@ -267,7 +267,15 @@ export function ngAdditionalReleaseNotes(repository) {
   return (
     `## Account Management Improvements\n\n` +
     `Cash Management preferences can now be configured directly when ` +
-    `creating or editing accounts.\n\n`
+    `creating or editing accounts.\n\n` +
+    `## Fear & Greed Index\n\n` +
+    `Markets now includes a sentiment gauge and a one-year historical chart, ` +
+    `powered by FearGreedFlow by default. The gauge respects the user's ` +
+    `numeric locale and displays up to one decimal place. Users can hide ` +
+    `the index in their settings, and Zen mode always hides it. ` +
+    `Provider failures are handled through validated caching and bounded ` +
+    `HTTP responses. See upstream ` +
+    `[PR #8693](https://github.com/ghostfolio/ghostfolio/pull/8693).\n\n`
   );
 }
 

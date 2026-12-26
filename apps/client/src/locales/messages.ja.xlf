@@ -14732,6 +14732,50 @@
         <source>Source</source>
         <target>出典</target>
       </trans-unit>
+      <trans-unit id="ngGuideMarketSentiment" datatype="html">
+        <source>Fear &amp; Greed Index</source>
+        <target state="translated">Fear &amp; Greed指数</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentIntro" datatype="html">
+        <source>Open Markets to explore stock-market sentiment on a scale from 0 to 100. The gauge displays the latest available score, while the historical chart shows its evolution over the last year.</source>
+        <target state="translated">マーケットを開くと、株式市場のセンチメントを0から100の尺度で確認できます。ゲージには最新の利用可能なスコアが表示され、履歴チャートには過去1年間の推移が表示されます。</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentScreenshotAlt" datatype="html">
+        <source>Fear and Greed Index gauge and annual historical chart</source>
+        <target state="translated">Fear &amp; Greed指数のゲージと年間履歴チャート</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentInterpretation" datatype="html">
+        <source>Understanding the index</source>
+        <target state="translated">指数の見方</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCategories" datatype="html">
+        <source>The five categories range from Extreme Fear to Extreme Greed. The score is displayed with up to one decimal place using your numeric locale. The index is informational and does not affect portfolio calculations.</source>
+        <target state="translated">5つのカテゴリーは極度の恐怖から極度の強欲までを表します。スコアは数値のロケール設定に従い、小数点以下最大1桁で表示されます。この指数は参考情報であり、ポートフォリオの計算には影響しません。</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentVisibility" datatype="html">
+        <source>Visibility and settings</source>
+        <target state="translated">表示と設定</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSettings" datatype="html">
+        <source>The index is enabled by default in Ghostfolio-NG. You can hide it in your account settings. Zen mode always hides the indicator without changing your saved preference. Administrators can disable the feature globally.</source>
+        <target state="translated">Ghostfolio-NGでは指数が既定で有効です。アカウント設定で非表示にできます。Zenモードでは保存済みの設定を変更せず、常に指数を非表示にします。管理者は機能を全体で無効にできます。</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentAvailability" datatype="html">
+        <source>Data source and availability</source>
+        <target state="translated">データソースと利用可能性</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentCache" datatype="html">
+        <source>The source and last update are displayed with the index. If the external provider becomes unavailable, previously validated data may be displayed temporarily and marked as stale. An unavailable value is not zero.</source>
+        <target state="translated">指数とともにデータソースと最終更新日時が表示されます。外部プロバイダーが利用できない場合、検証済みの過去データが一時的に古いデータとして表示されることがあります。利用できない値はゼロではありません。</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentSource" datatype="html">
+        <source>Default data source:</source>
+        <target state="translated">既定のデータソース：</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMarketSentimentUpstream" datatype="html">
+        <source>Proposed to upstream Ghostfolio:</source>
+        <target state="translated">元のGhostfolioプロジェクトへの提案：</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

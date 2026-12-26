@@ -14,6 +14,7 @@
 - [#8305 — Introduce unified account cash ledger and portfolio restore](https://github.com/ghostfolio/ghostfolio/pull/8305)
 - [#8458 — Add portfolio allocation targets and drift analysis](https://github.com/ghostfolio/ghostfolio/pull/8458)
 - [#8469 — Add reusable ETF composition normalizer](https://github.com/ghostfolio/ghostfolio/pull/8469)
+- [#8693 — Enhance Fear & Greed Index with a gauge and historical market sentiment](https://github.com/ghostfolio/ghostfolio/pull/8693)
 
 ### Activity management
 
