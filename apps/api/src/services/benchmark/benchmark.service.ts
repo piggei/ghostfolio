@@ -26,7 +26,6 @@ import {
   EnhancedAssetProfile
 } from '@ghostfolio/common/interfaces';
 
-import { utc } from '@date-fns/utc';
 import {
   Injectable,
   Logger,
@@ -34,7 +33,7 @@ import {
 } from '@nestjs/common';
 import { SymbolProfile } from '@prisma/client';
 import { Big } from 'big.js';
-import { addHours, isPast, subDays } from 'date-fns';
+import { addHours, isPast } from 'date-fns';
 import { round, uniqBy } from 'lodash-es';
 import ms from 'ms';
 import { createHash } from 'node:crypto';
@@ -50,7 +49,8 @@ type BenchmarkAssetProfile = Pick<
 export class BenchmarkService {
   private readonly logger = new Logger(BenchmarkService.name);
 
-  private readonly CACHE_KEY_BENCHMARKS = 'BENCHMARKS';
+  // Do not reuse trends calculated with the previous date window.
+  private readonly CACHE_KEY_BENCHMARKS = 'BENCHMARKS:v2';
 
   public constructor(
     private readonly dataProviderService: DataProviderService,
@@ -77,11 +77,12 @@ export class BenchmarkService {
       orderBy: {
         date: 'desc'
       },
+      take: 400,
       where: {
         dataSource,
         symbol,
         date: {
-          gte: subDays(getStartOfUtcDate(new Date()), 400, { in: utc })
+          lt: getStartOfUtcDate(new Date())
         }
       }
     });
@@ -160,9 +161,7 @@ export class BenchmarkService {
         symbol,
         name
       ]);
-    const key = `${this.CACHE_KEY_BENCHMARKS}:coordinated:v1:${createHash(
-      'sha256'
-    )
+    const key = `BENCHMARKS:coordinated:v2:${createHash('sha256')
       .update(JSON.stringify([row.revision, enableSharing, identity]))
       .digest('hex')}`;
     return { key, profiles };
