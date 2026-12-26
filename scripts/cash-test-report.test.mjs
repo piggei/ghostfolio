@@ -8,7 +8,9 @@ const passing = () => ({
   success: true,
   numFailedTests: 0,
   numPendingTests: 0,
+  numTodoTests: 0,
   numTotalTests: 2,
+  numPassedTests: 2,
   numPendingTestSuites: 0,
   testResults: files.map((name) => ({
     name,
@@ -43,4 +45,9 @@ test('accepts Windows paths for every expected suite', () => {
     name: ['C:', 'repo', suite.name].join(String.fromCharCode(92))
   }));
   assert.doesNotThrow(() => assertCashTestReport(r, files));
+});
+
+test('rejects a successful summary with missing assertions', () => {
+  const result = { ...passing(), numPassedTests: 3, numTotalTests: 3 };
+  assert.throws(() => assertCashTestReport(result, files), /assertion count/);
 });
