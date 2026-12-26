@@ -10,7 +10,7 @@ const workflow = readFileSync(
 test('candidate push qualifies both native architectures with NG enabled', () => {
   assert.match(
     workflow,
-    /on:\n  push:\n    branches:\n(?:      - .+\n)*      - integration\/ghostfolio-3\.99-candidate\n/
+    /on:\n  push:\n    branches:\n(?:      - .+\n)*      - 'integration\/ghostfolio-\*-candidate'\n/
   );
   assert.match(workflow, /if: github\.repository == 'piggei\/ghostfolio'/);
   assert.match(workflow, /- arch: amd64\n\s+runner: ubuntu-latest/);
@@ -40,6 +40,7 @@ test('candidate qualification has no image, Git tag, or release publishing steps
     (match) => match[1]
   );
   assert.deepEqual(actions, [
+    './.github/workflows/cash-postgres.yml',
     'actions/checkout@v4',
     'docker/setup-buildx-action@v3',
     'docker/build-push-action@v6'
@@ -47,5 +48,26 @@ test('candidate qualification has no image, Git tag, or release publishing steps
   assert.doesNotMatch(
     workflow,
     /docker\s+(?:push|login)|imagetools\s+create|git\s+(?:push|tag)|gh\s+release|publish-release|promote-release/
+  );
+});
+
+test('candidate requires PostgreSQL qualification before Docker builds', () => {
+  assert.match(
+    workflow,
+    /  postgres:\n    if: github\.repository == 'piggei\/ghostfolio'\n    uses: \.\/\.github\/workflows\/cash-postgres\.yml\n/
+  );
+
+  assert.match(workflow, /  build:\n    needs: postgres\n/);
+
+  const postgres = readFileSync('.github/workflows/cash-postgres.yml', 'utf8');
+
+  assert.match(postgres, /workflow_call:/);
+  assert.match(postgres, /^permissions:\n  contents: read\n/m);
+  assert.match(postgres, /timezone: \[UTC, Europe\/Rome\]/);
+  assert.ok(postgres.includes('assert(report.numPassedTests >= 17);'));
+  assert.doesNotMatch(postgres, /:\s*write\b|secrets\./);
+  assert.doesNotMatch(
+    postgres,
+    /docker\s+(?:push|login)|imagetools\s+create|git\s+(?:push|tag)|gh\s+release/
   );
 });
