@@ -14794,14 +14794,6 @@
         <source>Ghostfolio-NG includes targeted dependency updates to mitigate known vulnerabilities. These changes do not guarantee the absence of further vulnerabilities. See PRs #8679 and #8680.</source>
         <target state="translated">Ghostfolio-NG inclou actualitzacions específiques de dependències per mitigar vulnerabilitats conegudes. Aquests canvis no garanteixen l’absència d’altres vulnerabilitats. Vegeu les PR #8679 i #8680.</target>
       </trans-unit>
-      <trans-unit id="ngGuideStableNavigation" datatype="html">
-        <source>Guide navigation</source>
-        <target state="translated">Navegació per la guia</target>
-      </trans-unit>
-      <trans-unit id="ngGuideStableNavigationDescription" datatype="html">
-        <source>Image dimensions are reserved before loading to improve chapter positioning when following links in the guide index.</source>
-        <target state="translated">Es reserva l’espai de les imatges abans de carregar-les per millorar el posicionament dels capítols en seguir els enllaços de l’índex.</target>
-      </trans-unit>
     </body>
   </file>
 </xliff>
