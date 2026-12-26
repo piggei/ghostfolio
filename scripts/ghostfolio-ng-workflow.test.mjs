@@ -9,7 +9,10 @@ const workflow = readFileSync(
 );
 
 test('a protected authorization tag on the protected integration head triggers promotion', () => {
-  assert.match(workflow, /^on:\n  push:\n    tags: \['ng-promote-\*-\*-\*'\]/m);
+  assert.match(
+    workflow,
+    /^on:\n {2}push:\n {4}tags: \['ng-promote-\*-\*-\*'\]/m
+  );
   assert.match(workflow, /github\.event\.created && !github\.event\.deleted/);
   assert.match(workflow, /github\.ref_protected/);
   assert.match(workflow, /ghostfolio-ng-qualification.mjs authorize/);
@@ -19,7 +22,7 @@ test('a protected authorization tag on the protected integration head triggers p
   );
   assert.doesNotMatch(
     workflow,
-    /\n    branches:|\n  (workflow_dispatch|workflow_run):/
+    /\n {4}branches:|\n {2}(workflow_dispatch|workflow_run):/
   );
   assert.match(workflow, /candidate_run_id:/);
   assert.match(workflow, /candidate_attempt:/);
@@ -28,13 +31,13 @@ test('a protected authorization tag on the protected integration head triggers p
 
 test('authorization tag cannot trigger upstream Docker CD or another push workflow', () => {
   const name = `ng-promote-51896477948-1-${'a'.repeat(40)}`;
-  const trigger = /^  push:\n((?: {4}[^\n]*\n)+)/m;
+  const trigger = /^ {2}push:\n((?: {4}[^\n]*\n)+)/m;
   for (const file of readdirSync('.github/workflows').filter((name) =>
     name.endsWith('.yml')
   )) {
     if (file === 'integration-release.yml') continue;
     const source = readFileSync(`.github/workflows/${file}`, 'utf8');
-    if (!/^  push:/m.test(source)) continue;
+    if (!/^ {2}push:/m.test(source)) continue;
     const filters = source.match(trigger)?.[1];
     assert.ok(filters, `Unfiltered push trigger: ${file}`);
     if (file === 'docker-image.yml') {
@@ -42,8 +45,8 @@ test('authorization tag cannot trigger upstream Docker CD or another push workfl
       assert.equal(pattern, '*.*.*');
       assert.ok(!matchesGlob(name, pattern));
     } else {
-      assert.match(filters, /^    branches:/m, file);
-      assert.doesNotMatch(filters, /^    tags:/m, file);
+      assert.match(filters, /^ {4}branches:/m, file);
+      assert.doesNotMatch(filters, /^ {4}tags:/m, file);
     }
   }
   assert.ok(matchesGlob(name, 'ng-promote-*-*-*'));
@@ -51,8 +54,8 @@ test('authorization tag cannot trigger upstream Docker CD or another push workfl
 });
 
 test('promotion consumes qualified artifacts without rebuilding or running candidate code', () => {
-  assert.match(workflow, /stage:\n    needs: prepare/);
-  assert.match(workflow, /release:\n    needs: \[prepare, stage\]/);
+  assert.match(workflow, /stage:\n {4}needs: prepare/);
+  assert.match(workflow, /release:\n {4}needs: \[prepare, stage\]/);
   assert.match(workflow, /sha-\$\{\{ github.sha \}\}/);
   assert.match(workflow, /ng-build-\$\{\{ matrix.arch \}\}/);
   assert.match(workflow, /name: ng-release/);

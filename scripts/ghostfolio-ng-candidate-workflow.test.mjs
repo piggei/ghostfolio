@@ -10,7 +10,7 @@ const workflow = readFileSync(
 test('candidate push qualifies both native architectures with NG enabled', () => {
   assert.match(
     workflow,
-    /on:\n  push:\n    branches:\n(?:      - .+\n)*      - 'integration\/ghostfolio-\*-candidate'\n/
+    /on:\n {2}push:\n {4}branches:\n(?: {6}- .+\n)* {6}- 'integration\/ghostfolio-\*-candidate'\n/
   );
   assert.match(workflow, /if: github\.repository == 'piggei\/ghostfolio'/);
   assert.match(workflow, /- arch: amd64\n\s+runner: ubuntu-latest/);
@@ -37,7 +37,7 @@ test('candidate push qualifies both native architectures with NG enabled', () =>
 });
 
 test('candidate qualification has no image, Git tag, or release publishing steps', () => {
-  assert.match(workflow, /^permissions:\n  contents: read\n/m);
+  assert.match(workflow, /^permissions:\n {2}contents: read\n/m);
   assert.equal(workflow.match(/permissions:/g).length, 1);
   assert.doesNotMatch(workflow, /:\s*write\b|secrets\./);
   assert.match(workflow, /push: false/);
@@ -52,18 +52,18 @@ test('candidate qualification has no image, Git tag, or release publishing steps
 test('candidate requires PostgreSQL qualification before Docker builds', () => {
   assert.match(
     workflow,
-    /  postgres:\n    needs: prepare\n    uses: \.\/\.github\/workflows\/cash-postgres\.yml\n/
+    / {2}postgres:\n {4}needs: prepare\n {4}uses: \.\/\.github\/workflows\/cash-postgres\.yml\n/
   );
 
   assert.match(
     workflow,
-    /  build:\n    name: .+\n    needs: \[prepare, verify, postgres\]\n/
+    / {2}build:\n {4}name: .+\n {4}needs: \[prepare, verify, postgres\]\n/
   );
 
   const postgres = readFileSync('.github/workflows/cash-postgres.yml', 'utf8');
 
   assert.match(postgres, /workflow_call:/);
-  assert.match(postgres, /^permissions:\n  contents: read\n/m);
+  assert.match(postgres, /^permissions:\n {2}contents: read\n/m);
   assert.match(postgres, /timezone: \[UTC, Europe\/Rome\]/);
   assert.match(postgres, /assertUserSettingsReport/);
   assert.match(postgres, /Qualify mandatory financial suites/);

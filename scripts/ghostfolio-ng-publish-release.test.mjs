@@ -13,7 +13,7 @@ import {
   writeFileSync
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 const script = resolve('scripts/ghostfolio-ng-publish-release.sh');
@@ -131,7 +131,7 @@ function runScenario({
     writeFileSync(join(assets, 'SHA256SUMS'), `${checksumLines.join('\n')}\n`);
   }
 
-  let initialRelease = existingRelease
+  const initialRelease = existingRelease
     ? structuredClone(existingRelease)
     : null;
 
