@@ -173,7 +173,7 @@ export class AccountBalanceService {
         DATE_FORMAT
       );
 
-      lastBalancesByAccount[accountId] = new Big(valueInBaseCurrency);
+      lastBalancesByAccount[accountId] = new Big(valueInBaseCurrency ?? 0);
 
       const totalBalance = getSum(Object.values(lastBalancesByAccount));
 

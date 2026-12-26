@@ -35,6 +35,8 @@ export function projectDailyHoldings(
   } of activities) {
     let holdingBalance: HoldingBalance;
 
+    const activityFeeInBaseCurrency = feeInBaseCurrency ?? new Big(0);
+
     const assetSubClass = assetProfile.assetSubClass;
     const currency = assetProfile.currency ?? baseCurrency;
     if (!currency) throw new Error('A holding currency is required');
@@ -111,8 +113,12 @@ export function projectDailyHoldings(
           : investment.div(newQuantity).abs(),
         dateOfFirstActivity: previousHoldingBalance.dateOfFirstActivity,
         fee: previousHoldingBalance.fee.plus(fee),
-        feeInBaseCurrency:
-          previousHoldingBalance.feeInBaseCurrency.plus(feeInBaseCurrency),
+        feeInBaseCurrency: previousHoldingBalance.feeInBaseCurrency.plus(
+          activityFeeInBaseCurrency
+        ),
+        hasMissingFeeInBaseCurrency:
+          previousHoldingBalance.hasMissingFeeInBaseCurrency ||
+          feeInBaseCurrency === undefined,
         includeInHoldings: previousHoldingBalance.includeInHoldings,
         quantity: newQuantity,
         tax: previousHoldingBalance.tax.plus(tax),
@@ -126,7 +132,8 @@ export function projectDailyHoldings(
         currency,
         dataSource,
         fee,
-        feeInBaseCurrency,
+        feeInBaseCurrency: activityFeeInBaseCurrency,
+        hasMissingFeeInBaseCurrency: feeInBaseCurrency === undefined,
         skipErrors,
         symbol,
         tags,

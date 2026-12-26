@@ -82,7 +82,7 @@ import {
   startOfYear,
   subDays
 } from 'date-fns';
-import { groupBy, mapValues, sortBy } from 'lodash-es';
+import { groupBy, isNumber, mapValues, sortBy } from 'lodash-es';
 
 import { normalizeActivityAccountingDate } from '../activity-accounting-date';
 
@@ -207,12 +207,14 @@ export abstract class PortfolioCalculator {
             tags,
             type,
             date: format(date, DATE_FORMAT),
-            fee: new Big(feeInAssetProfileCurrency),
-            feeInBaseCurrency: new Big(feeInBaseCurrency),
+            fee: new Big(feeInAssetProfileCurrency ?? 0),
+            feeInBaseCurrency: isNumber(feeInBaseCurrency)
+              ? new Big(feeInBaseCurrency)
+              : undefined,
             quantity: new Big(quantity),
             tax: new Big(taxInAssetProfileCurrency ?? 0),
             taxInBaseCurrency: new Big(taxInBaseCurrency ?? 0),
-            unitPrice: new Big(unitPriceInAssetProfileCurrency)
+            unitPrice: new Big(unitPriceInAssetProfileCurrency ?? 0)
           };
         }
       )
@@ -486,10 +488,12 @@ export abstract class PortfolioCalculator {
         throw new PortfolioSnapshotComputationError(message);
       }
 
-      const marketPriceInBaseCurrency = (
-        marketSymbolMap[endDateString]?.[assetProfileIdentifier] ??
-        item.averagePrice
-      ).mul(item.currency === this.currency ? 1 : (terminalExchangeRate ?? 1));
+      const marketPriceInBaseCurrency = hasMissingExchangeRate
+        ? new Big(0)
+        : (
+            marketSymbolMap[endDateString]?.[assetProfileIdentifier] ??
+            item.averagePrice
+          ).mul(item.currency === this.currency ? 1 : terminalExchangeRate);
 
       const valueInBaseCurrency = marketPriceInBaseCurrency.mul(item.quantity);
 
@@ -497,6 +501,17 @@ export abstract class PortfolioCalculator {
         item.assetSubClass === AssetSubClass.CASH &&
         item.currency === this.currency &&
         item.symbol === this.currency;
+
+      const holdingPerformance = this.getHoldingPerformance({
+        chartDates,
+        daysUntilNextChartDate,
+        marketSymbolMap,
+        dataSource: item.dataSource,
+        end: this.endDate,
+        exchangeRates: exchangeRates ?? {},
+        start: this.startDate,
+        symbol: item.symbol
+      });
 
       const {
         averageInvestment,
@@ -528,16 +543,21 @@ export abstract class PortfolioCalculator {
         totalInvestment,
         totalInvestmentWithCurrencyEffect,
         totalLiabilitiesInBaseCurrency
-      } = this.getHoldingPerformance({
-        chartDates,
-        daysUntilNextChartDate,
-        marketSymbolMap,
-        dataSource: item.dataSource,
-        end: this.endDate,
-        exchangeRates: exchangeRates ?? {},
-        start: this.startDate,
-        symbol: item.symbol
-      });
+      } = hasMissingExchangeRate
+        ? {
+            ...this.getEmptyHoldingPerformance(),
+            grossPerformancePercentage:
+              holdingPerformance.grossPerformancePercentage,
+            grossPerformancePercentageWithCurrencyEffect:
+              holdingPerformance.grossPerformancePercentageWithCurrencyEffect,
+            hasErrors: holdingPerformance.hasErrors,
+            netPerformancePercentage:
+              holdingPerformance.netPerformancePercentage,
+            netPerformancePercentageWithCurrencyEffectMap:
+              holdingPerformance.netPerformancePercentageWithCurrencyEffectMap,
+            totalDividend: holdingPerformance.totalDividend
+          }
+        : holdingPerformance;
 
       hasAnyHoldingPerformanceErrors =
         hasAnyHoldingPerformanceErrors || hasErrors || hasMissingExchangeRate;
@@ -575,6 +595,23 @@ export abstract class PortfolioCalculator {
               netWorthValuesWithCurrencyEffect: currentValuesWithCurrencyEffect
             };
 
+      const feeInBaseCurrency = hasMissingExchangeRate
+        ? new Big(0)
+        : item.hasMissingFeeInBaseCurrency
+          ? getSum(
+              (
+                this.activitiesByAssetProfileIdentifier[
+                  assetProfileIdentifier
+                ] ?? []
+              ).map((activity) => {
+                return (
+                  activity.feeInBaseCurrency ??
+                  activity.fee.mul(exchangeRates?.[activity.date] ?? 1)
+                );
+              })
+            )
+          : item.feeInBaseCurrency;
+
       positions.push({
         averageInvestment,
         averageInvestmentWithCurrencyEffect,
@@ -588,7 +625,7 @@ export abstract class PortfolioCalculator {
         dividend: totalDividend,
         dividendInBaseCurrency: totalDividendInBaseCurrency,
         fee: item.fee,
-        feeInBaseCurrency: item.feeInBaseCurrency,
+        feeInBaseCurrency,
         tax: item.tax,
         taxInBaseCurrency: item.taxInBaseCurrency,
         grossPerformance: !hasErrors ? (grossPerformance ?? null) : null,

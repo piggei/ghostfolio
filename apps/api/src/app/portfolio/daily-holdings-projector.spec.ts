@@ -159,6 +159,7 @@ function projectDailyHoldingsLegacy(
         fee: previousHoldingBalance.fee.plus(fee),
         feeInBaseCurrency:
           previousHoldingBalance.feeInBaseCurrency.plus(feeInBaseCurrency),
+        hasMissingFeeInBaseCurrency: false,
         includeInHoldings: previousHoldingBalance.includeInHoldings,
         quantity: newQuantity,
         tax: previousHoldingBalance.tax.plus(tax),
@@ -173,6 +174,7 @@ function projectDailyHoldingsLegacy(
         dataSource,
         fee,
         feeInBaseCurrency,
+        hasMissingFeeInBaseCurrency: false,
         skipErrors,
         symbol,
         tags,

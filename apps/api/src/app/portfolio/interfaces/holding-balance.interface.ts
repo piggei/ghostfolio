@@ -10,6 +10,7 @@ export interface HoldingBalance {
   dateOfFirstActivity: string;
   fee: Big;
   feeInBaseCurrency: Big;
+  hasMissingFeeInBaseCurrency: boolean;
   includeInHoldings: boolean;
   tax: Big;
   taxInBaseCurrency: Big;

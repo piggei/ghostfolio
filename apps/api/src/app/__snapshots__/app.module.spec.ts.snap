@@ -561,6 +561,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateAuthDevice",
   },
   "GET /benchmarks": {
     "allowDuringImpersonation": true,
@@ -726,6 +727,13 @@ exports[`AppModule should keep the security of each route 1`] = `
     ],
     "interceptors": [],
     "permission": "readMarketDataOfMarkets",
+  },
+  "GET /market-data/sentiment": {
+    "allowDuringImpersonation": true,
+    "guards": [
+      "AuthGuard('jwt')",
+    ],
+    "interceptors": [],
   },
   "GET /platform": {
     "allowDuringImpersonation": true,
@@ -1454,6 +1462,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateAuthDevice",
   },
   "POST /auth/webauthn/verify-authentication": {
     "allowDuringImpersonation": true,
@@ -1720,6 +1729,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateUserSettings",
   },
   "POST /subscription/stripe/checkout-session": {
     "allowDuringImpersonation": true,
@@ -1729,6 +1739,7 @@ exports[`AppModule should keep the security of each route 1`] = `
       "HasPermissionGuard",
     ],
     "interceptors": [],
+    "permission": "updateUserSettings",
   },
   "POST /tags": {
     "allowDuringImpersonation": true,

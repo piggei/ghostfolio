@@ -230,12 +230,11 @@ export class ExchangeRateDataService {
       return factor * aValue;
     }
 
-    // Fallback with error, if currencies are not available
     this.logger.error(
       `No exchange rate has been found for ${aFromCurrency}${aToCurrency}`
     );
 
-    return aValue;
+    return undefined;
   }
 
   /**
@@ -382,7 +381,7 @@ export class ExchangeRateDataService {
     value: number,
     fromCurrency: string,
     toCurrency: string
-  ): number {
+  ): number | undefined {
     if (this.configurationService?.get('GHOSTFOLIO_NG') === true) {
       return this.toCurrencyRequired(value, fromCurrency, toCurrency);
     }

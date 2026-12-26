@@ -6,6 +6,7 @@ import { Activity } from '@ghostfolio/common/interfaces';
 import { AssetProfileSplit } from '@prisma/client';
 import { Big } from 'big.js';
 import { isBefore } from 'date-fns';
+import { isNumber } from 'lodash-es';
 
 export function adjustActivityBySplits(
   activity: Activity,
@@ -51,11 +52,13 @@ export function adjustActivityBySplits(
       .mul(denominator)
       .div(numerator)
       .toNumber(),
-    unitPriceInAssetProfileCurrency: new Big(
+    unitPriceInAssetProfileCurrency: isNumber(
       activity.unitPriceInAssetProfileCurrency
     )
-      .mul(denominator)
-      .div(numerator)
-      .toNumber()
+      ? new Big(activity.unitPriceInAssetProfileCurrency)
+          .mul(denominator)
+          .div(numerator)
+          .toNumber()
+      : undefined
   };
 }

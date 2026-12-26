@@ -16,6 +16,7 @@ import {
   MarketDataService
 } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
+import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
@@ -944,6 +945,66 @@ describe('ActivitiesService', () => {
       );
     });
 
+    it('keeps converted fields undefined when exchange rate conversion fails', async () => {
+      const assetProfile = createActivity({
+        currency: 'USD',
+        symbol: 'NVDA'
+      }).assetProfile;
+      const exchangeRateDataService = new ExchangeRateDataService(
+        {} as DataProviderService,
+        {} as MarketDataService,
+        {} as PrismaService,
+        {} as PropertyService
+      );
+      const symbolProfileService = new SymbolProfileService(
+        {} as PrismaService
+      );
+
+      jest
+        .spyOn(exchangeRateDataService, 'toCurrencyAtDate')
+        .mockResolvedValue(undefined);
+      jest
+        .spyOn(symbolProfileService, 'getSymbolProfiles')
+        .mockResolvedValue([assetProfile]);
+
+      const service = createActivitiesService({
+        exchangeRateDataService,
+        symbolProfileService,
+        prismaService: {
+          order: {
+            count: jest.fn().mockResolvedValue(1),
+            findMany: jest.fn().mockResolvedValue([
+              {
+                currency: 'EUR',
+                date: parseRequiredDate('2025-06-08'),
+                fee: 5,
+                id: 'order-1',
+                quantity: 2,
+                SymbolProfile: {
+                  currency: 'USD',
+                  dataSource: DataSource.YAHOO,
+                  symbol: 'NVDA'
+                },
+                tags: [],
+                type: 'BUY',
+                unitPrice: 120
+              }
+            ])
+          }
+        } as unknown as PrismaService
+      });
+
+      const { activities } = await service.getActivities({
+        userCurrency: 'IDR',
+        userId: 'user-id'
+      });
+
+      expect(activities[0].feeInAssetProfileCurrency).toBeUndefined();
+      expect(activities[0].feeInBaseCurrency).toBeUndefined();
+      expect(activities[0].unitPriceInAssetProfileCurrency).toBeUndefined();
+      expect(activities[0].valueInBaseCurrency).toBeUndefined();
+    });
+
     it('excludes the activities of the start date of a date range', async () => {
       jest
         .useFakeTimers()
@@ -1223,6 +1284,70 @@ describe('ActivitiesService', () => {
           quantity: 20
         }),
         cashActivity
+      ]);
+    });
+
+    it('preserves undefined valueInBaseCurrency on synthetic cash activities when exchange rate is missing', async () => {
+      const getAccountBalances = jest.fn().mockResolvedValue({
+        balances: [
+          {
+            account: {
+              currency: 'USD',
+              id: 'account-usd',
+              name: 'USD Cash',
+              platformId: null,
+              userId: 'user-id'
+            },
+            accountId: 'account-usd',
+            comment: null,
+            date: parseRequiredDate('2025-06-08'),
+            id: 'balance-1',
+            value: 100,
+            valueInBaseCurrency: undefined
+          }
+        ]
+      });
+
+      const service = createActivitiesService({
+        accountBalanceService: {
+          getAccountBalances
+        } as unknown as AccountBalanceService,
+        dataProviderService: {
+          getDataSourceForExchangeRates: jest
+            .fn()
+            .mockReturnValue(DataSource.YAHOO)
+        } as unknown as DataProviderService
+      });
+
+      const result = await service.getCashActivities({
+        cashDetails: {
+          accounts: [
+            {
+              balance: 100,
+              comment: null,
+              createdAt: parseRequiredDate('2025-01-01'),
+              currency: 'USD',
+              id: 'account-usd',
+              name: 'USD Cash',
+              platformId: null,
+              updatedAt: parseRequiredDate('2025-01-01'),
+              userId: 'user-id'
+            }
+          ],
+          balanceInBaseCurrency: 0
+        },
+        userCurrency: 'IDR',
+        userId: 'user-id'
+      });
+
+      expect(result.activities).toEqual([
+        expect.objectContaining({
+          currency: 'USD',
+          quantity: 100,
+          type: ActivityType.BUY,
+          value: 100,
+          valueInBaseCurrency: undefined
+        })
       ]);
     });
 

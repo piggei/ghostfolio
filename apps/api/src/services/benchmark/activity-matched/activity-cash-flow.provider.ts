@@ -65,7 +65,7 @@ export function createActivityFunding({
     let amount: Big;
 
     try {
-      amount = new Big(activity.valueInBaseCurrency);
+      amount = new Big(activity.valueInBaseCurrency ?? 0);
 
       if (!amount.gt(0)) {
         throw new Error('Non-positive activity value');

@@ -931,6 +931,26 @@ describe('ExchangeRateDataService', () => {
     });
   });
 
+  describe('toCurrency', () => {
+    it('returns undefined when no exchange rate is available', () => {
+      const result = service.toCurrency(100, 'USD', 'IDR');
+
+      expect(result).toBeUndefined();
+    });
+
+    it('returns 0 when the value is 0', () => {
+      const result = service.toCurrency(0, 'USD', 'IDR');
+
+      expect(result).toBe(0);
+    });
+
+    it('returns the original value when currencies match', () => {
+      const result = service.toCurrency(100, 'USD', 'USD');
+
+      expect(result).toBe(100);
+    });
+  });
+
   describe('toCurrencyAtDate', () => {
     it('returns undefined for today when no exchange rate is available', async () => {
       const result = await service.toCurrencyAtDate(
@@ -1048,7 +1068,7 @@ describe('NG required financial FX conversions', () => {
     ).rejects.toThrow('Required FX conversion unavailable');
   });
 
-  it('preserves the standard-mode synchronous fallback', () => {
+  it('returns undefined when a standard-mode synchronous conversion has no rate', () => {
     const standard = new ExchangeRateDataService(
       {} as never,
       {} as never,
@@ -1057,6 +1077,6 @@ describe('NG required financial FX conversions', () => {
       { get: () => false } as never
     );
 
-    expect(standard.toFinancialCurrency(100, 'CHF', 'GBP')).toBe(100);
+    expect(standard.toFinancialCurrency(100, 'CHF', 'GBP')).toBeUndefined();
   });
 });

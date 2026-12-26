@@ -14,7 +14,7 @@ describe('CurrentRateService accounting dates', () => {
   };
 
   const getQuotes = jest.fn();
-  const getRangeCount = jest.fn();
+  const getRange = jest.fn();
 
   let service: CurrentRateService;
 
@@ -27,12 +27,12 @@ describe('CurrentRateService accounting dates', () => {
       }
     });
 
-    getRangeCount.mockReset().mockResolvedValue(0);
+    getRange.mockReset().mockResolvedValue([]);
 
     service = new CurrentRateService(
       {} as ActivitiesService,
       { getQuotes } as unknown as DataProviderService,
-      { getRangeCount } as unknown as MarketDataService
+      { getRange } as unknown as MarketDataService
     );
   });
 

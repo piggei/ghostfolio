@@ -477,7 +477,9 @@ export class GfActivitiesPageComponent implements OnInit {
                   type: 'FEE',
                   value: amount,
                   valueInBaseCurrency:
-                    amount * (snapshot.exchangeRateToBaseCurrency ?? 1),
+                    snapshot.exchangeRateToBaseCurrency === undefined
+                      ? undefined
+                      : amount * snapshot.exchangeRateToBaseCurrency,
                   assetProfile: {
                     name: label,
                     symbol: '',

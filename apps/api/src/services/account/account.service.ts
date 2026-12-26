@@ -402,7 +402,7 @@ export class AccountService {
           account.balance,
           account.currency ?? currency,
           currency
-        )
+        ) ?? 0
       );
     }
 

@@ -815,7 +815,7 @@ export class ActivitiesService {
       });
 
       let currentBalance = 0;
-      let currentBalanceInBaseCurrency = 0;
+      let currentBalanceInBaseCurrency: number | undefined = 0;
 
       for (const balanceItem of balances) {
         if (
@@ -871,9 +871,13 @@ export class ActivitiesService {
         };
 
         const balanceDelta = new Big(balanceItem.value).minus(currentBalance);
-        const baseCurrencyDelta = new Big(
-          balanceItem.valueInBaseCurrency
-        ).minus(currentBalanceInBaseCurrency);
+        const baseCurrencyDelta =
+          balanceItem.valueInBaseCurrency === undefined ||
+          currentBalanceInBaseCurrency === undefined
+            ? undefined
+            : new Big(balanceItem.valueInBaseCurrency).minus(
+                currentBalanceInBaseCurrency
+              );
 
         if (balanceDelta.gt(0)) {
           // BUY
@@ -882,7 +886,7 @@ export class ActivitiesService {
             quantity: balanceDelta.toNumber(),
             type: ActivityType.BUY,
             value: balanceDelta.toNumber(),
-            valueInBaseCurrency: baseCurrencyDelta.toNumber()
+            valueInBaseCurrency: baseCurrencyDelta?.toNumber()
           });
         } else if (balanceDelta.lt(0)) {
           // SELL
@@ -891,7 +895,7 @@ export class ActivitiesService {
             quantity: balanceDelta.abs().toNumber(),
             type: ActivityType.SELL,
             value: balanceDelta.abs().toNumber(),
-            valueInBaseCurrency: baseCurrencyDelta.neg().toNumber()
+            valueInBaseCurrency: baseCurrencyDelta?.neg().toNumber()
           });
         }
 
@@ -1060,12 +1064,12 @@ export class ActivitiesService {
         const value = new Big(order.quantity).mul(order.unitPrice).toNumber();
 
         const [
-          feeInAssetProfileCurrency = 0,
-          feeInBaseCurrency = 0,
+          feeInAssetProfileCurrency,
+          feeInBaseCurrency,
           taxInAssetProfileCurrency = 0,
           taxInBaseCurrency = 0,
-          unitPriceInAssetProfileCurrency = 0,
-          valueInBaseCurrency = 0
+          unitPriceInAssetProfileCurrency,
+          valueInBaseCurrency
         ] = await Promise.all([
           this.exchangeRateDataService.toFinancialCurrencyAtDate(
             order.fee,

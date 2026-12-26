@@ -30,18 +30,32 @@ export function adaptDailyHoldingsActivities(
         tags = [],
         type,
         unitPriceInAssetProfileCurrency
-      }): PortfolioCalculatorActivity => ({
-        assetProfile,
-        tags,
-        type,
-        date: format(normalizeActivityAccountingDate(date), DATE_FORMAT),
-        fee: new Big(feeInAssetProfileCurrency),
-        feeInBaseCurrency: new Big(feeInBaseCurrency),
-        quantity: new Big(quantity),
-        tax: new Big(taxInAssetProfileCurrency ?? 0),
-        taxInBaseCurrency: new Big(taxInBaseCurrency ?? 0),
-        unitPrice: new Big(unitPriceInAssetProfileCurrency)
-      })
+      }): PortfolioCalculatorActivity => {
+        if (
+          feeInAssetProfileCurrency === undefined ||
+          unitPriceInAssetProfileCurrency === undefined
+        ) {
+          throw new Error(
+            'Holding activity has unavailable currency conversions'
+          );
+        }
+
+        return {
+          assetProfile,
+          tags,
+          type,
+          date: format(normalizeActivityAccountingDate(date), DATE_FORMAT),
+          fee: new Big(feeInAssetProfileCurrency),
+          feeInBaseCurrency:
+            feeInBaseCurrency === undefined
+              ? undefined
+              : new Big(feeInBaseCurrency),
+          quantity: new Big(quantity),
+          tax: new Big(taxInAssetProfileCurrency ?? 0),
+          taxInBaseCurrency: new Big(taxInBaseCurrency ?? 0),
+          unitPrice: new Big(unitPriceInAssetProfileCurrency)
+        };
+      }
     )
     .sort((a, b) => a.date.localeCompare(b.date));
 }
