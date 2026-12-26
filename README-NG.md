@@ -233,6 +233,7 @@ These pull requests are included in Ghostfolio-NG's integration inventory. **Inc
 | [#8679](https://github.com/ghostfolio/ghostfolio/pull/8679) | fix(deps): mitigate inherited dependency vulnerabilities    |
 | [#8680](https://github.com/ghostfolio/ghostfolio/pull/8680) | fix(deps): mitigate effect and underscore vulnerabilities   |
 | [#8694](https://github.com/ghostfolio/ghostfolio/pull/8694) | Fix lost concurrent user settings updates                   |
+| [#8703](https://github.com/ghostfolio/ghostfolio/pull/8703) | Fix missing 200-day benchmark trend                         |
 
 Local integration corrections are tracked separately in [docker/integrated-prs.json](docker/integrated-prs.json); they are not represented as upstream PRs.
 

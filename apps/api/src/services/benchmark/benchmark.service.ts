@@ -15,7 +15,8 @@ import {
 } from '@ghostfolio/common/config';
 import {
   calculateBenchmarkTrend,
-  getAssetProfileIdentifier
+  getAssetProfileIdentifier,
+  getStartOfUtcDate
 } from '@ghostfolio/common/helper';
 import {
   AssetProfileIdentifier,
@@ -25,6 +26,7 @@ import {
   EnhancedAssetProfile
 } from '@ghostfolio/common/interfaces';
 
+import { utc } from '@date-fns/utc';
 import {
   Injectable,
   Logger,
@@ -78,7 +80,9 @@ export class BenchmarkService {
       where: {
         dataSource,
         symbol,
-        date: { gte: subDays(new Date(), 400) }
+        date: {
+          gte: subDays(getStartOfUtcDate(new Date()), 400, { in: utc })
+        }
       }
     });
 

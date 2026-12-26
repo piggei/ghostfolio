@@ -32,3 +32,4 @@
 ### Reliability
 
 - [#8694 — Fix lost concurrent user settings updates](https://github.com/ghostfolio/ghostfolio/pull/8694)
+- [#8703 — Fix missing 200-day benchmark trend](https://github.com/ghostfolio/ghostfolio/pull/8703)

@@ -84,6 +84,11 @@
       "number": 8694,
       "title": "Fix lost concurrent user settings updates",
       "category": "Reliability"
+    },
+    {
+      "number": 8703,
+      "title": "Fix missing 200-day benchmark trend",
+      "category": "Reliability"
     }
   ],
   "localPatches": [
