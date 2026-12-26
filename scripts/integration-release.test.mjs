@@ -699,6 +699,11 @@ test('full local release generation keeps the broker introduction and categorize
   );
   assert.equal((notes.match(/^```/gm) || []).length % 2, 0);
   assert.match(notes, /^## Integrated Pull Requests$/m);
+  assert.match(notes, /^## Fear & Greed Index$/m);
+  assert.match(notes, /^## Home Assistant Add-on$/m);
+  assert.match(notes, /^## Offline installation$/m);
+  assert.doesNotMatch(notes, /Account Management Improvements|creating or editing accounts/);
+  assert.doesNotMatch(local, /### Usability|about-chapter-navigation/);
 
   // Explicit opt-in exports the exact tested description for local inspection.
   if (process.env.NG_RELEASE_NOTES_PREVIEW) {
@@ -706,19 +711,19 @@ test('full local release generation keeps the broker introduction and categorize
   }
 });
 
-test('NG release highlights document account preferences and experimental IBKR', async () => {
+test('NG release highlights retain Fear & Greed and experimental IBKR', async () => {
   const { ngAdditionalReleaseNotes } =
     await import('./integration-release.mjs');
-  const markdown = ngAdditionalReleaseNotes('piggei/ghostfolio');
+  const markdown = ngAdditionalReleaseNotes();
 
-  assert.match(markdown, /## Account Management Improvements/);
+  assert.doesNotMatch(markdown, /Account Management Improvements/);
   assert.match(markdown, /## Fear & Greed Index/);
   assert.match(markdown, /FearGreedFlow/);
   assert.match(markdown, /numeric locale/);
   assert.match(markdown, /one decimal place/);
   assert.match(markdown, /Zen mode/);
   assert.match(markdown, /pull\/8693/);
-  assert.match(markdown, /creating or editing accounts/);
+  assert.doesNotMatch(markdown, /creating or editing accounts/);
   assert.doesNotMatch(markdown, /Interactive Brokers/);
 
   const brokers = brokerImportReleaseNotes('piggei/ghostfolio');
