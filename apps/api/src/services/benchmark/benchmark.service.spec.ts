@@ -17,6 +17,8 @@ describe('BenchmarkService', () => {
   let getByKey: jest.Mock;
   let put: jest.Mock;
   let remove: jest.Mock;
+  let get: jest.Mock;
+  let set: jest.Mock;
 
   beforeEach(() => {
     marketDataItems = jest.fn();
@@ -24,13 +26,15 @@ describe('BenchmarkService', () => {
     getByKey = jest.fn();
     put = jest.fn().mockResolvedValue(undefined);
     remove = jest.fn().mockResolvedValue(true);
+    get = jest.fn();
+    set = jest.fn().mockResolvedValue(undefined);
 
     benchmarkService = new BenchmarkService(
       {} as DataProviderService,
       { marketDataItems } as unknown as MarketDataService,
       { symbolProfile: { findFirst } } as unknown as PrismaService,
       { getByKey, put } as unknown as PropertyService,
-      { remove } as unknown as RedisCacheService,
+      { get, remove, set } as unknown as RedisCacheService,
       {} as SymbolProfileService
     );
   });
@@ -70,7 +74,9 @@ describe('BenchmarkService', () => {
       now: string,
       count = 400,
       trend = 'UP',
-      carryForward = false
+      carryForward = false,
+      missingDays: number[] = [],
+      includeCurrentAndFuture = false
     ) {
       jest.useFakeTimers();
       jest.setSystemTime(new Date(now));
@@ -104,12 +110,40 @@ describe('BenchmarkService', () => {
         };
       });
 
-      marketDataItems.mockImplementation(async ({ where }) => {
-        return historicalData.filter(({ date }) => {
-          return (
-            date >= where.date.gte && (!where.date.lt || date < where.date.lt)
-          );
-        });
+      const availableData = historicalData.filter(({ date }) => {
+        return !missingDays.includes((today.getTime() - date.getTime()) / day);
+      });
+
+      if (includeCurrentAndFuture) {
+        availableData.push(
+          {
+            date: today,
+            isCarriedForward: false,
+            marketPrice: 1
+          },
+          {
+            date: new Date(today.getTime() + day),
+            isCarriedForward: false,
+            marketPrice: 1
+          }
+        );
+      }
+
+      marketDataItems.mockImplementation(async ({ orderBy, take, where }) => {
+        const result = availableData
+          .filter(({ date }) => {
+            return (
+              (!where.date.gte || date >= where.date.gte) &&
+              (!where.date.lt || date < where.date.lt)
+            );
+          })
+          .sort((a, b) => {
+            return orderBy.date === 'desc'
+              ? b.date.getTime() - a.date.getTime()
+              : a.date.getTime() - b.date.getTime();
+          });
+
+        return take === undefined ? result : result.slice(0, take);
       });
 
       return today;
@@ -139,11 +173,12 @@ describe('BenchmarkService', () => {
         expect(marketDataItems).toHaveBeenCalledWith(
           expect.objectContaining({
             orderBy: { date: 'desc' },
+            take: 400,
             where: expect.objectContaining({
               dataSource: DataSource.YAHOO,
               symbol: '^GSPC',
               date: expect.objectContaining({
-                gte: new Date(today.getTime() - 400 * day)
+                lt: today
               })
             })
           })
@@ -155,6 +190,69 @@ describe('BenchmarkService', () => {
         });
       }
     );
+
+    it.each([
+      { count: 401, missingDays: [1] },
+      { count: 403, missingDays: [1, 2, 3] },
+      { count: 402, missingDays: [50, 200] },
+      { count: 800, missingDays: [] }
+    ])(
+      'calculates both trends from available observations with $count days and gaps $missingDays',
+      async ({ count, missingDays }) => {
+        mockHistoricalData(
+          '2026-12-26T12:00:00.000Z',
+          count,
+          'UP',
+          false,
+          missingDays
+        );
+
+        const result = await benchmarkService.getBenchmarkTrends({
+          dataSource: DataSource.YAHOO,
+          symbol: '^GSPC'
+        });
+
+        expect(result).toEqual({
+          trend50d: 'UP',
+          trend200d: 'UP'
+        });
+      }
+    );
+
+    it('excludes current and future observations', async () => {
+      mockHistoricalData(
+        '2026-12-26T12:00:00.000Z',
+        399,
+        'UP',
+        false,
+        [],
+        true
+      );
+
+      const result = await benchmarkService.getBenchmarkTrends({
+        dataSource: DataSource.YAHOO,
+        symbol: '^GSPC'
+      });
+
+      expect(result).toEqual({
+        trend50d: 'UP',
+        trend200d: 'UNKNOWN'
+      });
+    });
+
+    it('returns unknown when historical observations are absent', async () => {
+      mockHistoricalData('2026-12-26T12:00:00.000Z', 0);
+
+      const result = await benchmarkService.getBenchmarkTrends({
+        dataSource: DataSource.YAHOO,
+        symbol: '^GSPC'
+      });
+
+      expect(result).toEqual({
+        trend50d: 'UNKNOWN',
+        trend200d: 'UNKNOWN'
+      });
+    });
 
     it.each([
       {
@@ -215,6 +313,55 @@ describe('BenchmarkService', () => {
     );
   });
 
+  describe('benchmark cache version', () => {
+    it('does not reuse cached results from the previous trend calculation', async () => {
+      const previous = JSON.stringify({
+        benchmarks: [{ trend200d: 'UNKNOWN' }],
+        expiration: Date.now() + 3600000
+      });
+
+      get.mockImplementation(async (key) => {
+        return key === 'BENCHMARKS' ? previous : undefined;
+      });
+
+      const calculate = jest
+        .spyOn(
+          benchmarkService as unknown as {
+            calculateAndCacheBenchmarks: (options: {
+              enableSharing: boolean;
+            }) => ReturnType<BenchmarkService['getBenchmarks']>;
+          },
+          'calculateAndCacheBenchmarks'
+        )
+        .mockResolvedValue([]);
+
+      try {
+        expect(await benchmarkService.getBenchmarks()).toEqual([]);
+        expect(get).toHaveBeenCalledTimes(1);
+        expect(get).toHaveBeenCalledWith('BENCHMARKS:v2');
+        expect(calculate).toHaveBeenCalledTimes(1);
+      } finally {
+        calculate.mockRestore();
+      }
+    });
+
+    it('reuses a valid cache entry with the current version', async () => {
+      const benchmarks = [{ trend200d: 'UP' }];
+
+      get.mockResolvedValue(
+        JSON.stringify({
+          benchmarks,
+          expiration: Date.now() + 3600000
+        })
+      );
+
+      expect(await benchmarkService.getBenchmarks()).toEqual(benchmarks);
+      expect(get).toHaveBeenCalledTimes(1);
+      expect(get).toHaveBeenCalledWith('BENCHMARKS:v2');
+      expect(set).not.toHaveBeenCalled();
+    });
+  });
+
   describe('addBenchmark', () => {
     it('stores the benchmark and removes the cached benchmarks', async () => {
       findFirst.mockResolvedValue({ id: 'profile-id', name: 'S&P 500' });
@@ -232,7 +379,7 @@ describe('BenchmarkService', () => {
           { symbolProfileId: 'profile-id' }
         ])
       });
-      expect(remove).toHaveBeenCalledWith('BENCHMARKS');
+      expect(remove).toHaveBeenCalledWith('BENCHMARKS:v2');
       expect(put.mock.invocationCallOrder[0]).toBeLessThan(
         remove.mock.invocationCallOrder[0]
       );
@@ -269,7 +416,7 @@ describe('BenchmarkService', () => {
         key: PROPERTY_BENCHMARKS,
         value: JSON.stringify([{ symbolProfileId: 'other-profile-id' }])
       });
-      expect(remove).toHaveBeenCalledWith('BENCHMARKS');
+      expect(remove).toHaveBeenCalledWith('BENCHMARKS:v2');
       expect(put.mock.invocationCallOrder[0]).toBeLessThan(
         remove.mock.invocationCallOrder[0]
       );
