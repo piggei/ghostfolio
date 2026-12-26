@@ -27,6 +27,7 @@ describe('DailyNavOrchestratorService financial calculations', () => {
     dateOfFirstActivity: baselineDate,
     fee: new Big(0),
     feeInBaseCurrency: new Big(0),
+    hasMissingFeeInBaseCurrency: false,
     includeInHoldings: true,
     investment: new Big(1000),
     quantity: new Big(10),

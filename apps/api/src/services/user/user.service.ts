@@ -685,12 +685,7 @@ export class UserService {
       } catch {}
     }
 
-    try {
-      await this.prismaService.settings.delete({
-        where: { userId: where.id }
-      });
-    } catch {}
-
+    // The Settings foreign key cascades when the owner is deleted.
     return this.prismaService.user.delete({
       where
     });

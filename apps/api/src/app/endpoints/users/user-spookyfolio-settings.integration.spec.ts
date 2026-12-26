@@ -692,6 +692,98 @@ describeDb('Spookyfolio settings REST compatibility with PostgreSQL', () => {
     );
   }, 50_000);
 
+  it('does not recreate settings if their owner is deleted after authentication', async () => {
+    const deletedUserId = randomUUID();
+    const service = app.get(UserService);
+
+    await prisma.user.create({
+      data: {
+        id: deletedUserId,
+        settings: { create: { settings: previous } }
+      }
+    });
+
+    const update = service.updateUserSetting.bind(service);
+    const spy = jest
+      .spyOn(service, 'updateUserSetting')
+      .mockImplementationOnce(async (args) => {
+        await service.deleteUser({ id: deletedUserId });
+        return update(args);
+      });
+
+    try {
+      const response = await put(
+        { locale: 'de-DE' },
+        deletedUserId,
+        undefined,
+        AbortSignal.timeout(20_000)
+      );
+
+      expect(response.status).toBe(404);
+      await response.text();
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      expect(
+        await prisma.user.findUnique({
+          where: { id: deletedUserId }
+        })
+      ).toBeNull();
+
+      expect(
+        await prisma.settings.findUnique({
+          where: { userId: deletedUserId }
+        })
+      ).toBeNull();
+    } finally {
+      spy.mockRestore();
+      await prisma.user.deleteMany({
+        where: { id: deletedUserId }
+      });
+    }
+  }, 30_000);
+
+  it('preserves settings when the final owner deletion fails', async () => {
+    const retainedUserId = randomUUID();
+    const service = app.get(UserService);
+
+    await prisma.user.create({
+      data: {
+        id: retainedUserId,
+        settings: { create: { settings: previous } }
+      }
+    });
+
+    const failure = new Error('Injected owner deletion failure');
+    const spy = jest
+      .spyOn(prisma.user, 'delete')
+      .mockRejectedValueOnce(failure);
+
+    try {
+      await expect(service.deleteUser({ id: retainedUserId })).rejects.toThrow(
+        failure.message
+      );
+
+      expect(spy).toHaveBeenCalledTimes(1);
+
+      expect(
+        await prisma.user.findUnique({
+          where: { id: retainedUserId }
+        })
+      ).not.toBeNull();
+
+      expect(
+        await prisma.settings.findUniqueOrThrow({
+          where: { userId: retainedUserId }
+        })
+      ).toMatchObject({ settings: previous });
+    } finally {
+      spy.mockRestore();
+      await prisma.user.deleteMany({
+        where: { id: retainedUserId }
+      });
+    }
+  });
+
   it('rejects unauthorized, impersonated, invalid and standard-edition mobile writes', async () => {
     const patch = { spookyfolio: { showPnl: true } };
     expect((await put(patch)).status).toBe(401);

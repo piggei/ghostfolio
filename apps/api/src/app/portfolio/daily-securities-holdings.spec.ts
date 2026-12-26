@@ -21,6 +21,7 @@ describe('Daily securities holdings selector', () => {
     dateOfFirstActivity: '2026-10-01',
     fee: new Big(0),
     feeInBaseCurrency: new Big(0),
+    hasMissingFeeInBaseCurrency: false,
     includeInHoldings: true,
     investment: new Big(100),
     quantity: new Big(quantity),
