@@ -1,0 +1,23 @@
+name: Environment expression probe
+on:
+  push:
+    branches: [diagnostic/ng-empty-environment-probe]
+  workflow_call:
+    inputs:
+      ng_qualification:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        timezone: [UTC, Europe/Rome]
+    environment:
+      name: ${{ inputs.ng_qualification && format('ng-qualify-postgres-{0}', matrix.timezone == 'UTC' && 'utc' || 'europe-rome') || '' }}
+    steps:
+      - run: echo "Environment expression accepted"

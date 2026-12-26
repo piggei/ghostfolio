@@ -1,5 +1,0 @@
-export type AccessLevel =
-  | 'CREATE_READ_RESTRICTED_UPDATE_DELETE'
-  | 'CREATE_READ_UPDATE_DELETE'
-  | 'READ'
-  | 'READ_RESTRICTED';
