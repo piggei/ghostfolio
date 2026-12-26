@@ -391,3 +391,21 @@ References:
 - Commit `a4f011dec`: independently proposed upstream implementation.
 
 This integration does not modify portfolio financial formulas.
+
+## Reliability, security and guide navigation
+
+Ghostfolio-NG coordinates concurrent user settings updates with
+portfolio restore and other owner-locked operations. The independent
+upstream proposal is [PR #8694](https://github.com/ghostfolio/ghostfolio/pull/8694).
+
+Dependency mitigations corresponding to
+[PR #8679](https://github.com/ghostfolio/ghostfolio/pull/8679) and
+[PR #8680](https://github.com/ghostfolio/ghostfolio/pull/8680) are
+preserved in the 3.109.0 integration lockfile.
+
+Commit `4924af8c3` adds intrinsic screenshot dimensions to the
+About guide templates. Reserving image space before lazy loading
+prevents layout shifts during initial chapter navigation.
+
+The navigation fix preserves responsive image sizing and does not
+modify Angular routing or scrolling behavior.

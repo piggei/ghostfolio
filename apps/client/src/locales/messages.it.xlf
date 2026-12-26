@@ -14231,6 +14231,30 @@
         <source>Proposed to upstream Ghostfolio:</source>
         <target state="translated">Proposto al progetto Ghostfolio originale:</target>
       </trans-unit>
+      <trans-unit id="ngGuideAtomicSettings" datatype="html">
+        <source>Concurrent settings updates</source>
+        <target state="translated">Aggiornamenti concorrenti delle impostazioni</target>
+      </trans-unit>
+      <trans-unit id="ngGuideAtomicSettingsDescription" datatype="html">
+        <source>Simultaneous settings updates from different browsers, devices and applications are coordinated to prevent lost preferences. NG preserves compatibility with portfolio restore and other coordinated operations. See PR #8694.</source>
+        <target state="translated">Le modifiche simultanee delle impostazioni da browser, dispositivi e applicazioni differenti vengono coordinate per evitare la perdita di preferenze. NG mantiene la compatibilità con il ripristino del portafoglio e le altre operazioni coordinate. Vedi PR #8694.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideDependencySecurity" datatype="html">
+        <source>Dependency security</source>
+        <target state="translated">Sicurezza delle dipendenze</target>
+      </trans-unit>
+      <trans-unit id="ngGuideDependencySecurityDescription" datatype="html">
+        <source>Ghostfolio-NG includes targeted dependency updates to mitigate known vulnerabilities. These changes do not guarantee the absence of further vulnerabilities. See PRs #8679 and #8680.</source>
+        <target state="translated">Ghostfolio-NG include aggiornamenti mirati delle dipendenze per mitigare vulnerabilità note. Questi interventi non garantiscono l’assenza di ulteriori vulnerabilità. Vedi PR #8679 e #8680.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideStableNavigation" datatype="html">
+        <source>Guide navigation</source>
+        <target state="translated">Navigazione nella guida</target>
+      </trans-unit>
+      <trans-unit id="ngGuideStableNavigationDescription" datatype="html">
+        <source>Image dimensions are reserved before loading to improve chapter positioning when following links in the guide index.</source>
+        <target state="translated">Lo spazio delle immagini viene riservato prima del caricamento, migliorando il posizionamento dei capitoli quando si utilizzano i collegamenti dell’indice.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

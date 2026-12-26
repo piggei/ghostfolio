@@ -15205,6 +15205,30 @@
         <source>Proposed to upstream Ghostfolio:</source>
         <target state="translated">Föreslaget till det ursprungliga Ghostfolio-projektet:</target>
       </trans-unit>
+      <trans-unit id="ngGuideAtomicSettings" datatype="html">
+        <source>Concurrent settings updates</source>
+        <target state="translated">Samtidiga inställningsuppdateringar</target>
+      </trans-unit>
+      <trans-unit id="ngGuideAtomicSettingsDescription" datatype="html">
+        <source>Simultaneous settings updates from different browsers, devices and applications are coordinated to prevent lost preferences. NG preserves compatibility with portfolio restore and other coordinated operations. See PR #8694.</source>
+        <target state="translated">Samtidiga uppdateringar från olika webbläsare, enheter och appar samordnas för att förhindra att inställningar går förlorade. NG behåller kompatibiliteten med portföljåterställning och andra samordnade åtgärder. Se PR #8694.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideDependencySecurity" datatype="html">
+        <source>Dependency security</source>
+        <target state="translated">Säkerhet för beroenden</target>
+      </trans-unit>
+      <trans-unit id="ngGuideDependencySecurityDescription" datatype="html">
+        <source>Ghostfolio-NG includes targeted dependency updates to mitigate known vulnerabilities. These changes do not guarantee the absence of further vulnerabilities. See PRs #8679 and #8680.</source>
+        <target state="translated">Ghostfolio-NG innehåller riktade uppdateringar av beroenden för att begränsa kända sårbarheter. Ändringarna garanterar inte att andra sårbarheter saknas. Se PR #8679 och #8680.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideStableNavigation" datatype="html">
+        <source>Guide navigation</source>
+        <target state="translated">Navigering i guiden</target>
+      </trans-unit>
+      <trans-unit id="ngGuideStableNavigationDescription" datatype="html">
+        <source>Image dimensions are reserved before loading to improve chapter positioning when following links in the guide index.</source>
+        <target state="translated">Utrymme för bilder reserveras före inläsning för att förbättra kapitlens placering när länkar i innehållsförteckningen används.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

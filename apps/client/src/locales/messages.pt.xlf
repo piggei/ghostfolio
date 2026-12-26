@@ -14775,6 +14775,30 @@
         <source>Proposed to upstream Ghostfolio:</source>
         <target state="translated">Proposto ao projeto Ghostfolio original:</target>
       </trans-unit>
+      <trans-unit id="ngGuideAtomicSettings" datatype="html">
+        <source>Concurrent settings updates</source>
+        <target state="translated">Atualizações simultâneas das definições</target>
+      </trans-unit>
+      <trans-unit id="ngGuideAtomicSettingsDescription" datatype="html">
+        <source>Simultaneous settings updates from different browsers, devices and applications are coordinated to prevent lost preferences. NG preserves compatibility with portfolio restore and other coordinated operations. See PR #8694.</source>
+        <target state="translated">As atualizações simultâneas a partir de diferentes navegadores, dispositivos e aplicações são coordenadas para evitar a perda de preferências. O NG mantém a compatibilidade com o restauro da carteira e outras operações coordenadas. Consulte a PR #8694.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideDependencySecurity" datatype="html">
+        <source>Dependency security</source>
+        <target state="translated">Segurança das dependências</target>
+      </trans-unit>
+      <trans-unit id="ngGuideDependencySecurityDescription" datatype="html">
+        <source>Ghostfolio-NG includes targeted dependency updates to mitigate known vulnerabilities. These changes do not guarantee the absence of further vulnerabilities. See PRs #8679 and #8680.</source>
+        <target state="translated">O Ghostfolio-NG inclui atualizações específicas de dependências para mitigar vulnerabilidades conhecidas. Estas alterações não garantem a ausência de outras vulnerabilidades. Consulte as PR #8679 e #8680.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideStableNavigation" datatype="html">
+        <source>Guide navigation</source>
+        <target state="translated">Navegação no guia</target>
+      </trans-unit>
+      <trans-unit id="ngGuideStableNavigationDescription" datatype="html">
+        <source>Image dimensions are reserved before loading to improve chapter positioning when following links in the guide index.</source>
+        <target state="translated">O espaço das imagens é reservado antes do carregamento para melhorar o posicionamento dos capítulos ao seguir as ligações do índice.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

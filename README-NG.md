@@ -192,6 +192,24 @@ Ghostfolio-NG also integrates improvements to realized performance after partial
 
 For the complete inventory and technical provenance, see [integrated-prs.json](docker/integrated-prs.json) and the [technical guide traceability](docs/ghostfolio-ng-guide-traceability.md).
 
+### Reliability and security
+
+Ghostfolio-NG serializes concurrent user settings updates to prevent
+unrelated preferences from being silently overwritten. Its implementation
+coordinates with Portfolio Restore and other NG operations that acquire
+the same owner row lock. An independent implementation for standard
+Ghostfolio is proposed in [PR #8694](https://github.com/ghostfolio/ghostfolio/pull/8694).
+
+Targeted dependency vulnerability mitigations are maintained in NG,
+including the changes proposed in
+[PR #8679](https://github.com/ghostfolio/ghostfolio/pull/8679) and
+[PR #8680](https://github.com/ghostfolio/ghostfolio/pull/8680).
+These mitigations do not constitute a guarantee that all dependencies
+are free of vulnerabilities.
+
+About chapter navigation reserves screenshot dimensions before images
+are loaded, preventing layout shifts during the initial navigation.
+
 ## Upstream Contributions
 
 These pull requests are included in Ghostfolio-NG's integration inventory. **Inclusion here does not mean that a contribution has been merged into upstream Ghostfolio.** Follow the links for the current upstream status.
@@ -212,12 +230,15 @@ These pull requests are included in Ghostfolio-NG's integration inventory. **Inc
 | [#8469](https://github.com/ghostfolio/ghostfolio/pull/8469) | Add reusable ETF composition normalizer                     |
 | [#8491](https://github.com/ghostfolio/ghostfolio/pull/8491) | Add extensible broker CSV import with Directa support       |
 | [#8693](https://github.com/ghostfolio/ghostfolio/pull/8693) | Enhance Fear & Greed Index with historical market sentiment |
+| [#8679](https://github.com/ghostfolio/ghostfolio/pull/8679) | fix(deps): mitigate inherited dependency vulnerabilities    |
+| [#8680](https://github.com/ghostfolio/ghostfolio/pull/8680) | fix(deps): mitigate effect and underscore vulnerabilities   |
+| [#8694](https://github.com/ghostfolio/ghostfolio/pull/8694) | Fix lost concurrent user settings updates                   |
 
 Local integration corrections are tracked separately in [docker/integrated-prs.json](docker/integrated-prs.json); they are not represented as upstream PRs.
 
 ## Installation & Updates
 
-Ghostfolio-NG publishes integration Docker releases through the [fork's GitHub Releases](https://github.com/piggei/ghostfolio/releases). The release workflow builds and qualifies Linux **AMD64** and **ARM64** images before publication.
+Ghostfolio-NG publishes integration Docker releases through the [fork's GitHub Releases](https://github.com/piggei/ghostfolio/releases). The release workflow builds and qualifies Linux **AMD64** and **ARM64** images before publication. PostgreSQL integration tests in UTC and Europe/Rome are mandatory prerequisites for the image builds.
 
 For a reproducible installation, download the `docker-compose.yml` and `ghostfolio.env.example` files from the **same Ghostfolio-NG release**, configure the required secrets and database credentials, and follow the [Docker installation and update instructions](docker/INTEGRATION.md). The application is exposed on port `3333` in the documented Compose setup.
 

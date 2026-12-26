@@ -14784,6 +14784,30 @@
         <source>Proposed to upstream Ghostfolio:</source>
         <target state="translated">元のGhostfolioプロジェクトへの提案：</target>
       </trans-unit>
+      <trans-unit id="ngGuideAtomicSettings" datatype="html">
+        <source>Concurrent settings updates</source>
+        <target state="translated">設定の同時更新</target>
+      </trans-unit>
+      <trans-unit id="ngGuideAtomicSettingsDescription" datatype="html">
+        <source>Simultaneous settings updates from different browsers, devices and applications are coordinated to prevent lost preferences. NG preserves compatibility with portfolio restore and other coordinated operations. See PR #8694.</source>
+        <target state="translated">異なるブラウザー、デバイス、アプリケーションからの設定の同時更新を調整し、設定の消失を防ぎます。NG はポートフォリオの復元やその他の調整された操作との互換性を維持します。PR #8694 を参照してください。</target>
+      </trans-unit>
+      <trans-unit id="ngGuideDependencySecurity" datatype="html">
+        <source>Dependency security</source>
+        <target state="translated">依存関係のセキュリティ</target>
+      </trans-unit>
+      <trans-unit id="ngGuideDependencySecurityDescription" datatype="html">
+        <source>Ghostfolio-NG includes targeted dependency updates to mitigate known vulnerabilities. These changes do not guarantee the absence of further vulnerabilities. See PRs #8679 and #8680.</source>
+        <target state="translated">Ghostfolio-NG には既知の脆弱性を軽減するための依存関係の更新が含まれています。これらの変更は他の脆弱性が存在しないことを保証するものではありません。PR #8679 および #8680 を参照してください。</target>
+      </trans-unit>
+      <trans-unit id="ngGuideStableNavigation" datatype="html">
+        <source>Guide navigation</source>
+        <target state="translated">ガイドのナビゲーション</target>
+      </trans-unit>
+      <trans-unit id="ngGuideStableNavigationDescription" datatype="html">
+        <source>Image dimensions are reserved before loading to improve chapter positioning when following links in the guide index.</source>
+        <target state="translated">画像の読み込み前に表示領域を確保し、目次のリンクから移動した際の章の表示位置を改善します。</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>
