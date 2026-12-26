@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generation": 176,
+  "generation": 177,
   "baseline_version": "3.97.0",
-  "current_release": "integration-3.108.0-55",
+  "current_release": "integration-3.109.0-56",
   "releases": [
     {
       "identity": {
@@ -1025,7 +1025,7 @@
         "addon_source_revision": "f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa"
       },
       "addon_version": "3.109.0",
-      "state": "published",
+      "state": "activated",
       "qualified": {
         "amd64": {
           "os": "linux",

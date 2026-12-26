@@ -1,5 +1,53 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.109.0
+
+### Official Ghostfolio updates
+
+#### [Ghostfolio 3.109.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.109.0)
+
+##### Changed
+
+- Harmonized the default expiration date to one month in the create or update access dialog
+- Harmonized the default expiration date to one month on the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Extended the user detail dialog in the users section of the admin control panel to include the date of the first activity and the number of holdings
+- Extended the _Storybook_ stories of the portfolio proportion chart component
+- Improved the performance of the portfolio snapshot calculation by loading the historical market data per asset profile
+- Improved the language localization for Swedish (`sv`)
+- Upgraded `prettier` from version `3.10.1` to `3.10.3`
+
+##### Fixed
+
+- Fixed the portfolio totals and currency conversions if the exchange rate is missing
+- Fixed the values in base currency of the activities and the fees if the exchange rate is missing
+- Fixed the empty state of the portfolio proportion chart component (with 2 levels) if a value is zero
+
+##### Special Thanks
+
+- @MeHalogen
+- @RamiNoodle733
+
+### Integration-specific changes
+
+- docs(ng): simplify About improvements section (af38acad6)
+- ci(ng): require PostgreSQL qualification for Docker candidates (0a10b1c53)
+- chore(ng): finalize 3.109.0 release qualification (421d20f29)
+- fix(ng): refine user deletion and complete migration regression coverage (ab3039d8d)
+- docs(ng): complete localized guide and release documentation (5eac6a5d9)
+- merge(ng): integrate Ghostfolio 3.109.0 (73b04ac86)
+- fix(ng): prevent layout shifts in About chapter navigation (4924af8c3)
+- feat(ng): refine market sentiment and complete localized documentation (466db8838)
+- fix(ng): refine market sentiment layout and visibility controls (0dda08208)
+- merge(ng): integrate FearGreedFlow market sentiment (5b53ac28e)
+- ci(ng): retain settings concurrency checks in PostgreSQL regression gate (2508e8b58)
+- fix(ng): preserve legacy defaults and qualify notification contract (5962249b8)
+- ci(ng): qualify atomic settings changes across API and workspace (15d83dfd1)
+- test(ng): qualify settings lock isolation, timeout and request burst (e87fc0b7f)
+- test(ng): qualify settings initialization, rollback and restore contention (822b17f7b)
+- fix(ng): serialize user settings updates with owner row lock (5ab1907b0)
+- test(ng): fix portfolio targets JSON fixture and postgres health check (3d151561e)
+- test(ng): reproduce lost concurrent user settings updates (6344bb4e9)
+
 ## 3.108.1
 
 ### Integration-specific changes
