@@ -206,5 +206,9 @@ if [ "$EXPECT_GHOSTFOLIO_NG" = true ]; then
   "${compose[@]}" exec -T ghostfolio \
     curl --fail --silent --show-error --max-time 30 \
     http://127.0.0.1:3333/api/v1/info |
-    jq -e -s 'length == 1 and (.[0] | if type == "object" then .isGhostfolioNg == true else false end)' >/dev/null
+    jq -e -s --arg number "${EXPECT_BUILD_NUMBER:-}" --arg version "${EXPECT_BUILD_VERSION:-}" '
+      length == 1 and (.[0] | .isGhostfolioNg == true and
+        ($number == "" or .ghostfolioNgBuildInfo.buildNumber == $number) and
+        ($version == "" or .ghostfolioNgBuildInfo.upstreamVersion == $version))
+    ' >/dev/null
 fi

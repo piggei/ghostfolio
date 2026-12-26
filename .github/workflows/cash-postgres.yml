@@ -3,6 +3,11 @@ on:
   pull_request:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      ng_qualification:
+        description: Enable NG qualification environments
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -12,6 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         timezone: [UTC, Europe/Rome]
+    environment:
+      name: ${{ inputs.ng_qualification && format('ng-qualify-postgres-{0}', matrix.timezone == 'UTC' && 'utc' || 'europe-rome') || '' }}
     services:
       postgres:
         image: postgres:15
@@ -33,9 +40,12 @@ jobs:
       TEST_TZ: ${{ matrix.timezone }}
       TZ: ${{ matrix.timezone }}
       NX_DAEMON: 'false'
+      NX_TUI: 'false'
       HUSKY: '0'
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'
@@ -43,7 +53,10 @@ jobs:
       - run: npm ci
       - run: npx prisma migrate deploy --config .config/prisma.ts
       - run: node --test scripts/cash-test-report.test.mjs
-      - run: node -r dotenv/config scripts/test-cash-postgres.mjs
+      - name: Qualify mandatory financial suites
+        env:
+          CASH_TEST_REPORT: ${{ runner.temp }}/cash-jest.json
+        run: node -r dotenv/config scripts/test-cash-postgres.mjs
       - name: Create isolated user settings database
         shell: bash
         run: |
@@ -67,23 +80,20 @@ jobs:
             --config apps/api/jest.config.ts \
             --runInBand --no-cache --testTimeout=30000 \
             --json --outputFile="$report" --runTestsByPath "$spec"
-          node --input-type=module - "$report" "$spec" <<'NODE'
-          import assert from 'node:assert/strict';
+          node --input-type=module - "$report" <<'NODE'
           import { readFileSync } from 'node:fs';
-          import { assertCashTestReport } from './scripts/cash-test-report.mjs';
+          import { assertUserSettingsReport } from './scripts/cash-test-report.mjs';
 
-          const report = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-          assertCashTestReport(report, [process.argv[3]]);
-          assert.equal(report.numTodoTests, 0);
-          assert.equal(report.numPassedTests, report.numTotalTests);
-          assert(report.numPassedTests >= 17);
+          assertUserSettingsReport(JSON.parse(readFileSync(process.argv[2], 'utf8')));
           console.log('User settings gate passed: all tests ran without skips.');
           NODE
-      - name: Preserve user settings evidence
+      - name: Preserve PostgreSQL evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: user-settings-postgres-${{ matrix.timezone == 'UTC' && 'utc' || 'europe-rome' }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/user-settings-jest.json
+          name: ng-postgres-${{ matrix.timezone == 'UTC' && 'utc' || 'europe-rome' }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/cash-jest.json
+            ${{ runner.temp }}/user-settings-jest.json
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 14

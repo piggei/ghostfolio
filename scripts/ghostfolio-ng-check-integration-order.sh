@@ -1,172 +1,90 @@
 #!/usr/bin/env bash
-
 set -euo pipefail
 
-usage() {
-  echo "Usage: $0 REPOSITORY CURRENT_TAG CURRENT_RUN_ID" >&2
-  exit 2
-}
-
-if [ "$#" -ne 3 ]; then
-  usage
-fi
-
-REPOSITORY="$1"
-CURRENT_TAG="$2"
-CURRENT_RUN_ID="$3"
-
-if [[ ! "$REPOSITORY" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]]; then
-  echo "ERROR: Invalid repository" >&2
+if [[ "$#" -ne 4 ]]; then
+  echo "Usage: $0 REPOSITORY TAG SHA CANDIDATE_BRANCH" >&2
   exit 2
 fi
 
-TAG_PATTERN='^integration-[0-9]+\.[0-9]+\.[0-9]+-([0-9]+)(\.([0-9]+))?$'
-
-if [[ ! "$CURRENT_TAG" =~ $TAG_PATTERN ]]; then
-  echo "ERROR: Invalid integration release tag: $CURRENT_TAG" >&2
+repository="$1"
+tag="$2"
+sha="$3"
+branch="$4"
+tag_pattern='^(integration-[0-9]+\.[0-9]+\.[0-9]+-([1-9][0-9]{0,15}))(\.[0-9]+)?$'
+if [[ "$repository" != piggei/ghostfolio || ! "$sha" =~ ^[a-f0-9]{40}$ ||
+  ! "$branch" =~ ^integration/ghostfolio-[0-9]+(\.[0-9]+)*-candidate$ ||
+  ! "$tag" =~ $tag_pattern ]]; then
+  echo "Invalid integration release context" >&2
   exit 2
 fi
 
-# Save the captured run number before another regex overwrites BASH_REMATCH.
-CURRENT_RUN="${BASH_REMATCH[1]}"
+[[ "$tag" =~ $tag_pattern ]]
+base="${BASH_REMATCH[1]}"
+number="${BASH_REMATCH[2]}"
 
-if [[ ! "$CURRENT_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then
-  echo "ERROR: Invalid current workflow run ID" >&2
+authorization_pattern='^ng-promote-([1-9][0-9]*)-([1-9][0-9]*)-([a-f0-9]{40})$'
+if [[ ! "${GITHUB_REF_NAME:-}" =~ $authorization_pattern || "${BASH_REMATCH[3]}" != "$sha" ]]; then
+  echo "Invalid promotion authorization tag" >&2
   exit 2
 fi
+run_id="${BASH_REMATCH[1]}"
+attempt="${BASH_REMATCH[2]}"
 
-CURRENT_BASE="$CURRENT_TAG"
-
-if [[ "$CURRENT_TAG" =~ ^(integration-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+)\.[0-9]+$ ]]; then
-  CURRENT_BASE="${BASH_REMATCH[1]}"
+if ! gh api "repos/$repository/git/ref/tags/$GITHUB_REF_NAME" |
+  jq -e --arg sha "$sha" '.object.type == "commit" and .object.sha == $sha' >/dev/null; then
+  echo "Authorization tag no longer points to the qualified commit" >&2
+  exit 10
 fi
-
-CURRENT_RUN_NUMBER=$((10#$CURRENT_RUN))
-
-WORKFLOW_PATH="integration-release.yml"
-BRANCH="integration/ghostfolio-all-pr"
-
-echo "=== Check integration release ordering ==="
-echo "Repository: $REPOSITORY"
-echo "Current tag: $CURRENT_TAG"
-echo "Current run number: $CURRENT_RUN_NUMBER"
-echo "Current run ID: $CURRENT_RUN_ID"
-
-echo
-echo "=== Check published releases ==="
-
-if ! RELEASE_TAGS="$(
-  gh api --paginate \
-    "repos/$REPOSITORY/releases?per_page=100" \
-    --jq '.[] | select(.draft == false) | .tag_name'
-)"; then
-  echo "ERROR: Cannot retrieve published GitHub releases" >&2
-  exit 1
+if ! gh api "repos/$repository/branches/integration%2Fghostfolio-all-pr" |
+  jq -e --arg sha "$sha" '.protected == true and .commit.sha == $sha' >/dev/null; then
+  echo "Protected integration branch no longer points to the qualified commit" >&2
+  exit 10
 fi
-
-LATEST_RUN=0
-LATEST_TAG=""
-
-while IFS= read -r tag; do
-  [[ -n "$tag" ]] || continue
-
-  if [[ ! "$tag" =~ $TAG_PATTERN ]]; then
-    continue
-  fi
-
-  run_number=$((10#${BASH_REMATCH[1]}))
-
-  if (( run_number > LATEST_RUN )); then
-    LATEST_RUN=$run_number
-    LATEST_TAG="$tag"
-  fi
-done <<< "$RELEASE_TAGS"
-
-if (( LATEST_RUN > CURRENT_RUN_NUMBER )); then
-  echo "A newer integration release already exists: $LATEST_TAG"
-  echo "Integration channel update skipped."
+head=$(gh api "repos/$repository/git/ref/heads/$branch" --jq .object.sha)
+if [[ "$head" != "$sha" ]]; then
+  echo "Branch $branch no longer points to the qualified commit" >&2
+  exit 10
+fi
+if ! gh api "repos/$repository/actions/runs/$run_id" |
+  jq -e --arg attempt "$attempt" --arg sha "$sha" '
+    (.run_attempt | tostring) == $attempt and .head_sha == $sha and
+    .status == "completed" and .conclusion == "success"
+  ' >/dev/null; then
+  echo "The authorized candidate attempt is no longer the latest successful attempt of the run" >&2
   exit 10
 fi
 
-if (( LATEST_RUN == CURRENT_RUN_NUMBER )) && [[ -n "$LATEST_TAG" ]]; then
-  normalized_latest="$LATEST_TAG"
+if ! tags=$(gh api --paginate "repos/$repository/releases?per_page=100" \
+  --jq '.[] | select(.draft == false) | .tag_name'); then
+  echo "Cannot retrieve published GitHub releases" >&2
+  exit 1
+fi
 
-  if [[ "$LATEST_TAG" =~ ^(integration-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+)\.[0-9]+$ ]]; then
-    normalized_latest="${BASH_REMATCH[1]}"
+latest_number=0
+latest_tag=
+while IFS= read -r previous; do
+  [[ "$previous" =~ $tag_pattern ]] || continue
+  previous_number="${BASH_REMATCH[2]}"
+  if (( previous_number > number )); then
+    echo "A newer integration release already exists: $previous" >&2
+    exit 10
   fi
-
-  if [[ "$normalized_latest" != "$CURRENT_BASE" ]]; then
-    echo "ERROR: Conflicting release tags use the same run number" >&2
-    echo "Current: $CURRENT_TAG" >&2
-    echo "Latest:  $LATEST_TAG" >&2
+  if (( previous_number == number )) && [[ "${BASH_REMATCH[1]}" != "$base" ]]; then
+    echo "Conflicting release tags use the same build number" >&2
     exit 1
+  fi
+  if (( previous_number > latest_number )); then
+    latest_number="$previous_number"
+    latest_tag="$previous"
+  fi
+done <<< "$tags"
+
+if [[ -n "$latest_tag" ]]; then
+  status=$(gh api "repos/$repository/compare/$latest_tag...${sha}?per_page=1" --jq .status)
+  if [[ "$status" != ahead && "$status" != identical ]]; then
+    echo "Qualified commit must descend from the latest published release" >&2
+    exit 10
   fi
 fi
 
-check_active_runs() {
-  local status="$1"
-  local active_runs
-  local run_id
-  local run_number
-  local extra
-  local numeric_run
-
-  echo
-  echo "=== Check workflow runs: $status ==="
-
-  if ! active_runs="$(
-    gh api --paginate \
-      "repos/$REPOSITORY/actions/workflows/$WORKFLOW_PATH/runs?branch=$BRANCH&status=$status&per_page=100" \
-      --jq '.workflow_runs[] | [.id, .run_number] | @tsv'
-  )"; then
-    echo "ERROR: Cannot retrieve workflow runs with status $status" >&2
-    return 1
-  fi
-
-  while IFS=$'\t' read -r run_id run_number extra; do
-    [[ -n "$run_id" ]] || continue
-
-    if [[ ! "$run_id" =~ ^[1-9][0-9]*$ ]] ||
-       [[ ! "$run_number" =~ ^[1-9][0-9]*$ ]] ||
-       [[ -n "${extra:-}" ]]; then
-      echo "ERROR: Invalid workflow run data returned by GitHub" >&2
-      return 1
-    fi
-
-    # Re-running the current workflow must not block itself.
-    if [[ "$run_id" == "$CURRENT_RUN_ID" ]]; then
-      continue
-    fi
-
-    numeric_run=$((10#$run_number))
-
-    if (( numeric_run > CURRENT_RUN_NUMBER )); then
-      echo "A newer workflow run is $status: $run_id (run $numeric_run)"
-      echo "Integration channel update skipped."
-      return 10
-    fi
-  done <<< "$active_runs"
-
-  echo "No newer $status workflow runs found."
-  return 0
-}
-
-for status in queued in_progress; do
-  if check_active_runs "$status"; then
-    :
-  else
-    result=$?
-
-    if [[ "$result" -eq 10 ]]; then
-      exit 10
-    fi
-
-    echo "ERROR: Cannot establish workflow execution ordering" >&2
-    exit 1
-  fi
-done
-
-echo
-echo "Integration release ordering verified."
-echo "No newer published or active workflow runs detected."
-exit 0
+echo "Integration release ordering verified"

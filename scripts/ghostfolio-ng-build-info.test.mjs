@@ -44,10 +44,10 @@ for (const value of ['0', '-1', '0017', '17.1', '17\n', ' 17', 17, null])
     assert.throws(() => stampBuildInfo(path, value));
     assert.deepEqual(readFileSync(path), before);
   });
-test('Docker stamps shared image metadata and workflow uses stable run number without changing provenance', () => {
+test('Docker stamps shared image metadata and candidate stamps the allocated build number without changing provenance', () => {
   const docker = readFileSync('Dockerfile', 'utf8');
   const workflow = readFileSync(
-    '.github/workflows/integration-release.yml',
+    '.github/workflows/ghostfolio-ng-candidate-test.yml',
     'utf8'
   );
   assert.match(docker, /ARG GHOSTFOLIO_NG_BUILD_NUMBER=/);
@@ -61,13 +61,13 @@ test('Docker stamps shared image metadata and workflow uses stable run number wi
   );
   assert.match(
     workflow,
-    /GHOSTFOLIO_NG_BUILD_NUMBER=\$\{\{ github.run_number \}\}/
+    /GHOSTFOLIO_NG_BUILD_NUMBER=\$\{\{ env.BUILD_NUMBER \}\}/
   );
   assert.match(
     workflow,
-    /org.opencontainers.image.version=\$\{\{ needs.prepare.outputs.version \}\}/
+    /org.opencontainers.image.version=\$\{\{ env.VERSION \}\}/
   );
-  assert.match(workflow, /sha_tag=sha-\$\{GITHUB_SHA\}/);
+  assert.match(workflow, /image.revision=\$\{\{ github.sha \}\}/);
   const api = readFileSync(
     'apps/api/src/app/endpoints/info/ghostfolio-ng-build-info.ts',
     'utf8'
