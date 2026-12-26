@@ -564,8 +564,21 @@ test('current NG inventory preserves categorized PRs, local patches and the brok
     manifest.pullRequests.filter(({ number }) => number === 8491).length,
     1
   );
-  assert.equal(manifest.pullRequests.length, 14);
-  assert.equal(manifest.localPatches.length, 6);
+  assert.equal(manifest.pullRequests.length, 17);
+  assert.equal(manifest.localPatches.length, 7);
+
+  for (const number of [8679, 8680, 8694]) {
+    assert.equal(
+      manifest.pullRequests.filter((entry) => entry.number === number).length,
+      1
+    );
+  }
+  assert.equal(
+    manifest.localPatches.filter(({ id }) => id === 'about-chapter-navigation')
+      .length,
+    1
+  );
+
   assert.equal(
     manifest.localPatches.filter(({ id }) => id === 'questrade-csv-import')
       .length,

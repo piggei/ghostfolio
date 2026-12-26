@@ -15,3 +15,7 @@
 
 - **Questrade — Full CSV Import** (local patch: `questrade-csv-import`) — Adds transactional multi-currency CSV imports, Cash Management reconciliation and persistent duplicate protection. [Integration commit](https://github.com/piggei/ghostfolio/commit/5118bda80c9ac7f43b775a90510cc695e3baa5cf); [Documentation](https://github.com/piggei/ghostfolio/blob/f3131a550fff989c9391d6c4acc7c4a6337d64a5/docs/ng-questrade-import.md)
 - **Interactive Brokers — Experimental Preview** (local patch: `ibkr-flex-preview`) — Adds a read-only Activity Flex CSV preview with instrument verification and cash reconciliation. Financial import execution is not supported. [Integration commit](https://github.com/piggei/ghostfolio/commit/ab5cab0ad2df5278570974af20455999d60bee67); [Documentation](https://github.com/piggei/ghostfolio/blob/40e2798ef1ba6835256b7f6e5ecde4ffec95933a/docs/ng-ibkr-flex-import.md)
+
+### Usability
+
+- **Prevent layout shifts in About chapter navigation** (local patch: `about-chapter-navigation`) — Reserves intrinsic screenshot dimensions before lazy loading to stabilize chapter navigation while preserving responsive layout. [Integration commit](https://github.com/piggei/ghostfolio/commit/4924af8c3ae881a0911a65f4cbb19cda2c45e083); [Documentation](https://github.com/piggei/ghostfolio/blob/5eac6a5d93945dee9dc1ff879b1a0cb66936eb8f/docs/ghostfolio-ng-guide-traceability.md)

@@ -50,8 +50,12 @@ jobs:
       - run: node --test scripts/ghostfolio-ng-build-info.test.mjs
       - run: npm test
 
+  postgres:
+    needs: prepare
+    uses: ./.github/workflows/cash-postgres.yml
+
   build:
-    needs: [prepare, verify]
+    needs: [prepare, verify, postgres]
     permissions:
       contents: read
       packages: write

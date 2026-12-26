@@ -76,7 +76,7 @@ jobs:
           assertCashTestReport(report, [process.argv[3]]);
           assert.equal(report.numTodoTests, 0);
           assert.equal(report.numPassedTests, report.numTotalTests);
-          assert(report.numPassedTests >= 15);
+          assert(report.numPassedTests >= 17);
           console.log('User settings gate passed: all tests ran without skips.');
           NODE
       - name: Preserve user settings evidence

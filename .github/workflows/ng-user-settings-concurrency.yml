@@ -71,14 +71,14 @@ jobs:
           assert.equal(report.numTotalTestSuites, 1);
           assert.equal(report.numPassedTestSuites, 1);
           assert.equal(report.numPendingTestSuites, 0);
-          assert.equal(report.numTotalTests, 15);
-          assert.equal(report.numPassedTests, 15);
+          assert.equal(report.numTotalTests, 17);
+          assert.equal(report.numPassedTests, 17);
           assert.equal(report.numPendingTests, 0);
           assert.equal(report.numFailedTests, 0);
           assert.equal(report.numTodoTests, 0);
-          assert.equal(report.testResults[0].assertionResults.length, 15);
+          assert.equal(report.testResults[0].assertionResults.length, 17);
           assert(report.testResults[0].assertionResults.every((test) => test.status === 'passed'));
-          console.log('Qualified: all fifteen REST PostgreSQL tests ran and passed.');
+          console.log('Qualified: all seventeen REST PostgreSQL tests ran and passed.');
           NODE
       - name: Verify existing user settings unit contracts
         run: |

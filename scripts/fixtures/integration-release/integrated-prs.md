@@ -23,3 +23,12 @@
 ### Broker Import
 
 - [#8491 — Add extensible broker CSV import with Directa support](https://github.com/ghostfolio/ghostfolio/pull/8491)
+
+### Security
+
+- [#8679 — fix(deps): mitigate inherited dependency vulnerabilities](https://github.com/ghostfolio/ghostfolio/pull/8679)
+- [#8680 — fix(deps): mitigate effect and underscore vulnerabilities](https://github.com/ghostfolio/ghostfolio/pull/8680)
+
+### Reliability
+
+- [#8694 — Fix lost concurrent user settings updates](https://github.com/ghostfolio/ghostfolio/pull/8694)
