@@ -702,7 +702,10 @@ test('full local release generation keeps the broker introduction and categorize
   assert.match(notes, /^## Fear & Greed Index$/m);
   assert.match(notes, /^## Home Assistant Add-on$/m);
   assert.match(notes, /^## Offline installation$/m);
-  assert.doesNotMatch(notes, /Account Management Improvements|creating or editing accounts/);
+  assert.doesNotMatch(
+    notes,
+    /Account Management Improvements|creating or editing accounts/
+  );
   assert.doesNotMatch(local, /### Usability|about-chapter-navigation/);
 
   // Explicit opt-in exports the exact tested description for local inspection.

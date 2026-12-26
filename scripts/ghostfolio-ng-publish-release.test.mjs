@@ -823,13 +823,23 @@ test('rejects a Draft Release belonging to another commit', () => {
   assert.match(result.output, /different release context/);
 });
 
-test('rejects an already published release during prepare', () => {
+test('rejects an incomplete published release during prepare', () => {
+  const result = runScenario({
+    existingRelease: createRelease({ draft: false, assets: [] })
+  });
+
+  assert.notEqual(result.status, 0);
+  assert.match(result.output, /assets do not match/);
+});
+
+test('verifies a completed release during prepare without modifying it', () => {
   const result = runScenario({
     existingRelease: createRelease({ draft: false })
   });
 
-  assert.notEqual(result.status, 0);
-  assert.match(result.output, /already published/);
+  assert.equal(result.status, 0, result.output);
+  assert.match(result.output, /Existing published release assets verified/);
+  assert.equal(result.release.draft, false);
 });
 
 test('keeps Draft Release after interrupted asset upload', () => {

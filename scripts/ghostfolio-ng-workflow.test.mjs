@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { matchesGlob } from 'node:path';
 import { test } from 'node:test';
 
 const workflow = readFileSync(
@@ -7,88 +8,79 @@ const workflow = readFileSync(
   'utf8'
 );
 
-test('architecture candidate tags remain stable across retries', () => {
+test('a protected authorization tag on the protected integration head triggers promotion', () => {
+  assert.match(workflow, /^on:\n  push:\n    tags: \['ng-promote-\*-\*-\*'\]/m);
+  assert.match(workflow, /github\.event\.created && !github\.event\.deleted/);
+  assert.match(workflow, /github\.ref_protected/);
+  assert.match(workflow, /ghostfolio-ng-qualification.mjs authorize/);
   assert.equal(
-    workflow.split('candidate-${GITHUB_RUN_ID}-${ARCH}').length - 1,
-    2
+    (workflow.match(/ref: \$\{\{ github.sha \}\}/g) ?? []).length,
+    3
   );
-
-  assert.equal(
-    workflow.split('candidate-${GITHUB_RUN_ID}-${arch}').length - 1,
-    1
-  );
-
   assert.doesNotMatch(
     workflow,
-    /candidate-\$\{GITHUB_RUN_ID\}-\$\{GITHUB_RUN_ATTEMPT\}-\$\{(?:ARCH|arch)\}/
+    /\n    branches:|\n  (workflow_dispatch|workflow_run):/
   );
+  assert.match(workflow, /candidate_run_id:/);
+  assert.match(workflow, /candidate_attempt:/);
+  assert.match(workflow, /group: integration-release/);
 });
 
-test('temporary multiarch candidate remains attempt-specific', () => {
-  assert.match(
-    workflow,
-    /MULTIARCH_TAG:\s*candidate-\$\{\{\s*github\.run_id\s*\}\}-\$\{\{\s*github\.run_attempt\s*\}\}-multiarch/
-  );
+test('authorization tag cannot trigger upstream Docker CD or another push workflow', () => {
+  const name = `ng-promote-51896477948-1-${'a'.repeat(40)}`;
+  const trigger = /^  push:\n((?: {4}[^\n]*\n)+)/m;
+  for (const file of readdirSync('.github/workflows').filter((name) =>
+    name.endsWith('.yml')
+  )) {
+    if (file === 'integration-release.yml') continue;
+    const source = readFileSync(`.github/workflows/${file}`, 'utf8');
+    if (!/^  push:/m.test(source)) continue;
+    const filters = source.match(trigger)?.[1];
+    assert.ok(filters, `Unfiltered push trigger: ${file}`);
+    if (file === 'docker-image.yml') {
+      const pattern = filters.match(/tags:\n\s+- '([^']+)'/)?.[1];
+      assert.equal(pattern, '*.*.*');
+      assert.ok(!matchesGlob(name, pattern));
+    } else {
+      assert.match(filters, /^    branches:/m, file);
+      assert.doesNotMatch(filters, /^    tags:/m, file);
+    }
+  }
+  assert.ok(matchesGlob(name, 'ng-promote-*-*-*'));
+  assert.ok(!matchesGlob('integration-3.109.0-74', 'ng-promote-*-*-*'));
 });
 
-test('release identity remains stable across retries', () => {
-  assert.match(
-    workflow,
-    /tag=integration-\$\{version\}-\$\{GITHUB_RUN_NUMBER\}/
-  );
-
+test('promotion consumes qualified artifacts without rebuilding or running candidate code', () => {
+  assert.match(workflow, /stage:\n    needs: prepare/);
+  assert.match(workflow, /release:\n    needs: \[prepare, stage\]/);
+  assert.match(workflow, /sha-\$\{\{ github.sha \}\}/);
+  assert.match(workflow, /ng-build-\$\{\{ matrix.arch \}\}/);
+  assert.match(workflow, /name: ng-release/);
   assert.doesNotMatch(
     workflow,
-    /tag=integration-\$\{version\}-\$\{GITHUB_RUN_NUMBER\}\.\$\{GITHUB_RUN_ATTEMPT\}/
+    /build-push-action|smoke-test\.sh|cash-postgres\.yml|npm ci/
   );
-
-  assert.match(workflow, /sha_tag=sha-\$\{GITHUB_SHA\}/);
+  assert.doesNotMatch(workflow, /ref:.*(?:inputs|needs)/);
 });
 
-test('OCI version label uses the stable package version', () => {
+test('qualified manifests and release assets are verified before channel update', () => {
+  const ordered = [
+    'Verify staged manifests against the selected archives',
+    'Validate multi-platform manifest before publication',
+    'Prepare GitHub Draft Release',
+    'Promote and verify immutable GHCR release tags',
+    'Publish verified GitHub Release',
+    'Recheck ordering before advancing integration',
+    'Advance integration channel after successful release'
+  ];
+  let previous = -1;
+  for (const step of ordered) {
+    const position = workflow.indexOf(step);
+    assert.ok(position > previous, `Missing or out-of-order step: ${step}`);
+    previous = position;
+  }
   assert.match(
     workflow,
-    /org\.opencontainers\.image\.version=\$\{\{\s*needs\.prepare\.outputs\.version\s*\}\}/
-  );
-});
-
-test('integration channel is protected against older release retries', () => {
-  const guard = workflow.indexOf(
-    'scripts/ghostfolio-ng-check-integration-order.sh'
-  );
-
-  const promotion = workflow.indexOf(
-    'docker buildx imagetools create',
-    workflow.indexOf('Advance integration channel after successful release')
-  );
-
-  assert.notEqual(guard, -1);
-  assert.notEqual(promotion, -1);
-  assert.ok(guard < promotion);
-
-  const guardSection = workflow.slice(guard, promotion);
-
-  assert.match(guardSection, /status.*-eq 10/);
-  assert.match(guardSection, /Integration channel update skipped/);
-  assert.match(guardSection, /exit 0/);
-  assert.match(guardSection, /advance=false/);
-  assert.match(guardSection, /advance=true/);
-
-  const advanceCondition =
-    "if: steps.integration_order.outputs.advance == 'true'";
-
-  assert.ok(
-    workflow.includes(advanceCondition),
-    'Integration advancement must depend on the ordering decision'
-  );
-});
-
-test('integration ordering checks active runs with read permission', () => {
-  assert.match(workflow, /actions:\s*read/);
-
-  assert.ok(workflow.includes('"$GITHUB_REPOSITORY" "$TAG" "$GITHUB_RUN_ID"'));
-
-  assert.ok(
-    workflow.includes('scripts/ghostfolio-ng-check-integration-order.test.mjs')
+    /sha256sum -- \*\.tar\.gz docker-compose\.yml ghostfolio\.env\.example > SHA256SUMS/
   );
 });

@@ -2,8 +2,7 @@ name: Publish integration Docker release
 
 on:
   push:
-    branches: [integration/ghostfolio-all-pr]
-  workflow_dispatch:
+    tags: ['ng-promote-*-*-*']
 
 permissions:
   contents: read
@@ -14,51 +13,53 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.repository == 'piggei/ghostfolio' && github.ref == 'refs/heads/integration/ghostfolio-all-pr'
+    if: github.repository == 'piggei/ghostfolio' && github.event.created && !github.event.deleted
     runs-on: ubuntu-latest
-    outputs:
-      image: ${{ steps.version.outputs.image }}
-      tag: ${{ steps.version.outputs.tag }}
-      sha_tag: ${{ steps.version.outputs.sha_tag }}
-      version: ${{ steps.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: version
-        shell: bash
-        run: |
-          version=$(node -p "require('./package.json').version")
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/ghostfolio-ng" >> "$GITHUB_OUTPUT"
-          echo "tag=integration-${version}-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-          echo "sha_tag=sha-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
-
-  verify:
-    needs: prepare
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      NX_DAEMON: 'false'
-      HUSKY: '0'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: '.nvmrc'
-          cache: npm
-      - run: npm ci
-      - run: node --test scripts/integration-release.test.mjs
-      - run: node --test scripts/ghostfolio-ng-build-info.test.mjs
-      - run: npm test
-
-  postgres:
-    needs: prepare
-    uses: ./.github/workflows/cash-postgres.yml
-
-  build:
-    needs: [prepare, verify, postgres]
     permissions:
       contents: read
-      packages: write
+      actions: read
+    outputs:
+      image: ${{ steps.qualified.outputs.image }}
+      tag: ${{ steps.qualified.outputs.tag }}
+      version: ${{ steps.qualified.outputs.version }}
+      build_number: ${{ steps.qualified.outputs.buildNumber }}
+      branch: ${{ steps.qualified.outputs.branch }}
+      candidate_run_id: ${{ steps.authorization.outputs.candidate_run_id }}
+      candidate_attempt: ${{ steps.authorization.outputs.candidate_attempt }}
+      amd64_id: ${{ steps.qualified.outputs.amd64_id }}
+      amd64_digest: ${{ steps.qualified.outputs.amd64_digest }}
+      arm64_id: ${{ steps.qualified.outputs.arm64_id }}
+      arm64_digest: ${{ steps.qualified.outputs.arm64_digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Require an authorized promotion tag on the protected integration head
+        id: authorization
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_PROTECTED: ${{ github.ref_protected }}
+        run: node scripts/ghostfolio-ng-qualification.mjs authorize
+      - name: Verify candidate run, jobs and PostgreSQL evidence
+        id: qualified
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_RUN_ID: ${{ steps.authorization.outputs.candidate_run_id }}
+          CANDIDATE_ATTEMPT: ${{ steps.authorization.outputs.candidate_attempt }}
+        run: node scripts/ghostfolio-ng-qualification.mjs
+      - name: Reject stale release requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.qualified.outputs.tag }}
+          CANDIDATE_BRANCH: ${{ steps.qualified.outputs.branch }}
+        run: bash scripts/ghostfolio-ng-check-integration-order.sh "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_SHA" "$CANDIDATE_BRANCH"
+
+  stage:
+    needs: prepare
+    name: Stage qualified image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -67,117 +68,50 @@ jobs:
             runner: ubuntu-latest
           - arch: arm64
             runner: ubuntu-24.04-arm
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    permissions:
+      actions: read
+      contents: read
+      packages: write
     environment:
       name: ng-build-${{ matrix.arch }}
+    env:
+      IMAGE: ${{ needs.prepare.outputs.image }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+      CANDIDATE_BRANCH: ${{ needs.prepare.outputs.branch }}
+      CANDIDATE_RUN_ID: ${{ needs.prepare.outputs.candidate_run_id }}
+      CANDIDATE_ATTEMPT: ${{ needs.prepare.outputs.candidate_attempt }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recheck release authorization and ordering
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_PROTECTED: ${{ github.ref_protected }}
+        run: |
+          node scripts/ghostfolio-ng-qualification.mjs authorize
+          bash scripts/ghostfolio-ng-check-integration-order.sh "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_SHA" "$CANDIDATE_BRANCH"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build Ghostfolio-NG architecture image
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          platforms: linux/${{ matrix.arch }}
-          push: false
-          load: true
-          tags: ${{ needs.prepare.outputs.image }}:${{ needs.prepare.outputs.tag }}-${{ matrix.arch }}
-          build-args: |
-            GHOSTFOLIO_NG=true
-            GHOSTFOLIO_NG_BUILD_NUMBER=${{ github.run_number }}
-          labels: |
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ needs.prepare.outputs.version }}
-          cache-from: type=gha,scope=integration-${{ matrix.arch }}
-          cache-to: type=gha,mode=max,scope=integration-${{ matrix.arch }}
-
-      - name: Test shared smoke test implementation
-        run: node --test scripts/ghostfolio-ng-smoke-test.test.mjs
-
-      - name: Qualify Ghostfolio-NG architecture image
-        shell: bash
+          password: ${{ github.token }}
+      - name: Stage verified archive without running the image
         env:
-          IMAGE: ${{ needs.prepare.outputs.image }}
-          TAG: ${{ needs.prepare.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
           ARCH: ${{ matrix.arch }}
-        run: |
-          set -euo pipefail
-          bash scripts/ghostfolio-ng-smoke-test.sh "$IMAGE:$TAG-$ARCH"
-      - name: Export qualified Docker image
-        shell: bash
-        env:
-          IMAGE: ${{ needs.prepare.outputs.image }}
-          TAG: ${{ needs.prepare.outputs.tag }}
-          ARCH: ${{ matrix.arch }}
-        run: |
-          set -euo pipefail
-
-          mkdir -p release-assets
-
-          docker tag "$IMAGE:$TAG-$ARCH" "$IMAGE:$TAG"
-
-          docker save "$IMAGE:$TAG" |
-            gzip -1 > "release-assets/ghostfolio-ng-$TAG-linux-$ARCH.tar.gz"
-
-      - name: Verify qualified local image architecture
-        shell: bash
-        env:
-          IMAGE: ${{ needs.prepare.outputs.image }}
-          TAG: ${{ needs.prepare.outputs.tag }}
-          ARCH: ${{ matrix.arch }}
-        run: |
-          set -euo pipefail
-
-          os=$(docker image inspect "$IMAGE:$TAG-$ARCH" --format '{{.Os}}')
-          arch=$(docker image inspect "$IMAGE:$TAG-$ARCH" --format '{{.Architecture}}')
-
-          if [ "$os" != "linux" ] || [ "$arch" != "$ARCH" ]; then
-            echo "ERROR: Unexpected local image platform: $os/$arch" >&2
-            exit 1
-          fi
-
-          echo "Verified local image platform: $os/$arch"
-
-      - name: Publish qualified candidate image
-        shell: bash
-        env:
-          IMAGE: ${{ needs.prepare.outputs.image }}
-          ARCH: ${{ matrix.arch }}
-        run: |
-          set -euo pipefail
-
-          candidate="candidate-${GITHUB_RUN_ID}-${ARCH}"
-
-          docker tag "$IMAGE:${{ needs.prepare.outputs.tag }}-$ARCH" "$IMAGE:$candidate"
-          docker push "$IMAGE:$candidate"
-
-      - name: Verify published candidate
-        shell: bash
-        env:
-          IMAGE: ${{ needs.prepare.outputs.image }}
-          ARCH: ${{ matrix.arch }}
-        run: |
-          set -euo pipefail
-
-          candidate="candidate-${GITHUB_RUN_ID}-${ARCH}"
-
-          docker buildx imagetools inspect "$IMAGE:$candidate"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: docker-${{ matrix.arch }}
-          path: release-assets/*.tar.gz
-          compression-level: 0
-          retention-days: 14
+          ARTIFACT_ID: ${{ needs.prepare.outputs[format('{0}_id', matrix.arch)] }}
+          ARTIFACT_DIGEST: ${{ needs.prepare.outputs[format('{0}_digest', matrix.arch)] }}
+        run: bash scripts/ghostfolio-ng-qualified-image.sh stage qualified
 
   release:
-    needs: [prepare, build]
+    needs: [prepare, stage]
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     environment:
       name: ng-release
     permissions:
@@ -185,94 +119,52 @@ jobs:
       contents: write
       packages: write
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
       IMAGE: ${{ needs.prepare.outputs.image }}
       TAG: ${{ needs.prepare.outputs.tag }}
-      SHA_TAG: ${{ needs.prepare.outputs.sha_tag }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      BUILD_NUMBER: ${{ needs.prepare.outputs.build_number }}
+      CANDIDATE_BRANCH: ${{ needs.prepare.outputs.branch }}
+      CANDIDATE_RUN_ID: ${{ needs.prepare.outputs.candidate_run_id }}
+      CANDIDATE_ATTEMPT: ${{ needs.prepare.outputs.candidate_attempt }}
+      SHA_TAG: sha-${{ github.sha }}
       MULTIARCH_TAG: candidate-${{ github.run_id }}-${{ github.run_attempt }}-multiarch
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/login-action@v4
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Recheck release authorization
+        env:
+          REF_PROTECTED: ${{ github.ref_protected }}
+        run: node scripts/ghostfolio-ng-qualification.mjs authorize
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Verify qualified architecture candidates
+          password: ${{ github.token }}
+      - name: Verify staged manifests against the selected archives
         id: candidates
         shell: bash
+        env:
+          AMD64_ID: ${{ needs.prepare.outputs.amd64_id }}
+          AMD64_ZIP: ${{ needs.prepare.outputs.amd64_digest }}
+          ARM64_ID: ${{ needs.prepare.outputs.arm64_id }}
+          ARM64_ZIP: ${{ needs.prepare.outputs.arm64_digest }}
         run: |
           set -euo pipefail
+          amd64=$(ARCH=amd64 ARTIFACT_ID="$AMD64_ID" ARTIFACT_DIGEST="$AMD64_ZIP" \
+            bash scripts/ghostfolio-ng-qualified-image.sh verify release-assets)
+          arm64=$(ARCH=arm64 ARTIFACT_ID="$ARM64_ID" ARTIFACT_DIGEST="$ARM64_ZIP" \
+            bash scripts/ghostfolio-ng-qualified-image.sh verify release-assets)
+          printf 'amd64_digest=%s\narm64_digest=%s\n' "$amd64" "$arm64" >> "$GITHUB_OUTPUT"
+      - name: Reject stale candidates before creating release state
+        run: bash scripts/ghostfolio-ng-check-integration-order.sh "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_SHA" "$CANDIDATE_BRANCH"
 
-          for arch in amd64 arm64; do
-            candidate="candidate-${GITHUB_RUN_ID}-${arch}"
-            reference="$IMAGE:$candidate"
-
-            echo "Checking candidate for linux/$arch"
-
-            manifest=$(docker buildx imagetools inspect --raw "$reference")
-
-            digest=$(docker buildx imagetools inspect "$reference" |
-              awk '/^Digest:/ { print $2; exit }')
-
-            if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
-              echo "ERROR: Invalid candidate digest for $arch" >&2
-              exit 1
-            fi
-
-            media_type=$(jq -r '.mediaType // empty' <<< "$manifest")
-
-            case "$media_type" in
-              application/vnd.oci.image.index.v1+json|application/vnd.docker.distribution.manifest.list.v2+json)
-                count=$(jq --arg arch "$arch" '
-                  [.manifests[] |
-                    select(.platform.os == "linux" and .platform.architecture == $arch)
-                  ] | length
-                ' <<< "$manifest")
-
-                other=$(jq --arg arch "$arch" '
-                  [.manifests[] |
-                    select(
-                      .platform.os != "unknown" and
-                      (.platform.os != "linux" or .platform.architecture != $arch)
-                    )
-                  ] | length
-                ' <<< "$manifest")
-
-                if [ "$count" -ne 1 ] || [ "$other" -ne 0 ]; then
-                  echo "ERROR: Unexpected candidate platforms for $arch" >&2
-                  exit 1
-                fi
-                ;;
-              application/vnd.oci.image.manifest.v1+json|application/vnd.docker.distribution.manifest.v2+json)
-                # A single-platform manifest does not declare its architecture.
-                # The architecture was checked locally before publishing.
-                echo "Single-platform manifest detected for $arch"
-                ;;
-              *)
-                echo "ERROR: Unsupported manifest type: $media_type" >&2
-                exit 1
-                ;;
-            esac
-
-            echo "${arch}_digest=$digest" >> "$GITHUB_OUTPUT"
-            echo "Verified linux/$arch: $digest"
-          done
-      - name: Test GHCR release tag protection
-        run: node --test scripts/ghostfolio-ng-check-tags.test.mjs
-
-      - name: Check immutable release tags
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          bash scripts/ghostfolio-ng-check-tags.sh "$IMAGE" "$MULTIARCH_TAG"
-
-      - name: Test OCI manifest validator
-        run: node --test scripts/ghostfolio-ng-validate-manifest.test.mjs
-
+      - name: Check temporary GHCR tag availability
+        run: bash scripts/ghostfolio-ng-check-tags.sh "$IMAGE" "$MULTIARCH_TAG"
       - name: Validate multi-platform manifest before publication
         shell: bash
         env:
@@ -312,47 +204,12 @@ jobs:
             node scripts/ghostfolio-ng-validate-manifest.mjs \
               "$AMD64_DIGEST" "$ARM64_DIGEST"
 
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: docker-*
-          path: release-assets
-          merge-multiple: true
       - name: Prepare release notes and installation files
         run: |
           node --test scripts/integration-release.test.mjs
           node scripts/integration-release.mjs
           cd release-assets
-          sha256sum *.tar.gz docker-compose.yml ghostfolio.env.example > SHA256SUMS
-      - name: Test distributive Docker smoke test
-        run: node --test scripts/ghostfolio-ng-smoke-test.test.mjs
-
-      - name: Qualify distributive release Compose
-        shell: bash
-        env:
-          SOURCE_IMAGE: ${{ env.IMAGE }}:${{ env.TAG }}
-        run: |
-          set -euo pipefail
-
-          bash scripts/ghostfolio-ng-smoke-test.sh \
-            "$IMAGE:$MULTIARCH_TAG" \
-            release-assets/docker-compose.yml \
-            "$SOURCE_IMAGE"
-
-      - name: Test release automation
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          node --test \
-            scripts/integration-release.test.mjs \
-            scripts/ghostfolio-ng-check-tags.test.mjs \
-            scripts/ghostfolio-ng-validate-manifest.test.mjs \
-            scripts/ghostfolio-ng-smoke-test.test.mjs \
-            scripts/ghostfolio-ng-promote-release.test.mjs \
-            scripts/ghostfolio-ng-publish-release.test.mjs \
-            scripts/ghostfolio-ng-check-integration-order.test.mjs \
-            scripts/ghostfolio-ng-workflow.test.mjs
-
+          sha256sum -- *.tar.gz docker-compose.yml ghostfolio.env.example > SHA256SUMS
       - name: Prepare GitHub Draft Release
         shell: bash
         run: |
@@ -364,6 +221,9 @@ jobs:
             "$TAG" \
             "$GITHUB_SHA" \
             release-assets
+
+      - name: Recheck ordering before promoting immutable tags
+        run: bash scripts/ghostfolio-ng-check-integration-order.sh "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_SHA" "$CANDIDATE_BRANCH"
 
       - name: Promote and verify immutable GHCR release tags
         id: promotion
@@ -379,8 +239,8 @@ jobs:
             "$MULTIARCH_TAG" \
             "$AMD64_DIGEST" \
             "$ARM64_DIGEST" \
-            "$TAG" \
-            "$SHA_TAG"
+            "$SHA_TAG" \
+            "$TAG"
 
           inspect_digest() {
             docker buildx imagetools inspect "$IMAGE:$1" |
@@ -415,6 +275,9 @@ jobs:
           echo "source_digest=$SOURCE_DIGEST" >> "$GITHUB_OUTPUT"
           echo "Final GHCR release tags verified: $SOURCE_DIGEST"
 
+      - name: Recheck ordering before making the release public
+        run: bash scripts/ghostfolio-ng-check-integration-order.sh "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_SHA" "$CANDIDATE_BRANCH"
+
       - name: Publish verified GitHub Release
         shell: bash
         env:
@@ -431,31 +294,10 @@ jobs:
             "$IMAGE" \
             "$SOURCE_DIGEST"
 
-      - name: Protect integration channel from release regression
-        id: integration_order
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          if bash scripts/ghostfolio-ng-check-integration-order.sh \
-            "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_RUN_ID"; then
-            echo "Integration channel update authorized"
-            echo "advance=true" >> "$GITHUB_OUTPUT"
-          else
-            status=$?
-
-            if [[ "$status" -eq 10 ]]; then
-              echo "A newer release exists. Integration channel update skipped."
-              echo "advance=false" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-
-            echo "ERROR: Cannot safely advance integration channel" >&2
-            exit "$status"
-          fi
+      - name: Recheck ordering before advancing integration
+        run: bash scripts/ghostfolio-ng-check-integration-order.sh "$GITHUB_REPOSITORY" "$TAG" "$GITHUB_SHA" "$CANDIDATE_BRANCH"
 
       - name: Advance integration channel after successful release
-        if: steps.integration_order.outputs.advance == 'true'
         shell: bash
         env:
           SOURCE_DIGEST: ${{ steps.promotion.outputs.source_digest }}
