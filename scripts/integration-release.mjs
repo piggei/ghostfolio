@@ -125,6 +125,9 @@ export function localPatchesMarkdown(manifest) {
 
     ids.add(patch.id);
 
+    // Keep this entry in the technical inventory without duplicating it in public notes.
+    if (patch.id === 'about-chapter-navigation') continue;
+
     if (!categories.has(patch.category)) {
       categories.set(patch.category, []);
     }
@@ -263,11 +266,8 @@ export function retagReleaseCompose(template, sourceImage, targetImage) {
   return template.replace(sourceImage, targetImage);
 }
 
-export function ngAdditionalReleaseNotes(repository) {
+export function ngAdditionalReleaseNotes() {
   return (
-    `## Account Management Improvements\n\n` +
-    `Cash Management preferences can now be configured directly when ` +
-    `creating or editing accounts.\n\n` +
     `## Fear & Greed Index\n\n` +
     `Markets now includes a sentiment gauge and a one-year historical chart, ` +
     `powered by FearGreedFlow by default. The gauge respects the user's ` +
@@ -357,7 +357,7 @@ export function generateRelease() {
     `instructions, see the [Ghostfolio-NG documentation]` +
     `(https://github.com/${repository}/blob/integration/ghostfolio-all-pr/README-NG.md).\n\n` +
     brokerImportReleaseNotes(repository) +
-    ngAdditionalReleaseNotes(repository) +
+    ngAdditionalReleaseNotes() +
     `## Release information\n\n` +
     `- Source commit: [${sha.slice(0, 9)}](https://github.com/${repository}/commit/${sha})\n` +
     `- Docker image: \`${image}:${tag}\`\n` +

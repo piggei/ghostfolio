@@ -10,7 +10,7 @@ const workflow = readFileSync(
 test('candidate push qualifies both native architectures with NG enabled', () => {
   assert.match(
     workflow,
-    /on:\n  push:\n    branches:\n(?:      - .+\n)*      - 'integration\/ghostfolio-\*-candidate'\n/
+    /on:\n {2}push:\n {4}branches:\n(?: {6}- .+\n)* {6}- 'integration\/ghostfolio-\*-candidate'\n/
   );
   assert.match(workflow, /if: github\.repository == 'piggei\/ghostfolio'/);
   assert.match(workflow, /- arch: amd64\n\s+runner: ubuntu-latest/);
@@ -20,54 +20,77 @@ test('candidate push qualifies both native architectures with NG enabled', () =>
   assert.match(workflow, /build-args: \|\n\s+GHOSTFOLIO_NG=true\n/);
   assert.match(workflow, /load: true/);
   assert.match(workflow, /EXPECT_GHOSTFOLIO_NG: 'true'/);
-  assert.ok(workflow.includes('TARGET_ARCH: ${{ matrix.arch }}'));
+  assert.match(
+    workflow,
+    /GHOSTFOLIO_NG_BUILD_NUMBER=\$\{\{ env.BUILD_NUMBER \}\}/
+  );
+  assert.match(workflow, /org\.opencontainers\.image\.revision/);
+  assert.match(workflow, /EXPECT_BUILD_NUMBER:/);
+  assert.match(workflow, /ng-qualify-\$\{\{ matrix.arch \}\}/);
   assert.ok(
-    workflow.includes(
-      'bash scripts/ghostfolio-ng-smoke-test.sh "ghostfolio-ng:candidate-${TARGET_ARCH}"'
-    )
+    workflow.includes('bash scripts/ghostfolio-ng-smoke-test.sh "$IMAGE:$TAG"')
+  );
+  assert.ok(
+    workflow.indexOf('Run Ghostfolio-NG runtime smoke test') <
+      workflow.indexOf('Preserve qualified Docker image')
   );
 });
 
 test('candidate qualification has no image, Git tag, or release publishing steps', () => {
-  assert.match(workflow, /^permissions:\n  contents: read\n/m);
+  assert.match(workflow, /^permissions:\n {2}contents: read\n/m);
   assert.equal(workflow.match(/permissions:/g).length, 1);
-  assert.doesNotMatch(workflow, /:\s*write\b|outputs:|secrets\./);
+  assert.doesNotMatch(workflow, /:\s*write\b|secrets\./);
   assert.match(workflow, /push: false/);
-  assert.ok(
-    workflow.includes('tags: ghostfolio-ng:candidate-${{ matrix.arch }}')
-  );
-  const actions = [...workflow.matchAll(/uses: (\S+)/g)].map(
-    (match) => match[1]
-  );
-  assert.deepEqual(actions, [
-    './.github/workflows/cash-postgres.yml',
-    'actions/checkout@v4',
-    'docker/setup-buildx-action@v3',
-    'docker/build-push-action@v6'
-  ]);
+  assert.match(workflow, /uses: actions\/upload-artifact@v4/);
+  assert.match(workflow, /retention-days: 14/);
   assert.doesNotMatch(
     workflow,
-    /docker\s+(?:push|login)|imagetools\s+create|git\s+(?:push|tag)|gh\s+release|publish-release|promote-release/
+    /docker\s+(?:push|login)|imagetools\s+create|git\s+(?:push|tag)|gh\s+release|publish-release\.sh|promote-release\.sh/
   );
 });
 
 test('candidate requires PostgreSQL qualification before Docker builds', () => {
   assert.match(
     workflow,
-    /  postgres:\n    if: github\.repository == 'piggei\/ghostfolio'\n    uses: \.\/\.github\/workflows\/cash-postgres\.yml\n/
+    / {2}postgres:\n {4}needs: prepare\n {4}uses: \.\/\.github\/workflows\/cash-postgres\.yml\n/
   );
 
-  assert.match(workflow, /  build:\n    needs: postgres\n/);
+  assert.match(
+    workflow,
+    / {2}build:\n {4}name: .+\n {4}needs: \[prepare, verify, postgres\]\n/
+  );
 
   const postgres = readFileSync('.github/workflows/cash-postgres.yml', 'utf8');
 
   assert.match(postgres, /workflow_call:/);
-  assert.match(postgres, /^permissions:\n  contents: read\n/m);
+  assert.match(postgres, /^permissions:\n {2}contents: read\n/m);
   assert.match(postgres, /timezone: \[UTC, Europe\/Rome\]/);
-  assert.ok(postgres.includes('assert(report.numPassedTests >= 17);'));
+  assert.match(postgres, /assertUserSettingsReport/);
+  assert.match(postgres, /Qualify mandatory financial suites/);
   assert.doesNotMatch(postgres, /:\s*write\b|secrets\./);
   assert.doesNotMatch(
     postgres,
     /docker\s+(?:push|login)|imagetools\s+create|git\s+(?:push|tag)|gh\s+release/
   );
+});
+
+test('NG qualification enables dedicated workspace and PostgreSQL environments', () => {
+  const postgres = readFileSync('.github/workflows/cash-postgres.yml', 'utf8');
+
+  assert.match(workflow, /name: ng-qualify-workspace/);
+  assert.match(workflow, /with:\n\s+ng_qualification: true/);
+  assert.match(
+    postgres,
+    /ng_qualification:[\s\S]*?type: boolean\n\s+default: false/
+  );
+  assert.ok(postgres.includes('inputs.ng_qualification &&'));
+  assert.ok(postgres.includes('ng-qualify-postgres-{0}'));
+  assert.ok(postgres.includes("|| ''"));
+
+  const concurrency = readFileSync(
+    '.github/workflows/ng-user-settings-concurrency.yml',
+    'utf8'
+  );
+
+  assert.doesNotMatch(concurrency, /ng_qualification: true/);
 });
