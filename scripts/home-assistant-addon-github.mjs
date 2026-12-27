@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 
 import { httpRead } from './home-assistant-addon-http-read.mjs';
+import {
+  LEGACY_BUILD_LIMIT,
+  NG_WORKFLOW_ID,
+  NG_WORKFLOW_PATH,
+  NG_WORKFLOW_NAME,
+  promotionRunIdentity,
+  resolveNgProvenance
+} from './home-assistant-addon-ng-provenance.mjs';
 
 export const branch = 'feat/home-assistant-addon';
 export const registryPath = 'home-assistant-addon/releases/registry.json';
@@ -182,6 +190,16 @@ export class GitHub {
     );
     assert.equal(packageJson.version, identity.ghostfolio_version);
     const number = identity.integration_tag.split('-').at(-1);
+
+    assert.match(number, /^[1-9]\d*$/);
+    const buildNumber = Number(number);
+    assert.ok(Number.isSafeInteger(buildNumber));
+
+    if (buildNumber > LEGACY_BUILD_LIMIT) {
+      await this.verifyPromotedSource(identity);
+      return releaseBody;
+    }
+
     const workflow = await this.api(
       'actions/workflows/integration-release.yml'
     );
@@ -260,6 +278,67 @@ export class GitHub {
     );
 
     return releaseBody;
+  }
+
+  async verifyPromotionRun(runId, expected = {}) {
+    const provenance = await resolveNgProvenance(this, runId, expected);
+
+    assert.equal(provenance.mode, 'promotion');
+
+    return provenance;
+  }
+
+  async verifyPromotedSource(identity) {
+    const workflow = await this.api(
+      'actions/workflows/integration-release.yml'
+    );
+
+    assert.equal(workflow.id, NG_WORKFLOW_ID);
+    assert.equal(workflow.path, NG_WORKFLOW_PATH);
+    assert.equal(workflow.name, NG_WORKFLOW_NAME);
+
+    const matches = [];
+
+    for (let page = 1; ; page++) {
+      const result = await this.api(
+        `actions/workflows/integration-release.yml/runs?head_sha=${identity.source_commit}&per_page=100&page=${page}`
+      );
+
+      assert.ok(Array.isArray(result.workflow_runs));
+
+      for (const run of result.workflow_runs) {
+        if (
+          run.head_sha === identity.source_commit &&
+          run.workflow_id === NG_WORKFLOW_ID &&
+          run.path === NG_WORKFLOW_PATH &&
+          typeof run.head_branch === 'string' &&
+          run.head_branch.startsWith('ng-promote-')
+        ) {
+          matches.push(run);
+        }
+      }
+
+      if (result.workflow_runs.length < 100) break;
+
+      assert.ok(page < 100, 'Too many NG run pages');
+    }
+
+    assert.equal(matches.length, 1, 'NG promotion run missing or ambiguous');
+
+    const selected = promotionRunIdentity(matches[0]);
+
+    assert.equal(selected.mode, 'promotion');
+
+    const provenance = await resolveNgProvenance(this, selected.id, {
+      commit: identity.source_commit,
+      attempt: selected.attempt,
+      integrationTag: identity.integration_tag
+    });
+
+    assert.equal(provenance.mode, 'promotion');
+    assert.equal(provenance.version, identity.ghostfolio_version);
+    assert.equal(provenance.number, selected.number);
+    assert.equal(provenance.authorizationTag, selected.authorizationTag);
   }
 
   async verifyAddonRevision(revision, head) {
