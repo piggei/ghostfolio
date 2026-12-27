@@ -1,0 +1,90 @@
+name: Qualify HA promotion orchestrator
+
+on:
+  push:
+    branches:
+      - test/ha-ng-promotion-orchestrator
+    paths:
+      - '.github/workflows/ha-ng-promotion-orchestrator-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    if: github.repository == 'piggei/ghostfolio'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    environment:
+      name: ha-test-orchestrator
+
+    steps:
+      - name: Checkout immutable orchestrator
+        uses: actions/checkout@v4
+        with:
+          ref: 967fae0ed6368cfa61a466b623cb145c1b6690c3
+          persist-credentials: false
+
+      - name: Checkout immutable HA controller
+        uses: actions/checkout@v4
+        with:
+          ref: 3bf003d0fbc198f49355ad5ab28ff6911dbc90e6
+          path: ha-contract
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.24.0
+
+      - name: Verify immutable revisions
+        run: |
+          set -euo pipefail
+
+          test "$(git rev-parse HEAD)" = \
+            "967fae0ed6368cfa61a466b623cb145c1b6690c3"
+
+          test "$(git -C ha-contract rev-parse HEAD)" = \
+            "3bf003d0fbc198f49355ad5ab28ff6911dbc90e6"
+
+      - name: Install isolated test dependency
+        run: |
+          set -euo pipefail
+
+          VERSION=$(node -p \
+            "require('./ha-contract/package-lock.json').packages['node_modules/prettier'].version")
+
+          npm install \
+            --prefix "$RUNNER_TEMP/ha-test-tools" \
+            --no-save \
+            --no-package-lock \
+            --ignore-scripts \
+            --no-audit \
+            --no-fund \
+            "prettier@$VERSION"
+
+          mkdir -p ha-contract/node_modules
+
+          ln -s \
+            "$RUNNER_TEMP/ha-test-tools/node_modules/prettier" \
+            ha-contract/node_modules/prettier
+
+      - name: Qualify HA controller
+        working-directory: ha-contract
+        run: |
+          node --test \
+            --test-concurrency=1 \
+            scripts/home-assistant-addon-*.test.mjs
+
+      - name: Qualify orchestrator
+        env:
+          HA_CONTRACT_DIR: ha-contract
+        run: |
+          node --test \
+            --test-concurrency=1 \
+            scripts/ghostfolio-ng-ha-orchestrator*.test.mjs
+
+      - name: Verify source integrity
+        run: |
+          git diff --exit-code HEAD
+          git -C ha-contract diff --exit-code HEAD
