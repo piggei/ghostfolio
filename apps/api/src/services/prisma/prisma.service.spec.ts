@@ -28,16 +28,15 @@ describe('PrismaService', () => {
     jest.clearAllMocks();
   });
 
-  it('uses minimal error formatting', () => {
+  it('uses the default Prisma error format', () => {
     createService();
 
     expect(PrismaPg).toHaveBeenCalledWith({
       connectionString: databaseUrl
     });
 
-    expect(PrismaClient).toHaveBeenCalledWith({
+    expect(jest.mocked(PrismaClient).mock.calls[0][0]).toStrictEqual({
       adapter: jest.mocked(PrismaPg).mock.instances[0],
-      errorFormat: 'minimal',
       log: []
     });
   });
@@ -49,7 +48,6 @@ describe('PrismaService', () => {
 
       expect(PrismaClient).toHaveBeenCalledWith({
         adapter: jest.mocked(PrismaPg).mock.instances[0],
-        errorFormat: 'minimal',
         log: [{ emit: 'stdout', level: 'query' }]
       });
     }
@@ -60,7 +58,6 @@ describe('PrismaService', () => {
 
     expect(PrismaClient).toHaveBeenCalledWith({
       adapter: jest.mocked(PrismaPg).mock.instances[0],
-      errorFormat: 'minimal',
       log: []
     });
   });
@@ -70,7 +67,6 @@ describe('PrismaService', () => {
 
     expect(PrismaClient).toHaveBeenCalledWith({
       adapter: jest.mocked(PrismaPg).mock.instances[0],
-      errorFormat: 'minimal',
       log: []
     });
   });
