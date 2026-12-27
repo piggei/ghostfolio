@@ -479,6 +479,10 @@ interface SplitState {
       await expect(
         service.updateMany({ data, writeFence: old })
       ).rejects.toThrow('Superseded or pending');
+      await expect(
+        service.upsertHistoricalData({ data, writeFence: old })
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(await readPrice(a.symbol)).toBe(100);
       await service.replaceForSplitAdjustment({
         ...identifier,
         symbolProfileId: a.profileId,
@@ -491,6 +495,13 @@ interface SplitState {
       await expect(
         service.updateMany({ data, writeFence: during })
       ).rejects.toThrow('Superseded or pending');
+
+      for (const writeFence of [old, during]) {
+        await expect(
+          service.upsertHistoricalData({ data, writeFence })
+        ).rejects.toBeInstanceOf(ConflictException);
+      }
+      expect(await readPrice(a.symbol)).toBe(50);
       const write = jest.fn(async (tx: Prisma.TransactionClient) =>
         writePrice(tx, a.symbol, 99)
       );
@@ -512,6 +523,12 @@ interface SplitState {
         writeFence: fresh
       });
       expect(await readPrice(a.symbol)).toBe(51);
+
+      await service.upsertHistoricalData({
+        data: [{ ...data[0], marketPrice: 52 }],
+        writeFence: fresh
+      });
+      expect(await readPrice(a.symbol)).toBe(52);
     }, 30000);
 
     it('skips only superseded instruments in an ordinary batch', async () => {
@@ -538,6 +555,134 @@ interface SplitState {
       expect(written.map(({ symbol }) => symbol)).toEqual([b.symbol]);
       expect(await readPrice(a.symbol)).toBe(100);
       expect(await readPrice(b.symbol)).toBe(77);
+
+      await expect(
+        service.upsertHistoricalData({
+          data: data.map((row) => ({
+            ...row,
+            marketPrice: 88,
+            isCarriedForward: false
+          })),
+          writeFence: fence
+        })
+      ).rejects.toBeInstanceOf(ConflictException);
+
+      expect(await readPrice(a.symbol)).toBe(100);
+      expect(await readPrice(b.symbol)).toBe(77);
+    }, 30000);
+
+    it('revalidates historical bulk after waiting for a concurrent split mutation', async () => {
+      const a = await fixture();
+      const service = new MarketDataService(prisma);
+      const identifier = { dataSource: 'YAHOO' as const, symbol: a.symbol };
+      const fence = await service.captureSplitWriteFence([identifier]);
+
+      const data = Array.from({ length: 201 }, (_, index) => ({
+        ...identifier,
+        date: new Date(priceDate.getTime() - index * 86400000),
+        marketPrice: 99,
+        isCarriedForward: false,
+        state: 'CLOSE' as const
+      }));
+
+      let entered!: (pid: number) => void;
+      let release!: () => void;
+
+      const ready = new Promise<number>((resolve) => {
+        entered = resolve;
+      });
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+      const splitResult = prisma
+        .$transaction(
+          async (tx) => {
+            const [row] = await tx.$queryRaw<{ pid: number }[]>`
+            SELECT pg_backend_pid() AS pid
+          `;
+
+            await tx.assetProfileSplit.create({
+              data: {
+                symbolProfileId: a.profileId,
+                date: splitDate,
+                numerator: 2,
+                denominator: 1
+              }
+            });
+
+            entered(row.pid);
+            await gate;
+          },
+          { timeout: 15000 }
+        )
+        .then(
+          () => undefined,
+          (error: unknown) => error
+        );
+
+      let bulkResult: Promise<unknown> | undefined;
+
+      try {
+        const holderPid = await Promise.race([
+          ready,
+          splitResult.then((error) => {
+            throw error instanceof Error
+              ? error
+              : new Error('Split transaction exited too early', {
+                  cause: error
+                });
+          })
+        ]);
+
+        bulkResult = service
+          .upsertHistoricalData({
+            data,
+            writeFence: fence
+          })
+          .then(
+            () => undefined,
+            (error: unknown) => error
+          );
+
+        let waiting = false;
+
+        for (let attempt = 0; attempt < 40 && !waiting; attempt++) {
+          const [row] = await prisma.$queryRaw<{ waiting: boolean }[]>`
+            SELECT EXISTS (
+              SELECT 1 FROM pg_locks
+              WHERE locktype = 'advisory'
+                AND NOT granted
+                AND ${holderPid}::int = ANY(pg_blocking_pids(pid))
+            ) AS waiting
+          `;
+
+          waiting = row.waiting;
+
+          if (!waiting) {
+            await new Promise<void>((resolve) => setTimeout(resolve, 50));
+          }
+        }
+
+        expect(waiting).toBe(true);
+        expect(await readPrice(a.symbol)).toBe(100);
+
+        release();
+
+        expect(await splitResult).toBeUndefined();
+        expect(await bulkResult).toBeInstanceOf(ConflictException);
+
+        expect((await readState(a.profileId)).pending).toBe(true);
+        expect(await readPrice(a.symbol)).toBe(100);
+        expect(await prisma.marketData.count({ where: identifier })).toBe(1);
+      } finally {
+        release();
+        await splitResult;
+
+        if (bulkResult) {
+          await bulkResult;
+        }
+      }
     }, 30000);
 
     it('serializes a split mutation behind an already fenced ordinary write', async () => {
@@ -1524,8 +1669,24 @@ interface SplitState {
         })
       ).rejects.toBeInstanceOf(ConflictException);
       expect(stale).not.toHaveBeenCalled();
+      for (const writeFence of [old, deleted]) {
+        await expect(
+          market.upsertHistoricalData({
+            data: [{ ...data(), isCarriedForward: false }],
+            writeFence
+          })
+        ).rejects.toBeInstanceOf(ConflictException);
+        expect(await prisma.marketData.count({ where: asset })).toBe(0);
+      }
+
       await market.updateMany({ data: [data(asset, 55)], writeFence: fresh });
       expect(await readPrice(asset.symbol)).toBe(55);
+
+      await market.upsertHistoricalData({
+        data: [{ ...data(asset, 56), isCarriedForward: false }],
+        writeFence: fresh
+      });
+      expect(await readPrice(asset.symbol)).toBe(56);
       expect(await prisma.symbolProfile.count({ where: asset })).toBe(0);
       expect((await market.captureSplitWriteFence([other]))[0]).toEqual(
         old.find((item) => item.dataSource === other.dataSource)
