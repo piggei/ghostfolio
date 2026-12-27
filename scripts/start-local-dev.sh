@@ -106,18 +106,46 @@ echo
 
 echo "=== Docker ==="
 
-if ! docker version >/dev/null 2>&1; then
-  if getent group docker >/dev/null 2>&1 \
-    && id -nG "${USER}" 2>/dev/null | tr ' ' '\n' | grep -qx docker \
-    && ! id -nG | tr ' ' '\n' | grep -qx docker; then
+docker_ready()
+{
+  timeout 5s docker info >/dev/null 2>&1
+}
+
+if ! docker_ready; then
+  if getent group docker >/dev/null 2>&1 &&
+    id -nG "${USER}" 2>/dev/null | tr ' ' '\n' | grep -qx docker &&
+    ! id -nG | tr ' ' '\n' | grep -qx docker; then
     echo "ERROR: user ${USER} belongs to the docker group, but this shell does not."
     echo "Open a new terminal and run the launcher again."
-  else
-    echo "ERROR: Docker daemon is not reachable by user ${USER}."
-    echo "Check Docker service status and user permissions."
+    exit 1
   fi
 
-  exit 1
+  if ! systemctl is-active --quiet docker; then
+    echo "Docker service is not active. Starting Docker..."
+
+    if ! sudo systemctl start docker; then
+      echo "ERROR: Failed to start the Docker service."
+      exit 1
+    fi
+  else
+    echo "Docker service is active but not yet reachable."
+  fi
+
+  echo "Waiting for Docker daemon..."
+
+  DOCKER_TIMEOUT=60
+  DOCKER_DEADLINE=$((SECONDS + DOCKER_TIMEOUT))
+
+  until docker_ready; do
+    if [ "${SECONDS}" -ge "${DOCKER_DEADLINE}" ]; then
+      echo "ERROR: Docker daemon is not reachable after ${DOCKER_TIMEOUT} seconds."
+      echo "Check Docker service status and user permissions."
+      timeout 5s docker info >/dev/null || true
+      exit 1
+    fi
+
+    sleep 1
+  done
 fi
 
 echo "Docker daemon reachable"
