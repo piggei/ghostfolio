@@ -1,5 +1,17 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.109.1
+
+### Integration-specific changes
+
+- test(ng): derive expected build locales from Angular configuration (5389bc2e0)
+- merge(ng): reconcile qualified market data fixes and release infrastructure (2aca5f285)
+- perf(ng): batch historical market data upserts with split write fences (e7a094ddc)
+- fix: use minimal Prisma error formatting (#8705) (d4889a892)
+- fix: clear pending Redis health check timeout (#8704) (f2f3584e1)
+- fix(ng): make benchmark trends resilient to missing daily observations (2c52b3cef)
+- fix(ng): restore the 200-day benchmark trend (#8703) (a705726f5)
+
 ## 3.109.0
 
 ### Official Ghostfolio updates
