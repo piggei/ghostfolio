@@ -1,4 +1,3 @@
-import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { getTagsWithDraftTag } from '@ghostfolio/api/helper/activity.helper';
 import { runBestEffortInBackground } from '@ghostfolio/api/helper/best-effort-background.helper';
 import { getMaskedGhostfolioDataSource } from '@ghostfolio/api/helper/data-source.helper';
@@ -13,6 +12,7 @@ import {
   MarketDataService
 } from '@ghostfolio/api/services/market-data/market-data.service';
 import { PlatformService } from '@ghostfolio/api/services/platform/platform.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { TagService } from '@ghostfolio/api/services/tag/tag.service';
@@ -86,14 +86,22 @@ export class ImportService {
 
   public async getDividends({
     dataSource,
+    subscription,
     symbol,
     userCurrency,
     userId
   }: AssetProfileIdentifier & {
+    subscription: UserWithSettings['subscription'];
     userCurrency: string;
     userId: string;
   }): Promise<Activity[]> {
     try {
+      if (
+        this.dataProviderService.isPremiumRequired({ dataSource, subscription })
+      ) {
+        return [];
+      }
+
       const holding = await this.portfolioService.getHolding({
         dataSource,
         symbol,

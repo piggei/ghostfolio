@@ -11,6 +11,7 @@ export interface PortfolioDetails {
       cashValueInBaseCurrency?: number;
       cashValueInPercentage?: number;
       currency?: string | null;
+      hasMissingExchangeRate?: boolean;
       name?: string | null;
       /** Only set if the activities are filtered by a single holding */
       quantity?: number;

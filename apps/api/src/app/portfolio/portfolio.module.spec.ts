@@ -1,9 +1,11 @@
+import { PortfolioModule as PortfolioServiceModule } from '@ghostfolio/api/services/portfolio/portfolio.module';
+
 import {
   INTERCEPTORS_METADATA,
   MODULE_METADATA
 } from '@nestjs/common/constants';
 
-import { DailyNavOrchestratorService } from './daily-nav-orchestrator.service';
+import { DailyNavOrchestratorService } from '../../services/portfolio/daily-nav-orchestrator.service';
 import { PortfolioResponseRevisionInterceptor } from './portfolio-response-revision.interceptor';
 import { PortfolioController } from './portfolio.controller';
 import { PortfolioModule } from './portfolio.module';
@@ -20,7 +22,7 @@ describe('PortfolioModule', () => {
   it('registers DailyNavOrchestratorService as a provider', () => {
     const providers = Reflect.getMetadata(
       MODULE_METADATA.PROVIDERS,
-      PortfolioModule
+      PortfolioServiceModule
     );
 
     expect(providers).toContain(DailyNavOrchestratorService);

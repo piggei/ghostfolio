@@ -1,10 +1,10 @@
-import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { NG_HISTORICAL_FX_POLICY_VERSION } from '@ghostfolio/api/services/exchange-rate-data/historical-fx-policy';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/services/portfolio/activity-accounting-date';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import {

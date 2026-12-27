@@ -1,8 +1,4 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
-import {
-  activityDummyData,
-  assetProfileDummyData
-} from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator-test-utils';
 import { WHERE_ACTIVITY_NOT_DRAFT } from '@ghostfolio/api/helper/activity.helper';
 import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { AccountBalanceService } from '@ghostfolio/api/services/account-balance/account-balance.service';
@@ -15,6 +11,10 @@ import {
   ImportProfileBasis,
   MarketDataService
 } from '@ghostfolio/api/services/market-data/market-data.service';
+import {
+  activityDummyData,
+  assetProfileDummyData
+} from '@ghostfolio/api/services/portfolio/calculator/portfolio-calculator-test-utils';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { DataGatheringService } from '@ghostfolio/api/services/queues/data-gathering/data-gathering.service';

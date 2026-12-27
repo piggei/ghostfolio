@@ -14,7 +14,7 @@ Baseline NG commit:
 
 ### Affected component
 
-`apps/api/src/app/portfolio/calculator/portfolio-calculator.ts`
+`apps/api/src/services/portfolio/calculator/portfolio-calculator.ts`
 
 Method: `getHoldingValuation()`.
 
@@ -60,9 +60,9 @@ by this finding.
 
 ### Regression coverage
 
-`apps/api/src/app/portfolio/ng-same-day-holdings.spec.ts`
+`apps/api/src/services/portfolio/ng-same-day-holdings.spec.ts`
 
-`apps/api/src/app/portfolio/calculator/ng-same-day-calculator.spec.ts`
+`apps/api/src/services/portfolio/calculator/ng-same-day-calculator.spec.ts`
 
 The ordinary calculator regressions preserve the independently
 derived monetary-performance oracles.

@@ -6,7 +6,8 @@ import {
   getTagsWithDraftTag,
   isActivityInFuture,
   isDraftTagToBeAssigned,
-  WHERE_ACTIVITY_NOT_DRAFT
+  WHERE_ACTIVITY_NOT_DRAFT,
+  WHERE_ACTIVITY_NOT_EXCLUDED
 } from '@ghostfolio/api/helper/activity.helper';
 import { runBestEffortInBackground } from '@ghostfolio/api/helper/best-effort-background.helper';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
@@ -32,8 +33,7 @@ import {
   GATHER_ASSET_PROFILE_PROCESS_JOB_NAME,
   GATHER_ASSET_PROFILE_PROCESS_JOB_OPTIONS,
   NON_INVESTMENT_ACTIVITY_TYPES,
-  TAG_ID_DRAFT,
-  TAG_ID_EXCLUDE_FROM_ANALYSIS
+  TAG_ID_DRAFT
 } from '@ghostfolio/common/config';
 import {
   canDeleteAssetProfile,
@@ -1864,13 +1864,7 @@ export class ActivitiesService {
     }
 
     if (withExcludedAccountsAndActivities === false) {
-      where.OR = [{ account: null }, { account: WHERE_ACCOUNT_NOT_EXCLUDED }];
-
-      where.tags = {
-        none: {
-          id: TAG_ID_EXCLUDE_FROM_ANALYSIS
-        }
-      };
+      andConditions.push(WHERE_ACTIVITY_NOT_EXCLUDED);
     }
 
     return where;

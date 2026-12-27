@@ -22,7 +22,9 @@ jest.mock(
   '@ghostfolio/api/services/configuration/configuration.service',
   () => ({ ConfigurationService: class {} })
 );
-jest.mock('./portfolio.service', () => ({ PortfolioService: class {} }));
+jest.mock('@ghostfolio/api/services/portfolio/portfolio.service', () => ({
+  PortfolioService: class {}
+}));
 
 function holding() {
   return {

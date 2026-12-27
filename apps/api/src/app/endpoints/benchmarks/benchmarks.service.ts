@@ -1,9 +1,9 @@
-import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { ActivityMatchedBenchmarkService } from '@ghostfolio/api/services/benchmark/activity-matched-benchmark.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
 import { DEFAULT_CURRENCY } from '@ghostfolio/common/config';
 import { DATE_FORMAT, parseDate, resetHours } from '@ghostfolio/common/helper';
@@ -13,7 +13,7 @@ import {
   Filter,
   UserSettings
 } from '@ghostfolio/common/interfaces';
-import { DateRange } from '@ghostfolio/common/types';
+import { DateRange, UserWithSettings } from '@ghostfolio/common/types';
 
 import { utc } from '@date-fns/utc';
 import { Injectable, Logger } from '@nestjs/common';
@@ -40,6 +40,7 @@ export class BenchmarksService {
     endDate = new Date(),
     filters,
     startDate,
+    subscription,
     symbol,
     userId,
     userSettings,
@@ -49,6 +50,7 @@ export class BenchmarksService {
     endDate?: Date;
     filters?: Filter[];
     startDate: Date;
+    subscription: UserWithSettings['subscription'];
     userId: string;
     userSettings: UserSettings;
     withExcludedAccounts?: boolean;
@@ -84,6 +86,7 @@ export class BenchmarksService {
         filters,
         dataSource,
         symbol,
+        subscription,
         currency: userCurrency,
         valuationDates: chart.map(({ date }) => date),
         start: format(startDate, DATE_FORMAT, { in: utc }),
@@ -101,6 +104,7 @@ export class BenchmarksService {
 
     const [currentSymbolItem, marketDataItems] = await Promise.all([
       this.symbolService.get({
+        subscription,
         dataGatheringItem: {
           dataSource,
           symbol

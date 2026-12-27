@@ -8,7 +8,13 @@ export class AppController implements OnApplicationBootstrap {
     private readonly exchangeRateDataService: ExchangeRateDataService
   ) {}
 
-  public async onApplicationBootstrap(): Promise<void> {
+  public onApplicationBootstrap() {
+    // Load the exchange rates after the initialization of the data providers.
+    // The start of the application does not wait for the result.
+    void this.initialize();
+  }
+
+  private async initialize() {
     try {
       await this.exchangeRateDataService.initialize();
     } catch {}

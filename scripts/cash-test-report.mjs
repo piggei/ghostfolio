@@ -2,8 +2,8 @@ export const cashTestFiles = [
   'apps/api/src/app/account-balance/cash-management.integration.spec.ts',
   'apps/api/src/app/account-balance/daily-cash-persisted-reader.integration.spec.ts',
   'apps/api/src/services/import/portfolio-restore.integration.spec.ts',
-  'apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-cash-ledger-contract.spec.ts',
-  'apps/api/src/app/portfolio/daily-nav-orchestrator.integration.spec.ts'
+  'apps/api/src/services/portfolio/calculator/roai/portfolio-calculator-cash-ledger-contract.spec.ts',
+  'apps/api/src/services/portfolio/daily-nav-orchestrator.integration.spec.ts'
 ];
 
 export const userSettingsTestFile =

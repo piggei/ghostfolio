@@ -1,6 +1,6 @@
-import { DateQuery } from '@ghostfolio/api/app/portfolio/interfaces/date-query.interface';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
+import { DateQuery } from '@ghostfolio/api/services/portfolio/interfaces/date-query.interface';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import {
   lockSharedProperties,

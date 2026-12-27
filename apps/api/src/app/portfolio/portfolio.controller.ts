@@ -13,6 +13,7 @@ import { TransformDataSourceInResponseInterceptor } from '@ghostfolio/api/interc
 import { ActivitiesService } from '@ghostfolio/api/services/activities/activities.service';
 import { ApiService } from '@ghostfolio/api/services/api/api.service';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import { getIntervalFromDateRange } from '@ghostfolio/common/calculation-helper';
 import {
   DEFAULT_CURRENCY,
@@ -58,8 +59,8 @@ import { DataSource } from '@prisma/client';
 import { Big } from 'big.js';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
-import { DailyNavOrchestratorService } from './daily-nav-orchestrator.service';
-import type { DailyNavPerformanceResult } from './daily-nav-orchestrator.service';
+import { DailyNavOrchestratorService } from '../../services/portfolio/daily-nav-orchestrator.service';
+import type { DailyNavPerformanceResult } from '../../services/portfolio/daily-nav-orchestrator.service';
 import { GetCalendarPerformanceDto } from './get-calendar-performance.dto';
 import { GetDailyPerformanceDto } from './get-daily-performance.dto';
 import { GetDetailsDto } from './get-details.dto';
@@ -68,7 +69,6 @@ import { GetHoldingsDto } from './get-holdings.dto';
 import { GetInvestmentsDto } from './get-investments.dto';
 import { GetPerformanceDto } from './get-performance.dto';
 import { PortfolioResponseRevisionInterceptor } from './portfolio-response-revision.interceptor';
-import { PortfolioService } from './portfolio.service';
 import { UpdateHoldingTagsDto } from './update-holding-tags.dto';
 
 @Controller('portfolio')
