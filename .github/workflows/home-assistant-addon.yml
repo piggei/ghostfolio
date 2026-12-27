@@ -84,6 +84,8 @@ concurrency:
 
 jobs:
   prepare:
+    environment:
+      name: ha-prepare
     if: github.repository == 'piggei/ghostfolio'
     runs-on: ubuntu-latest
     timeout-minutes: 15
