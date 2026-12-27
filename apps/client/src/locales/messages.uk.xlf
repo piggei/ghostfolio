@@ -7696,7 +7696,7 @@
       </trans-unit>
       <trans-unit id="9038580727258335020" datatype="html">
         <source>50-Day Trend</source>
-        <target state="translated">Тренд на 50 днів</target>
+        <target state="translated">Тренд 50 днів</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">43</context>
@@ -7704,23 +7704,23 @@
       </trans-unit>
       <trans-unit id="5594050423139199638" datatype="html">
         <source>200-Day Trend</source>
-        <target state="translated">Тренд на 200 днів</target>
+        <target state="translated">Тренд 200 днів</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">72</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="3305717385545135104" datatype="html">
-        <source>Last All Time High</source>
-        <target state="translated">Останній рекордний максимум</target>
+      <trans-unit id="4375005247894814491" datatype="html">
+        <source>Last ATH</source>
+        <target state="translated">Останній ATH</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">101</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="5425547984857378790" datatype="html">
-        <source>Change from All Time High</source>
-        <target state="translated">Зміна від Історичного Максимуму</target>
+      <trans-unit id="4800704119790508262" datatype="html">
+        <source>Distance from ATH</source>
+        <target state="translated">Відхилення від ATH</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">128</context>

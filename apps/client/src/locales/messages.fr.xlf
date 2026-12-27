@@ -3390,9 +3390,9 @@
           <context context-type="linenumber">344</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="5425547984857378790" datatype="html">
-        <source>Change from All Time High</source>
-        <target state="translated">Différence avec le Record Historique</target>
+      <trans-unit id="4800704119790508262" datatype="html">
+        <source>Distance from ATH</source>
+        <target state="translated">Écart à l'ATH</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">128</context>
@@ -6903,9 +6903,9 @@
           <context context-type="linenumber">107</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="3305717385545135104" datatype="html">
-        <source>Last All Time High</source>
-        <target state="translated">Dernier All Time High</target>
+      <trans-unit id="4375005247894814491" datatype="html">
+        <source>Last ATH</source>
+        <target state="translated">Dernier ATH</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">101</context>
@@ -7009,7 +7009,7 @@
       </trans-unit>
       <trans-unit id="9038580727258335020" datatype="html">
         <source>50-Day Trend</source>
-        <target state="translated">Tendance 50 jours</target>
+        <target state="translated">Tendance 50 j</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">43</context>
@@ -7017,7 +7017,7 @@
       </trans-unit>
       <trans-unit id="5594050423139199638" datatype="html">
         <source>200-Day Trend</source>
-        <target state="translated">Tendance 200 jours</target>
+        <target state="translated">Tendance 200 j</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">72</context>

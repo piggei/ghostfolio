@@ -6295,17 +6295,17 @@
           <context context-type="linenumber">72</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="3305717385545135104" datatype="html">
-        <source>Last All Time High</source>
-        <target state="translated">마지막 역대 최고치</target>
+      <trans-unit id="4375005247894814491" datatype="html">
+        <source>Last ATH</source>
+        <target state="translated">최근 ATH</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">101</context>
         </context-group>
       </trans-unit>
-      <trans-unit id="5425547984857378790" datatype="html">
-        <source>Change from All Time High</source>
-        <target state="translated">역대 최고점 대비 변동</target>
+      <trans-unit id="4800704119790508262" datatype="html">
+        <source>Distance from ATH</source>
+        <target state="translated">ATH 대비 변동</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">128</context>
