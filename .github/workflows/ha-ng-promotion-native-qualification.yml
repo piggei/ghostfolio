@@ -19,6 +19,8 @@ jobs:
   qualify:
     if: github.repository == 'piggei/ghostfolio'
     name: Native qualification (${{ matrix.arch }})
+    environment:
+      name: ha-test-${{ matrix.arch }}
     strategy:
       fail-fast: false
       matrix:
@@ -36,7 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 34f638ba60c3f764830e50ee79e39193439086c8
+          ref: 3bf003d0fbc198f49355ad5ab28ff6911dbc90e6
           persist-credentials: false
 
       - uses: actions/setup-node@v4
@@ -49,7 +51,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = \
-            "34f638ba60c3f764830e50ee79e39193439086c8"
+            "3bf003d0fbc198f49355ad5ab28ff6911dbc90e6"
           test "$(uname -m)" = "$EXPECTED_MACHINE"
           git log -1 --oneline
           uname -m
