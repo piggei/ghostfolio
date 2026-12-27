@@ -35,7 +35,8 @@ const inputs = [
 test('workflow_run listens only to completed integration releases and provides HA-only recovery', () => {
   assert.ok(yaml.includes(`workflows: [${NG_WORKFLOW_NAME}]`));
   assert.match(yaml, /types: \[completed\]/);
-  assert.match(yaml, /branches: \[integration\/ghostfolio-all-pr\]/);
+  assert.ok(!/^    branches(?:-ignore)?:/m.test(yaml));
+  assert.ok(!/^    tags(?:-ignore)?:/m.test(yaml));
   assert.match(yaml, /workflow_dispatch:\n    inputs:\n      ng_run_id:/);
   assert.ok(!/^  push:/m.test(yaml));
   assert.ok(!/^  pull_request/m.test(yaml));
@@ -44,7 +45,7 @@ test('workflow_run listens only to completed integration releases and provides H
 });
 
 test('reusable workflow reference and validator checkout are fixed to the approved HA revision', () => {
-  assert.equal(HA_REVISION, 'f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa');
+  assert.equal(HA_REVISION, '3bf003d0fbc198f49355ad5ab28ff6911dbc90e6');
   assert.ok(!yaml.includes('4d642df014071b5c72eb731409aef47507cad641'));
   assert.ok(!yaml.includes('bfaf9ff86325d3d6fb25c37785e854cc583077df'));
   assert.ok(

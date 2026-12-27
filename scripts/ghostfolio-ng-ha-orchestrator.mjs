@@ -8,10 +8,16 @@ export const DEFAULT_BRANCH = 'main';
 export const NG_BRANCH = 'integration/ghostfolio-all-pr';
 export const NG_WORKFLOW = '.github/workflows/integration-release.yml';
 export const NG_WORKFLOW_NAME = 'Publish integration Docker release';
-export const HA_REVISION = 'f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa';
+export const HA_REVISION = '3bf003d0fbc198f49355ad5ab28ff6911dbc90e6';
 export const PREVIOUS_HA_REVISION = 'fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189';
+
+export const HISTORICAL_HA_REVISIONS = Object.freeze([
+  PREVIOUS_HA_REVISION,
+  'f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa'
+]);
 export const HA_WORKFLOW = '.github/workflows/home-assistant-addon.yml';
 export const SOURCE_REPOSITORY = 'piggei/ghostfolio-ng';
+const PROMOTION_REF = /^ng-promote-([1-9]\d*)-([1-9]\d*)-([a-f0-9]{40})$/;
 
 function positive(value) {
   assert.ok(
@@ -41,7 +47,19 @@ export function runIdentity(run, workflowId) {
       REPOSITORY,
       'Unexpected run repository'
     );
-  assert.equal(run.head_branch, NG_BRANCH, 'Unexpected source branch');
+  const promotion = PROMOTION_REF.exec(run.head_branch);
+
+  assert.ok(
+    run.head_branch === NG_BRANCH || promotion,
+    'Unexpected source branch or promotion tag'
+  );
+
+  if (promotion) {
+    positive(Number(promotion[1]));
+    positive(Number(promotion[2]));
+    assert.equal(promotion[3], run.head_sha);
+    assert.equal(run.event, 'push');
+  }
   assert.equal(run.path, NG_WORKFLOW, 'Unexpected source workflow');
   assert.equal(run.name, NG_WORKFLOW_NAME, 'Unexpected workflow name');
   assert.ok(
@@ -58,7 +76,8 @@ export function runIdentity(run, workflowId) {
     attempt: positive(run.run_attempt),
     number: positive(run.run_number),
     commit: sha(run.head_sha),
-    workflow_id: run.workflow_id
+    workflow_id: run.workflow_id,
+    ...(promotion ? { authorizationTag: run.head_branch } : {})
   };
 }
 
@@ -116,14 +135,19 @@ export function eventRequest(event, eventName, context = {}) {
   return { id: positive(Number(input)), recovery: true };
 }
 
-export function releaseIdentity(version, run, release) {
+export function releaseIdentity(
+  version,
+  run,
+  release,
+  buildNumber = run.number
+) {
   assert.equal(typeof version, 'string');
   assert.ok(
     /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(version) &&
       !/\s/.test(version),
     'Invalid application version'
   );
-  const tag = `integration-${version}-${run.number}`;
+  const tag = `integration-${version}-${positive(buildNumber)}`;
   assert.equal(release?.tag_name, tag, 'Release tag does not match run');
   assert.equal(release.draft, false, 'Draft release');
   assert.equal(release.prerelease, false, 'Unexpected prerelease');
@@ -327,13 +351,30 @@ export async function resolveRelease({
           attempt: request.attempt,
           number: request.number,
           commit: request.commit,
-          workflow_id: request.workflow_id
+          workflow_id: request.workflow_id,
+          ...(request.authorizationTag
+            ? { authorizationTag: request.authorizationTag }
+            : {})
         },
         'Event does not match current NG attempt'
       );
     return bound;
   };
   const run = await readRun();
+
+  let buildNumber = run.number;
+
+  if (run.authorizationTag) {
+    const provenance = await github.verifyPromotionRun(run.id, {
+      commit: run.commit,
+      attempt: run.attempt
+    });
+
+    assert.equal(provenance.authorizationTag, run.authorizationTag);
+    assert.equal(provenance.number, run.number);
+    buildNumber = provenance.buildNumber;
+  }
+
   const version = JSON.parse(
     await github.file('package.json', run.commit)
   ).version;
@@ -344,9 +385,9 @@ export async function resolveRelease({
       !/\s/.test(version),
     'Invalid application version'
   );
-  const tag = `integration-${version}-${run.number}`;
+  const tag = `integration-${version}-${positive(buildNumber)}`;
   const release = await github.api(`releases/tags/${tag}`);
-  const partial = releaseIdentity(version, run, release);
+  const partial = releaseIdentity(version, run, release, buildNumber);
   assert.equal(
     await github.resolveTag(tag),
     run.commit,
@@ -386,7 +427,7 @@ export async function resolveRelease({
       ),
     'HA advertised version drift'
   );
-  // Only the previously approved controller is eligible for
+  // Only previously approved controllers are eligible for
   // compatibility recovery, and only after successful activation.
   // All remaining immutable identity fields are verified by disposition.
   const previous = allocations.releases.find(
@@ -395,18 +436,23 @@ export async function resolveRelease({
 
   if (
     previous?.state === 'activated' &&
-    previous.identity.addon_source_revision === PREVIOUS_HA_REVISION
+    HISTORICAL_HA_REVISIONS.includes(previous.identity.addon_source_revision)
   ) {
     identity = {
       ...identity,
-      addon_source_revision: PREVIOUS_HA_REVISION
+      addon_source_revision: previous.identity.addon_source_revision
     };
   }
 
   const status = disposition(allocations, identity, contract);
   if (status !== 'superseded' && status !== 'recover_activated')
     await github.verifyAddonRevision(HA_REVISION, snapshot.head);
-  releaseIdentity(version, run, await github.api(`releases/tags/${tag}`));
+  releaseIdentity(
+    version,
+    run,
+    await github.api(`releases/tags/${tag}`),
+    buildNumber
+  );
   assert.equal(
     await github.resolveTag(tag),
     run.commit,
@@ -458,7 +504,7 @@ export function outputs(result) {
   assert.ok(
     result.addon_source_revision === HA_REVISION ||
       (result.resolution === 'recover_activated' &&
-        result.addon_source_revision === PREVIOUS_HA_REVISION),
+        HISTORICAL_HA_REVISIONS.includes(result.addon_source_revision)),
     'Unapproved HA source revision'
   );
   assert.equal(

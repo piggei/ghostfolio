@@ -17,6 +17,7 @@ import {
   eventRequest,
   HA_REVISION,
   PREVIOUS_HA_REVISION,
+  HISTORICAL_HA_REVISIONS,
   loadContract,
   main,
   NG_BRANCH,
@@ -811,7 +812,7 @@ test('same release with a conflicting digest or HA revision cannot be resumed', 
   }
 });
 
-for (const revision of [HA_REVISION, PREVIOUS_HA_REVISION]) {
+for (const revision of [HA_REVISION, ...HISTORICAL_HA_REVISIONS]) {
   test(`activated historical release is delegated for tag repair without changing newer metadata (${revision})`, async () => {
     const f = fixture();
     const identity = {
@@ -1125,7 +1126,7 @@ for (const index of [0, 1]) {
       ...existing.identity,
       addon_source_revision: HA_REVISION
     };
-    assert.equal(HA_REVISION, 'f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa');
+    assert.equal(HA_REVISION, '3bf003d0fbc198f49355ad5ab28ff6911dbc90e6');
     assert.throws(
       () => disposition(registry, selected, contract),
       /Conflicting HA release identity/

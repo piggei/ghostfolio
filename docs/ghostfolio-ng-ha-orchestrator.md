@@ -1,26 +1,87 @@
 # Ghostfolio NG to Home Assistant post-release orchestrator
 
-## Active controller: HA release recovery maintenance
+## Current controller: qualified NG promotion support
 
-The approved controller is `f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa`.
+The approved controller for the next deployment is
+`3bf003d0fbc198f49355ad5ab28ff6911dbc90e6`.
 
-It fixes Angular chunk qualification and artifact selection across partial
-workflow reruns. The workflow and read-only validator checkout are pinned
-to this same immutable revision.
+The reusable workflow, validator checkout, qualification revision and
+resolver source revision are pinned to this immutable commit.
 
-New releases use this controller as their add-on source revision. Activated
-releases belonging to the immediately preceding controller, `fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189`,
-retain their original identity and can recover through the approved
-qualification revision.
+The new NG pipeline separates candidate qualification from publication.
+For promoted releases, the controller verifies:
 
-Incomplete reservations using obsolete controller revisions remain
-fail-closed. No historical reservation, published image digest or release
-identity is rewritten.
+- The successful canonical promotion run and its exact attempt.
+- The immutable promotion authorization tag.
+- The original candidate run, attempt, source SHA and successful jobs.
+- The published GitHub release, Git tag and immutable OCI image digest.
+
+The integration build number is derived from the candidate run number
+plus the legacy build offset of 56, not the promotion run number.
+Legacy releases through build 56 retain their original provenance contract.
+
+Activated releases belonging to controllers
+`fa0d53ec07e40b9be5a8ae29a35f6ce8c0dad189` and
+`f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa`
+retain their original identities and remain eligible for verified tag repair.
+Incomplete reservations using obsolete controller revisions fail closed.
+
+### Automatic publication and manual recovery
+
+Successful NG publication triggers the orchestrator automatically.
+Manual recovery accepts only the canonical NG publication run ID.
+
+For NG build 77, the recovery command after orchestrator activation is:
+
+```bash
+gh workflow run ghostfolio-ng-ha-orchestrator.yml \
+  --repo piggei/ghostfolio \
+  --ref main \
+  -f ng_run_id=52042952480
+```
+
+This command can publish HA. It requires explicit publication approval.
+It does not rebuild or republish NG.
+
+### Deployment environments
+
+The production pipeline exposes these job environments:
+
+- `ha-verify-source`
+- `ha-prepare`
+- `ha-qualify-amd64`
+- `ha-qualify-aarch64`
+- `ha-release`
+
+The diagnostic native qualification workflow uses separate environments
+`ha-test-amd64` and `ha-test-aarch64` and cannot publish release images.
+
+### Qualification evidence
+
+- HA controller regression suite: 359 passing tests.
+- Orchestrator regression suite: 130 passing tests.
+- Native AMD64 and ARM64 qualification: successful run
+  [52047202275](https://github.com/piggei/ghostfolio/actions/runs/52047202275).
+- Native qualification used controller
+  `34f638ba60c3f764830e50ee79e39193439086c8` and the immutable NG build 77 image.
+- The final controller adds only the preparation environment declaration.
+
+The native evidence applies to the unchanged executable implementation.
+The final environment behavior and production publication remain deployment
+checks. HA 3.109.1 has not yet been published.
+
+The following historical checkpoints are retained as development evidence.
+Where they describe older controllers, triggers or numbering conventions,
+the current contract documented above takes precedence.
+
+## Historical controller: HA release recovery maintenance
+
+Controller `f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa`
+fixed Angular chunk qualification and artifact selection across partial
+workflow reruns.
 
 The recovery mechanism successfully published Home Assistant 3.105.1
 from Ghostfolio NG integration-3.105.0-46 in workflow run 49177866463.
-
-The controller checkpoints below are retained as historical evidence.
 
 ## Scope and review status
 
@@ -161,13 +222,16 @@ NG workflow.
 ## Event and source provenance
 
 The automatic trigger is `workflow_run` for `Publish integration Docker release`,
-activity `completed`, branch `integration/ghostfolio-all-pr`. A coarse job
+activity `completed`, without a workflow-level branch filter.
+The resolver validates the canonical legacy branch or promotion tag. A coarse job
 condition excludes unsuccessful predecessors. The Node validator then checks:
 
 - Caller and event repository exactly `piggei/ghostfolio`.
 - Execution on the fork default branch `refs/heads/main`, with a full SHA.
 - Event action `completed`; exact NG branch, workflow path and workflow name.
-- NG event only `push` or `workflow_dispatch`, never a PR event.
+- Legacy NG events allow `push` or `workflow_dispatch`.
+- Promoted NG releases require an authorized promotion tag push.
+- PR events are never accepted.
 - Source/head repository exactly the expected fork, not an external fork.
 - Positive safe-integer run ID, number, attempt and workflow ID; lowercase full
   40-character source commit.
@@ -176,8 +240,9 @@ condition excludes unsuccessful predecessors. The Node validator then checks:
 The registered workflow is read from the fixed GitHub API endpoint. The canonical
 run must match its ID/path/name and the triggering event's run ID, attempt, number
 and commit. Both canonical status and conclusion must be `completed`/`success`.
-The approved HA provenance validator also requires a single matching successful
-`release` job in the explicitly selected latest attempt. Earlier attempts are
+The approved HA provenance validator checks the complete required promotion
+and candidate job evidence. Legacy releases retain their single matching
+successful `release` job requirement. Earlier attempts are
 never combined to manufacture success. The canonical run is checked again after
 release, OCI and HA-registry validation; a retry starting during resolution fails.
 
@@ -195,8 +260,9 @@ publication authorization, even when its purpose is recovery or bootstrap.
 The validator reads `package.json` as JSON at the canonical NG commit. It never
 checks out or executes that source. The version must have exactly three numeric
 components. The release tag is constructed from the existing generator contract:
-`integration-<package-version>-<NG-run-number>`. The current NG workflow derives
-the suffix from `GITHUB_RUN_NUMBER`, not the attempt number.
+`integration-<package-version>-<build-number>`. Legacy builds through 56
+use the original publication run number. Promoted builds use the
+qualified candidate run number plus 56.
 
 Only that tag is queried. There is no latest-release query and no lookup of the
 mutable `integration` image tag. The GitHub release must be published, non-draft,
@@ -292,7 +358,7 @@ digests and registry identities.
 The reference is literal and cannot be supplied through event fields:
 
 ```text
-piggei/ghostfolio/.github/workflows/home-assistant-addon.yml@f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa
+piggei/ghostfolio/.github/workflows/home-assistant-addon.yml@3bf003d0fbc198f49355ad5ab28ff6911dbc90e6
 ```
 
 The resolver checks out only its trusted default-branch revision (`github.sha`)
@@ -402,8 +468,9 @@ environment. This creates a temporary source snapshot, not a branch or worktree:
   set -euo pipefail
   task03_contract="$(mktemp -d)"
   trap 'rm -rf "$task03_contract"' EXIT
-  git archive f7e0e85a8c72a5783e75a4ba6f0982d2a4dd00fa \
+  git archive 3bf003d0fbc198f49355ad5ab28ff6911dbc90e6 \
     scripts/home-assistant-addon-github.mjs \
+    scripts/home-assistant-addon-ng-provenance.mjs \
     scripts/home-assistant-addon-http-read.mjs \
     scripts/home-assistant-addon-oci.mjs \
     scripts/home-assistant-addon-release.mjs \
