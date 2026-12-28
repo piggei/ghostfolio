@@ -1,5 +1,45 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.110.1
+
+### Official Ghostfolio updates
+
+#### [Ghostfolio 3.110.1](https://github.com/ghostfolio/ghostfolio/releases/tag/3.110.1)
+
+##### Added
+
+- Added a confirmation dialog to the close holding button of the holding detail dialog
+
+##### Changed
+
+- Improved the style of the action buttons in the benchmark detail dialog on mobile
+- Improved the style of the action buttons in the holding detail dialog on mobile
+- Improved the get quotes functionality of the _Financial Modeling Prep_ service by setting the market state based on the timestamp of the quote
+- Upgraded `papaparse` from version `5.7.0` to `5.7.2`
+
+##### Fixed
+
+- Fixed the visibility of the close holding button in the holding detail dialog
+- Fixed the parsing of text columns and dates with a time zone in the import of activities from CSV files
+- Fixed the value of the accounts if the exchange rate is missing
+- Fixed the buying power in the portfolio summary if the exchange rate is missing
+- Fixed the allocations on the public page if the exchange rate is missing
+- Fixed the status of the Ghostfolio data provider if the subscription has expired
+
+##### Special Thanks
+
+- @divitperiwal
+
+### Integration-specific changes
+
+- docs: align Home Assistant promotion instructions (30995bcf7)
+- fix(benchmark): return an empty series when market data is unavailable (5057e8837)
+- fix(portfolio): preserve valuation availability through FX bootstrap (c76f934df)
+- Merge Ghostfolio 3.110.1 into Ghostfolio NG (f9622030f)
+- fix(prisma): use default error formatting (00e999001)
+- fix(i18n): shorten benchmark market column labels (3825f0846)
+- fix(dev): start Docker automatically when unavailable (d51de3c0a)
+
 ## 3.109.1
 
 ### Integration-specific changes
