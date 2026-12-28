@@ -266,19 +266,6 @@ export function retagReleaseCompose(template, sourceImage, targetImage) {
   return template.replace(sourceImage, targetImage);
 }
 
-export function ngAdditionalReleaseNotes() {
-  return (
-    `## Fear & Greed Index\n\n` +
-    `Markets now includes a sentiment gauge and a one-year historical chart, ` +
-    `powered by FearGreedFlow by default. The gauge respects the user's ` +
-    `numeric locale and displays up to one decimal place. Users can hide ` +
-    `the index in their settings, and Zen mode always hides it. ` +
-    `Provider failures are handled through validated caching and bounded ` +
-    `HTTP responses. See upstream ` +
-    `[PR #8693](https://github.com/ghostfolio/ghostfolio/pull/8693).\n\n`
-  );
-}
-
 export function generateRelease() {
   const {
     IMAGE: image,
@@ -357,7 +344,6 @@ export function generateRelease() {
     `instructions, see the [Ghostfolio-NG documentation]` +
     `(https://github.com/${repository}/blob/integration/ghostfolio-all-pr/README-NG.md).\n\n` +
     brokerImportReleaseNotes(repository) +
-    ngAdditionalReleaseNotes() +
     `## Release information\n\n` +
     `- Source commit: [${sha.slice(0, 9)}](https://github.com/${repository}/commit/${sha})\n` +
     `- Docker image: \`${image}:${tag}\`\n` +
