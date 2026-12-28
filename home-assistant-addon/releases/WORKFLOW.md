@@ -3,8 +3,10 @@
 This document describes the production release path for the Ghostfolio-NG
 Home Assistant add-on in `piggei/ghostfolio`.
 
-The current implementation has two cooperating workflows:
+The distribution uses four cooperating workflows:
 
+- `.github/workflows/ghostfolio-ng-candidate-test.yml` qualifies the candidate
+  and preserves both architecture images and their evidence.
 - `.github/workflows/integration-release.yml` publishes a verified
   Ghostfolio-NG integration release.
 - `.github/workflows/ghostfolio-ng-ha-orchestrator.yml` resolves a
@@ -13,34 +15,35 @@ The current implementation has two cooperating workflows:
   publishes the add-on images, then activates the release metadata.
 
 The reusable publisher is called at the immutable revision
-`d78d0e7939c4e7b70eeda9b628244e9f5c47656c`. The orchestrator checks out
+`3bf003d0fbc198f49355ad5ab28ff6911dbc90e6`. The orchestrator checks out
 that same revision as a read-only validation contract and passes it as
 `addon_source_revision`.
 
 ## Production trigger: Ghostfolio-NG to Home Assistant
 
-The normal production path is automatic:
+1. A push to a versioned branch such as
+   `integration/ghostfolio-3.110.1-candidate` starts
+   **Test Ghostfolio-NG Docker candidate**. This workflow qualifies the
+   workspace and PostgreSQL test suites, then builds and tests the AMD64 and
+   ARM64 images and stores them as artifacts.
+2. An authorized publisher aligns the protected `integration/ghostfolio-all-pr`
+   branch with the exact qualified commit and pushes a protected
+   `ng-promote-RUN_ID-ATTEMPT-SHA` tag. The tag binds the candidate run,
+   the attempt and the full commit SHA.
+3. The tag starts **Publish integration Docker release**. The workflow verifies
+   authorization and candidate evidence, then promotes the qualified image
+   artifacts and publishes the release and its immutable source references.
+4. A successful promotion emits the `workflow_run` event consumed by the
+   Home Assistant orchestrator on `main`.
+5. The orchestrator validates the completed promotion run, release, Git tag,
+   source image and current Home Assistant release contract. It calls the
+   reusable publisher with the immutable release inputs.
+6. The publisher reserves an add-on version, qualifies both architectures,
+   publishes the final images and activates metadata.
 
-1. A push to `integration/ghostfolio-all-pr` starts
-   **Publish integration Docker release**.
-2. The NG workflow verifies the integration and builds/tests the
-   AMD64 and ARM64 images.
-3. The NG release job publishes the integration release and its
-   immutable source references.
-4. After the NG workflow completes successfully, GitHub emits a
-   `workflow_run` event for the orchestrator.
-5. The orchestrator validates the completed NG run, release, Git tag,
-   source image and current HA release contract.
-6. The orchestrator calls the reusable HA publisher using the five
-   immutable release inputs.
-7. The HA publisher reserves an add-on version, qualifies both
-   architectures, publishes the final images and activates metadata.
-
-The orchestrator listens only for completed runs of
-**Publish integration Docker release** on
-`integration/ghostfolio-all-pr`. It runs from `main`, and its job
-requires the event to belong to `piggei/ghostfolio` and the default
-branch ref `refs/heads/main`.
+A normal push to `integration/ghostfolio-all-pr` updates the integration head.
+Production publication requires the authorized promotion tag. The orchestrator
+runs from `refs/heads/main` in `piggei/ghostfolio`.
 
 A successful NG run is necessary but not sufficient: the orchestrator
 also verifies the release provenance and the actual GHCR source image.
@@ -71,10 +74,12 @@ The orchestrator identifies the registered NG workflow by its path,
 name and workflow ID. It requires the run to match:
 
 - Repository: `piggei/ghostfolio`
-- Branch: `integration/ghostfolio-all-pr`
+- Ref: a valid `ng-promote-RUN_ID-ATTEMPT-SHA` tag for current runs, or
+  `integration/ghostfolio-all-pr` for historical runs
 - Workflow: `.github/workflows/integration-release.yml`
 - Workflow name: `Publish integration Docker release`
-- Event: `push` or an explicitly requested `workflow_dispatch`
+- Event: `push` for promotion tags. For historical branch runs, `push` or
+  `workflow_dispatch`.
 - Status: `completed`
 - Conclusion: `success`
 
@@ -99,15 +104,16 @@ newer release has already been recorded.
 ## Reusable publisher inputs and outputs
 
 The reusable workflow
-`.github/workflows/home-assistant-addon.yml` requires five strings:
+`.github/workflows/home-assistant-addon.yml` accepts five required strings and an optional tooling revision:
 
-| Input                   | Meaning and validation                                      |
-| ----------------------- | ----------------------------------------------------------- |
-| `integration_tag`       | Published NG tag in the form `integration-X.Y.Z-N`          |
-| `source_commit`         | Full 40-character source commit SHA                         |
-| `source_image`          | Immutable `ghcr.io/piggei/ghostfolio-ng@sha256:…` reference |
-| `ghostfolio_version`    | Three-component upstream application version                |
-| `addon_source_revision` | Full approved SHA of the HA publisher implementation        |
+| Input                    | Meaning and validation                                      |
+| ------------------------ | ----------------------------------------------------------- |
+| `integration_tag`        | Published NG tag in the form `integration-X.Y.Z-N`          |
+| `source_commit`          | Full 40-character source commit SHA                         |
+| `source_image`           | Immutable `ghcr.io/piggei/ghostfolio-ng@sha256:…` reference |
+| `ghostfolio_version`     | Three-component upstream application version                |
+| `addon_source_revision`  | Full approved SHA of the HA publisher implementation        |
+| `qualification_revision` | Optional approved SHA of the HA qualification tooling       |
 
 The publisher validates the identity against the NG GitHub Release,
 tag, source commit, package version, immutable source image and
@@ -277,7 +283,7 @@ The latest end-to-end verified release is:
 | NG integration tag    | `integration-3.99.0-24`                    |
 | NG source commit      | `f0c04418df139244ff6a41443a2ca08407993a01` |
 | HA add-on version     | `3.99.3`                                   |
-| HA publisher revision | `d78d0e7939c4e7b70eeda9b628244e9f5c47656c` |
+| HA publisher revision | `3bf003d0fbc198f49355ad5ab28ff6911dbc90e6` |
 | HA activation commit  | `96854aab978dc4b6554f614ef9f3460197271a8c` |
 
 Both AMD64 and ARM64 images were qualified and published, the HA
