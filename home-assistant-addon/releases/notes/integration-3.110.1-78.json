@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "integration_tag": "integration-3.110.1-78",
+    "source_commit": "30995bcf743a8d061dedf0fbf8527801167f35e4",
+    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:21d5887180b5b898bf21f5dc184e77d87b80c085b94f1cbc45bd553290d4bdc1",
+    "ghostfolio_version": "3.110.1",
+    "addon_source_revision": "3bf003d0fbc198f49355ad5ab28ff6911dbc90e6"
+  },
+  "sections": [
+    "## Official Ghostfolio updates\n\n### [Ghostfolio 3.110.1](https://github.com/ghostfolio/ghostfolio/releases/tag/3.110.1)\n\n#### Added\n\n- Added a confirmation dialog to the close holding button of the holding detail dialog\n\n#### Changed\n\n- Improved the style of the action buttons in the benchmark detail dialog on mobile\n- Improved the style of the action buttons in the holding detail dialog on mobile\n- Improved the get quotes functionality of the _Financial Modeling Prep_ service by setting the market state based on the timestamp of the quote\n- Improved the language localization for German (`de`)\n- Upgraded `papaparse` from version `5.7.0` to `5.7.2`\n\n#### Fixed\n\n- Fixed the visibility of the close holding button in the holding detail dialog\n- Fixed the parsing of text columns and dates with a time zone in the import of activities from CSV files\n- Fixed the value of the accounts if the exchange rate is missing\n- Fixed the buying power in the portfolio summary if the exchange rate is missing\n- Fixed the allocations on the public page if the exchange rate is missing\n- Fixed the status of the Ghostfolio data provider if the subscription has expired\n\n#### Special Thanks\n\n- @divitperiwal\n- @dtslvr\n- @KenTandrian",
+    "## Integration-specific changes\n\n- docs: align Home Assistant promotion instructions (30995bcf7)\n- fix(benchmark): return an empty series when market data is unavailable (5057e8837)\n- fix(portfolio): preserve valuation availability through FX bootstrap (c76f934df)\n- Merge Ghostfolio 3.110.1 into Ghostfolio NG (f9622030f)\n- fix(prisma): use default error formatting (00e999001)\n- fix(i18n): shorten benchmark market column labels (3825f0846)\n- fix(dev): start Docker automatically when unavailable (d51de3c0a)"
+  ]
+}
