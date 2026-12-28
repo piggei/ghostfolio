@@ -5,9 +5,12 @@ import { DataProviderModule } from '@ghostfolio/api/services/data-provider/data-
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { MarketDataModule } from '@ghostfolio/api/services/market-data/market-data.module';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { SymbolModule } from '@ghostfolio/api/services/symbol/symbol.module';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import { Activity, Filter } from '@ghostfolio/common/interfaces';
+import type { UserWithSettings } from '@ghostfolio/common/types';
 import { AssetSubClass } from '@ghostfolio/prisma/browser';
 
 import { Test } from '@nestjs/testing';
@@ -344,23 +347,114 @@ describe('ActivityMatchedBenchmarkService', () => {
     }
   );
 
-  it('rejects a missing benchmark symbol', async () => {
-    get.mockResolvedValue(undefined);
+  it.each([undefined, {}])(
+    'returns the standard empty series when benchmark market data is missing (%j)',
+    async (benchmark) => {
+      get.mockResolvedValue(benchmark);
+      await expect(service.getMarketDataForUser(input())).resolves.toEqual({
+        marketData: []
+      });
+      expect(getActivitiesForPortfolioCalculator).not.toHaveBeenCalled();
+      expect(getHistoricalPrices).not.toHaveBeenCalled();
+    }
+  );
+
+  it('rejects invalid benchmark currency metadata', async () => {
+    get.mockResolvedValue({ currency: 'unknown' });
     await expect(service.getMarketDataForUser(input())).rejects.toThrow(
-      'Missing benchmark symbol: SPY'
+      'Invalid benchmark currency: SPY'
     );
     expect(getActivitiesForPortfolioCalculator).not.toHaveBeenCalled();
-    expect(getHistoricalPrices).not.toHaveBeenCalled();
   });
 
-  it.each([undefined, 'unknown'])(
-    'rejects missing or invalid benchmark currency %s',
-    async (currency) => {
-      get.mockResolvedValue({ currency });
-      await expect(service.getMarketDataForUser(input())).rejects.toThrow(
-        'Invalid benchmark currency: SPY'
+  it('keeps the subscription of the requester and retries an empty series for the shared portfolio', async () => {
+    const subscription = {
+      type: SubscriptionType.Basic
+    } as UserWithSettings['subscription'];
+    get.mockResolvedValueOnce(undefined);
+    const request = input({ subscription, userId: 'portfolio-owner' });
+
+    await expect(service.getMarketDataForUser(request)).resolves.toEqual({
+      marketData: []
+    });
+    const recovered = await service.getMarketDataForUser(request);
+
+    expect(get).toHaveBeenNthCalledWith(1, {
+      dataGatheringItem: { dataSource: DataSource.YAHOO, symbol: 'SPY' },
+      subscription
+    });
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(getActivitiesForPortfolioCalculator).toHaveBeenCalledWith(
+      expect.objectContaining({ filters, userId: 'portfolio-owner' })
+    );
+    expect(recovered.marketData).not.toHaveLength(0);
+  });
+
+  it.each([
+    {
+      subscriptionEnabled: true,
+      type: SubscriptionType.Basic,
+      usePersisted: true
+    },
+    {
+      subscriptionEnabled: true,
+      type: SubscriptionType.Premium,
+      usePersisted: false
+    },
+    {
+      subscriptionEnabled: false,
+      type: SubscriptionType.Basic,
+      usePersisted: false
+    }
+  ])(
+    'uses the allowed price source for %j',
+    async ({ subscriptionEnabled, type, usePersisted }) => {
+      const configuration = {
+        get: (name: string) =>
+          name === 'ENABLE_FEATURE_SUBSCRIPTION' && subscriptionEnabled
+      };
+      const provider = new DataProviderService(
+        configuration as ConfigurationService,
+        [],
+        {} as never,
+        {} as never,
+        {} as never,
+        {} as never
       );
-      expect(getActivitiesForPortfolioCalculator).not.toHaveBeenCalled();
+      jest.spyOn(provider, 'getDataProvider').mockReturnValue({
+        getDataProviderInfo: () => ({ isPremium: true })
+      } as never);
+      const getQuotes = jest.spyOn(provider, 'getQuotes').mockResolvedValue({
+        'YAHOO-SPY': { currency: 'EUR', marketPrice: 15 }
+      } as never);
+      const getLatest = jest.fn().mockResolvedValue({ marketPrice: 15 });
+      const symbolService = new SymbolService(
+        provider,
+        { getLatest } as unknown as MarketDataService,
+        {
+          getSymbolProfiles: jest.fn().mockResolvedValue([{ currency: 'EUR' }])
+        } as unknown as SymbolProfileService
+      );
+      get.mockImplementation(symbolService.get.bind(symbolService));
+      const subscription = { type } as UserWithSettings['subscription'];
+
+      const result = await service.getMarketDataForUser(
+        input({ subscription })
+      );
+
+      expect(result.marketData).not.toHaveLength(0);
+      expect(getLatest).toHaveBeenCalledTimes(usePersisted ? 1 : 0);
+      expect(getQuotes).toHaveBeenCalledTimes(usePersisted ? 0 : 1);
+
+      if (usePersisted) {
+        getLatest.mockResolvedValue(null);
+        await expect(
+          service.getMarketDataForUser(input({ subscription }))
+        ).resolves.toEqual({
+          marketData: []
+        });
+        expect(getQuotes).not.toHaveBeenCalled();
+      }
     }
   );
 

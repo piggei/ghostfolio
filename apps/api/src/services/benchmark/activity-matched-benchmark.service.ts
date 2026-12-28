@@ -97,8 +97,11 @@ export class ActivityMatchedBenchmarkService {
       dataGatheringItem: { dataSource, symbol },
       subscription
     });
-    if (!benchmark) throw new Error(`Missing benchmark symbol: ${symbol}`);
-    if (!benchmark.currency || !isCurrency(benchmark.currency)) {
+    if (!benchmark?.currency) {
+      return { marketData: [] };
+    }
+
+    if (!isCurrency(benchmark.currency)) {
       throw new Error(`Invalid benchmark currency: ${symbol}`);
     }
 
