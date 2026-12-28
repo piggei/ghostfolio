@@ -8,14 +8,16 @@ export interface PortfolioDetails {
   accounts: {
     [id: string]: {
       balance: number;
-      cashValueInBaseCurrency?: number;
+      /** Null indicates a cash projection whose exchange rate is missing. */
+      cashValueInBaseCurrency?: number | null;
       cashValueInPercentage?: number;
       currency?: string | null;
       hasMissingExchangeRate?: boolean;
       name?: string | null;
       /** Only set if the activities are filtered by a single holding */
       quantity?: number;
-      valueInBaseCurrency: number;
+      /** Known portion. Absent when no part can be valued. */
+      valueInBaseCurrency?: number;
       valueInPercentage?: number;
     };
   };
@@ -41,8 +43,10 @@ export interface PortfolioDetails {
       cashValueInBaseCurrency?: number;
       cashValueInPercentage?: number;
       currency?: string | null;
+      hasMissingExchangeRate?: boolean;
       name?: string | null;
-      valueInBaseCurrency: number;
+      /** Known portion. Absent when no part can be valued. */
+      valueInBaseCurrency?: number;
       valueInPercentage?: number;
     };
   };

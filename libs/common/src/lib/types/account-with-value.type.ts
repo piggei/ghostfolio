@@ -4,9 +4,10 @@ import { AccountWithBalance } from './account-with-balance.type';
 
 export type AccountWithValue = AccountWithBalance & {
   activitiesCount: number;
-  allocationInPercentage: number;
+  allocationInPercentage?: number;
   balanceInBaseCurrency?: number;
   dividendInBaseCurrency: number;
+  hasMissingExchangeRate?: boolean;
   interestInBaseCurrency: number;
   platform?: Platform | null;
   /** Only set if the accounts are filtered by a single holding */

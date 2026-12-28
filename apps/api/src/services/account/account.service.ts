@@ -349,12 +349,14 @@ export class AccountService {
   }
 
   public async getCashDetails({
+    allowMissingRate = false,
     currency,
     filters = [],
     userId,
     withExcludedAccounts = false,
     withHiddenCash = false
   }: {
+    allowMissingRate?: boolean;
     currency: string;
     filters?: Filter[];
     userId: string;
@@ -401,7 +403,8 @@ export class AccountService {
       const convertedBalance = this.exchangeRateDataService.toFinancialCurrency(
         account.balance,
         account.currency ?? currency,
-        currency
+        currency,
+        { allowMissingRate }
       );
 
       if (convertedBalance === undefined) {

@@ -387,27 +387,26 @@ export class PortfolioService {
           this.exchangeRateDataService.toFinancialCurrency(
             account.balance,
             account.currency ?? userCurrency,
-            userCurrency
+            userCurrency,
+            { allowMissingRate: true }
           );
 
-        const valueOfAccountInBaseCurrency =
-          details.accounts[account.id]?.valueInBaseCurrency ?? 0;
-
+        const detailsAccount = details.accounts[account.id];
+        const valueInBaseCurrency = detailsAccount
+          ? detailsAccount.valueInBaseCurrency
+          : balanceInBaseCurrency === undefined
+            ? undefined
+            : 0;
         const hasMissingExchangeRate =
           balanceInBaseCurrency === undefined ||
-          Boolean(details.accounts[account.id]?.hasMissingExchangeRate);
-
-        // Omit the value only if no part of the account can be converted
-        const valueInBaseCurrency =
-          hasMissingExchangeRate && valueOfAccountInBaseCurrency === 0
-            ? undefined
-            : valueOfAccountInBaseCurrency;
+          Boolean(detailsAccount?.hasMissingExchangeRate);
 
         const result = {
           ...account,
           activitiesCount,
           balanceInBaseCurrency,
           dividendInBaseCurrency,
+          ...(hasMissingExchangeRate ? { hasMissingExchangeRate } : {}),
           interestInBaseCurrency,
           valueInBaseCurrency,
           allocationInPercentage: 0,
@@ -418,7 +417,8 @@ export class PortfolioService {
               : this.exchangeRateDataService.toFinancialCurrency(
                   valueInBaseCurrency,
                   userCurrency,
-                  account.currency ?? userCurrency
+                  account.currency ?? userCurrency,
+                  { allowMissingRate: true }
                 )
         };
 
@@ -486,9 +486,14 @@ export class PortfolioService {
       );
     }
 
+    const hasMissingExchangeRate = accounts.some(
+      (account) => account.hasMissingExchangeRate
+    );
+
     for (const account of accounts) {
-      account.allocationInPercentage =
-        totalValueInBaseCurrency.toNumber() > Number.EPSILON
+      account.allocationInPercentage = hasMissingExchangeRate
+        ? undefined
+        : totalValueInBaseCurrency.gt(Number.EPSILON)
           ? Big(account.valueInBaseCurrency ?? 0)
               .div(totalValueInBaseCurrency)
               .toNumber()
@@ -498,10 +503,23 @@ export class PortfolioService {
     return {
       accounts,
       activitiesCount,
-      totalBalanceInBaseCurrency: totalBalanceInBaseCurrency.toNumber(),
+      ...(hasMissingExchangeRate ? { hasMissingExchangeRate } : {}),
+      totalBalanceInBaseCurrency:
+        !hasMissingExchangeRate ||
+        accounts.some(
+          ({ balanceInBaseCurrency }) => balanceInBaseCurrency !== undefined
+        )
+          ? totalBalanceInBaseCurrency.toNumber()
+          : undefined,
       totalDividendInBaseCurrency: totalDividendInBaseCurrency.toNumber(),
       totalInterestInBaseCurrency: totalInterestInBaseCurrency.toNumber(),
-      totalValueInBaseCurrency: totalValueInBaseCurrency.toNumber()
+      totalValueInBaseCurrency:
+        !hasMissingExchangeRate ||
+        accounts.some(
+          ({ valueInBaseCurrency }) => valueInBaseCurrency !== undefined
+        )
+          ? totalValueInBaseCurrency.toNumber()
+          : undefined
     };
   }
 
@@ -717,6 +735,7 @@ export class PortfolioService {
       await portfolioCalculator.getSnapshot();
 
     const cashDetails = await this.accountService.getCashDetails({
+      allowMissingRate: true,
       filters,
       userId,
       withHiddenCash,
@@ -970,7 +989,13 @@ export class PortfolioService {
     return {
       accounts,
       createdAt,
-      hasErrors,
+      hasErrors:
+        hasErrors ||
+        Boolean(cashDetails.hasErrors) ||
+        Object.values(accounts).some(
+          (account) => account.hasMissingExchangeRate
+        ) ||
+        (summary !== undefined && summary.cash === undefined),
       holdings,
       markets,
       marketsAdvanced,
@@ -1899,8 +1924,14 @@ export class PortfolioService {
 
     const cashBalanceInBaseCurrency =
       summary?.cash === undefined
-        ? (summary?.totalCashInBaseCurrency ?? 0)
+        ? undefined
         : new Big(summary.cash).plus(summary.emergencyFund.cash).toNumber();
+    const hasUnvaluedEmergencyFundHoldings = holdings.some(
+      ({ quantity, tags, valueInBaseCurrency }) =>
+        quantity !== 0 &&
+        valueInBaseCurrency === undefined &&
+        tags?.some(({ id }) => id === TAG_ID_EMERGENCY_FUND)
+    );
 
     const emergencyFundInBaseCurrency = userSettings.emergencyFund ?? 0;
 
@@ -1964,7 +1995,9 @@ export class PortfolioService {
             }),
             // The coverage is only meaningful once an emergency fund has been
             // set up, either by an amount or by the tagged holdings
-            ...(totalEmergencyFundInBaseCurrency > 0
+            ...(totalEmergencyFundInBaseCurrency > 0 &&
+            cashBalanceInBaseCurrency !== undefined &&
+            !hasUnvaluedEmergencyFundHoldings
               ? [
                   new EmergencyFundCoverage({
                     cashBalanceInBaseCurrency,
@@ -2042,12 +2075,18 @@ export class PortfolioService {
           (summary?.activityCount ?? 0) > 0
             ? await this.rulesService.evaluate(
                 [
-                  new AccountClusterRiskCurrentInvestment({
-                    accounts,
-                    languageCode,
-                    exchangeRateDataService: this.exchangeRateDataService,
-                    i18nService: this.i18nService
-                  }),
+                  ...(Object.values(accounts).some(
+                    (account) => account.hasMissingExchangeRate
+                  )
+                    ? []
+                    : [
+                        new AccountClusterRiskCurrentInvestment({
+                          accounts,
+                          languageCode,
+                          exchangeRateDataService: this.exchangeRateDataService,
+                          i18nService: this.i18nService
+                        })
+                      ]),
                   new AccountClusterRiskSingleAccount({
                     accounts,
                     languageCode,
@@ -2837,6 +2876,7 @@ export class PortfolioService {
     }).toNumber();
 
     const recordedCash = await this.accountService.getCashDetails({
+      allowMissingRate: true,
       userId,
       currency: userCurrency,
       withHiddenCash: true
@@ -2857,6 +2897,7 @@ export class PortfolioService {
       valueOfExcludedActivitiesInBaseCurrency
     ] = await Promise.all([
       this.accountService.getCashDetails({
+        allowMissingRate: true,
         userId,
         currency: userCurrency,
         withExcludedAccounts: true
@@ -3104,133 +3145,110 @@ export class PortfolioService {
         }
       );
 
-      if (account) {
-        // The cash balance is not part of a holding or of an asset class other
-        // than liquidity and would distort the value and thus the allocation
-        // per account and platform
-        const balanceInBaseCurrency =
-          account.cashManagement?.includeCashInPortfolio === false ||
-          filterBySymbol ||
-          isFilteredByAssetClassOtherThanLiquidity
-            ? 0
-            : this.exchangeRateDataService.toFinancialCurrency(
-                account.balance,
-                account.currency ?? userCurrency,
-                userCurrency
-              );
-        const knownCash = balanceInBaseCurrency ?? 0;
-
-        accounts[currentAccountId] = {
-          balance: account.balance,
-          currency: account.currency,
-          name: account.name,
-          cashValueInBaseCurrency: balanceInBaseCurrency,
-          ...(balanceInBaseCurrency === undefined
-            ? { hasMissingExchangeRate: true }
-            : {}),
-          valueInBaseCurrency: knownCash
-        };
-
-        if (platforms[currentPlatformId]) {
-          if (balanceInBaseCurrency !== undefined) {
-            platforms[currentPlatformId].cashValueInBaseCurrency =
-              (platforms[currentPlatformId].cashValueInBaseCurrency ?? 0) +
-              balanceInBaseCurrency;
-          }
-          platforms[currentPlatformId].valueInBaseCurrency = new Big(
-            platforms[currentPlatformId].valueInBaseCurrency
-          )
-            .plus(knownCash)
-            .toNumber();
-        } else {
-          platforms[currentPlatformId] = {
-            balance: account.balance,
-            currency: account.currency,
-            name: account.platform?.name,
-            cashValueInBaseCurrency: balanceInBaseCurrency,
-            valueInBaseCurrency: knownCash
-          };
-        }
-      }
-
-      if (ordersByAccount.length === 0) {
+      if (!account && ordersByAccount.length === 0) {
         continue;
       }
 
-      const quantityByAssetProfileIdentifier: { [id: string]: Big } = {};
+      // Cash outside the selection is not a component of this valuation.
+      const includesCash =
+        account &&
+        account.cashManagement?.includeCashInPortfolio !== false &&
+        !filterBySymbol &&
+        !isFilteredByAssetClassOtherThanLiquidity;
+      const cashValueInBaseCurrency = includesCash
+        ? this.exchangeRateDataService.toFinancialCurrency(
+            account.balance,
+            account.currency ?? userCurrency,
+            userCurrency,
+            { allowMissingRate: true }
+          )
+        : account
+          ? 0
+          : undefined;
+
+      const quantityByAssetProfileIdentifier: Record<string, Big> = {};
       let quantityOfAccount = new Big(0);
-      let valueOfAccountInBaseCurrency = new Big(0);
+      let knownValue =
+        includesCash &&
+        account.balance !== 0 &&
+        cashValueInBaseCurrency !== undefined
+          ? new Big(cashValueInBaseCurrency)
+          : undefined;
+      let hasMissingExchangeRate = Boolean(
+        includesCash && cashValueInBaseCurrency === undefined
+      );
 
       for (const { assetProfile, quantity, type } of ordersByAccount) {
-        const assetProfileIdentifier = getAssetProfileIdentifier(assetProfile);
-        const currentQuantityOfSymbol = new Big(quantity).mul(getFactor(type));
+        const identifier = getAssetProfileIdentifier(assetProfile);
+        const signedQuantity = new Big(quantity).mul(getFactor(type));
 
-        quantityByAssetProfileIdentifier[assetProfileIdentifier] = (
-          quantityByAssetProfileIdentifier[assetProfileIdentifier] ?? new Big(0)
-        ).plus(currentQuantityOfSymbol);
-
-        quantityOfAccount = quantityOfAccount.plus(currentQuantityOfSymbol);
-
-        valueOfAccountInBaseCurrency = valueOfAccountInBaseCurrency.plus(
-          currentQuantityOfSymbol.mul(
-            portfolioItemsNow[assetProfileIdentifier]
-              ?.marketPriceInBaseCurrency ?? 0
-          )
-        );
+        quantityOfAccount = quantityOfAccount.plus(signedQuantity);
+        quantityByAssetProfileIdentifier[identifier] = (
+          quantityByAssetProfileIdentifier[identifier] ?? new Big(0)
+        ).plus(signedQuantity);
       }
 
-      const hasMissingExchangeRate = Object.entries(
+      for (const [identifier, quantity] of Object.entries(
         quantityByAssetProfileIdentifier
-      ).some(([assetProfileIdentifier, quantity]) => {
-        return (
-          !quantity.eq(0) &&
-          Boolean(
-            portfolioItemsNow[assetProfileIdentifier]?.hasMissingExchangeRate
-          )
-        );
+      )) {
+        if (quantity.eq(0)) {
+          continue;
+        }
+
+        const position = portfolioItemsNow[identifier];
+        if (position?.hasMissingExchangeRate) {
+          hasMissingExchangeRate = true;
+        } else {
+          knownValue = (knownValue ?? new Big(0)).plus(
+            quantity.mul(position?.marketPriceInBaseCurrency ?? 0)
+          );
+        }
+      }
+
+      const valueInBaseCurrency =
+        knownValue?.toNumber() ?? (hasMissingExchangeRate ? undefined : 0);
+      const balance = account?.balance ?? 0;
+      const currency = account?.currency;
+
+      accounts[currentAccountId] = {
+        balance,
+        cashValueInBaseCurrency: includesCash
+          ? (cashValueInBaseCurrency ?? null)
+          : cashValueInBaseCurrency,
+        currency,
+        ...(hasMissingExchangeRate ? { hasMissingExchangeRate } : {}),
+        name: account?.name,
+        quantity:
+          filterBySymbol && ordersByAccount.length > 0
+            ? quantityOfAccount.toNumber()
+            : undefined,
+        valueInBaseCurrency
+      };
+
+      const platform = (platforms[currentPlatformId] ??= {
+        balance,
+        currency,
+        name: account?.platform?.name
       });
 
-      // The quantity is only meaningful if the activities are filtered by a
-      // single holding
-      const quantityOfHolding = filterBySymbol
-        ? quantityOfAccount.toNumber()
-        : undefined;
-
-      if (accounts[currentAccountId]) {
-        accounts[currentAccountId].quantity = quantityOfHolding;
-        accounts[currentAccountId].valueInBaseCurrency = new Big(
-          accounts[currentAccountId].valueInBaseCurrency
+      if (cashValueInBaseCurrency !== undefined) {
+        platform.cashValueInBaseCurrency = new Big(
+          platform.cashValueInBaseCurrency ?? 0
         )
-          .plus(valueOfAccountInBaseCurrency)
+          .plus(cashValueInBaseCurrency)
           .toNumber();
-
-        if (hasMissingExchangeRate) {
-          accounts[currentAccountId].hasMissingExchangeRate = true;
-        }
-      } else {
-        accounts[currentAccountId] = {
-          balance: 0,
-          currency: account?.currency,
-          ...(hasMissingExchangeRate ? { hasMissingExchangeRate: true } : {}),
-          name: account?.name,
-          quantity: quantityOfHolding,
-          valueInBaseCurrency: valueOfAccountInBaseCurrency.toNumber()
-        };
       }
 
-      if (platforms[currentPlatformId]) {
-        platforms[currentPlatformId].valueInBaseCurrency = new Big(
-          platforms[currentPlatformId].valueInBaseCurrency
+      if (valueInBaseCurrency !== undefined) {
+        platform.valueInBaseCurrency = new Big(
+          platform.valueInBaseCurrency ?? 0
         )
-          .plus(valueOfAccountInBaseCurrency)
+          .plus(valueInBaseCurrency)
           .toNumber();
-      } else {
-        platforms[currentPlatformId] = {
-          balance: 0,
-          currency: account?.currency,
-          name: account?.platform?.name,
-          valueInBaseCurrency: valueOfAccountInBaseCurrency.toNumber()
-        };
+      }
+
+      if (hasMissingExchangeRate) {
+        platform.hasMissingExchangeRate = true;
       }
     }
 

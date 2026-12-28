@@ -9,14 +9,16 @@ import type { Order } from '@ghostfolio/prisma/browser';
 export interface PublicPortfolioResponse extends PublicPortfolioResponseV1 {
   alias?: string;
   hasDetails: boolean;
+  /** Open positions without a valuation prevent allocation of the whole portfolio. */
+  hasIncompleteAllocations?: boolean;
   holdings: (Pick<
     PortfolioPosition,
-    | 'allocationInPercentage'
     | 'dateOfFirstActivity'
     | 'markets'
     | 'netPerformancePercentWithCurrencyEffect'
-    | 'valueInPercentage'
   > & {
+    allocationInPercentage?: number;
+    valueInPercentage?: number;
     assetProfile: Omit<
       PortfolioPosition['assetProfile'],
       'assetClass' | 'assetSubClass'

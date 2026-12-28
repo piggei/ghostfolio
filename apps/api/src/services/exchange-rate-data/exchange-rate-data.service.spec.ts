@@ -305,7 +305,7 @@ describe('ExchangeRateDataService refresh publication', () => {
   let accounts: jest.Mock;
   let getQuotes: jest.Mock;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     accounts = jest.fn().mockResolvedValue([{ currency: 'EUR' }]);
     getQuotes = jest.fn().mockResolvedValue(quote(0.5));
     service = new ExchangeRateDataService(
@@ -321,12 +321,121 @@ describe('ExchangeRateDataService refresh publication', () => {
         account: { findMany: accounts },
         symbolProfile: { findMany: jest.fn().mockResolvedValue([]) }
       } as never,
-      { getByKey: jest.fn().mockResolvedValue([]) } as never
+      { getByKey: jest.fn().mockResolvedValue([]) } as never,
+      { get: (name: string) => name === 'GHOSTFOLIO_NG' } as never
     );
+  });
+
+  it('publishes the currency universe and both FX directions on its first successful initialization', async () => {
     await service.initialize();
+
+    expect(service.hasCurrencyPair('USD', 'EUR')).toBe(true);
+    expect(service.toFinancialCurrency(100, 'USD', 'EUR')).toBe(50);
+    expect(service.toFinancialCurrency(100, 'EUR', 'USD')).toBe(200);
+  });
+
+  it.each([1, 3])(
+    'recovers without manual initialization after %i initial failures',
+    async (failures) => {
+      const failure = new Error('Temporary currency discovery failure');
+
+      for (let attempt = 0; attempt < failures; attempt += 1) {
+        accounts.mockRejectedValueOnce(failure);
+      }
+
+      await expect(service.initialize()).rejects.toBe(failure);
+
+      for (let attempt = 1; attempt < failures; attempt += 1) {
+        await expect(service.loadCurrencies()).rejects.toBe(failure);
+      }
+
+      expect(service.getCurrencies()).toEqual([DEFAULT_CURRENCY]);
+      expect(service.toFinancialCurrency(0, 'USD', 'EUR')).toBe(0);
+      expect(service.toFinancialCurrency(100, 'USD', 'USD')).toBe(100);
+      expect(() => service.toFinancialCurrency(100, 'USD', 'EUR')).toThrow(
+        'Exchange rates are not ready'
+      );
+      await expect(
+        service.toFinancialCurrencyAtDate(100, 'USD', 'EUR', new Date())
+      ).rejects.toMatchObject({
+        status: 503,
+        response: { reason: 'FX_NOT_READY' }
+      });
+      expect(() =>
+        service.toFinancialCurrency(100, 'USD', 'EUR', {
+          allowMissingRate: true
+        })
+      ).toThrow('Exchange rates are not ready');
+
+      await service.loadCurrencies();
+
+      expect(accounts).toHaveBeenCalledTimes(failures + 1);
+      expect(service.toFinancialCurrency(100, 'USD', 'EUR')).toBe(50);
+      expect(() => service.toFinancialCurrency(100, 'USD', 'CHF')).toThrow(
+        'Required FX conversion unavailable'
+      );
+      expect(
+        service.toFinancialCurrency(100, 'USD', 'CHF', {
+          allowMissingRate: true
+        })
+      ).toBeUndefined();
+    }
+  );
+
+  it('coalesces concurrent recovery refreshes and keeps the initial state unpublished while loading', async () => {
+    const failure = new Error('Temporary FX failure');
+    getQuotes.mockRejectedValueOnce(failure);
+    await expect(service.initialize()).rejects.toBe(failure);
+
+    const entered = deferred<void>();
+    const pending = deferred<Quotes>();
+    getQuotes.mockImplementationOnce(() => {
+      entered.resolve(undefined);
+      return pending.promise;
+    });
+
+    const refresh = service.loadCurrencies();
+    expect(service.loadCurrencies()).toBe(refresh);
+    await entered.promise;
+    expect(service.getCurrencies()).toEqual([DEFAULT_CURRENCY]);
+    expect(service.hasCurrencyPair('USD', 'EUR')).toBe(false);
+
+    pending.resolve(quote(0.5));
+    await refresh;
+    expect(getQuotes).toHaveBeenCalledTimes(2);
+    expect(service.toFinancialCurrency(100, 'USD', 'EUR')).toBe(50);
+  });
+
+  it('treats a published empty currency pair list as initialized', async () => {
+    // Limit discovery to the base currency to exercise the empty-pair state.
+    jest
+      .spyOn(
+        service as never as { prepareCurrencies(): Promise<string[]> },
+        'prepareCurrencies'
+      )
+      .mockResolvedValue([DEFAULT_CURRENCY]);
+
+    await service.initialize();
+    await service.loadCurrencies();
+
+    expect(service.getCurrencies()).toEqual([DEFAULT_CURRENCY]);
+    expect(getQuotes).not.toHaveBeenCalled();
+    expect(() => service.toFinancialCurrency(100, 'USD', 'EUR')).toThrow(
+      'Required FX conversion unavailable'
+    );
+  });
+
+  it('keeps the published map when a periodic refresh rejects', async () => {
+    await service.initialize();
+    const failure = new Error('Temporary quote failure');
+    getQuotes.mockRejectedValueOnce(failure);
+
+    await expect(service.loadCurrencies()).rejects.toBe(failure);
+    expect(service.toFinancialCurrency(100, 'USD', 'EUR')).toBe(50);
   });
 
   it('keeps the previous complete state visible until reinitialization finishes', async () => {
+    await service.initialize();
     const entered = deferred<void>();
     const pending = deferred<Quotes>();
     accounts.mockResolvedValue([{ currency: 'EUR' }, { currency: 'CHF' }]);
@@ -352,6 +461,7 @@ describe('ExchangeRateDataService refresh publication', () => {
   });
 
   it('coalesces overlapping periodic refreshes without exposing partial results', async () => {
+    await service.initialize();
     const entered = deferred<void>();
     const pending = deferred<Quotes>();
     getQuotes.mockImplementationOnce(() => {
@@ -374,6 +484,7 @@ describe('ExchangeRateDataService refresh publication', () => {
   });
 
   it('serializes periodic refreshes and initialization without losing a new currency', async () => {
+    await service.initialize();
     const oldEntered = deferred<void>();
     const oldQuotes = deferred<Quotes>();
     const newEntered = deferred<void>();
@@ -417,6 +528,7 @@ describe('ExchangeRateDataService refresh publication', () => {
   });
 
   it('preserves the published state on failure and allows a subsequent refresh', async () => {
+    await service.initialize();
     const failure = new Error('synthetic quote failure');
     accounts.mockResolvedValue([{ currency: 'EUR' }, { currency: 'CHF' }]);
     getQuotes.mockRejectedValueOnce(failure).mockResolvedValueOnce(quote(0.25));
@@ -440,6 +552,7 @@ describe('ExchangeRateDataService refresh publication', () => {
   });
 
   it('preserves the existing periodic fallback for an omitted quote', async () => {
+    await service.initialize();
     getQuotes.mockResolvedValueOnce({});
     await service.loadCurrencies();
     expect(service.toCurrency(100, 'USD', 'EUR')).toBe(50);
@@ -1013,9 +1126,9 @@ describe('NG required financial FX conversions', () => {
     expect(get).not.toHaveBeenCalled();
   });
 
-  it('rejects a missing current FX rate', () => {
+  it('reports the current FX load as temporarily unavailable before publication', () => {
     expect(() => service.toFinancialCurrency(100, 'CHF', 'GBP')).toThrow(
-      'Required FX conversion unavailable'
+      'Exchange rates are not ready'
     );
   });
 

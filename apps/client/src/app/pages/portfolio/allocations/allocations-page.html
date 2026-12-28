@@ -51,14 +51,18 @@
           >
         </mat-card-header>
         <mat-card-content>
-          <gf-portfolio-proportion-chart
-            [baseCurrency]="user?.settings?.baseCurrency"
-            [colorScheme]="user?.settings?.colorScheme"
-            [data]="platforms"
-            [isInPercentage]="showValuesInPercentage()"
-            [keys]="['id']"
-            [locale]="user?.settings?.locale"
-          />
+          @if (hasIncompleteAllocations('platforms')) {
+            <p i18n>Unavailable</p>
+          } @else {
+            <gf-portfolio-proportion-chart
+              [baseCurrency]="user?.settings?.baseCurrency"
+              [colorScheme]="user?.settings?.colorScheme"
+              [data]="platforms"
+              [isInPercentage]="showValuesInPercentage()"
+              [keys]="['id']"
+              [locale]="user?.settings?.locale"
+            />
+          }
         </mat-card-content>
       </mat-card>
     </div>
@@ -298,16 +302,20 @@
           <mat-card-title class="text-truncate" i18n>By Account</mat-card-title>
         </mat-card-header>
         <mat-card-content>
-          <gf-portfolio-proportion-chart
-            cursor="pointer"
-            [baseCurrency]="user?.settings?.baseCurrency"
-            [colorScheme]="user?.settings?.colorScheme"
-            [data]="accounts"
-            [isInPercentage]="showValuesInPercentage()"
-            [keys]="['id']"
-            [locale]="user?.settings?.locale"
-            (proportionChartClicked)="onAccountChartClicked($event)"
-          />
+          @if (hasIncompleteAllocations('accounts')) {
+            <p i18n>Unavailable</p>
+          } @else {
+            <gf-portfolio-proportion-chart
+              cursor="pointer"
+              [baseCurrency]="user?.settings?.baseCurrency"
+              [colorScheme]="user?.settings?.colorScheme"
+              [data]="accounts"
+              [isInPercentage]="showValuesInPercentage()"
+              [keys]="['id']"
+              [locale]="user?.settings?.locale"
+              (proportionChartClicked)="onAccountChartClicked($event)"
+            />
+          }
         </mat-card-content>
       </mat-card>
     </div>

@@ -122,7 +122,9 @@ export class PortfolioTableService {
       {
         align: 'right',
         getValue: ({ allocationInPercentage }) => {
-          return getPercentage(allocationInPercentage);
+          return allocationInPercentage === undefined
+            ? ''
+            : getPercentage(allocationInPercentage);
         },
         name: 'Allocation in Percentage'
       },
@@ -145,8 +147,8 @@ export class PortfolioTableService {
       },
       {
         align: 'right',
-        getValue: ({ valueInBaseCurrency }) => {
-          return valueInBaseCurrency === undefined
+        getValue: ({ hasMissingExchangeRate, valueInBaseCurrency }) => {
+          return hasMissingExchangeRate || valueInBaseCurrency === undefined
             ? ''
             : getAmount(valueInBaseCurrency);
         },

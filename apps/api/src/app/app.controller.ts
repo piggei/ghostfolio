@@ -1,9 +1,11 @@
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 
-import { Controller, OnApplicationBootstrap } from '@nestjs/common';
+import { Controller, Logger, OnApplicationBootstrap } from '@nestjs/common';
 
 @Controller()
 export class AppController implements OnApplicationBootstrap {
+  private readonly logger = new Logger(AppController.name);
+
   public constructor(
     private readonly exchangeRateDataService: ExchangeRateDataService
   ) {}
@@ -17,6 +19,10 @@ export class AppController implements OnApplicationBootstrap {
   private async initialize() {
     try {
       await this.exchangeRateDataService.initialize();
-    } catch {}
+    } catch {
+      this.logger.error(
+        'Initial FX load failed. The next periodic refresh will retry.'
+      );
+    }
   }
 }

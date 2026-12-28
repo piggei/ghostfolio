@@ -138,11 +138,17 @@ export class PublicService {
       delete market.valueInBaseCurrency;
     });
 
+    const hasIncompleteAllocations = holdings.some(
+      ({ quantity, valueInBaseCurrency }) =>
+        quantity !== 0 && valueInBaseCurrency === undefined
+    );
+
     const publicPortfolioResponse: PublicPortfolioResponse = {
       createdAt,
       hasDetails,
+      ...(hasIncompleteAllocations ? { hasIncompleteAllocations } : {}),
       latestActivities,
-      markets,
+      markets: hasIncompleteAllocations ? undefined : markets,
       alias: access.alias ?? undefined,
       holdings: [],
       performance: {
@@ -168,8 +174,11 @@ export class PublicService {
     ).toNumber();
 
     for (const holding of holdings) {
-      const valueInPercentage =
-        totalValue > 0 ? (holding.valueInBaseCurrency ?? 0) / totalValue : 0;
+      const valueInPercentage = hasIncompleteAllocations
+        ? undefined
+        : totalValue > 0
+          ? (holding.valueInBaseCurrency ?? 0) / totalValue
+          : 0;
 
       publicPortfolioResponse.holdings.push({
         valueInPercentage,

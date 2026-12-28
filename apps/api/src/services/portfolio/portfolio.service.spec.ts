@@ -35,6 +35,7 @@ import {
   Activity,
   AssetProfileIdentifier,
   Filter,
+  PortfolioDetails,
   PortfolioSummary
 } from '@ghostfolio/common/interfaces';
 import {
@@ -708,6 +709,7 @@ describe('PortfolioService', () => {
         });
         expect(accountService.getCashDetails).toHaveBeenCalledTimes(1);
         expect(accountService.getCashDetails).toHaveBeenCalledWith({
+          allowMissingRate: true,
           filters,
           userId: userDummyData.id,
           currency: 'CHF',
@@ -2244,7 +2246,7 @@ describe('PortfolioService', () => {
   });
 
   describe('getReport', () => {
-    it('fails EmergencyFundCoverage when cash has no exchange rate and summary.cash is undefined', async () => {
+    it('omits EmergencyFundCoverage when cash has no exchange rate even if the known part covers the required amount', async () => {
       jest.spyOn(userService, 'user').mockResolvedValue({
         id: userDummyData.id,
         settings: {
@@ -2294,7 +2296,7 @@ describe('PortfolioService', () => {
           netPerformanceWithCurrencyEffect: 0,
           totalAssetsInBaseCurrency: 0,
           totalBuy: 0,
-          totalCashInBaseCurrency: 0,
+          totalCashInBaseCurrency: 8000,
           totalInvestment: 0,
           totalInvestmentValueWithCurrencyEffect: 0,
           totalSell: 0,
@@ -2313,7 +2315,7 @@ describe('PortfolioService', () => {
         return key === 'EmergencyFundCoverage';
       });
 
-      expect(coverageRule?.value).toBe(false);
+      expect(coverageRule).toBeUndefined();
 
       const liquidityCategory = report.xRay.categories.find(({ key }) => {
         return key === 'liquidity';
@@ -2367,15 +2369,8 @@ describe('PortfolioService', () => {
       return (
         portfolioService as unknown as {
           getValueOfAccountsAndPlatforms: (aArgs: object) => Promise<{
-            accounts: Record<
-              string,
-              {
-                balance: number;
-                quantity?: number;
-                valueInBaseCurrency: number;
-              }
-            >;
-            platforms: Record<string, { valueInBaseCurrency: number }>;
+            accounts: PortfolioDetails['accounts'];
+            platforms: PortfolioDetails['platforms'];
           }>;
         }
       ).getValueOfAccountsAndPlatforms(args);
@@ -2464,11 +2459,76 @@ describe('PortfolioService', () => {
 
       expect(accounts[account.id]).toMatchObject({
         balance: 100,
-        cashValueInBaseCurrency: undefined,
+        cashValueInBaseCurrency: null,
         hasMissingExchangeRate: true,
         valueInBaseCurrency: 10
       });
-      expect(platforms[account.platformId].valueInBaseCurrency).toBe(10);
+      expect(platforms[account.platformId]).toMatchObject({
+        hasMissingExchangeRate: true,
+        valueInBaseCurrency: 10
+      });
+    });
+
+    it('preserves the native balance and omits the valuation for a wholly unknown account and platform', async () => {
+      jest
+        .spyOn(exchangeRateDataService, 'toFinancialCurrency')
+        .mockReturnValue(undefined);
+
+      const { accounts, platforms } = await getValueOfAccountsAndPlatforms({
+        activities: [],
+        filters: [],
+        portfolioItemsNow: {},
+        userCurrency: 'EUR',
+        userId: userDummyData.id
+      });
+
+      const serialized = JSON.parse(JSON.stringify({ accounts, platforms }));
+      expect(serialized.accounts[account.id]).toMatchObject({
+        balance: 100,
+        cashValueInBaseCurrency: null,
+        hasMissingExchangeRate: true
+      });
+      expect(serialized.accounts[account.id]).not.toHaveProperty(
+        'valueInBaseCurrency'
+      );
+      expect(serialized.platforms[account.platformId]).toMatchObject({
+        hasMissingExchangeRate: true
+      });
+      expect(serialized.platforms[account.platformId]).not.toHaveProperty(
+        'valueInBaseCurrency'
+      );
+    });
+
+    it('retains a known zero on a platform and identifies the total as partial', async () => {
+      const zero = {
+        ...account,
+        id: randomUUID(),
+        balance: 0,
+        currency: 'EUR'
+      };
+      jest
+        .spyOn(accountService, 'getAccounts')
+        .mockResolvedValue([account, zero] as unknown as AccountWithBalance[]);
+      jest
+        .spyOn(exchangeRateDataService, 'toFinancialCurrency')
+        .mockImplementation((balance, currency) =>
+          currency === 'EUR' ? balance : undefined
+        );
+
+      const { accounts, platforms } = await getValueOfAccountsAndPlatforms({
+        activities: [],
+        filters: [],
+        portfolioItemsNow: {},
+        userCurrency: 'EUR',
+        userId: userDummyData.id
+      });
+
+      expect(accounts[zero.id].valueInBaseCurrency).toBe(0);
+      expect(accounts[zero.id].hasMissingExchangeRate).toBeUndefined();
+      expect(platforms[account.platformId]).toMatchObject({
+        hasMissingExchangeRate: true,
+        valueInBaseCurrency: 0
+      });
     });
 
     it('should not create an unknown bucket when every activity has an account', async () => {
@@ -2862,7 +2922,7 @@ describe('PortfolioService', () => {
 
       expect(accounts[openAccount.id]).toMatchObject({
         hasMissingExchangeRate: true,
-        valueInBaseCurrency: 0
+        valueInBaseCurrency: undefined
       });
       expect(accounts[closedAccount.id]).toMatchObject({
         valueInBaseCurrency: 0
@@ -2924,7 +2984,7 @@ describe('PortfolioService', () => {
             balance: 100,
             currency: 'USD',
             name: 'USD Account',
-            valueInBaseCurrency: 0
+            hasMissingExchangeRate: true
           }
         },
         createdAt: new Date(),
@@ -2943,18 +3003,19 @@ describe('PortfolioService', () => {
         userId: userDummyData.id
       });
 
+      expect(response.hasMissingExchangeRate).toBe(true);
       expect(response.totalBalanceInBaseCurrency).toBe(500);
       expect(response.totalValueInBaseCurrency).toBe(500);
       expect(response.accounts).toEqual([
         expect.objectContaining({
-          allocationInPercentage: 1,
+          allocationInPercentage: undefined,
           balanceInBaseCurrency: 500,
           id: 'account-idr',
           value: 500,
           valueInBaseCurrency: 500
         }),
         expect.objectContaining({
-          allocationInPercentage: 0,
+          allocationInPercentage: undefined,
           balanceInBaseCurrency: undefined,
           id: 'account-usd',
           value: undefined,
@@ -3013,11 +3074,11 @@ describe('PortfolioService', () => {
         userId: userDummyData.id
       });
 
-      expect(response.totalBalanceInBaseCurrency).toBe(0);
+      expect(response.totalBalanceInBaseCurrency).toBeUndefined();
       expect(response.totalValueInBaseCurrency).toBe(10000);
       expect(response.accounts).toEqual([
         expect.objectContaining({
-          allocationInPercentage: 1,
+          allocationInPercentage: undefined,
           balanceInBaseCurrency: undefined,
           id: 'account-mixed',
           value: undefined,
@@ -3057,8 +3118,7 @@ describe('PortfolioService', () => {
             balance: 0,
             currency: 'EUR',
             hasMissingExchangeRate: true,
-            name: 'EUR Account',
-            valueInBaseCurrency: 0
+            name: 'EUR Account'
           }
         },
         createdAt: new Date(),
@@ -3077,7 +3137,7 @@ describe('PortfolioService', () => {
         userId: userDummyData.id
       });
 
-      expect(response.totalValueInBaseCurrency).toBe(0);
+      expect(response.totalValueInBaseCurrency).toBeUndefined();
       expect(response.accounts).toEqual([
         expect.objectContaining({
           balanceInBaseCurrency: 0,

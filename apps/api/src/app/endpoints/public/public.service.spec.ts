@@ -105,14 +105,52 @@ describe('PublicService', () => {
   });
 
   describe('getPublicPortfolio', () => {
-    it('computes 0 allocation instead of NaN when no holdings have exchange rates', async () => {
+    it('omits allocations when no open holdings have a valuation', async () => {
       const publicService = createPublicService([createPublicHolding()]);
 
       const response = await publicService.getPublicPortfolio('access-1');
 
       expect(response.holdings).toHaveLength(1);
-      expect(response.holdings[0].allocationInPercentage).toBe(0);
-      expect(response.holdings[0].valueInPercentage).toBe(0);
+      expect(response.hasIncompleteAllocations).toBe(true);
+      expect(response.holdings[0].allocationInPercentage).toBeUndefined();
+      expect(response.holdings[0].valueInPercentage).toBeUndefined();
+    });
+
+    it('does not normalize a partially valued multi-currency portfolio over the known positions', async () => {
+      const valued = createPublicHolding({ valueInBaseCurrency: 300 });
+      const unvalued = createPublicHolding({
+        assetProfile: {
+          ...valued.assetProfile,
+          currency: 'CHF',
+          symbol: 'NESN'
+        }
+      });
+      const response = await createPublicService([
+        valued,
+        unvalued
+      ]).getPublicPortfolio('access-1');
+
+      expect(response.hasIncompleteAllocations).toBe(true);
+      expect(response.holdings).toHaveLength(2);
+      expect(
+        response.holdings.every(
+          (holding) => holding.valueInPercentage === undefined
+        )
+      ).toBe(true);
+    });
+
+    it('preserves a measured zero and ignores closed positions without a valuation', async () => {
+      const zero = createPublicHolding({ valueInBaseCurrency: 0 });
+      const closed = createPublicHolding({ quantity: 0 });
+      const response = await createPublicService([
+        zero,
+        closed
+      ]).getPublicPortfolio('access-1');
+
+      expect(response.hasIncompleteAllocations).toBeUndefined();
+      expect(
+        response.holdings.map((holding) => holding.valueInPercentage)
+      ).toEqual([0, 0]);
     });
 
     it('calculates holding percentages solely from holding valueInBaseCurrency', async () => {

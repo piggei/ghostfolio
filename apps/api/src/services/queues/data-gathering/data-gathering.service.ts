@@ -453,8 +453,8 @@ export class DataGatheringService {
   public async gatherHourlyMarketData() {
     try {
       await this.exchangeRateDataService.loadCurrencies();
-    } catch (error) {
-      this.logger.error('Could not gather exchange rates', error);
+    } catch {
+      this.logger.error('Could not refresh exchange rates');
     }
 
     const assetProfileIdentifiers =

@@ -37,21 +37,33 @@ export function convertValuesToPercentages({
   }
 
   for (const account of Object.values(accounts)) {
-    account.cashValueInPercentage = totalValue
-      ? (account.cashValueInBaseCurrency ?? 0) / totalValue
-      : 0;
-    account.valueInPercentage = totalValue
-      ? account.valueInBaseCurrency / totalValue
-      : 0;
+    account.cashValueInPercentage =
+      typeof account.cashValueInBaseCurrency !== 'number'
+        ? undefined
+        : totalValue
+          ? account.cashValueInBaseCurrency / totalValue
+          : 0;
+    account.valueInPercentage =
+      account.valueInBaseCurrency === undefined
+        ? undefined
+        : totalValue
+          ? account.valueInBaseCurrency / totalValue
+          : 0;
   }
 
   for (const platform of Object.values(platforms)) {
-    platform.cashValueInPercentage = totalValue
-      ? (platform.cashValueInBaseCurrency ?? 0) / totalValue
-      : 0;
-    platform.valueInPercentage = totalValue
-      ? platform.valueInBaseCurrency / totalValue
-      : 0;
+    platform.cashValueInPercentage =
+      platform.cashValueInBaseCurrency === undefined
+        ? undefined
+        : totalValue
+          ? platform.cashValueInBaseCurrency / totalValue
+          : 0;
+    platform.valueInPercentage =
+      platform.valueInBaseCurrency === undefined
+        ? undefined
+        : totalValue
+          ? platform.valueInBaseCurrency / totalValue
+          : 0;
   }
 }
 
