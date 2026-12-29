@@ -10,12 +10,20 @@ file_env() {
   eval "value=\"\${$var:-}\""
   eval "file=\"\${$file_var:-}\""
 
-  if [ -n "$value" ] && [ -n "$file" ]; then
+  eval "value_set=\"\${$var+x}\""
+  eval "file_set=\"\${$file_var+x}\""
+
+  if [ "$value_set" = x ] && [ "$file_set" = x ]; then
     echo "Both $var and $file_var are set, but they are exclusive" >&2
     exit 1
   fi
 
-  if [ -n "$file" ]; then
+  if [ "$file_set" = x ]; then
+    if [ -z "$file" ]; then
+      echo "The file path of $file_var is empty" >&2
+      exit 1
+    fi
+
     if [ ! -r "$file" ]; then
       echo "The file of $file_var is not readable" >&2
       exit 1
@@ -31,7 +39,7 @@ file_env() {
     export "$var=$value"
   fi
 
-  unset "$file_var" file file_var value var
+  unset "$file_var" file file_var file_set value value_set var
 }
 
 echo "Reading the environment variables from files"
