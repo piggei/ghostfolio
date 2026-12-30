@@ -43,6 +43,8 @@ WORKDIR /ghostfolio/dist/apps/api
 COPY ./package-lock.json /ghostfolio/dist/apps/api/
 COPY ./vendor /ghostfolio/dist/apps/api/vendor/
 
+COPY ./tools/scripts/prepare-backend-package.cjs /ghostfolio/tools/scripts/
+RUN node /ghostfolio/tools/scripts/prepare-backend-package.cjs /ghostfolio/package.json /ghostfolio/dist/apps/api/package.json
 RUN npm ci
 COPY .config /ghostfolio/dist/apps/api/.config/
 COPY prisma /ghostfolio/dist/apps/api/prisma/

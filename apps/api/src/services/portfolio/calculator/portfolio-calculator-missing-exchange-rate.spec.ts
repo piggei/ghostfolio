@@ -375,173 +375,223 @@ describe('PortfolioCalculator missing exchange rate', () => {
     expect(snapshot.positions[0].quantity).toEqual(new Big(2));
   });
 
-  it('reports missing exchange rates for user-created liabilities regardless of skipErrors and investment', async () => {
-    jest
-      .useFakeTimers()
-      .setSystemTime(parseRequiredDate('2025-06-10').getTime());
+  it.each([false, true])(
+    'reports missing exchange rates for user-created liabilities regardless of skipErrors and investment (NG mode: %s)',
+    async (ngEnabled) => {
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2025-06-10').getTime());
 
-    const currentRateService = new CurrentRateService(
-      {} as ActivitiesService,
-      {} as DataProviderService,
-      {} as MarketDataService
-    );
-    const exchangeRateDataService = new ExchangeRateDataService(
-      {} as DataProviderService,
-      {} as MarketDataService,
-      {} as PrismaService,
-      {} as PropertyService
-    );
+      const currentRateService = new CurrentRateService(
+        {} as ActivitiesService,
+        {} as DataProviderService,
+        {} as MarketDataService
+      );
+      const exchangeRateDataService = new ExchangeRateDataService(
+        {} as DataProviderService,
+        {} as MarketDataService,
+        {} as PrismaService,
+        {} as PropertyService
+      );
 
-    jest.spyOn(currentRateService, 'getValues').mockResolvedValue({
-      dataProviderInfos: [],
-      errors: [],
-      values: []
-    });
+      jest.spyOn(currentRateService, 'getValues').mockResolvedValue({
+        dataProviderInfos: [],
+        errors: [],
+        values: []
+      });
 
-    jest
-      .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
-      .mockResolvedValue({ USDIDR: {} });
+      jest
+        .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
+        .mockResolvedValue({ USDIDR: {} });
 
-    const portfolioCalculatorFactory = createPortfolioCalculatorFactory({
-      currentRateService,
-      exchangeRateDataService,
-      redisCacheService: {} as RedisCacheService
-    });
+      const configurationService = new ConfigurationService();
+      const originalGet = configurationService.get.bind(configurationService);
 
-    const portfolioCalculator = portfolioCalculatorFactory.createCalculator({
-      activities: [
-        {
-          ...activityDummyData,
-          assetProfile: {
-            ...assetProfileDummyData,
-            currency: 'USD',
-            dataSource: 'MANUAL',
-            name: 'Mortgage',
-            symbol: '11111111-1111-4111-8111-111111111111',
-            userId: userDummyData.id
-          },
-          date: parseRequiredDate('2025-06-08'),
-          feeInAssetProfileCurrency: 0,
-          feeInBaseCurrency: 0,
-          quantity: 1,
-          type: 'LIABILITY',
-          unitPriceInAssetProfileCurrency: 500
+      jest.spyOn(configurationService, 'get').mockImplementation(((
+        key: Parameters<ConfigurationService['get']>[0]
+      ) => {
+        if (key === 'GHOSTFOLIO_NG') {
+          return ngEnabled;
         }
-      ],
-      calculationType: PerformanceCalculationType.ROAI,
-      currency: 'IDR',
-      usePortfolioSnapshotCache: false,
-      userId: userDummyData.id
-    });
 
-    const snapshot = await portfolioCalculator.getSnapshot();
+        return originalGet(key);
+      }) as ConfigurationService['get']);
 
-    expect(snapshot.hasErrors).toBe(true);
-    expect(snapshot.errors).toEqual([
-      {
-        currency: 'USD',
-        dataSource: 'MANUAL',
-        reason: 'MISSING_EXCHANGE_RATE',
-        symbol: '11111111-1111-4111-8111-111111111111'
+      const portfolioCalculatorFactory = createPortfolioCalculatorFactory({
+        configurationService,
+        currentRateService,
+        exchangeRateDataService,
+        redisCacheService: {} as RedisCacheService
+      });
+
+      const portfolioCalculator = portfolioCalculatorFactory.createCalculator({
+        activities: [
+          {
+            ...activityDummyData,
+            assetProfile: {
+              ...assetProfileDummyData,
+              currency: 'USD',
+              dataSource: 'MANUAL',
+              name: 'Mortgage',
+              symbol: '11111111-1111-4111-8111-111111111111',
+              userId: userDummyData.id
+            },
+            date: parseRequiredDate('2025-06-08'),
+            feeInAssetProfileCurrency: 0,
+            feeInBaseCurrency: 0,
+            quantity: 1,
+            type: 'LIABILITY',
+            unitPriceInAssetProfileCurrency: 500
+          }
+        ],
+        calculationType: PerformanceCalculationType.ROAI,
+        currency: 'IDR',
+        usePortfolioSnapshotCache: false,
+        userId: userDummyData.id
+      });
+
+      if (ngEnabled) {
+        await expect(portfolioCalculator.getSnapshot()).rejects.toThrow(
+          'Portfolio FX rate unavailable for USDIDR at 2025-06-10'
+        );
+
+        return;
       }
-    ]);
-  });
 
-  it('does not report missing exchange rates for closed holdings', async () => {
-    jest
-      .useFakeTimers()
-      .setSystemTime(parseRequiredDate('2025-06-10').getTime());
+      const snapshot = await portfolioCalculator.getSnapshot();
 
-    const currentRateService = new CurrentRateService(
-      {} as ActivitiesService,
-      {} as DataProviderService,
-      {} as MarketDataService
-    );
-    const exchangeRateDataService = new ExchangeRateDataService(
-      {} as DataProviderService,
-      {} as MarketDataService,
-      {} as PrismaService,
-      {} as PropertyService
-    );
-
-    jest.spyOn(currentRateService, 'getValues').mockResolvedValue({
-      dataProviderInfos: [],
-      errors: [],
-      values: [
+      expect(snapshot.hasErrors).toBe(true);
+      expect(snapshot.errors).toEqual([
         {
-          dataSource: 'YAHOO',
-          date: parseRequiredDate('2025-06-08'),
-          marketPrice: 120,
-          symbol: 'NVDA'
-        },
-        {
-          dataSource: 'YAHOO',
-          date: parseRequiredDate('2025-06-09'),
-          marketPrice: 125,
-          symbol: 'NVDA'
-        },
-        {
-          dataSource: 'YAHOO',
-          date: parseRequiredDate('2025-06-10'),
-          marketPrice: 125,
-          symbol: 'NVDA'
+          currency: 'USD',
+          dataSource: 'MANUAL',
+          reason: 'MISSING_EXCHANGE_RATE',
+          symbol: '11111111-1111-4111-8111-111111111111'
         }
-      ]
-    });
+      ]);
+    }
+  );
 
-    jest
-      .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
-      .mockResolvedValue({ USDIDR: {} });
+  it.each([false, true])(
+    'does not report missing exchange rates for closed holdings (NG mode: %s)',
+    async (ngEnabled) => {
+      jest
+        .useFakeTimers()
+        .setSystemTime(parseRequiredDate('2025-06-10').getTime());
 
-    const portfolioCalculatorFactory = createPortfolioCalculatorFactory({
-      currentRateService,
-      exchangeRateDataService,
-      redisCacheService: {} as RedisCacheService
-    });
+      const currentRateService = new CurrentRateService(
+        {} as ActivitiesService,
+        {} as DataProviderService,
+        {} as MarketDataService
+      );
+      const exchangeRateDataService = new ExchangeRateDataService(
+        {} as DataProviderService,
+        {} as MarketDataService,
+        {} as PrismaService,
+        {} as PropertyService
+      );
 
-    const portfolioCalculator = portfolioCalculatorFactory.createCalculator({
-      activities: [
-        {
-          ...activityDummyData,
-          assetProfile: {
-            ...assetProfileDummyData,
-            currency: 'USD',
+      jest.spyOn(currentRateService, 'getValues').mockResolvedValue({
+        dataProviderInfos: [],
+        errors: [],
+        values: [
+          {
             dataSource: 'YAHOO',
-            name: 'NVIDIA',
+            date: parseRequiredDate('2025-06-08'),
+            marketPrice: 120,
             symbol: 'NVDA'
           },
-          date: parseRequiredDate('2025-06-08'),
-          feeInAssetProfileCurrency: 0,
-          feeInBaseCurrency: 0,
-          quantity: 2,
-          type: 'BUY',
-          unitPriceInAssetProfileCurrency: 120
-        },
-        {
-          ...activityDummyData,
-          assetProfile: {
-            ...assetProfileDummyData,
-            currency: 'USD',
+          {
             dataSource: 'YAHOO',
-            name: 'NVIDIA',
+            date: parseRequiredDate('2025-06-09'),
+            marketPrice: 125,
             symbol: 'NVDA'
           },
-          date: parseRequiredDate('2025-06-09'),
-          feeInAssetProfileCurrency: 0,
-          feeInBaseCurrency: 0,
-          quantity: 2,
-          type: 'SELL',
-          unitPriceInAssetProfileCurrency: 125
+          {
+            dataSource: 'YAHOO',
+            date: parseRequiredDate('2025-06-10'),
+            marketPrice: 125,
+            symbol: 'NVDA'
+          }
+        ]
+      });
+
+      jest
+        .spyOn(exchangeRateDataService, 'getExchangeRatesByCurrency')
+        .mockResolvedValue({ USDIDR: {} });
+
+      const configurationService = new ConfigurationService();
+      const originalGet = configurationService.get.bind(configurationService);
+
+      jest.spyOn(configurationService, 'get').mockImplementation(((
+        key: Parameters<ConfigurationService['get']>[0]
+      ) => {
+        if (key === 'GHOSTFOLIO_NG') {
+          return ngEnabled;
         }
-      ],
-      calculationType: PerformanceCalculationType.ROAI,
-      currency: 'IDR',
-      usePortfolioSnapshotCache: false,
-      userId: userDummyData.id
-    });
 
-    const snapshot = await portfolioCalculator.getSnapshot();
+        return originalGet(key);
+      }) as ConfigurationService['get']);
 
-    expect(snapshot.errors).toEqual([]);
-  });
+      const portfolioCalculatorFactory = createPortfolioCalculatorFactory({
+        configurationService,
+        currentRateService,
+        exchangeRateDataService,
+        redisCacheService: {} as RedisCacheService
+      });
+
+      const portfolioCalculator = portfolioCalculatorFactory.createCalculator({
+        activities: [
+          {
+            ...activityDummyData,
+            assetProfile: {
+              ...assetProfileDummyData,
+              currency: 'USD',
+              dataSource: 'YAHOO',
+              name: 'NVIDIA',
+              symbol: 'NVDA'
+            },
+            date: parseRequiredDate('2025-06-08'),
+            feeInAssetProfileCurrency: 0,
+            feeInBaseCurrency: 0,
+            quantity: 2,
+            type: 'BUY',
+            unitPriceInAssetProfileCurrency: 120
+          },
+          {
+            ...activityDummyData,
+            assetProfile: {
+              ...assetProfileDummyData,
+              currency: 'USD',
+              dataSource: 'YAHOO',
+              name: 'NVIDIA',
+              symbol: 'NVDA'
+            },
+            date: parseRequiredDate('2025-06-09'),
+            feeInAssetProfileCurrency: 0,
+            feeInBaseCurrency: 0,
+            quantity: 2,
+            type: 'SELL',
+            unitPriceInAssetProfileCurrency: 125
+          }
+        ],
+        calculationType: PerformanceCalculationType.ROAI,
+        currency: 'IDR',
+        usePortfolioSnapshotCache: false,
+        userId: userDummyData.id
+      });
+
+      if (ngEnabled) {
+        await expect(portfolioCalculator.getSnapshot()).rejects.toThrow(
+          'Portfolio FX rate unavailable for USDIDR at 2025-06-10'
+        );
+
+        return;
+      }
+
+      const snapshot = await portfolioCalculator.getSnapshot();
+
+      expect(snapshot.errors).toEqual([]);
+    }
+  );
 });

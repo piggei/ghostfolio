@@ -116,6 +116,7 @@
     "countries-list": "3.4.1",
     "country-flag-emoji-polyfill": "0.1.10",
     "countup.js": "2.10.1",
+    "cron-parser": "file:vendor/cron-parser-compat/ghostfolio-ng-cron-parser-compat-1.0.0.tgz",
     "date-fns": "4.4.0",
     "dotenv": "18.0.10",
     "dotenv-expand": "13.0.0",
@@ -186,9 +187,9 @@
     "@nx/workspace": "24.1.1",
     "@prisma/config": "7.10.1",
     "@schematics/angular": "22.3.2",
-    "@storybook/addon-docs": "10.5.7",
-    "@storybook/addon-themes": "10.5.7",
-    "@storybook/angular-vite": "10.5.7",
+    "@storybook/addon-docs": "10.6.11",
+    "@storybook/addon-themes": "10.6.11",
+    "@storybook/angular-vite": "10.6.11",
     "@trivago/prettier-plugin-sort-imports": "6.0.3",
     "@types/big.js": "7.0.0",
     "@types/cookie-parser": "1.4.10",
@@ -204,7 +205,7 @@
     "eslint": "9.35.0",
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-import": "2.32.0",
-    "eslint-plugin-storybook": "10.5.7",
+    "eslint-plugin-storybook": "10.6.11",
     "husky": "9.1.7",
     "jest": "30.3.0",
     "jest-environment-jsdom": "30.2.0",
@@ -217,7 +218,7 @@
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "shx": "0.4.0",
-    "storybook": "10.5.7",
+    "storybook": "10.6.11",
     "ts-jest": "29.4.12",
     "ts-node": "10.9.2",
     "tslib": "2.8.1",
@@ -256,8 +257,6 @@
       "domhandler": "6.0.1",
       "dom-serializer": "3.2.0",
       "domelementtype": "3.0.0",
-      "css-select": "7.0.0",
-      "css-what": "8.1.0",
       "undici": "7.30.1",
       "cheerio-select": "file:vendor/cheerio-select/cheerio-select-2.1.0-b0b71dd.tgz"
     },
@@ -269,13 +268,30 @@
     },
     "@hono/node-server": "2.1.6",
     "bull@4.16.5": {
-      "uuid": "11.1.1"
+      "uuid": "11.1.1",
+      "cron-parser": "$cron-parser"
     },
     "@prisma/config@7.10.1": {
       "effect": "3.22.1"
     },
     "@prisma/dev": {
       "effect": "3.22.1"
+    },
+    "css-select@7": "7.0.0",
+    "css-what@8": "8.1.0",
+    "@oxc-parser/binding-wasm32-wasi@0.158.0": {
+      "@emnapi/core": "2.0.0-beta.3",
+      "@emnapi/runtime": "2.0.0-beta.3"
+    },
+    "ws@8.21.3": "8.23.4",
+    "minimatch@11.0.8": "11.0.31",
+    "minimatch@11.0.10": "11.0.31",
+    "minimatch@11.0.13": "11.0.31",
+    "postcss-selector-parser@7.1.6": "7.2.1",
+    "serialize-javascript@7.0.5": "7.1.7",
+    "svgo@4.1.0": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
     }
   }
 }
