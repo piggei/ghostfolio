@@ -7,6 +7,33 @@ const workflow = readFileSync(
   'utf8'
 );
 
+const forbiddenPrivileges =
+  /:\s*write\b|(?:^|[^\w-])secrets\s*(?:\.|\[)|^\s*secrets\s*:|\$\{\{[^}]*\bsecrets\b/im;
+
+test('security guard distinguishes GitHub secrets from Docker Secrets scripts', () => {
+  for (const value of [
+    'contents: write',
+    'packages: write',
+    '${{ secrets.TOKEN }}',
+    "${{ secrets['TOKEN'] }}",
+    '${{ toJSON(secrets) }}',
+    '${{ SECRETS.TOKEN }}',
+    'secrets: inherit',
+    'if: secrets.TOKEN'
+  ]) {
+    assert.match(value, forbiddenPrivileges);
+  }
+
+  for (const value of [
+    'contents: read',
+    'bash scripts/ghostfolio-ng-oci-secrets.sh',
+    'path: ${{ runner.temp }}/ng-oci-secrets/',
+    'name: Preserve Docker Secrets results'
+  ]) {
+    assert.doesNotMatch(value, forbiddenPrivileges);
+  }
+});
+
 test('candidate push qualifies both native architectures with NG enabled', () => {
   assert.match(
     workflow,
@@ -39,7 +66,7 @@ test('candidate push qualifies both native architectures with NG enabled', () =>
 test('candidate qualification has no image, Git tag, or release publishing steps', () => {
   assert.match(workflow, /^permissions:\n {2}contents: read\n/m);
   assert.equal(workflow.match(/permissions:/g).length, 1);
-  assert.doesNotMatch(workflow, /:\s*write\b|secrets\./);
+  assert.doesNotMatch(workflow, forbiddenPrivileges);
   assert.match(workflow, /push: false/);
   assert.match(workflow, /uses: actions\/upload-artifact@v4/);
   assert.match(workflow, /retention-days: 14/);
@@ -67,7 +94,7 @@ test('candidate requires PostgreSQL qualification before Docker builds', () => {
   assert.match(postgres, /timezone: \[UTC, Europe\/Rome\]/);
   assert.match(postgres, /assertUserSettingsReport/);
   assert.match(postgres, /Qualify mandatory financial suites/);
-  assert.doesNotMatch(postgres, /:\s*write\b|secrets\./);
+  assert.doesNotMatch(postgres, forbiddenPrivileges);
   assert.doesNotMatch(
     postgres,
     /docker\s+(?:push|login)|imagetools\s+create|git\s+(?:push|tag)|gh\s+release/
