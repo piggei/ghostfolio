@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
-            apps/api/src/app/portfolio/portfolio-calendar.controller.spec.ts
+            apps/api/src/app/endpoints/portfolio/portfolio-calendar.controller.spec.ts
             apps/client/src/app/components/home-pnl/home-pnl.component.spec.ts
             apps/client/src/app/components/home-pnl/home-pnl.component.ts
             apps/client/src/app/components/portfolio-pnl-calendar/pnl-chart.component.html

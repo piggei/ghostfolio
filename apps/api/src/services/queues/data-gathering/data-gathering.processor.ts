@@ -2,6 +2,7 @@ import { DataProviderService } from '@ghostfolio/api/services/data-provider/data
 import { AssetProfileDelistedError } from '@ghostfolio/api/services/data-provider/errors/asset-profile-delisted.error';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
 import {
+  HistoricalMarketData,
   MarketDataService,
   SplitWriteBasis,
   marketAcquisitionIdentifiers
@@ -244,7 +245,7 @@ export class DataGatheringProcessor {
         symbol
       });
 
-      const data: Prisma.MarketDataUpdateInput[] = [];
+      const data: HistoricalMarketData[] = [];
       const startOfUtcDateOfToday = getStartOfUtcDate(new Date());
       let lastMarketPrice: number | undefined;
 
@@ -283,10 +284,10 @@ export class DataGatheringProcessor {
 
       if (splitAdjustment) {
         await this.marketDataService.replaceForSplitAdjustment({
-          data: data.map(({ date, isCarriedForward, marketPrice }) => ({
-            date: date as Date,
-            isCarriedForward: isCarriedForward as boolean,
-            marketPrice: marketPrice as number
+          data: data.map((observation) => ({
+            date: observation.date,
+            isCarriedForward: observation.isCarriedForward,
+            marketPrice: observation.marketPrice
           })),
           dataSource,
           symbol,
@@ -302,7 +303,7 @@ export class DataGatheringProcessor {
             : {})
         });
       } else {
-        await this.marketDataService.updateMany({
+        await this.marketDataService.upsertHistoricalData({
           data,
           ...(writeFence
             ? { writeFence, includeDerivedDependencies: true }

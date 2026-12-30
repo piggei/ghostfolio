@@ -4,10 +4,17 @@ describe('ConfigurationService', () => {
   const originalAccessTokenSalt = process.env.ACCESS_TOKEN_SALT;
   const originalJwtSecretKey = process.env.JWT_SECRET_KEY;
   const originalGhostfolioNg = process.env.GHOSTFOLIO_NG;
+  const originalFearAndGreed = process.env.ENABLE_FEATURE_FEAR_AND_GREED_INDEX;
   const originalSplitCoordination =
     process.env.ENABLE_FEATURE_SPLIT_ADJUSTMENT_COORDINATION;
 
   afterEach(() => {
+    if (originalFearAndGreed === undefined) {
+      delete process.env.ENABLE_FEATURE_FEAR_AND_GREED_INDEX;
+    } else {
+      process.env.ENABLE_FEATURE_FEAR_AND_GREED_INDEX = originalFearAndGreed;
+    }
+
     if (originalAccessTokenSalt === undefined) {
       delete process.env.ACCESS_TOKEN_SALT;
     } else {
@@ -38,6 +45,7 @@ describe('ConfigurationService', () => {
     process.env.ACCESS_TOKEN_SALT = 'test-access-token-salt';
     process.env.JWT_SECRET_KEY = 'test-jwt-secret-key';
     delete process.env.GHOSTFOLIO_NG;
+    delete process.env.ENABLE_FEATURE_FEAR_AND_GREED_INDEX;
     delete process.env.ENABLE_FEATURE_SPLIT_ADJUSTMENT_COORDINATION;
   });
 
@@ -108,6 +116,37 @@ describe('ConfigurationService', () => {
         process.env.ENABLE_FEATURE_PORTFOLIO_RESPONSE_FX_CONTEXT = previous;
       }
     }
+  });
+
+  it.each([
+    ['false', undefined, false],
+    ['true', undefined, true],
+    ['1', undefined, true],
+    ['true', 'false', false],
+    ['false', 'true', true],
+    ['true', 'true', true]
+  ])(
+    'configures market sentiment for NG=%s and flag=%s',
+    (ng, flag, expected) => {
+      process.env.GHOSTFOLIO_NG = ng as string;
+
+      if (flag !== undefined) {
+        process.env.ENABLE_FEATURE_FEAR_AND_GREED_INDEX = flag as string;
+      }
+
+      expect(
+        new ConfigurationService().get('ENABLE_FEATURE_FEAR_AND_GREED_INDEX')
+      ).toBe(expected);
+      expect(new ConfigurationService().getFearAndGreedMode()).toBe(
+        expected ? 'CNN' : 'OFF'
+      );
+    }
+  );
+
+  it('selects FearGreedFlow for the enabled CNN index', () => {
+    expect(new ConfigurationService().getFearAndGreedSource()).toBe(
+      'FEAR_GREED_FLOW'
+    );
   });
 
   it('should enable Ghostfolio NG when explicitly configured', () => {

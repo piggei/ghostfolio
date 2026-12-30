@@ -1,4 +1,3 @@
-import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { ActivityMatchedBenchmarkService } from '@ghostfolio/api/services/benchmark/activity-matched-benchmark.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
@@ -6,13 +5,16 @@ import { ConfigurationService } from '@ghostfolio/api/services/configuration/con
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { SymbolProfileService } from '@ghostfolio/api/services/symbol-profile/symbol-profile.service';
 import { SymbolService } from '@ghostfolio/api/services/symbol/symbol.service';
+import { SubscriptionType } from '@ghostfolio/common/enums';
 import { parseDate } from '@ghostfolio/common/helper';
 import { Filter, UserSettings } from '@ghostfolio/common/interfaces';
+import { UserWithSettings } from '@ghostfolio/common/types';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 
 import { DataSource } from '@prisma/client';
@@ -65,12 +67,21 @@ describe('BenchmarksService', () => {
     );
   });
 
+  const basicSubscription = {
+    type: SubscriptionType.Basic
+  } as UserWithSettings['subscription'];
+
   describe('getMarketDataForUser', () => {
     const getMarketDataForUser = ({
-      endDate = parseDate('2010-07-19')
-    }: { endDate?: Date } = {}) => {
+      endDate = parseDate('2010-07-19'),
+      subscription
+    }: {
+      endDate?: Date;
+      subscription?: UserWithSettings['subscription'];
+    } = {}) => {
       return benchmarksService.getMarketDataForUser({
         endDate,
+        subscription,
         dataSource: DataSource.COINGECKO,
         dateRange: 'max',
         startDate: parseRequiredDate('2009-01-02'),
@@ -79,6 +90,22 @@ describe('BenchmarksService', () => {
         userSettings: { baseCurrency: 'CHF' }
       });
     };
+
+    it('gets the current market price with the subscription of the user', async () => {
+      const subscription = basicSubscription;
+
+      marketDataItems.mockResolvedValue([]);
+
+      await getMarketDataForUser({ subscription });
+
+      expect(get).toHaveBeenCalledWith({
+        subscription,
+        dataGatheringItem: {
+          dataSource: DataSource.COINGECKO,
+          symbol: 'bitcoin'
+        }
+      });
+    });
 
     it('calculates the change since the baseline date', async () => {
       marketDataItems.mockResolvedValue([
@@ -214,6 +241,7 @@ describe('BenchmarksService', () => {
       startDate: new Date('2010-07-18T00:00:00Z'),
       endDate: new Date('2010-07-19T00:00:00Z'),
       userId: 'authenticated-user',
+      subscription: basicSubscription,
       filters,
       withExcludedAccounts: false,
       userSettings
@@ -301,6 +329,7 @@ describe('BenchmarksService', () => {
               filters,
               dataSource: DataSource.COINGECKO,
               symbol: 'bitcoin',
+              subscription: basicSubscription,
               currency: 'EUR',
               valuationDates: ['2010-07-18', '2010-07-19'],
               start: '2010-07-18',
@@ -396,6 +425,7 @@ describe('BenchmarksService', () => {
         startDate: new Date('2025-01-01T00:00:00Z'),
         endDate: new Date('2025-01-10T00:00:00Z'),
         userId: 'ng-user',
+        subscription: basicSubscription,
         userSettings: {
           baseCurrency: 'EUR',
           benchmarkComparisonMode,
@@ -422,6 +452,7 @@ describe('BenchmarksService', () => {
         expect.objectContaining({
           currency: 'EUR',
           userId: 'ng-user',
+          subscription: basicSubscription,
           method:
             benchmarkComparisonMode === 'ACTIVITY_MATCHED_MWR' ? 'MWR' : 'TWR'
         })

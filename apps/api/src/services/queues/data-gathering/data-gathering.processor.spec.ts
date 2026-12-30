@@ -27,6 +27,7 @@ describe('DataGatheringProcessor', () => {
     replaceForSymbol: jest.Mock;
     replaceForSplitAdjustment: jest.Mock;
     updateMany: jest.Mock;
+    upsertHistoricalData: jest.Mock;
   };
 
   const createJob = ({
@@ -88,7 +89,8 @@ describe('DataGatheringProcessor', () => {
       lockCoordinatedProfile: jest.fn(),
       replaceForSymbol: jest.fn(),
       replaceForSplitAdjustment: jest.fn(),
-      updateMany: jest.fn()
+      updateMany: jest.fn(),
+      upsertHistoricalData: jest.fn()
     };
 
     gathering = { gatherAssetProfiles: jest.fn() };
@@ -99,6 +101,10 @@ describe('DataGatheringProcessor', () => {
       marketDataService as any,
       profiles as unknown as SymbolProfileService
     );
+  });
+
+  afterEach(() => {
+    expect(marketDataService.updateMany).not.toHaveBeenCalled();
   });
 
   afterAll(() => {
@@ -118,7 +124,7 @@ describe('DataGatheringProcessor', () => {
       ).rejects.toThrow('Invalid historical gathering date');
       expect(job.discard).toHaveBeenCalledTimes(1);
       expect(dataProviderService.getHistoricalRaw).not.toHaveBeenCalled();
-      expect(marketDataService.updateMany).not.toHaveBeenCalled();
+      expect(marketDataService.upsertHistoricalData).not.toHaveBeenCalled();
       expect(marketDataService.replaceForSymbol).not.toHaveBeenCalled();
       expect(
         marketDataService.replaceForSplitAdjustment
@@ -156,7 +162,7 @@ describe('DataGatheringProcessor', () => {
     ).toBeLessThan(
       dataProviderService.getHistoricalRaw.mock.invocationCallOrder[0]
     );
-    expect(marketDataService.updateMany).toHaveBeenCalledWith(
+    expect(marketDataService.upsertHistoricalData).toHaveBeenCalledWith(
       expect.objectContaining({ writeFence: fence })
     );
     job.data.force = true;
@@ -202,7 +208,7 @@ describe('DataGatheringProcessor', () => {
       prices: { '2026-08-23': 80 }
     });
     await dataGatheringProcessor.gatherHistoricalMarketData(job);
-    expect(marketDataService.updateMany).toHaveBeenCalledWith(
+    expect(marketDataService.upsertHistoricalData).toHaveBeenCalledWith(
       expect.objectContaining({
         writeFence: [derived, root],
         includeDerivedDependencies: true
@@ -240,7 +246,7 @@ describe('DataGatheringProcessor', () => {
     await dataGatheringProcessor.gatherHistoricalMarketData(job);
     expect(job.discard).toHaveBeenCalledTimes(1);
     expect(dataProviderService.getHistoricalRaw).not.toHaveBeenCalled();
-    expect(marketDataService.updateMany).not.toHaveBeenCalled();
+    expect(marketDataService.upsertHistoricalData).not.toHaveBeenCalled();
   });
 
   describe('persistent queue identity', () => {
@@ -376,7 +382,7 @@ describe('DataGatheringProcessor', () => {
         ]
       });
       expect(marketDataService.replaceForSymbol).not.toHaveBeenCalled();
-      expect(marketDataService.updateMany).not.toHaveBeenCalled();
+      expect(marketDataService.upsertHistoricalData).not.toHaveBeenCalled();
     });
 
     it('propagates a superseded generation without falling back to ordinary writes', async () => {
@@ -392,7 +398,7 @@ describe('DataGatheringProcessor', () => {
         dataGatheringProcessor.gatherHistoricalMarketData(job())
       ).rejects.toThrow('Superseded');
       expect(marketDataService.replaceForSymbol).not.toHaveBeenCalled();
-      expect(marketDataService.updateMany).not.toHaveBeenCalled();
+      expect(marketDataService.upsertHistoricalData).not.toHaveBeenCalled();
     });
 
     it('rejects invalid provider observations instead of carrying a price forward', async () => {
@@ -408,6 +414,62 @@ describe('DataGatheringProcessor', () => {
         marketDataService.replaceForSplitAdjustment
       ).not.toHaveBeenCalled();
     });
+  });
+
+  it('discards an ordinary historical job superseded during persistence', async () => {
+    const basis = {
+      dataSource: 'YAHOO' as const,
+      symbol: 'AAPL',
+      profileId: 'p',
+      generation: 'g',
+      seriesGeneration: null,
+      pending: false
+    };
+    marketDataService.isSplitCoordinationEnabled = true;
+    marketDataService.captureSplitWriteFence.mockResolvedValue([basis]);
+    marketDataService.upsertHistoricalData.mockRejectedValueOnce(
+      new ConflictException('Superseded historical basis')
+    );
+    mockHistoricalData({
+      dataSource: 'YAHOO',
+      symbol: 'AAPL',
+      prices: { '2026-08-23': 42 }
+    });
+    const job = createJob({
+      dataSource: 'YAHOO',
+      date: '2026-08-23',
+      symbol: 'AAPL'
+    });
+    job.data.writeFence = [basis];
+    const discard = jest.fn();
+    job.discard = discard;
+
+    await dataGatheringProcessor.gatherHistoricalMarketData(job);
+
+    expect(discard).toHaveBeenCalledTimes(1);
+    expect(marketDataService.upsertHistoricalData).toHaveBeenCalledTimes(1);
+    expect(marketDataService.replaceForSymbol).not.toHaveBeenCalled();
+    expect(marketDataService.replaceForSplitAdjustment).not.toHaveBeenCalled();
+  });
+
+  it('keeps forced historical gathering on the replacement path', async () => {
+    mockHistoricalData({
+      dataSource: 'YAHOO',
+      symbol: 'AAPL',
+      prices: { '2026-08-23': 42 }
+    });
+    const job = createJob({
+      dataSource: 'YAHOO',
+      date: '2026-08-23',
+      symbol: 'AAPL'
+    });
+    job.data.force = true;
+
+    await dataGatheringProcessor.gatherHistoricalMarketData(job);
+
+    expect(marketDataService.replaceForSymbol).toHaveBeenCalledTimes(1);
+    expect(marketDataService.upsertHistoricalData).not.toHaveBeenCalled();
+    expect(marketDataService.replaceForSplitAdjustment).not.toHaveBeenCalled();
   });
 
   it('writes an all-real series without carried forward market prices', async () => {
@@ -433,7 +495,7 @@ describe('DataGatheringProcessor', () => {
       })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data).toHaveLength(7);
     expect(
@@ -460,7 +522,7 @@ describe('DataGatheringProcessor', () => {
       createJob({ dataSource: 'YAHOO', date: '2026-08-17', symbol: 'AAPL' })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data).toEqual([
       expect.objectContaining({
@@ -518,7 +580,7 @@ describe('DataGatheringProcessor', () => {
       createJob({ dataSource: 'YAHOO', date: '2026-08-17', symbol: 'AAPL' })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data).toHaveLength(7);
     expect(data.slice(5)).toEqual([
@@ -552,7 +614,7 @@ describe('DataGatheringProcessor', () => {
       createJob({ dataSource: 'YAHOO', date: '2026-08-17', symbol: 'AAPL' })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data).toHaveLength(5);
     expect(data[0]).toEqual(
@@ -583,7 +645,7 @@ describe('DataGatheringProcessor', () => {
       createJob({ dataSource: 'YAHOO', date: '2026-08-17', symbol: 'AAPL' })
     );
 
-    const { data } = marketDataService.updateMany.mock.calls[0][0];
+    const { data } = marketDataService.upsertHistoricalData.mock.calls[0][0];
 
     expect(data[2]).toEqual(
       expect.objectContaining({

@@ -7,15 +7,22 @@ import { test } from 'node:test';
 
 const script = resolve('scripts/ghostfolio-ng-check-integration-order.sh');
 const currentTag = 'integration-3.94.0-105';
-const currentRunId = '9001';
+const sha = 'a'.repeat(40);
+const candidate = 'integration/ghostfolio-3.94-candidate';
+const authTag = `ng-promote-9001-2-${sha}`;
 
 function runScenario({
   tags = [],
-  queuedRuns = [],
-  inProgressRuns = [],
+  integrationHead = sha,
+  candidateHead = sha,
+  authHead = sha,
+  authName = authTag,
+  runAttempt = '2',
+  protectedBranch = 'true',
+  comparison = 'ahead',
   apiFailure = '',
   tag = currentTag,
-  runId = currentRunId
+  branch = candidate
 } = {}) {
   const directory = mkdtempSync(join(tmpdir(), 'ghostfolio-ng-order-'));
   const mock = join(directory, 'gh');
@@ -36,19 +43,21 @@ case "$*" in
     fi
     printf '%s\\n' "$MOCK_RELEASE_TAGS"
     ;;
-  *"status=queued"*)
-    if [[ "$MOCK_API_FAILURE" == "queued" ]]; then
-      echo "HTTP 500: simulated queued runs API failure" >&2
-      exit 1
-    fi
-    printf '%s\\n' "$MOCK_QUEUED_RUNS"
+  *"git/ref/tags/ng-promote-"*)
+    jq -n '{object:{type:"commit",sha:env.MOCK_AUTH_HEAD}}'
     ;;
-  *"status=in_progress"*)
-    if [[ "$MOCK_API_FAILURE" == "in_progress" ]]; then
-      echo "HTTP 500: simulated in-progress runs API failure" >&2
-      exit 1
-    fi
-    printf '%s\\n' "$MOCK_IN_PROGRESS_RUNS"
+  *"branches/integration%2Fghostfolio-all-pr"*)
+    jq -n '{protected:(env.MOCK_PROTECTED_BRANCH|fromjson),commit:{sha:env.MOCK_INTEGRATION_HEAD}}'
+    ;;
+  *"actions/runs/9001"*)
+    jq -n '{run_attempt:(env.MOCK_RUN_ATTEMPT|tonumber),head_sha:env.MOCK_AUTH_HEAD,
+      status:"completed",conclusion:"success"}'
+    ;;
+  *"git/ref/heads/integration/ghostfolio-"*"-candidate"*)
+    printf '%s\\n' "$MOCK_CANDIDATE_HEAD"
+    ;;
+  *"compare/"*)
+    printf '%s\\n' "$MOCK_COMPARISON"
     ;;
   *)
     echo "Unexpected GitHub API request: $*" >&2
@@ -59,19 +68,28 @@ esac
     { mode: 0o755 }
   );
 
-  const result = spawnSync('bash', [script, 'piggei/ghostfolio', tag, runId], {
-    encoding: 'utf8',
-    timeout: 10000,
-    env: {
-      ...process.env,
-      PATH: `${directory}:${process.env.PATH}`,
-      MOCK_GH_LOG: log,
-      MOCK_API_FAILURE: apiFailure,
-      MOCK_RELEASE_TAGS: tags.join('\n'),
-      MOCK_QUEUED_RUNS: queuedRuns.join('\n'),
-      MOCK_IN_PROGRESS_RUNS: inProgressRuns.join('\n')
+  const result = spawnSync(
+    'bash',
+    [script, 'piggei/ghostfolio', tag, sha, branch],
+    {
+      encoding: 'utf8',
+      timeout: 10000,
+      env: {
+        ...process.env,
+        PATH: `${directory}:${process.env.PATH}`,
+        MOCK_GH_LOG: log,
+        MOCK_API_FAILURE: apiFailure,
+        MOCK_RELEASE_TAGS: tags.join('\n'),
+        GITHUB_REF_NAME: authName,
+        MOCK_AUTH_HEAD: authHead,
+        MOCK_RUN_ATTEMPT: runAttempt,
+        MOCK_PROTECTED_BRANCH: protectedBranch,
+        MOCK_INTEGRATION_HEAD: integrationHead,
+        MOCK_CANDIDATE_HEAD: candidateHead,
+        MOCK_COMPARISON: comparison
+      }
     }
-  });
+  );
 
   let commands = [];
 
@@ -97,7 +115,7 @@ test('allows the first integration release', () => {
 
   assert.equal(result.status, 0);
   assert.match(result.output, /ordering verified/);
-  assert.equal(result.commands.length, 3);
+  assert.equal(result.commands.length, 5);
 });
 
 test('queries all published releases regardless of prerelease status', () => {
@@ -144,7 +162,7 @@ test('skips integration update when a newer release exists', () => {
   });
 
   assert.equal(result.status, 10);
-  assert.match(result.output, /Integration channel update skipped/);
+  assert.match(result.output, /newer integration release/);
 });
 
 test('skips update when a newer legacy release exists', () => {
@@ -179,64 +197,59 @@ test('rejects an invalid current release tag before API access', () => {
   });
 
   assert.equal(result.status, 2);
-  assert.match(result.output, /Invalid integration release tag/);
+  assert.match(result.output, /Invalid integration release context/);
   assert.equal(result.commands.length, 0);
 });
 
-test('skips update when a newer workflow run is queued', () => {
-  const result = runScenario({
-    queuedRuns: [`9002\t106`]
-  });
-
+test('blocks a stale integration checkout before reading published releases', () => {
+  const result = runScenario({ integrationHead: 'b'.repeat(40) });
   assert.equal(result.status, 10);
-  assert.match(result.output, /newer workflow run is queued/);
+  assert.match(result.output, /Protected integration branch no longer points/);
+  assert.equal(result.commands.length, 2);
 });
 
-test('skips update when a newer workflow run is in progress', () => {
-  const result = runScenario({
-    inProgressRuns: [`9003\t107`]
-  });
-
+test('blocks a replaced candidate', () => {
+  const result = runScenario({ candidateHead: 'b'.repeat(40) });
   assert.equal(result.status, 10);
-  assert.match(result.output, /newer workflow run is in_progress/);
+  assert.match(result.output, /candidate no longer points/);
 });
 
-test('does not block on the current workflow run', () => {
+test('rejects a candidate that does not descend from the latest release', () => {
   const result = runScenario({
-    queuedRuns: [`${currentRunId}\t105`],
-    inProgressRuns: [`${currentRunId}\t105`]
+    tags: ['integration-3.94.0-104'],
+    comparison: 'diverged'
   });
-
-  assert.equal(result.status, 0);
+  assert.equal(result.status, 10);
+  assert.match(result.output, /descend from the latest published release/);
 });
 
-test('does not block on older active workflow runs', () => {
-  const result = runScenario({
-    queuedRuns: ['8999\t104'],
-    inProgressRuns: ['8998\t103']
-  });
-
-  assert.equal(result.status, 0);
-});
-
-test('fails closed when active workflow runs API is unavailable', () => {
-  const result = runScenario({
-    apiFailure: 'queued'
-  });
-
-  assert.equal(result.status, 1);
-  assert.match(
-    result.output,
-    /Cannot retrieve workflow runs with status queued/
-  );
-});
-
-test('rejects an invalid workflow run ID before API access', () => {
-  const result = runScenario({
-    runId: 'invalid'
-  });
-
+test('rejects an invalid candidate branch before API access', () => {
+  const result = runScenario({ branch: 'feat/some-branch' });
   assert.equal(result.status, 2);
-  assert.match(result.output, /Invalid current workflow run ID/);
   assert.equal(result.commands.length, 0);
+});
+
+test('blocks a moved authorization tag, an unprotected integration branch or a superseded attempt', () => {
+  for (const [options, error] of [
+    [{ authHead: 'b'.repeat(40) }, /Authorization tag no longer points/],
+    [{ protectedBranch: 'false' }, /Protected integration branch/],
+    [{ runAttempt: '3' }, /no longer the latest successful attempt/]
+  ]) {
+    const result = runScenario(options);
+    assert.equal(result.status, 10, result.output);
+    assert.match(result.output, error);
+  }
+});
+
+test('ignores authorization refs when comparing legacy and new release build numbers', () => {
+  const result = runScenario({
+    tag: 'integration-3.109.0-74',
+    tags: ['integration-3.109.0-56', `ng-promote-9999999999-10-${sha}`]
+  });
+  assert.equal(result.status, 0, result.output);
+  assert.ok(
+    result.commands.some((command) =>
+      command.includes('compare/integration-3.109.0-56')
+    )
+  );
 });

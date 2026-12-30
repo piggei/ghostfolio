@@ -38,10 +38,12 @@ export class AccountClusterRiskCurrentInvestment extends Rule<Settings> {
     } = {};
 
     for (const [accountId, account] of Object.entries(this.accounts)) {
-      accounts[accountId] = {
-        investment: account.valueInBaseCurrency,
-        name: account.name
-      };
+      if (account.valueInBaseCurrency !== undefined) {
+        accounts[accountId] = {
+          investment: account.valueInBaseCurrency,
+          name: account.name
+        };
+      }
     }
 
     if (Object.keys(accounts).length === 0) {

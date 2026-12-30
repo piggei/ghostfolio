@@ -1,4 +1,4 @@
-import { PortfolioCalculatorFactory } from '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory';
+import { PortfolioCalculatorFactory } from '@ghostfolio/api/services/portfolio/calculator/portfolio-calculator.factory';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
 import { PerformanceCalculationType } from '@ghostfolio/common/types/performance-calculation-type.type';
 

@@ -1,0 +1,21 @@
+{
+  "upstream_repository": "https://github.com/cheeriojs/cheerio-select",
+  "upstream_commit": "b0b71dd8e86b81403e0e0b504ab5b7a2406a6f15",
+  "published_npm_version": "2.1.0",
+  "package_version": "2.1.0",
+  "package_is_official_npm_release": false,
+  "package_is_locally_built_upstream_snapshot": true,
+  "package": "cheerio-select-2.1.0-b0b71dd.tgz",
+  "package_sha256": "5e840582bdf711481e8fb14da83cd19efd5a94a48b1f86d14825482189eef0dd",
+  "build_lockfile_sha256": "71f3e3ecb17b80ea8568ade3b9bdaa720d5dd5237181bad93b4311949fec339a",
+  "node": "22.24.0",
+  "upstream_test_suites": 4,
+  "upstream_passed_tests": 67,
+  "upstream_failed_tests": 0,
+  "upstream_pending_tests": 0,
+  "upstream_todo_tests": 0,
+  "ghostfolio_runtime_qualified": false,
+  "published": false,
+  "license": "BSD-2-Clause",
+  "temporary_security_remediation": true
+}

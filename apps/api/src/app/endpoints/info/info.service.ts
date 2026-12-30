@@ -68,14 +68,18 @@ export class InfoService {
       globalPermissions.push(permissions.enableAuthToken);
     }
 
-    if (this.configurationService.get('ENABLE_FEATURE_FEAR_AND_GREED_INDEX')) {
+    const fearAndGreedMode = this.configurationService.getFearAndGreedMode();
+
+    if (fearAndGreedMode === 'LEGACY') {
       latestFearAndGreedStocksMarketDataPromise =
         this.marketDataService.getLatest({
           dataSource:
             this.dataProviderService.getDataSourceForFearAndGreedIndexStocks(),
           symbol: ghostfolioFearAndGreedIndexSymbolStocks
         });
+    }
 
+    if (fearAndGreedMode !== 'OFF') {
       globalPermissions.push(permissions.enableFearAndGreedIndex);
     }
 
@@ -130,6 +134,7 @@ export class InfoService {
 
     return {
       ...info,
+      fearAndGreedMode,
       isGhostfolioNg,
       ghostfolioNgBuildInfo: isGhostfolioNg
         ? readGhostfolioNgBuildInfo()

@@ -1,6 +1,6 @@
-import { DateQuery } from '@ghostfolio/api/app/portfolio/interfaces/date-query.interface';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
+import { DateQuery } from '@ghostfolio/api/services/portfolio/interfaces/date-query.interface';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import {
   lockSharedProperties,
@@ -37,6 +37,18 @@ import {
   SymbolProfile
 } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
+
+const HISTORICAL_MARKET_DATA_BATCH_SIZE = 200;
+
+export type HistoricalMarketData = Pick<
+  MarketData,
+  | 'dataSource'
+  | 'date'
+  | 'isCarriedForward'
+  | 'marketPrice'
+  | 'state'
+  | 'symbol'
+>;
 
 export type SplitWriteBasis = AssetProfileIdentifier & {
   profileId: string | null;
@@ -134,6 +146,118 @@ export class MarketDataService {
       LEFT JOIN "PortfolioSplitAdjustment" a ON a."symbolProfileId" = p."id"
       LEFT JOIN "PortfolioMarketSeriesGeneration" s ON s."dataSource" = i."dataSource" AND s."symbol" = i.symbol
     `;
+  }
+
+  /** Persist ordinary historical observations under their original basis. */
+  public async upsertHistoricalData({
+    data,
+    writeFence,
+    includeDerivedDependencies = false
+  }: {
+    data: HistoricalMarketData[];
+    writeFence?: readonly SplitWriteBasis[];
+    includeDerivedDependencies?: boolean;
+  }): Promise<void> {
+    if (data.length === 0) {
+      return;
+    }
+
+    const keys = new Set<string>();
+
+    for (const { dataSource, date, symbol } of data) {
+      const key = JSON.stringify([dataSource, symbol, date.toISOString()]);
+
+      if (keys.has(key)) {
+        throw new Error('Duplicate historical market data observation');
+      }
+
+      keys.add(key);
+    }
+
+    const write = async (prisma: Prisma.TransactionClient) => {
+      for (
+        let offset = 0;
+        offset < data.length;
+        offset += HISTORICAL_MARKET_DATA_BATCH_SIZE
+      ) {
+        const batch = data.slice(
+          offset,
+          offset + HISTORICAL_MARKET_DATA_BATCH_SIZE
+        );
+
+        const values = batch.map(
+          ({
+            dataSource,
+            date,
+            isCarriedForward,
+            marketPrice,
+            state,
+            symbol
+          }) => {
+            return Prisma.sql`(
+              ${randomUUID()},
+              ${dataSource}::"DataSource",
+              ${symbol},
+              ${date},
+              ${marketPrice},
+              ${isCarriedForward},
+              ${state}::"MarketDataState"
+            )`;
+          }
+        );
+
+        await prisma.$executeRaw`
+          INSERT INTO "MarketData" (
+            "id",
+            "dataSource",
+            "symbol",
+            "date",
+            "marketPrice",
+            "isCarriedForward",
+            "state"
+          )
+          VALUES ${Prisma.join(values)}
+          ON CONFLICT ("dataSource", "symbol", "date")
+          DO UPDATE SET
+            "marketPrice" = EXCLUDED."marketPrice",
+            "isCarriedForward" = EXCLUDED."isCarriedForward",
+            "state" = EXCLUDED."state"
+        `;
+      }
+    };
+
+    if (writeFence || this.isSplitCoordinationEnabled) {
+      // Historical observations were acquired externally. A new basis
+      // captured here could incorrectly authorize stale provider results.
+      if (!writeFence) {
+        throw new ConflictException(
+          'Historical market data requires its original write fence'
+        );
+      }
+
+      const identifiers = [
+        ...new Map(
+          data
+            .flatMap(({ dataSource, symbol }) => {
+              const identifier = { dataSource, symbol };
+              return includeDerivedDependencies
+                ? marketAcquisitionIdentifiers(identifier)
+                : [identifier];
+            })
+            .map((item) => [getAssetProfileIdentifier(item), item] as const)
+        ).values()
+      ];
+
+      await this.withSplitWriteFences({
+        identifiers,
+        fence: writeFence,
+        write
+      });
+
+      return;
+    }
+
+    await this.prismaService.$transaction(write);
   }
 
   private async lockSplitBasis(

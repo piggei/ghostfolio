@@ -115,6 +115,8 @@ exit 0
       MOCK_FAILURE: failure,
       MOCK_EXPECTED_IMAGE: expectedImage,
       EXPECT_GHOSTFOLIO_NG: options.expectNg ?? 'false',
+      EXPECT_BUILD_NUMBER: options.buildNumber ?? '',
+      EXPECT_BUILD_VERSION: options.version ?? '',
       MOCK_IMAGE_ENV: options.imageEnv ?? '["GHOSTFOLIO_NG=true"]',
       MOCK_INFO_BODY: options.infoBody ?? '{"isGhostfolioNg":true}'
     }
@@ -358,4 +360,22 @@ test('rejects invalid NG option before invoking Docker', () => {
   assert.equal(result.status, 2);
   assert.deepEqual(result.commands, []);
   assert.match(result.output, /EXPECT_GHOSTFOLIO_NG must be true or false/);
+});
+
+test('validates the allocated build number and upstream version against the live API', () => {
+  const options = { expectNg: 'true', buildNumber: '74', version: '3.109.0' };
+  const makeInfo = (buildNumber, upstreamVersion) =>
+    JSON.stringify({
+      isGhostfolioNg: true,
+      ghostfolioNgBuildInfo: { buildNumber, upstreamVersion }
+    });
+  for (const [infoBody, expected] of [
+    [makeInfo('74', '3.109.0'), 0],
+    [makeInfo('75', '3.109.0'), 1],
+    [makeInfo('74', '3.108.0'), 1],
+    ['{"isGhostfolioNg":true}', 1]
+  ]) {
+    const result = runScenario('', false, { ...options, infoBody });
+    assert.equal(result.status, expected, result.output);
+  }
 });

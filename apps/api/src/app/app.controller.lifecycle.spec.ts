@@ -21,33 +21,22 @@ describe('AppController FX bootstrap lifecycle', () => {
     expect(initialize).not.toHaveBeenCalled();
   });
 
-  it('awaits FX initialization during application bootstrap', async () => {
+  it('starts FX initialization without waiting for it during bootstrap', async () => {
     const { controller, initialize } = createController();
 
-    let resolve!: () => void;
-
-    initialize.mockReturnValue(
-      new Promise<void>((complete) => {
-        resolve = complete;
-      })
-    );
-
-    let completed = false;
-
-    const bootstrap = controller.onApplicationBootstrap().then(() => {
-      completed = true;
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
     });
+    initialize.mockReturnValue(pending);
 
-    await Promise.resolve();
-
-    expect(initialize).toHaveBeenCalledTimes(1);
-    expect(completed).toBe(false);
-
-    resolve();
-
-    await bootstrap;
-
-    expect(completed).toBe(true);
+    try {
+      expect(controller.onApplicationBootstrap()).toBeUndefined();
+      expect(initialize).toHaveBeenCalledTimes(1);
+    } finally {
+      release();
+      await pending;
+    }
   });
 
   it('preserves nonfatal FX initialization failures', async () => {
@@ -55,7 +44,8 @@ describe('AppController FX bootstrap lifecycle', () => {
 
     initialize.mockRejectedValue(new Error('FX provider unavailable'));
 
-    await expect(controller.onApplicationBootstrap()).resolves.toBeUndefined();
+    expect(controller.onApplicationBootstrap()).toBeUndefined();
+    await new Promise<void>((resolve) => setImmediate(resolve));
 
     expect(initialize).toHaveBeenCalledTimes(1);
   });
@@ -94,57 +84,27 @@ describe('NestJS application bootstrap integration', () => {
     }
   });
 
-  it('waits for a delayed FX initialization before completing app.init()', async () => {
+  it('completes app.init() while delayed FX initialization is still pending', async () => {
     let release!: () => void;
-    let entered!: () => void;
-
+    let completed = false;
     const pending = new Promise<void>((resolve) => {
       release = resolve;
-    });
-
-    const started = new Promise<void>((resolve) => {
-      entered = resolve;
-    });
-
-    const initialize = jest.fn().mockImplementation(() => {
-      entered();
-
-      return pending;
-    });
-
-    const module = await createModule(initialize);
-    const app = module.createNestApplication({ logger: false });
-
-    let completed = false;
-
-    const startup = app.init().then(() => {
+    }).then(() => {
       completed = true;
     });
 
-    try {
-      await Promise.race([
-        started,
-        startup.then(() => {
-          throw new Error('Application initialized before FX startup');
-        })
-      ]);
+    const initialize = jest.fn().mockReturnValue(pending);
+    const module = await createModule(initialize);
+    const app = module.createNestApplication({ logger: false });
 
+    try {
+      await expect(app.init()).resolves.toBe(app);
       expect(initialize).toHaveBeenCalledTimes(1);
       expect(completed).toBe(false);
-
-      release();
-
-      await startup;
-
-      expect(completed).toBe(true);
     } finally {
       release();
-
-      try {
-        await startup;
-      } finally {
-        await app.close();
-      }
+      await pending;
+      await app.close();
     }
   });
 

@@ -11,6 +11,7 @@ import {
   GfNgGuideCalendarComponent,
   GfNgGuideCashComponent,
   GfNgGuideImprovementsComponent,
+  GfNgGuideMarketSentimentComponent,
   GfNgGuideReturnsComponent,
   GfNgGuideTargetsComponent,
   GfNgGuideTaxComponent,
@@ -28,6 +29,7 @@ import {
     GfNgGuideCalendarComponent,
     GfNgGuideReturnsComponent,
     GfNgGuideTargetsComponent,
+    GfNgGuideMarketSentimentComponent,
     GfNgGuideImprovementsComponent
   ],
   selector: 'gf-ghostfolio-ng-page',

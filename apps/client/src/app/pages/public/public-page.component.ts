@@ -188,6 +188,10 @@ export class GfPublicPageComponent implements OnInit {
 
       this.holdings.push(position);
 
+      if (position.allocationInPercentage === undefined) {
+        continue;
+      }
+
       this.positions[assetProfileIdentifier] = {
         currency: position.assetProfile.currency,
         name: position.assetProfile.name,

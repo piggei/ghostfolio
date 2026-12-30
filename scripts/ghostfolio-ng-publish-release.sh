@@ -475,7 +475,12 @@ prepare_release() {
   local status
 
   if release="$(get_release)"; then
-    validate_release "$release"
+    validate_release "$release" true
+    if [[ "$(jq -r '.draft' <<< "$release")" == false ]]; then
+      verify_release_assets "$release"
+      echo "Existing published release assets verified: $RELEASE_ID"
+      return 0
+    fi
     echo "Existing draft recovered: $RELEASE_ID"
   else
     status=$?

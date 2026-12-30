@@ -40,7 +40,8 @@ class LocalizationAuditTests(unittest.TestCase):
         first = audit.audit(policy=policy)
         self.assertEqual(first["errors"], [])
         self.assertGreater(first["source_identifiers"], 1400)
-        self.assertEqual(len(first["locales"]), 14)
+        project = json.loads((audit.ROOT / "apps/client/project.json").read_text())
+        self.assertEqual(set(first["locales"]), set(project["i18n"]["locales"]))
         self.assertEqual(first, audit.audit(policy=policy))
 
     def write_catalogs(self, directory):

@@ -383,6 +383,12 @@ export class GfAllocationsPageComponent implements OnInit {
     this.topHoldings = undefined;
   }
 
+  protected hasIncompleteAllocations(group: 'accounts' | 'platforms') {
+    return Object.values(this.portfolioDetails?.[group] ?? {}).some(
+      ({ hasMissingExchangeRate }) => hasMissingExchangeRate
+    );
+  }
+
   private initializeAllocationsData() {
     for (const [
       id,
@@ -394,19 +400,15 @@ export class GfAllocationsPageComponent implements OnInit {
         cashValueInPercentage
       }
     ] of Object.entries(this.portfolioDetails.accounts)) {
-      let value = 0;
-
-      if (this.showValuesInPercentage()) {
-        value = valueInPercentage ?? 0;
-      } else {
-        value = valueInBaseCurrency;
+      const asPercentage = this.showValuesInPercentage();
+      const valuation = asPercentage ? valueInPercentage : valueInBaseCurrency;
+      if (valuation === undefined) {
+        continue;
       }
-
-      value -= this.showCash
-        ? 0
-        : this.showValuesInPercentage()
-          ? (cashValueInPercentage ?? 0)
-          : (cashValueInBaseCurrency ?? 0);
+      const cash = asPercentage
+        ? cashValueInPercentage
+        : cashValueInBaseCurrency;
+      const value = valuation - (this.showCash ? 0 : (cash ?? 0));
       this.accounts[id] = {
         id,
         name,
@@ -603,19 +605,15 @@ export class GfAllocationsPageComponent implements OnInit {
         cashValueInPercentage
       }
     ] of Object.entries(this.portfolioDetails.platforms)) {
-      let value = 0;
-
-      if (this.showValuesInPercentage()) {
-        value = valueInPercentage ?? 0;
-      } else {
-        value = valueInBaseCurrency;
+      const asPercentage = this.showValuesInPercentage();
+      const valuation = asPercentage ? valueInPercentage : valueInBaseCurrency;
+      if (valuation === undefined) {
+        continue;
       }
-
-      value -= this.showCash
-        ? 0
-        : this.showValuesInPercentage()
-          ? (cashValueInPercentage ?? 0)
-          : (cashValueInBaseCurrency ?? 0);
+      const cash = asPercentage
+        ? cashValueInPercentage
+        : cashValueInBaseCurrency;
+      const value = valuation - (this.showCash ? 0 : (cash ?? 0));
       this.platforms[id] = {
         id,
         name,

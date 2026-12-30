@@ -32,6 +32,7 @@ import {
   de,
   es,
   fr,
+  hu,
   it,
   ja,
   ko,
@@ -86,6 +87,7 @@ const USER_SETTINGS_KEYS_OF_AUTHENTICATED_USER: (keyof UserSettings)[] = [
   'filters.dataSource',
   'filters.symbol',
   'filters.tags',
+  'hideFearAndGreedIndex',
   'hideOverviewHoldings',
   'hidePnlCalendar',
   'holdingsViewMode',
@@ -425,6 +427,8 @@ export function getDateFnsLocale(aLanguageCode?: string) {
     return es;
   } else if (aLanguageCode === 'fr') {
     return fr;
+  } else if (aLanguageCode === 'hu') {
+    return hu;
   } else if (aLanguageCode === 'it') {
     return it;
   } else if (aLanguageCode === 'ja') {

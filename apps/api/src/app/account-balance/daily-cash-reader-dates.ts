@@ -1,4 +1,4 @@
-import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/services/portfolio/activity-accounting-date';
 
 import { format } from 'date-fns';
 

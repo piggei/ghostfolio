@@ -150,35 +150,37 @@ export function calculatePortfolioTargets({
   }
 
   const accountValues = Object.values(details.accounts);
-  if (
-    accountValues.some(
-      ({ valueInBaseCurrency, balance, cashValueInBaseCurrency }) =>
-        !Number.isFinite(valueInBaseCurrency) ||
-        !Number.isFinite(balance) ||
-        (cashValueInBaseCurrency !== undefined &&
-          !Number.isFinite(cashValueInBaseCurrency))
-    )
-  ) {
-    return empty('unavailable');
+  let accountsTotal = 0;
+  let hasUnsupportedAccount = false;
+
+  for (const {
+    balance,
+    cashValueInBaseCurrency,
+    hasMissingExchangeRate,
+    valueInBaseCurrency
+  } of accountValues) {
+    if (
+      hasMissingExchangeRate ||
+      typeof valueInBaseCurrency !== 'number' ||
+      !Number.isFinite(valueInBaseCurrency) ||
+      !Number.isFinite(balance) ||
+      (cashValueInBaseCurrency !== undefined &&
+        !Number.isFinite(cashValueInBaseCurrency))
+    ) {
+      return empty('unavailable');
+    }
+
+    // Negative balances and short positions are legitimate, but the
+    // long-only comparison cannot represent them. Use the explicit cash
+    // projection when present so hidden native cash does not affect it.
+    hasUnsupportedAccount ||=
+      (cashValueInBaseCurrency ?? balance) < 0 || valueInBaseCurrency < 0;
+    accountsTotal += valueInBaseCurrency;
   }
 
-  // Negative balances and short positions are legitimate, but the v1
-  // long-only comparison cannot represent them. NG can exclude only account
-  // cash from analysis: use its explicit projection when present, so a hidden
-  // balance does not change the classification of the included securities.
-  if (
-    accountValues.some(
-      ({ balance, valueInBaseCurrency, cashValueInBaseCurrency }) =>
-        (cashValueInBaseCurrency ?? balance) < 0 || valueInBaseCurrency < 0
-    )
-  ) {
+  if (hasUnsupportedAccount) {
     return empty('unsupported');
   }
-
-  const accountsTotal = accountValues.reduce(
-    (sum, account) => sum + account.valueInBaseCurrency,
-    0
-  );
 
   if (accountValues.length === 0 && holdingsValue > 0) {
     return empty('unavailable');

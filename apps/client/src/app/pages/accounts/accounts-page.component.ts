@@ -49,8 +49,8 @@ export class GfAccountsPageComponent implements OnInit {
   protected hasPermissionToDeleteAccount: boolean;
   protected hasPermissionToUpdateAccount: boolean;
   protected readonly internalRoutes = internalRoutes;
-  protected totalBalanceInBaseCurrency = 0;
-  protected totalValueInBaseCurrency = 0;
+  protected totalBalanceInBaseCurrency: number | undefined = 0;
+  protected totalValueInBaseCurrency: number | undefined = 0;
   protected user: User;
 
   private hasImpersonationId: boolean;
@@ -153,13 +153,18 @@ export class GfAccountsPageComponent implements OnInit {
   private updateAccounts({
     accounts,
     activitiesCount,
+    hasMissingExchangeRate,
     totalBalanceInBaseCurrency,
     totalValueInBaseCurrency
   }: AccountsResponse) {
     this.accounts = accounts;
     this.activitiesCount = activitiesCount;
-    this.totalBalanceInBaseCurrency = totalBalanceInBaseCurrency;
-    this.totalValueInBaseCurrency = totalValueInBaseCurrency;
+    this.totalBalanceInBaseCurrency = hasMissingExchangeRate
+      ? undefined
+      : totalBalanceInBaseCurrency;
+    this.totalValueInBaseCurrency = hasMissingExchangeRate
+      ? undefined
+      : totalValueInBaseCurrency;
 
     if (
       !this.hasImpersonationId &&

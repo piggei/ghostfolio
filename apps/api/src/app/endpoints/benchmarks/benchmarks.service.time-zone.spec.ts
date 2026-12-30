@@ -2,7 +2,6 @@
  * @jest-environment <rootDir>/jest-environment-tz.js
  * @jest-environment-options {"timeZone": "America/New_York"}
  */
-import { PortfolioService } from '@ghostfolio/api/app/portfolio/portfolio.service';
 import { parseRequiredDate } from '@ghostfolio/api/helper/date.test-utils';
 import { ActivityMatchedBenchmarkService } from '@ghostfolio/api/services/benchmark/activity-matched-benchmark.service';
 import { BenchmarkService } from '@ghostfolio/api/services/benchmark/benchmark.service';
@@ -10,6 +9,7 @@ import { ConfigurationService } from '@ghostfolio/api/services/configuration/con
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { PortfolioService } from '@ghostfolio/api/services/portfolio/portfolio.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import { RedisCacheService } from '@ghostfolio/api/services/redis-cache/redis-cache.service';
@@ -73,6 +73,7 @@ describe('BenchmarksService in a time zone behind UTC', () => {
         dataSource: DataSource.COINGECKO,
         dateRange: 'max',
         startDate: parseRequiredDate('2010-07-18'),
+        subscription: undefined,
         symbol: 'bitcoin',
         userId: 'user-id',
         userSettings: { baseCurrency: 'USD' }
@@ -109,6 +110,7 @@ describe('BenchmarksService in a time zone behind UTC', () => {
         startDate: new Date('2010-07-18T00:00:00.000Z'),
         dataSource: DataSource.COINGECKO,
         dateRange: 'max',
+        subscription: undefined,
         symbol: 'bitcoin',
         userId: 'user-id',
         userSettings: {

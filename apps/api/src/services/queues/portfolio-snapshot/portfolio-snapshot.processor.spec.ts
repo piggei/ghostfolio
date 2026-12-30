@@ -4,7 +4,7 @@ import { PerformanceCalculationType } from '@ghostfolio/common/types/performance
 import { PortfolioSnapshotProcessor } from './portfolio-snapshot.processor';
 
 jest.mock(
-  '@ghostfolio/api/app/portfolio/calculator/portfolio-calculator.factory',
+  '@ghostfolio/api/services/portfolio/calculator/portfolio-calculator.factory',
   () => ({ PortfolioCalculatorFactory: jest.fn() })
 );
 jest.mock(

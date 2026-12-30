@@ -47,6 +47,7 @@ const chapterIds = [
   'pnl-calendar',
   'portfolio-targets',
   'financial-returns',
+  'market-sentiment',
   'other-improvements'
 ];
 
@@ -120,7 +121,7 @@ describe('Ghostfolio-NG guide', () => {
     }
   );
 
-  it('renders all eight complete chapters in the required order', async () => {
+  it('renders all nine complete chapters in the required order', async () => {
     const { page } = await renderGuide();
     const sections = Array.from(page.querySelectorAll('section'));
     expect(sections.map(({ id }) => id)).toEqual(chapterIds);
@@ -146,7 +147,7 @@ describe('Ghostfolio-NG guide', () => {
       page.querySelectorAll<HTMLAnchorElement>('a[fragment]')
     );
 
-    expect(links).toHaveLength(16);
+    expect(links).toHaveLength(18);
 
     for (const link of links) {
       expect(link.pathname).toBe('/about/ghostfolio-ng');
@@ -204,7 +205,7 @@ describe('Ghostfolio-NG guide', () => {
     expect(image.alt).toContain('PJ on his shirt');
     expect(image.alt).toContain('AI assistants');
     expect(page.textContent).toContain('not human contributors');
-    expect(page.querySelectorAll('.chapter-index a')).toHaveLength(8);
+    expect(page.querySelectorAll('.chapter-index a')).toHaveLength(9);
   });
 
   it('contains verified attribution and broker documentation links with safe new-tab attributes', async () => {
@@ -218,7 +219,9 @@ describe('Ghostfolio-NG guide', () => {
       'https://github.com/ghostfolio/ghostfolio/pull/8491',
       'https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-directa-import.md',
       'https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-questrade-import.md',
-      'https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-ibkr-flex-import.md'
+      'https://github.com/piggei/ghostfolio/blob/integration/ghostfolio-all-pr/docs/ng-ibkr-flex-import.md',
+      'https://feargreedflow.com/data',
+      'https://github.com/ghostfolio/ghostfolio/pull/8693'
     ]);
     for (const link of links) expect(link.rel).toContain('noopener');
   });

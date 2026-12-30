@@ -4,6 +4,7 @@ import { OAuthReturnUrlService } from '@ghostfolio/client/services/oauth-return-
 import { TokenStorageService } from '@ghostfolio/client/services/token-storage.service';
 import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
+import { DEFAULT_ACCESS_EXPIRATION_IN_MONTHS } from '@ghostfolio/common/config';
 import {
   OAuthAuthorizeConsentDto,
   OAuthAuthorizePreviewDto
@@ -53,7 +54,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonIcon } from '@ionic/angular/standalone';
-import { addDays, endOfDay, isValid, startOfDay } from 'date-fns';
+import { addDays, addMonths, endOfDay, isValid, startOfDay } from 'date-fns';
 import { StatusCodes } from 'http-status-codes';
 import { addIcons } from 'ionicons';
 import {
@@ -96,7 +97,6 @@ interface PreviewRedirectError {
 }
 
 const CONFIRMATION_DELAY_MS = ms('2 seconds');
-const DEFAULT_EXPIRY_DAYS = 30;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -180,7 +180,10 @@ export class GfOAuthAuthorizePageComponent implements OnInit {
     this.consentForm = this.formBuilder.group({
       accessLevel: ['READ_RESTRICTED' as AccessLevel, Validators.required],
       allowScratchpad: [false],
-      expiresAt: [addDays(this.today, DEFAULT_EXPIRY_DAYS), Validators.required]
+      expiresAt: [
+        addMonths(this.today, DEFAULT_ACCESS_EXPIRATION_IN_MONTHS),
+        Validators.required
+      ]
     });
 
     this.consentForm

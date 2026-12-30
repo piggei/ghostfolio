@@ -1,9 +1,9 @@
 import { CashManagementService } from '@ghostfolio/api/app/account-balance/cash-management.service';
-import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
 import { publishPortfolioChangeAfterCommit } from '@ghostfolio/api/events/publish-portfolio-change-after-commit';
 import { WHERE_ACCOUNT_NOT_EXCLUDED } from '@ghostfolio/api/helper/account.helper';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/services/portfolio/activity-accounting-date';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { CreateAccountBalanceDto } from '@ghostfolio/common/dtos';
 import {
@@ -173,7 +173,7 @@ export class AccountBalanceService {
         DATE_FORMAT
       );
 
-      lastBalancesByAccount[accountId] = new Big(valueInBaseCurrency);
+      lastBalancesByAccount[accountId] = new Big(valueInBaseCurrency ?? 0);
 
       const totalBalance = getSum(Object.values(lastBalancesByAccount));
 

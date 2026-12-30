@@ -1,3 +1,7 @@
+import {
+  HistoricalMarketData,
+  MarketDataService
+} from '@ghostfolio/api/services/market-data/market-data.service';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 
 import { ConfigService } from '@nestjs/config';
@@ -63,6 +67,116 @@ const enabled = process.env.PORTFOLIO_REVISION_INTEGRATION_TEST === '1';
         await prisma.$disconnect();
       }
     });
+
+    it('aggregates historical upsert revisions and rolls back prices and markers together', async () => {
+      const symbol = `REV-HISTORICAL-${randomUUID()}`;
+      symbols.push(symbol);
+
+      const identifier = {
+        dataSource: 'MANUAL' as const,
+        symbol
+      };
+      const service = new MarketDataService(prisma);
+
+      const data: HistoricalMarketData[] = Array.from(
+        { length: 401 },
+        (_, index) => ({
+          ...identifier,
+          date: new Date(Date.UTC(2025, 0, index + 1)),
+          marketPrice: 1.123456789 + index,
+          isCarriedForward: index % 2 === 0,
+          state: 'CLOSE'
+        })
+      );
+
+      const markers = async () => {
+        return prisma.$queryRaw<{ transactionId: string }[]>`
+          SELECT "transactionId" FROM "PortfolioSnapshotRevision"
+          WHERE "scope" = portfolio_snapshot_market_scope('MANUAL', ${symbol})
+          ORDER BY "transactionId"
+        `;
+      };
+
+      const readPrices = () =>
+        prisma.marketData.findMany({
+          where: identifier,
+          orderBy: { date: 'asc' }
+        });
+
+      const fence = await service.captureSplitWriteFence([identifier]);
+
+      const before = await markers();
+
+      // The first batch contains both INSERT and UPDATE rows.
+      await prisma.marketData.create({
+        data: {
+          ...data[0],
+          marketPrice: 500,
+          state: 'INTRADAY',
+          isCarriedForward: false
+        }
+      });
+
+      const [existing] = await readPrices();
+      const seededMarkers = await markers();
+
+      expect(seededMarkers).toHaveLength(before.length + 1);
+
+      await service.upsertHistoricalData({
+        data,
+        writeFence: fence
+      });
+
+      const inserted = await readPrices();
+
+      expect(inserted).toHaveLength(data.length);
+      expect(inserted[0].id).toBe(existing.id);
+      expect(inserted[0].createdAt).toEqual(existing.createdAt);
+
+      expect(
+        inserted.map((row) => ({
+          dataSource: row.dataSource,
+          date: row.date,
+          isCarriedForward: row.isCarriedForward,
+          marketPrice: row.marketPrice,
+          state: row.state,
+          symbol: row.symbol
+        }))
+      ).toEqual(data);
+
+      expect(await markers()).toHaveLength(seededMarkers.length + 1);
+
+      await service.upsertHistoricalData({
+        data,
+        writeFence: fence
+      });
+
+      expect(await readPrices()).toEqual(inserted);
+      const committedMarkers = await markers();
+      expect(committedMarkers).toHaveLength(seededMarkers.length + 2);
+
+      // Make PostgreSQL reject the second batch through its enum cast,
+      // without changing the table schema or installing test triggers.
+      const invalid = data.map((row) => ({
+        ...row,
+        marketPrice: row.marketPrice + 100
+      }));
+
+      invalid[250] = {
+        ...invalid[250],
+        state: 'QUALIFICATION_INVALID_STATE' as HistoricalMarketData['state']
+      };
+
+      await expect(
+        service.upsertHistoricalData({
+          data: invalid,
+          writeFence: fence
+        })
+      ).rejects.toMatchObject({ code: 'P2010' });
+
+      expect(await readPrices()).toEqual(inserted);
+      expect(await markers()).toEqual(committedMarkers);
+    }, 30000);
 
     it('isolates instruments, aggregates bulk changes, rejects rollback and tracks profile changes', async () => {
       const fixture = async () => {

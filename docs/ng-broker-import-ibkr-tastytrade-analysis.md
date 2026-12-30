@@ -453,5 +453,5 @@ Controlli di consegna: formattazione/struttura Markdown, riferimenti locali e st
 - [Split](../apps/api/src/services/asset-profile-split/asset-profile-split.helper.ts) e [servizio](../apps/api/src/services/asset-profile-split/asset-profile-split.service.ts): adjustActivityBySplits e upsert; [lettura attività](../apps/api/src/services/activities/activities.service.ts) applica le rettifiche.
 - [Dialogo](../apps/client/src/app/components/broker-import-dialog/broker-import-dialog.component.ts) e [template](../apps/client/src/app/components/broker-import-dialog/broker-import-dialog.html): payload, loadPreview e scelte per ISIN.
 - [Integrazione Directa](../apps/api/src/services/import/broker/broker-import.integration.spec.ts): baseline transazionale e reimport da preservare.
-- [Test short ROAI](../apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts): evidenza limitata, non qualifica completa short/margine.
+- [Test short ROAI](../apps/api/src/services/portfolio/calculator/roai/portfolio-calculator-btcusd-short.spec.ts): evidenza limitata, non qualifica completa short/margine.
 - [Guida tecnica Directa](ng-directa-import.md) e [qualifica fase 2](ng-directa-phase2-validation.md): baseline NG e limitazioni già documentate.

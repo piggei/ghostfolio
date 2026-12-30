@@ -5,7 +5,7 @@
       "args": [
         "test",
         "--codeCoverage=false",
-        "--testFile=${workspaceFolder}/apps/api/src/app/portfolio/portfolio-calculator-novn-buy-and-sell.spec.ts"
+        "--testFile=${workspaceFolder}/apps/api/src/services/portfolio/calculator/roai/portfolio-calculator-novn-buy-and-sell.spec.ts"
       ],
       "console": "internalConsole",
       "cwd": "${workspaceFolder}",

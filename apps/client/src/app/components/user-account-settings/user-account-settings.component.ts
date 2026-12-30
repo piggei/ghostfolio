@@ -8,7 +8,8 @@ import { UserService } from '@ghostfolio/client/services/user/user.service';
 import { WebAuthnService } from '@ghostfolio/client/services/web-authn.service';
 import {
   DEFAULT_LANGUAGE_CODE,
-  E_MAIL_LINE_BREAK
+  E_MAIL_LINE_BREAK,
+  EXPERIMENTAL_LANGUAGE_CODES
 } from '@ghostfolio/common/config';
 import { ConfirmationDialogType } from '@ghostfolio/common/enums';
 import { downloadAsFile } from '@ghostfolio/common/helper';
@@ -57,11 +58,14 @@ import { addIcons } from 'ionicons';
 import { ellipsisVertical, eyeOffOutline, eyeOutline } from 'ionicons/icons';
 import ms from 'ms';
 import { DeviceDetectorService } from 'ngx-device-detector';
-import { EMPTY, throwError } from 'rxjs';
-import { catchError, finalize, switchMap } from 'rxjs/operators';
+import { EMPTY, Subject, throwError } from 'rxjs';
+import { catchError, concatMap, finalize, switchMap } from 'rxjs/operators';
 
 import { GfBrokerImportDialogComponent } from '../broker-import-dialog/broker-import-dialog.component';
 import { GfPortfolioRestoreDialogComponent } from '../portfolio-restore-dialog/portfolio-restore-dialog.component';
+
+type OverviewVisibilityKey =
+  'hideFearAndGreedIndex' | 'hideOverviewHoldings' | 'hidePnlCalendar';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,7 +113,10 @@ export class GfUserAccountSettingsComponent implements OnInit {
   protected isAccessTokenHidden = true;
   protected readonly isFingerprintSupported = this.doesBrowserSupportAuthn();
   protected isLoading = true;
-  protected isUpdatingOverviewVisibility = false;
+  protected readonly pendingOverviewVisibility = new Map<
+    OverviewVisibilityKey,
+    boolean
+  >();
   protected readonly isGhostfolioNg: boolean;
   protected isWebAuthnEnabled: boolean;
   protected readonly language = document.documentElement.lang;
@@ -121,6 +128,7 @@ export class GfUserAccountSettingsComponent implements OnInit {
     'en-US',
     'es',
     'fr',
+    'hu',
     'it',
     // 'ja',
     'ko',
@@ -152,6 +160,12 @@ export class GfUserAccountSettingsComponent implements OnInit {
   private readonly snackBar = inject(MatSnackBar);
   private readonly userService = inject(UserService);
   private readonly webAuthnService = inject(WebAuthnService);
+
+  private readonly overviewVisibilityChanges = new Subject<{
+    key: OverviewVisibilityKey;
+    hidden: boolean;
+    userId: string;
+  }>();
 
   public constructor() {
     const { currencies, isGhostfolioNg } = this.dataService.fetchInfo();
@@ -270,6 +284,43 @@ export class GfUserAccountSettingsComponent implements OnInit {
         }
       });
 
+    this.overviewVisibilityChanges
+      .pipe(
+        concatMap(({ key, hidden, userId }) => {
+          if (
+            this.user?.id !== userId ||
+            !this.hasPermissionToUpdateUserSettings
+          ) {
+            this.pendingOverviewVisibility.delete(key);
+            this.changeDetectorRef.markForCheck();
+
+            return EMPTY;
+          }
+
+          return this.dataService.putUserSetting({ [key]: hidden }).pipe(
+            switchMap(() => this.userService.get(true)),
+            catchError(() => {
+              this.snackBar.open(
+                $localize`Oops! Something went wrong.`,
+                undefined,
+                { duration: ms('3 seconds') }
+              );
+
+              return EMPTY;
+            }),
+            finalize(() => {
+              this.pendingOverviewVisibility.delete(key);
+              this.changeDetectorRef.markForCheck();
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((user) => {
+        this.user = user;
+        this.changeDetectorRef.markForCheck();
+      });
+
     addIcons({ ellipsisVertical, eyeOffOutline, eyeOutline });
   }
 
@@ -279,6 +330,13 @@ export class GfUserAccountSettingsComponent implements OnInit {
 
   protected isCommunityLanguage() {
     return !['de', 'en'].includes(this.language);
+  }
+
+  protected isLanguageAvailable(aLanguageCode: string) {
+    return (
+      !EXPERIMENTAL_LANGUAGE_CODES.includes(aLanguageCode) ||
+      this.user?.settings?.isExperimentalFeatures
+    );
   }
 
   protected onChangeUserSetting(aKey: string, aValue: string) {
@@ -339,45 +397,35 @@ export class GfUserAccountSettingsComponent implements OnInit {
     });
   }
 
+  protected isOverviewVisible(key: OverviewVisibilityKey): boolean {
+    return !(
+      this.pendingOverviewVisibility.get(key) ?? this.user.settings[key]
+    );
+  }
+
   protected onOverviewVisibilityChange(
-    key: 'hideOverviewHoldings' | 'hidePnlCalendar',
+    key: OverviewVisibilityKey,
     event: MatSlideToggleChange
   ) {
     if (
       !this.hasPermissionToUpdateUserSettings ||
-      this.isUpdatingOverviewVisibility
+      this.pendingOverviewVisibility.has(key)
     ) {
-      event.source.checked = !this.user.settings[key];
+      event.source.checked = this.isOverviewVisible(key);
+
       return;
     }
 
-    this.isUpdatingOverviewVisibility = true;
+    const hidden = !event.checked;
 
-    this.dataService
-      .putUserSetting({ [key]: !event.checked })
-      .pipe(
-        switchMap(() => this.userService.get(true)),
-        catchError(() => {
-          event.source.checked = !this.user.settings[key];
-          this.snackBar.open(
-            $localize`Oops! Something went wrong.`,
-            undefined,
-            {
-              duration: ms('3 seconds')
-            }
-          );
-          return EMPTY;
-        }),
-        takeUntilDestroyed(this.destroyRef),
-        finalize(() => {
-          this.isUpdatingOverviewVisibility = false;
-          this.changeDetectorRef.markForCheck();
-        })
-      )
-      .subscribe((user) => {
-        this.user = user;
-        event.source.checked = !user.settings[key];
-      });
+    this.pendingOverviewVisibility.set(key, hidden);
+    this.changeDetectorRef.markForCheck();
+
+    this.overviewVisibilityChanges.next({
+      key,
+      hidden,
+      userId: this.user.id
+    });
   }
 
   private readonly restoreDialog = inject(MatDialog);

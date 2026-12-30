@@ -14,6 +14,7 @@
 - [#8305 — Introduce unified account cash ledger and portfolio restore](https://github.com/ghostfolio/ghostfolio/pull/8305)
 - [#8458 — Add portfolio allocation targets and drift analysis](https://github.com/ghostfolio/ghostfolio/pull/8458)
 - [#8469 — Add reusable ETF composition normalizer](https://github.com/ghostfolio/ghostfolio/pull/8469)
+- [#8693 — Enhance Fear & Greed Index with a gauge and historical market sentiment](https://github.com/ghostfolio/ghostfolio/pull/8693)
 
 ### Activity management
 
@@ -22,3 +23,13 @@
 ### Broker Import
 
 - [#8491 — Add extensible broker CSV import with Directa support](https://github.com/ghostfolio/ghostfolio/pull/8491)
+
+### Security
+
+- [#8679 — fix(deps): mitigate inherited dependency vulnerabilities](https://github.com/ghostfolio/ghostfolio/pull/8679)
+- [#8680 — fix(deps): mitigate effect and underscore vulnerabilities](https://github.com/ghostfolio/ghostfolio/pull/8680)
+
+### Reliability
+
+- [#8694 — Fix lost concurrent user settings updates](https://github.com/ghostfolio/ghostfolio/pull/8694)
+- [#8703 — Fix missing 200-day benchmark trend](https://github.com/ghostfolio/ghostfolio/pull/8703)

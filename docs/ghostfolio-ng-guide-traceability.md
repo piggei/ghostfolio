@@ -101,7 +101,7 @@ The additional API file is a regression test against the existing calculators.
   as `4b78112bd`.
 - **Sources:** activity dialog form/template, `activities.service.ts`,
   `cash-management.service.ts` (`orderAmount`), shared activity DTOs,
-  `apps/api/src/app/portfolio/calculator/portfolio-calculator.ts` (monetary net
+  `apps/api/src/services/portfolio/calculator/portfolio-calculator.ts` (monetary net
   performance), CSV import/export services.
 - **User actions:** create/edit BUY, SELL, DIVIDEND or INTEREST in Activities;
   enter Tax as a monetary amount in the displayed activity currency; review the
@@ -133,7 +133,7 @@ The additional API file is a regression test against the existing calculators.
   as `be8a1d1be`.
 - **Sources:** `apps/client/src/app/components/portfolio-pnl-calendar/` (helper,
   component, template/styles); `home-overview/home-overview.html`;
-  `apps/api/src/app/portfolio/portfolio.service.ts`, calendar percentage method.
+  `apps/api/src/services/portfolio/portfolio.service.ts`, calendar percentage method.
 - **User actions:** Home → Overview, outside Zen Mode; Daily/Weekly/Monthly/Last
   30 days; month/year arrows; amount/% toggle subject to visibility permissions.
   Weekly sums are clipped to the selected month and weeks start Monday.
@@ -162,7 +162,7 @@ The additional API file is a regression test against the existing calculators.
   [#8288](https://github.com/ghostfolio/ghostfolio/pull/8288).
   Local selector extension `b9e12e3e0` enables TWR/MWR options absent in the
   calculation-only upstream proposals. Calendar-day integration `9ab058dbb`.
-- **Sources:** `apps/api/src/app/portfolio/calculator/{roi,roai,twr,mwr}/`, base
+- **Sources:** `apps/api/src/services/portfolio/calculator/{roi,roai,twr,mwr}/`, base
   calculator, `roai/accounting-days.ts`, user-account-settings template,
   `apps/api/src/app/endpoints/benchmarks/benchmarks.service.ts`, benchmark comparator.
 - **Controls:** Settings → Experimental Features → Performance Calculation,
@@ -253,7 +253,7 @@ node node_modules/jest/bin/jest.js --config apps/client/jest.config.ts --runInBa
   apps/client/src/app/pages/about/overview/about-overview-page.component.spec.ts
 ACCESS_TOKEN_SALT=local-test JWT_SECRET_KEY=local-test \
   node node_modules/jest/bin/jest.js --config apps/api/jest.config.ts --runInBand \
-  --runTestsByPath apps/api/src/app/portfolio/calculator/ng-guide-examples.spec.ts
+  --runTestsByPath apps/api/src/services/portfolio/calculator/ng-guide-examples.spec.ts
 ```
 
 Production client compilation, TypeScript, project-aware ESLint, formatting,
@@ -371,3 +371,41 @@ release procedures.
 
 This documentation update does not modify financial calculations,
 portfolio persistence, mobile API contracts or application settings.
+
+## Market sentiment documentation update (2026-12-26)
+
+The Fear & Greed Index chapter documents the gauge, historical
+chart, numerical presentation, user visibility preference,
+Zen mode and external provider availability.
+
+NG preserves its own endpoint architecture and visibility
+controls while incorporating selected resilience and numeric
+locale improvements from upstream PR #8693.
+
+References:
+
+- [Market sentiment integration](ng-market-sentiment.md)
+- [Upstream PR #8693](https://github.com/ghostfolio/ghostfolio/pull/8693)
+- Commit `e5117319e`: initial FearGreedFlow integration.
+- Commit `0dda08208`: NG layout and visibility refinements.
+- Commit `a4f011dec`: independently proposed upstream implementation.
+
+This integration does not modify portfolio financial formulas.
+
+## Reliability, security and guide navigation
+
+Ghostfolio-NG coordinates concurrent user settings updates with
+portfolio restore and other owner-locked operations. The independent
+upstream proposal is [PR #8694](https://github.com/ghostfolio/ghostfolio/pull/8694).
+
+Dependency mitigations corresponding to
+[PR #8679](https://github.com/ghostfolio/ghostfolio/pull/8679) and
+[PR #8680](https://github.com/ghostfolio/ghostfolio/pull/8680) are
+preserved in the 3.109.0 integration lockfile.
+
+Commit `4924af8c3` adds intrinsic screenshot dimensions to the
+About guide templates. Reserving image space before lazy loading
+prevents layout shifts during initial chapter navigation.
+
+The navigation fix preserves responsive image sizing and does not
+modify Angular routing or scrolling behavior.

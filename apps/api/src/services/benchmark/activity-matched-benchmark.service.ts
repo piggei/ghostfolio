@@ -7,6 +7,7 @@ import {
   BenchmarkMarketDataDetailsResponse,
   Filter
 } from '@ghostfolio/common/interfaces';
+import type { UserWithSettings } from '@ghostfolio/common/types';
 
 import { Injectable } from '@nestjs/common';
 import { DataSource } from '@prisma/client';
@@ -24,6 +25,7 @@ import { composeBenchmarkPerformanceSeries } from './activity-matched/benchmark-
 export interface ActivityMatchedBenchmarkInput extends AssetProfileIdentifier {
   userId: string;
   filters?: Filter[];
+  subscription?: UserWithSettings['subscription'];
   currency: string;
   valuationDates: string[];
   start: string;
@@ -58,6 +60,7 @@ export class ActivityMatchedBenchmarkService {
     filters,
     dataSource,
     symbol,
+    subscription,
     currency,
     valuationDates,
     start,
@@ -91,10 +94,14 @@ export class ActivityMatchedBenchmarkService {
     if (dates.length === 0) return { marketData: [] };
 
     const benchmark = await this.symbolService.get({
-      dataGatheringItem: { dataSource, symbol }
+      dataGatheringItem: { dataSource, symbol },
+      subscription
     });
-    if (!benchmark) throw new Error(`Missing benchmark symbol: ${symbol}`);
-    if (!benchmark.currency || !isCurrency(benchmark.currency)) {
+    if (!benchmark?.currency) {
+      return { marketData: [] };
+    }
+
+    if (!isCurrency(benchmark.currency)) {
       throw new Error(`Invalid benchmark currency: ${symbol}`);
     }
 

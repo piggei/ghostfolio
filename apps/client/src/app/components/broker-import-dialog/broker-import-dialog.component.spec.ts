@@ -12,7 +12,7 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { TextDecoder } from 'node:util';
 import { of, throwError } from 'rxjs';
 
@@ -249,26 +249,15 @@ describe('Directa preview dialog', () => {
     for (const id of ids) {
       expect(english).toContain(`id="${id}"`);
     }
-    for (const lang of [
-      'ca',
-      'de',
-      'es',
-      'fr',
-      'it',
-      'ja',
-      'ko',
-      'nl',
-      'pl',
-      'pt',
-      'sv',
-      'tr',
-      'uk',
-      'zh'
-    ]) {
-      const xlf = readFileSync(
-        join(__dirname, '../../../locales', `messages.${lang}.xlf`),
-        'utf8'
-      );
+    const workspace = resolve(__dirname, '../../../../../..');
+    const project = JSON.parse(
+      readFileSync(join(workspace, 'apps/client/project.json'), 'utf8')
+    ) as { i18n: { locales: Record<string, { translation: string }> } };
+    const catalogPaths = Object.values(project.i18n.locales).map(
+      ({ translation }) => resolve(workspace, translation)
+    );
+    for (const file of catalogPaths) {
+      const xlf = readFileSync(file, 'utf8');
       for (const id of ids) {
         const unit = new RegExp(
           `<trans-unit id="${id}"[\\s\\S]*?</trans-unit>`

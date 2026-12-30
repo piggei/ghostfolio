@@ -172,11 +172,43 @@ and historical manual asset profiles and prices are preserved.
 See the [portfolio replacement guide](docs/ng-portfolio-data-replacement.md) and Resources → Guides
 in the application.
 
+### Fear & Greed Index
+
+![Fear and Greed Index gauge and annual historical chart](apps/client/src/assets/images/ghostfolio-ng/fear-and-greed-index.webp)
+
+The gauge preserves decimal precision and respects the user's numeric locale. The index includes source attribution, the last update timestamp and resilient handling of temporary provider failures.
+
+The Markets page displays CNN's stock-market sentiment index (0–100), sourced by default from [FearGreedFlow's free JSON feed](https://feargreedflow.com/data), as a compact gauge alongside its historical chart for the last year. It is enabled by default in Ghostfolio-NG. Users can hide it in their account settings; Zen mode always hides it without changing their saved preference.
+
+Administrators can disable the feature globally with `ENABLE_FEATURE_FEAR_AND_GREED_INDEX=false`. The standard distribution retains its opt-in default. The internal `FEAR_AND_GREED_MODE` selector in ConfigurationService supports `OFF`, `LEGACY` (original stock and cryptocurrency view) and `CNN` (default when enabled). The existing environment flag overrides the selector to OFF when disabled. The internal `FEAR_AND_GREED_SOURCE` selector chooses `FEAR_GREED_FLOW` (default) or `CNN` (original direct adapter). The `CNN` mode identifies the index, independently of its source. The original API remains available for compatibility. No additional environment variable, database migration or API key is required.
+
+The server retrieves the selected external feed on demand and caches validated results under a source-specific cache key. The interface attributes the source actually returned by the server. No automatic fallback to the direct CNN feed is performed. If the feed is unavailable, the interface may display previously cached data marked as stale, or an unavailable state if no usable data remains. The index is informational and is not part of portfolio performance calculations. The external feed can change or become unavailable independently of Ghostfolio-NG.
+
+See **About → Ghostfolio-NG → Fear & Greed Index** for the user guide and [upstream PR #8693](https://github.com/ghostfolio/ghostfolio/pull/8693) for the independently proposed implementation.
+
 ## Additional Improvements
 
 Ghostfolio-NG also integrates improvements to realized performance after partial sales, same-day ROI invested-capital handling, editable fee descriptions, and resilience against background portfolio-snapshot refresh failures. Local integration patches preserve exchange-rate context in cached portfolio snapshots and align activity-tax handling with the Unified Cash Ledger.
 
 For the complete inventory and technical provenance, see [integrated-prs.json](docker/integrated-prs.json) and the [technical guide traceability](docs/ghostfolio-ng-guide-traceability.md).
+
+### Reliability and security
+
+Ghostfolio-NG serializes concurrent user settings updates to prevent
+unrelated preferences from being silently overwritten. Its implementation
+coordinates with Portfolio Restore and other NG operations that acquire
+the same owner row lock. An independent implementation for standard
+Ghostfolio is proposed in [PR #8694](https://github.com/ghostfolio/ghostfolio/pull/8694).
+
+Targeted dependency vulnerability mitigations are maintained in NG,
+including the changes proposed in
+[PR #8679](https://github.com/ghostfolio/ghostfolio/pull/8679) and
+[PR #8680](https://github.com/ghostfolio/ghostfolio/pull/8680).
+These mitigations do not constitute a guarantee that all dependencies
+are free of vulnerabilities.
+
+About chapter navigation reserves screenshot dimensions before images
+are loaded, preventing layout shifts during the initial navigation.
 
 ## Upstream Contributions
 
@@ -197,12 +229,17 @@ These pull requests are included in Ghostfolio-NG's integration inventory. **Inc
 | [#8458](https://github.com/ghostfolio/ghostfolio/pull/8458) | Add portfolio allocation targets and drift analysis         |
 | [#8469](https://github.com/ghostfolio/ghostfolio/pull/8469) | Add reusable ETF composition normalizer                     |
 | [#8491](https://github.com/ghostfolio/ghostfolio/pull/8491) | Add extensible broker CSV import with Directa support       |
+| [#8693](https://github.com/ghostfolio/ghostfolio/pull/8693) | Enhance Fear & Greed Index with historical market sentiment |
+| [#8679](https://github.com/ghostfolio/ghostfolio/pull/8679) | fix(deps): mitigate inherited dependency vulnerabilities    |
+| [#8680](https://github.com/ghostfolio/ghostfolio/pull/8680) | fix(deps): mitigate effect and underscore vulnerabilities   |
+| [#8694](https://github.com/ghostfolio/ghostfolio/pull/8694) | Fix lost concurrent user settings updates                   |
+| [#8703](https://github.com/ghostfolio/ghostfolio/pull/8703) | Fix missing 200-day benchmark trend                         |
 
 Local integration corrections are tracked separately in [docker/integrated-prs.json](docker/integrated-prs.json); they are not represented as upstream PRs.
 
 ## Installation & Updates
 
-Ghostfolio-NG publishes integration Docker releases through the [fork's GitHub Releases](https://github.com/piggei/ghostfolio/releases). The release workflow builds and qualifies Linux **AMD64** and **ARM64** images before publication.
+Ghostfolio-NG publishes integration Docker releases through the [fork's GitHub Releases](https://github.com/piggei/ghostfolio/releases). The release workflow builds and qualifies Linux **AMD64** and **ARM64** images before publication. PostgreSQL integration tests in UTC and Europe/Rome are mandatory prerequisites for the image builds.
 
 For a reproducible installation, download the `docker-compose.yml` and `ghostfolio.env.example` files from the **same Ghostfolio-NG release**, configure the required secrets and database credentials, and follow the [Docker installation and update instructions](docker/INTEGRATION.md). The application is exposed on port `3333` in the documented Compose setup.
 
@@ -257,6 +294,7 @@ versions and distribution procedures.
 - **[Questrade import guide](docs/ng-questrade-import.md):** supported Account Activity CSV imports, reconciliation and execution requirements.
 - **[IBKR Flex configuration guide](docs/ng-ibkr-flex-import.md):** experimental read-only preview and report configuration.
 - **[Cash/tax integration notes](docs/ng-cash-activity-tax-integration.md):** details of the interaction between recorded taxes and linked cash movements.
+- **[Market sentiment integration](docs/ng-market-sentiment.md):** configuration, numerical presentation, provider resilience and limitations.
 - **[Docker integration guide](docker/INTEGRATION.md):** installation, release artifacts, image tags, and update guidance.
 - **[Original Ghostfolio README](README.md):** upstream application information and general project documentation.
 

@@ -1,7 +1,7 @@
 import { ghostfolioBackupFormat } from '@ghostfolio/common/interfaces/broker-import.interface';
 
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { DirectaAdapter, italiana } from './directa.adapter';
 
@@ -87,21 +87,31 @@ describe('Directa adapter', () => {
     ).toBe('UNKNOWN');
   });
   it('localizes both source-menu entries in every supported locale', () => {
-    const directory = join(__dirname, '../../../../../client/src/locales');
-    const files = readdirSync(directory).filter((name) =>
-      /^messages\..+\.xlf$/.test(name)
+    const workspace = resolve(__dirname, '../../../../../..');
+    const project = JSON.parse(
+      readFileSync(join(workspace, 'apps/client/project.json'), 'utf8')
+    ) as { i18n: { locales: Record<string, { translation: string }> } };
+    const catalogPaths = Object.values(project.i18n.locales).map(
+      ({ translation }) => resolve(workspace, translation)
     );
-    expect(files.length).toBe(14);
-    for (const file of files) {
-      const text = readFileSync(join(directory, file), 'utf8');
+    const directory = join(workspace, 'apps/client/src/locales');
+    const files = readdirSync(directory)
+      .filter((name) => /^messages\..+\.xlf$/.test(name))
+      .map((name) => join(directory, name));
+    expect(files.sort()).toEqual(catalogPaths.sort());
+    for (const file of catalogPaths) {
+      const text = readFileSync(file, 'utf8');
       for (const id of [
         'brokerImportGhostfolio',
         'brokerImportDirecta',
         'brokerImportSourceMenu'
-      ])
-        expect(text).toMatch(
-          new RegExp('id="' + id + '"[\\s\\S]*?<target[^>]*>[^<]+</target>')
-        );
+      ]) {
+        const unit = new RegExp(
+          `<trans-unit id="${id}"[\\s\\S]*?</trans-unit>`
+        ).exec(text)?.[0];
+        expect(unit).toBeDefined();
+        expect(unit).toMatch(/<target state="translated">[^<]+<\/target>/);
+      }
     }
   });
 

@@ -70,13 +70,17 @@
           <mat-card-title class="text-truncate" i18n>Holdings</mat-card-title>
         </mat-card-header>
         <mat-card-content>
-          <gf-portfolio-proportion-chart
-            class="mx-auto"
-            [data]="symbols"
-            [isInPercentage]="true"
-            [keys]="['symbol']"
-            [showLabels]="deviceType() !== 'mobile'"
-          />
+          @if (publicPortfolioDetails?.hasIncompleteAllocations) {
+            <p i18n>Unavailable</p>
+          } @else {
+            <gf-portfolio-proportion-chart
+              class="mx-auto"
+              [data]="symbols"
+              [isInPercentage]="true"
+              [keys]="['symbol']"
+              [showLabels]="deviceType() !== 'mobile'"
+            />
+          }
           <gf-holdings-table
             [hasPermissionToOpenDetails]="false"
             [hasPermissionToShowQuantities]="false"
@@ -87,7 +91,10 @@
         </mat-card-content>
       </mat-card>
     </div>
-    @if (publicPortfolioDetails?.hasDetails) {
+    @if (
+      publicPortfolioDetails?.hasDetails &&
+      !publicPortfolioDetails.hasIncompleteAllocations
+    ) {
       <div class="col-md-4">
         <mat-card appearance="outlined" class="mb-3">
           <mat-card-header class="overflow-hidden w-100">
@@ -106,7 +113,10 @@
         </mat-card>
       </div>
     }
-    @if (publicPortfolioDetails?.hasDetails) {
+    @if (
+      publicPortfolioDetails?.hasDetails &&
+      !publicPortfolioDetails.hasIncompleteAllocations
+    ) {
       <div class="col-md-4">
         <mat-card appearance="outlined" class="mb-3">
           <mat-card-header class="overflow-hidden w-100">
@@ -123,7 +133,10 @@
         </mat-card>
       </div>
     }
-    @if (publicPortfolioDetails?.hasDetails) {
+    @if (
+      publicPortfolioDetails?.hasDetails &&
+      !publicPortfolioDetails.hasIncompleteAllocations
+    ) {
       <div class="col-md-4">
         <mat-card appearance="outlined" class="mb-3">
           <mat-card-header class="overflow-hidden w-100">
@@ -237,7 +250,12 @@
         Ghostfolio empowers you to keep track of your wealth.
       </p>
       <div class="py-2 text-center">
-        <a color="primary" href="https://ghostfol.io" mat-flat-button>
+        <a
+          class="gf-button-large"
+          color="primary"
+          href="https://ghostfol.io"
+          mat-flat-button
+        >
           <ng-container i18n>Get Started</ng-container>
         </a>
       </div>

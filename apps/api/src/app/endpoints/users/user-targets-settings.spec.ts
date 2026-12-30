@@ -1,3 +1,4 @@
+import { mergeUserSettings } from '@ghostfolio/api/services/user/user-settings.helper';
 import { UserSettings } from '@ghostfolio/common/interfaces';
 import { permissions } from '@ghostfolio/common/permissions';
 import { createDefaultPortfolioTarget } from '@ghostfolio/common/portfolio-targets/portfolio-targets-presets';
@@ -44,8 +45,8 @@ describe('User controller target settings replacement and authorization', () => 
         settings: { settings: previous }
       }
     } as unknown as RequestWithUser;
-    const updateUserSetting = jest.fn(({ userSettings }) =>
-      Promise.resolve(userSettings)
+    const updateUserSetting = jest.fn(({ data }) =>
+      Promise.resolve(mergeUserSettings(previous, data))
     );
     const controller = new UserController(
       undefined,

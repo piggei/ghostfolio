@@ -14,7 +14,7 @@ Baseline NG commit:
 
 ### Affected component
 
-`apps/api/src/app/portfolio/calculator/portfolio-calculator.ts`
+`apps/api/src/services/portfolio/calculator/portfolio-calculator.ts`
 
 Method: `getHoldingValuation()`.
 
@@ -60,9 +60,9 @@ by this finding.
 
 ### Regression coverage
 
-`apps/api/src/app/portfolio/ng-same-day-holdings.spec.ts`
+`apps/api/src/services/portfolio/ng-same-day-holdings.spec.ts`
 
-`apps/api/src/app/portfolio/calculator/ng-same-day-calculator.spec.ts`
+`apps/api/src/services/portfolio/calculator/ng-same-day-calculator.spec.ts`
 
 The ordinary calculator regressions preserve the independently
 derived monetary-performance oracles.
@@ -99,3 +99,31 @@ without declaring the affected short-position accounting correct.
 7. Define the capital denominator for short exposure explicitly.
 8. Convert the FIN-001 expected-failure tests to ordinary passing
    regressions after the defect is corrected.
+
+## Availability of current valuations
+
+A required current FX conversion during the first load or its recovery can
+return HTTP 503 with reason `FX_NOT_READY`. Requests with zero amounts or
+amounts already in the target currency can still complete. A missing currency
+pair after the first successful load follows the endpoint's usual missing-rate
+behavior.
+
+- In portfolio details, account and platform `valueInBaseCurrency` carries
+  the known portion and is omitted when no part can be valued. The existing
+  `hasMissingExchangeRate` indicator now also applies to platforms. Account
+  `balance` remains in the account's own currency. A `null` account
+  `cashValueInBaseCurrency` marks an unavailable cash projection, distinct
+  from an omitted projection in older server responses.
+- The accounts collection reports `hasMissingExchangeRate` on affected rows
+  and at response level. Converted totals contain the known portion and can be
+  omitted when entirely unknown. Account allocation percentages are omitted
+  while the valuation is incomplete.
+- Public portfolios set `hasIncompleteAllocations` if an open position has no
+  valuation. The allocation percentages and market allocation breakdown are
+  omitted in that case. The holdings list and performance retain their
+  existing contracts.
+- Emergency-fund coverage is omitted when its available cash or tagged holdings
+  cannot establish a full value. Fully valued inputs still produce the same
+  coverage result.
+- A flow-matched benchmark with no usable symbol data returns
+  `{"marketData":[]}`. This is the same empty series as the standard benchmark.

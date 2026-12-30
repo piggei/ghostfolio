@@ -1,10 +1,10 @@
-import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
 import { LogPerformance } from '@ghostfolio/api/interceptors/performance-logging/performance-logging.interceptor';
 import { ConfigurationService } from '@ghostfolio/api/services/configuration/configuration.service';
 import { DataProviderService } from '@ghostfolio/api/services/data-provider/data-provider.service';
 import { NG_HISTORICAL_FX_POLICY_VERSION } from '@ghostfolio/api/services/exchange-rate-data/historical-fx-policy';
 import { DataGatheringItem } from '@ghostfolio/api/services/interfaces/interfaces';
 import { MarketDataService } from '@ghostfolio/api/services/market-data/market-data.service';
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/services/portfolio/activity-accounting-date';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import { PropertyService } from '@ghostfolio/api/services/property/property.service';
 import {
@@ -21,7 +21,12 @@ import {
 import { DataProviderHistoricalResponse } from '@ghostfolio/common/interfaces';
 
 import { utc } from '@date-fns/utc';
-import { Injectable, Logger } from '@nestjs/common';
+import {
+  HttpStatus,
+  Injectable,
+  Logger,
+  ServiceUnavailableException
+} from '@nestjs/common';
 import { DataSource, Prisma } from '@prisma/client';
 import { Big } from 'big.js';
 import {
@@ -63,6 +68,7 @@ export class ExchangeRateDataService {
   private currencyPairs: DataGatheringItem[] = [];
   private derivedCurrencyFactors: { [currencyPair: string]: number } = {};
   private exchangeRates: { [currencyPair: string]: number } = {};
+  private hasPublishedRates = false;
   private pendingRefresh?: {
     initialize: boolean;
     promise: Promise<void>;
@@ -230,12 +236,11 @@ export class ExchangeRateDataService {
       return factor * aValue;
     }
 
-    // Fallback with error, if currencies are not available
     this.logger.error(
       `No exchange rate has been found for ${aFromCurrency}${aToCurrency}`
     );
 
-    return aValue;
+    return undefined;
   }
 
   /**
@@ -336,6 +341,7 @@ export class ExchangeRateDataService {
     const rate = this.resolveCurrentExchangeRate(fromCurrency, toCurrency);
 
     if (rate === undefined) {
+      this.requirePublishedRates();
       return this.rejectRequiredConversion(fromCurrency, toCurrency);
     }
 
@@ -371,6 +377,13 @@ export class ExchangeRateDataService {
       transaction
     );
 
+    if (
+      converted === undefined &&
+      isToday(normalizeActivityAccountingDate(date))
+    ) {
+      this.requirePublishedRates();
+    }
+
     if (converted === undefined || !Number.isFinite(converted)) {
       return this.rejectRequiredConversion(fromCurrency, toCurrency, date);
     }
@@ -381,13 +394,25 @@ export class ExchangeRateDataService {
   public toFinancialCurrency(
     value: number,
     fromCurrency: string,
-    toCurrency: string
-  ): number {
-    if (this.configurationService?.get('GHOSTFOLIO_NG') === true) {
+    toCurrency: string,
+    { allowMissingRate = false } = {}
+  ): number | undefined {
+    if (this.configurationService?.get('GHOSTFOLIO_NG') !== true) {
+      return this.toCurrency(value, fromCurrency, toCurrency);
+    }
+
+    if (!allowMissingRate || !Number.isFinite(value)) {
       return this.toCurrencyRequired(value, fromCurrency, toCurrency);
     }
 
-    return this.toCurrency(value, fromCurrency, toCurrency);
+    const converted = this.toCurrency(value, fromCurrency, toCurrency);
+    if (converted === undefined) {
+      this.requirePublishedRates();
+    } else if (!Number.isFinite(converted)) {
+      return this.rejectRequiredConversion(fromCurrency, toCurrency);
+    }
+
+    return converted;
   }
 
   public async toFinancialCurrencyAtDate(
@@ -875,6 +900,19 @@ export class ExchangeRateDataService {
     return context;
   }
 
+  private requirePublishedRates() {
+    if (
+      !this.hasPublishedRates &&
+      this.configurationService?.get('GHOSTFOLIO_NG') === true
+    ) {
+      throw new ServiceUnavailableException({
+        statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+        message: 'Exchange rates are not ready',
+        reason: 'FX_NOT_READY'
+      });
+    }
+  }
+
   private enqueueRefresh(initialize: boolean): Promise<void> {
     const previous = this.pendingRefresh;
 
@@ -887,7 +925,7 @@ export class ExchangeRateDataService {
 
     const predecessor = previous?.promise.catch(() => undefined);
     const promise = (predecessor ?? Promise.resolve()).then(async () => {
-      if (initialize) {
+      if (initialize || !this.hasPublishedRates) {
         const currencies = await this.prepareCurrencies();
         const derivedCurrencyFactors: { [currencyPair: string]: number } = {};
 
@@ -909,6 +947,7 @@ export class ExchangeRateDataService {
         this.currencyPairs = currencyPairs;
         this.derivedCurrencyFactors = derivedCurrencyFactors;
         this.exchangeRates = exchangeRates;
+        this.hasPublishedRates = true;
       } else {
         // Preserve the existing periodic-load fallback for absent quotes.
         // Copy it, so even a failed refresh cannot mutate the published map.
@@ -936,7 +975,7 @@ export class ExchangeRateDataService {
     strictSnapshot = false
   ): Promise<{ [currencyPair: string]: number }> {
     const exchangeRates = { ...previousRates };
-    if (strictSnapshot && currencyPairs.length === 0) {
+    if (currencyPairs.length === 0) {
       return exchangeRates;
     }
     const startOfUtcDateOfYesterday = getStartOfUtcDateOfYesterday();

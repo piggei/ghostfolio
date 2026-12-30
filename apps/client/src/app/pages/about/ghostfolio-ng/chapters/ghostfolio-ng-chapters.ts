@@ -60,3 +60,11 @@ export class GfNgGuideTargetsComponent {}
   templateUrl: './broker.chapter.html'
 })
 export class GfNgGuideBrokerComponent {}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'gf-ng-guide-market-sentiment',
+  styleUrls: ['./screenshot.chapter.scss'],
+  templateUrl: './market-sentiment.chapter.html'
+})
+export class GfNgGuideMarketSentimentComponent {}

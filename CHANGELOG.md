@@ -5,6 +5,71 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.111.0 - 2026-12-29
+
+### Added
+
+- Added a warning indicator to the net worth in the portfolio summary if the exchange rate is missing
+- Set up the language localization for Hungarian (`hu`)
+- Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
+
+### Changed
+
+- Harmonized the style of various buttons
+- Deprecated the `api/v1/portfolio/holding` endpoints in favor of the `api/v1/portfolio/holdings` endpoints
+- Improved the language localization for German (`de`)
+- Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`
+- Upgraded `ngx-skeleton-loader` from version `14.0.0` to `14.1.0`
+- Upgraded `stripe` from version `23.3.0` to `23.4.0`
+
+### Fixed
+
+- Fixed the unrequested switch to an experimental language for logged-in users
+- Fixed the missing 200-Day trend in the benchmarks of the markets overview and in the watchlist
+- Fixed the warning indicator in the overview if the exchange rate is missing
+
+## 3.110.1 - 2026-12-27
+
+### Added
+
+- Added a confirmation dialog to the close holding button of the holding detail dialog
+
+### Changed
+
+- Improved the style of the action buttons in the benchmark detail dialog on mobile
+- Improved the style of the action buttons in the holding detail dialog on mobile
+- Improved the get quotes functionality of the _Financial Modeling Prep_ service by setting the market state based on the timestamp of the quote
+- Improved the language localization for German (`de`)
+- Upgraded `papaparse` from version `5.7.0` to `5.7.2`
+
+### Fixed
+
+- Fixed the visibility of the close holding button in the holding detail dialog
+- Fixed the parsing of text columns and dates with a time zone in the import of activities from CSV files
+- Fixed the value of the accounts if the exchange rate is missing
+- Fixed the buying power in the portfolio summary if the exchange rate is missing
+- Fixed the allocations on the public page if the exchange rate is missing
+- Fixed the status of the Ghostfolio data provider if the subscription has expired
+
+## 3.109.0 - 2026-12-25
+
+### Changed
+
+- Harmonized the default expiration date to one month in the create or update access dialog
+- Harmonized the default expiration date to one month on the authorization consent screen of OAuth 2.1 for the server of the Model Context Protocol (MCP) (experimental)
+- Extended the user detail dialog in the users section of the admin control panel to include the date of the first activity and the number of holdings
+- Extended the _Storybook_ stories of the portfolio proportion chart component
+- Improved the performance of the portfolio snapshot calculation by loading the historical market data per asset profile
+- Improved the language localization for Spanish (`es`)
+- Improved the language localization for Swedish (`sv`)
+- Upgraded `prettier` from version `3.10.1` to `3.10.3`
+
+### Fixed
+
+- Fixed the portfolio totals and currency conversions if the exchange rate is missing
+- Fixed the values in base currency of the activities and the fees if the exchange rate is missing
+- Fixed the empty state of the portfolio proportion chart component (with 2 levels) if a value is zero
+
 ## 3.108.0 - 2026-12-21
 
 ### Added

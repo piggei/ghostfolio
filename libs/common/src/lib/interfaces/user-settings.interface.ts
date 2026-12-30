@@ -29,6 +29,7 @@ export interface UserSettings {
   'filters.dataSource'?: string;
   'filters.symbol'?: string;
   'filters.tags'?: string[];
+  hideFearAndGreedIndex?: boolean;
   hideOverviewHoldings?: boolean;
   hidePnlCalendar?: boolean;
   holdingsViewMode?: HoldingsViewMode;

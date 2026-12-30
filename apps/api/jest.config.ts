@@ -24,5 +24,9 @@ export default {
     '/etf-composition/.*\\.live\\.spec\\.ts$',
     '/etf-composition/.*\\.snapshot\\.spec\\.ts$'
   ],
+  // Transform ESM dependencies used by Cheerio in the API test runner.
+  transformIgnorePatterns: [
+    'node_modules/(?!(envalid|lodash-es|cheerio|cheerio-select|domutils|domhandler|dom-serializer|domelementtype|htmlparser2|css-select|css-what|entities|parse5[^/]*|boolbase|nth-check)/)'
+  ],
   preset: '../../jest.preset.js'
 };

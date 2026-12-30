@@ -7,13 +7,14 @@ export interface PortfolioSummary extends PortfolioPerformance {
    * before emergency-fund adjustments. Follows account selection and excludes
    * accounts/cash excluded from analysis (NG includeCashInPortfolio preference);
    * does not follow asset/symbol/tag filters.
-   * Absent on older servers and null when financial values are masked.
+   * Absent when a required exchange rate is missing or on older servers.
+   * Null when financial values are masked.
    */
   accountCashInBaseCurrency?: number | null;
   activityCount: number;
   annualizedPerformancePercent: number | null;
   annualizedPerformancePercentWithCurrencyEffect: number | null;
-  cash: number;
+  cash?: number;
   dateOfFirstActivity?: Date;
   dividendYieldPercent: number;
   dividendYieldPercentWithCurrencyEffect: number;
@@ -29,6 +30,7 @@ export interface PortfolioSummary extends PortfolioPerformance {
   fireWealth: FireWealth;
   grossPerformance: number;
   grossPerformanceWithCurrencyEffect: number;
+  hasMissingExchangeRates?: boolean;
   interestInBaseCurrency: number;
   liabilitiesInBaseCurrency: number;
   totalAssetsInBaseCurrency: number;

@@ -1,7 +1,7 @@
 import {
   calculatePreparedXirr,
   XirrFlow
-} from '@ghostfolio/api/app/portfolio/calculator/xirr';
+} from '@ghostfolio/api/services/portfolio/calculator/xirr';
 
 import { Big } from 'big.js';
 

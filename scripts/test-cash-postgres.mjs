@@ -3,15 +3,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { assertCashTestReport } from './cash-test-report.mjs';
+import { assertCashTestReport, cashTestFiles } from './cash-test-report.mjs';
 
-const files = [
-  'apps/api/src/app/account-balance/cash-management.integration.spec.ts',
-  'apps/api/src/app/account-balance/daily-cash-persisted-reader.integration.spec.ts',
-  'apps/api/src/services/import/portfolio-restore.integration.spec.ts',
-  'apps/api/src/app/portfolio/calculator/roai/portfolio-calculator-cash-ledger-contract.spec.ts',
-  'apps/api/src/app/portfolio/daily-nav-orchestrator.integration.spec.ts'
-];
 let temporary;
 try {
   if (!process.env.CASH_TEST_DATABASE_URL)
@@ -25,7 +18,7 @@ try {
   if (!['UTC', 'Europe/Rome'].includes(timezone))
     throw new Error('Use UTC or Europe/Rome for Cash validation.');
   temporary = mkdtempSync(join(tmpdir(), 'ghostfolio-cash-results-'));
-  const report = join(temporary, 'jest.json');
+  const report = process.env.CASH_TEST_REPORT ?? join(temporary, 'jest.json');
   const child = spawnSync(
     process.execPath,
     [
@@ -41,7 +34,7 @@ try {
       '--outputFile',
       report,
       '--runTestsByPath',
-      ...files
+      ...cashTestFiles
     ],
     {
       stdio: 'inherit',
@@ -58,7 +51,7 @@ try {
   );
   if (child.error || child.status !== 0)
     throw new Error('Cash test process failed.');
-  assertCashTestReport(JSON.parse(readFileSync(report, 'utf8')), files);
+  assertCashTestReport(JSON.parse(readFileSync(report, 'utf8')), cashTestFiles);
   console.log(
     `Cash gate passed: all five suites ran without skips (${timezone}).`
   );

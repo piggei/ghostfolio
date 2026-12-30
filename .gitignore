@@ -43,6 +43,7 @@ npm-debug.log
 /coverage
 /release-assets
 /dist
+/docker/secrets
 /libpeerconnection.log
 testem.log
 /typings

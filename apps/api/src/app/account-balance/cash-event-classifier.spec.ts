@@ -1,4 +1,4 @@
-import { calculateDailyPnl } from '../portfolio/daily-pnl-calculator';
+import { calculateDailyPnl } from '../../services/portfolio/daily-pnl-calculator';
 import { classifyCashEvents } from './cash-event-classifier';
 import type {
   CashClassificationInput,

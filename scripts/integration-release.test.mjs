@@ -564,8 +564,21 @@ test('current NG inventory preserves categorized PRs, local patches and the brok
     manifest.pullRequests.filter(({ number }) => number === 8491).length,
     1
   );
-  assert.equal(manifest.pullRequests.length, 13);
-  assert.equal(manifest.localPatches.length, 6);
+  assert.equal(manifest.pullRequests.length, 18);
+  assert.equal(manifest.localPatches.length, 7);
+
+  for (const number of [8679, 8680, 8694, 8703]) {
+    assert.equal(
+      manifest.pullRequests.filter((entry) => entry.number === number).length,
+      1
+    );
+  }
+  assert.equal(
+    manifest.localPatches.filter(({ id }) => id === 'about-chapter-navigation')
+      .length,
+    1
+  );
+
   assert.equal(
     manifest.localPatches.filter(({ id }) => id === 'questrade-csv-import')
       .length,
@@ -686,6 +699,14 @@ test('full local release generation keeps the broker introduction and categorize
   );
   assert.equal((notes.match(/^```/gm) || []).length % 2, 0);
   assert.match(notes, /^## Integrated Pull Requests$/m);
+  assert.doesNotMatch(notes, /^## Fear & Greed Index$/m);
+  assert.match(notes, /^## Home Assistant Add-on$/m);
+  assert.match(notes, /^## Offline installation$/m);
+  assert.doesNotMatch(
+    notes,
+    /Account Management Improvements|creating or editing accounts/
+  );
+  assert.doesNotMatch(local, /### Usability|about-chapter-navigation/);
 
   // Explicit opt-in exports the exact tested description for local inspection.
   if (process.env.NG_RELEASE_NOTES_PREVIEW) {
@@ -693,15 +714,7 @@ test('full local release generation keeps the broker introduction and categorize
   }
 });
 
-test('NG release highlights document account preferences and experimental IBKR', async () => {
-  const { ngAdditionalReleaseNotes } =
-    await import('./integration-release.mjs');
-  const markdown = ngAdditionalReleaseNotes('piggei/ghostfolio');
-
-  assert.match(markdown, /## Account Management Improvements/);
-  assert.match(markdown, /creating or editing accounts/);
-  assert.doesNotMatch(markdown, /Interactive Brokers/);
-
+test('NG release highlights retain supported brokers and experimental IBKR', () => {
   const brokers = brokerImportReleaseNotes('piggei/ghostfolio');
 
   assert.match(brokers, /### Directa — Full support/);

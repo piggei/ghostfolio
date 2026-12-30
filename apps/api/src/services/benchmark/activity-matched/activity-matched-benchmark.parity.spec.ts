@@ -1,5 +1,5 @@
-import { RoaiPortfolioCalculator } from '../../../app/portfolio/calculator/roai/portfolio-calculator';
-import { RoiPortfolioCalculator } from '../../../app/portfolio/calculator/roi/portfolio-calculator';
+import { RoaiPortfolioCalculator } from '../../portfolio/calculator/roai/portfolio-calculator';
+import { RoiPortfolioCalculator } from '../../portfolio/calculator/roi/portfolio-calculator';
 import { evaluateRange, simulateBenchmark } from './activity-matched-benchmark';
 
 describe('upstream historical range parity (no calculator construction)', () => {

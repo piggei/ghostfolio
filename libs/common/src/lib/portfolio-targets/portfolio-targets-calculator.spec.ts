@@ -133,6 +133,19 @@ describe('Portfolio targets calculator', () => {
     }
   );
 
+  it('does not use a partial account total even if it matches the known holdings', () => {
+    const details = makeDetails({ equity: 100 });
+    details.accounts.example.hasMissingExchangeRate = true;
+
+    expect(
+      calculatePortfolioTargets({
+        details,
+        targets: allocations,
+        tolerance: 0.05
+      }).status
+    ).toBe('unavailable');
+  });
+
   it('validates a complete 100% target and the tolerance', () => {
     expect(isValidPortfolioTarget(allocations, 0.05)).toBe(true);
     expect(

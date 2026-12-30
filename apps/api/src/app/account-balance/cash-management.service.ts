@@ -1,6 +1,6 @@
-import { normalizeActivityAccountingDate } from '@ghostfolio/api/app/portfolio/activity-accounting-date';
 import { PortfolioChangedEvent } from '@ghostfolio/api/events/portfolio-changed.event';
 import { ExchangeRateDataService } from '@ghostfolio/api/services/exchange-rate-data/exchange-rate-data.service';
+import { normalizeActivityAccountingDate } from '@ghostfolio/api/services/portfolio/activity-accounting-date';
 import { PrismaService } from '@ghostfolio/api/services/prisma/prisma.service';
 import {
   CASH_MOVEMENT_CLASSIFICATIONS,

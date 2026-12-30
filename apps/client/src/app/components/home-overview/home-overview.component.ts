@@ -14,6 +14,7 @@ import {
   NullableLineChartItem,
   PortfolioPerformance,
   PortfolioPosition,
+  ResponseErrorItem,
   User
 } from '@ghostfolio/common/interfaces';
 import { hasPermission, permissions } from '@ghostfolio/common/permissions';
@@ -92,7 +93,7 @@ export class GfHomeOverviewComponent implements OnInit {
         ({ value }) => typeof value === 'number' && Number.isFinite(value)
       )
   );
-  protected readonly errors = signal<AssetProfileIdentifier[]>([]);
+  protected readonly errors = signal<ResponseErrorItem[]>([]);
   protected readonly hasImpersonationId = signal(false);
   protected readonly historicalDataItems = signal<
     NullableLineChartItem[] | null

@@ -4,13 +4,12 @@ export interface HoldingsTableItem
   extends
     Pick<
       PortfolioPosition,
-      | 'allocationInPercentage'
-      | 'dateOfFirstActivity'
-      | 'netPerformancePercentWithCurrencyEffect'
+      'dateOfFirstActivity' | 'netPerformancePercentWithCurrencyEffect'
     >,
     Partial<
       Pick<
         PortfolioPosition,
+        | 'allocationInPercentage'
         | 'netPerformanceWithCurrencyEffect'
         | 'quantity'
         | 'valueInBaseCurrency'

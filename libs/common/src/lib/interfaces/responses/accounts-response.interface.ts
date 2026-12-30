@@ -3,8 +3,9 @@ import { AccountWithValue } from '@ghostfolio/common/types';
 export interface AccountsResponse {
   accounts: AccountWithValue[];
   activitiesCount: number;
-  totalBalanceInBaseCurrency: number;
+  hasMissingExchangeRate?: boolean;
+  totalBalanceInBaseCurrency?: number;
   totalDividendInBaseCurrency: number;
   totalInterestInBaseCurrency: number;
-  totalValueInBaseCurrency: number;
+  totalValueInBaseCurrency?: number;
 }

@@ -897,7 +897,7 @@ const makeQuotes = ({ items }: { items: AssetProfileIdentifier[] }) =>
         benchmarkA.addBenchmark(identifier(a))
       ).resolves.toMatchObject({ id: a.id });
       expect(await readIds()).toEqual([a.id]);
-      expect(remove).toHaveBeenCalledWith('BENCHMARKS');
+      expect(remove).toHaveBeenCalledWith('BENCHMARKS:v2');
       remove.mockRestore();
       const initialize = jest
         .fn()
@@ -963,8 +963,8 @@ const makeQuotes = ({ items }: { items: AssetProfileIdentifier[] }) =>
       const newKey = setB.mock.calls.find(([key]) =>
         key.startsWith('BENCHMARKS:coordinated:')
       )?.[0];
-      expect(oldKey).toBeDefined();
-      expect(newKey).toBeDefined();
+      expect(oldKey).toMatch(/^BENCHMARKS:coordinated:v2:[a-f0-9]{64}$/);
+      expect(newKey).toMatch(/^BENCHMARKS:coordinated:v2:[a-f0-9]{64}$/);
       expect(newKey).not.toBe(oldKey);
       expect(await cacheB.get(oldKey)).toBeDefined();
       expect(await cacheA.get(newKey)).toBeDefined();

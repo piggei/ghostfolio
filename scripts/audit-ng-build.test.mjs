@@ -64,11 +64,26 @@ function updateManifest(root, locale, callback) {
   writeFileSync(path, JSON.stringify(manifest));
 }
 
-test('accepts a complete valid 14-locale build', (t) => {
+test('accepts a complete valid localized build', (t) => {
   const root = fixture(t);
   const result = auditBuild(root);
 
-  assert.equal(result.reports.length, 14);
+  const { i18n } = JSON.parse(
+    readFileSync(
+      new URL('../apps/client/project.json', import.meta.url),
+      'utf8'
+    )
+  );
+
+  const expectedLocales = [
+    i18n.sourceLocale,
+    ...Object.keys(i18n.locales)
+  ].sort();
+
+  assert.deepEqual(
+    result.reports.map(({ locale }) => locale).sort(),
+    expectedLocales
+  );
   assert.deepEqual(result.errors, []);
 
   for (const report of result.reports) {

@@ -10,3 +10,5 @@ coverage
 release-assets
 *.tar
 *.tar.gz
+
+docker/secrets
