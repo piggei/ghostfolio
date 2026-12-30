@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "integration_tag": "integration-3.111.0-80",
+    "source_commit": "94ca70a62284ee4d0d0617920827e41edc73e8b9",
+    "source_image": "ghcr.io/piggei/ghostfolio-ng@sha256:e930732106fb29a2668a3bb3e187064f8ddfc4a1078de9e9efa4bd30a9598160",
+    "ghostfolio_version": "3.111.0",
+    "addon_source_revision": "3bf003d0fbc198f49355ad5ab28ff6911dbc90e6"
+  },
+  "sections": [
+    "## Official Ghostfolio updates\n\n### [Ghostfolio 3.111.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.111.0)\n\n#### Added\n\n- Added a warning indicator to the net worth in the portfolio summary if the exchange rate is missing\n- Set up the language localization for Hungarian (`hu`)\n- Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image\n\n#### Changed\n\n- Harmonized the style of various buttons\n- Deprecated the `api/v1/portfolio/holding` endpoints in favor of the `api/v1/portfolio/holdings` endpoints\n- Improved the language localization for German (`de`)\n- Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`\n- Upgraded `ngx-skeleton-loader` from version `14.0.0` to `14.1.0`\n- Upgraded `stripe` from version `23.3.0` to `23.4.0`\n\n#### Fixed\n\n- Fixed the unrequested switch to an experimental language for logged-in users\n- Fixed the missing 200-Day trend in the benchmarks of the markets overview and in the watchlist\n- Fixed the warning indicator in the overview if the exchange rate is missing\n\n#### Special Thanks\n\n- @dtslvr\n- @jellyfishing2346\n- @KenTandrian\n- @robot2006",
+    "## Integration-specific changes\n\n- fix(ci): distinguish Docker Secrets scripts from GitHub secret references (94ca70a62)\n- merge(ng): integrate qualified Ghostfolio 3.111.0 candidate (1e4104868)\n- feat(ui): colorize holdings performance values (eca656f67)"
+  ]
+}
