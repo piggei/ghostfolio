@@ -40,6 +40,18 @@
     <div
       class="align-items-center d-flex"
       [class.justify-content-end]="position === 'end'"
+      [class.text-danger]="
+        colorizeValue &&
+        typeof value === 'number' &&
+        !useAbsoluteValue &&
+        value < 0
+      "
+      [class.text-success]="
+        colorizeValue &&
+        typeof value === 'number' &&
+        !useAbsoluteValue &&
+        value > 0
+      "
     >
       @if (isNumber || value === null) {
         @if (colorizeSign && !useAbsoluteValue && value !== null) {

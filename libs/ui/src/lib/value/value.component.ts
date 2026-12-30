@@ -35,6 +35,7 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 })
 export class GfValueComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() colorizeSign = false;
+  @Input() colorizeValue = false;
   @Input() deviceType: string;
   @Input() enableCopyToClipboardButton = false;
   @Input() icon = '';
