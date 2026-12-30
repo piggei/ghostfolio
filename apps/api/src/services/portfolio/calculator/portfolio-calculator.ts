@@ -680,7 +680,6 @@ export abstract class PortfolioCalculator {
 
       if (
         (hasErrors ||
-          hasMissingExchangeRate ||
           currentRateErrors?.find(({ dataSource, symbol }) => {
             return dataSource === item.dataSource && symbol === item.symbol;
           })) &&
@@ -688,6 +687,25 @@ export abstract class PortfolioCalculator {
         item.skipErrors === false
       ) {
         errors.push({ dataSource: item.dataSource, symbol: item.symbol });
+      }
+
+      if (hasMissingExchangeRate) {
+        const hasLiabilityActivity = Boolean(
+          this.activitiesByAssetProfileIdentifier[assetProfileIdentifier]?.some(
+            ({ type }) => {
+              return type === 'LIABILITY';
+            }
+          )
+        );
+
+        if (!item.quantity.eq(0) || hasLiabilityActivity) {
+          errors.push({
+            currency: item.currency,
+            dataSource: item.dataSource,
+            reason: 'MISSING_EXCHANGE_RATE',
+            symbol: item.symbol
+          });
+        }
       }
     }
 

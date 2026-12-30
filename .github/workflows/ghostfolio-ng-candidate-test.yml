@@ -100,6 +100,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check native builder architecture
+        shell: bash
+        run: |
+          case "$ARCH" in
+            amd64) test "$(uname -m)" = x86_64 ;;
+            arm64) test "$(uname -m)" = aarch64 ;;
+            *) exit 1 ;;
+          esac
       - uses: docker/setup-buildx-action@v4
       - name: Build Ghostfolio-NG architecture image
         uses: docker/build-push-action@v7
@@ -126,6 +134,21 @@ jobs:
           EXPECT_BUILD_NUMBER: ${{ env.BUILD_NUMBER }}
           EXPECT_BUILD_VERSION: ${{ env.VERSION }}
         run: bash scripts/ghostfolio-ng-smoke-test.sh "$IMAGE:$TAG"
+
+      - name: Run Docker Secrets smoke test
+        env:
+          EXPECT_BUILD_NUMBER: ${{ env.BUILD_NUMBER }}
+          EXPECT_BUILD_VERSION: ${{ env.VERSION }}
+        run: bash scripts/ghostfolio-ng-oci-secrets.sh "$IMAGE:$TAG" "$RUNNER_TEMP/ng-oci-secrets"
+
+      - name: Preserve Docker Secrets results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ng-oci-secrets-${{ matrix.arch }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ng-oci-secrets/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Export qualified Docker image
         shell: bash

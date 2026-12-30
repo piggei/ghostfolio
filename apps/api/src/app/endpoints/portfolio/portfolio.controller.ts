@@ -23,7 +23,7 @@ import {
 import { SubscriptionType } from '@ghostfolio/common/enums';
 import { isCashPosition } from '@ghostfolio/common/helper';
 import {
-  PortfolioDetails,
+  PortfolioDetailsResponse,
   PortfolioDividendsResponse,
   PortfolioHoldingResponse,
   PortfolioHoldingsResponse,
@@ -59,8 +59,8 @@ import { DataSource } from '@prisma/client';
 import { Big } from 'big.js';
 import { StatusCodes, getReasonPhrase } from 'http-status-codes';
 
-import { DailyNavOrchestratorService } from '../../services/portfolio/daily-nav-orchestrator.service';
-import type { DailyNavPerformanceResult } from '../../services/portfolio/daily-nav-orchestrator.service';
+import { DailyNavOrchestratorService } from '../../../services/portfolio/daily-nav-orchestrator.service';
+import type { DailyNavPerformanceResult } from '../../../services/portfolio/daily-nav-orchestrator.service';
 import { GetCalendarPerformanceDto } from './get-calendar-performance.dto';
 import { GetDailyPerformanceDto } from './get-daily-performance.dto';
 import { GetDetailsDto } from './get-details.dto';
@@ -101,7 +101,7 @@ export class PortfolioController {
       tags: filterByTags,
       withMarkets
     }: GetDetailsDto
-  ): Promise<PortfolioDetails & { hasError: boolean }> {
+  ): Promise<PortfolioDetailsResponse> {
     let hasDetails = true;
     let hasError = false;
 
@@ -376,7 +376,11 @@ export class PortfolioController {
     return { dividends };
   }
 
-  @Get('holding/:dataSource/:symbol')
+  @Get([
+    'holdings/:dataSource/:symbol',
+    /** @deprecated */
+    'holding/:dataSource/:symbol'
+  ])
   @UseInterceptors(RedactValuesInResponseInterceptor)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   @UseInterceptors(TransformDataSourceInResponseInterceptor)
@@ -722,7 +726,11 @@ export class PortfolioController {
   }
 
   @HasPermission(permissions.updateActivity)
-  @Put('holding/:dataSource/:symbol/tags')
+  @Put([
+    'holdings/:dataSource/:symbol/tags',
+    /** @deprecated */
+    'holding/:dataSource/:symbol/tags'
+  ])
   @RequiresScope(scopes.activityUpdate)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async updateHoldingTags(

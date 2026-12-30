@@ -14815,6 +14815,54 @@
         <source>Ghostfolio-NG includes targeted dependency updates to mitigate known vulnerabilities. These changes do not guarantee the absence of further vulnerabilities. See PRs #8679 and #8680.</source>
         <target state="translated">O Ghostfolio-NG inclui atualizações específicas de dependências para mitigar vulnerabilidades conhecidas. Estas alterações não garantem a ausência de outras vulnerabilidades. Consulte as PR #8679 e #8680.</target>
       </trans-unit>
+      <trans-unit id="5425547984857378790" datatype="html">
+        <source>Change from All Time High</source>
+        <target state="translated">Diferença desde o Máximo Histórico</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
+          <context context-type="linenumber">128</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="621548508221523404" datatype="html">
+        <source>Some values could not be converted because exchange rates are missing.</source>
+        <target state="translated">Não foi possível converter alguns valores porque faltam taxas de câmbio.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
+          <context context-type="linenumber">431</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3305717385545135104" datatype="html">
+        <source>Last All Time High</source>
+        <target state="translated">Última alta de todos os tempos</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
+          <context context-type="linenumber">101</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1873777457365506514" datatype="html">
+        <source>Incomplete portfolio data</source>
+        <target state="translated">Dados da carteira incompletos</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
+          <context context-type="linenumber">141</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5200395964084802130" datatype="html">
+        <source>Missing exchange rates for</source>
+        <target state="translated">Taxas de câmbio em falta para</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
+          <context context-type="linenumber">138</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
+          <context context-type="linenumber">146</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>

@@ -2,9 +2,9 @@ import { PerformanceCalculationType } from '@ghostfolio/common/types/performance
 
 import { BadRequestException } from '@nestjs/common';
 
-import { MwrPortfolioCalculator } from '../../services/portfolio/calculator/mwr/portfolio-calculator';
-import type { DailyNavFinancialResult } from '../../services/portfolio/daily-nav-orchestrator.service';
-import { PortfolioService } from '../../services/portfolio/portfolio.service';
+import { MwrPortfolioCalculator } from '../../../services/portfolio/calculator/mwr/portfolio-calculator';
+import type { DailyNavFinancialResult } from '../../../services/portfolio/daily-nav-orchestrator.service';
+import { PortfolioService } from '../../../services/portfolio/portfolio.service';
 
 function financialFixture(): DailyNavFinancialResult {
   return {

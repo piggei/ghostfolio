@@ -32,6 +32,7 @@ import {
   de,
   es,
   fr,
+  hu,
   it,
   ja,
   ko,
@@ -426,6 +427,8 @@ export function getDateFnsLocale(aLanguageCode?: string) {
     return es;
   } else if (aLanguageCode === 'fr') {
     return fr;
+  } else if (aLanguageCode === 'hu') {
+    return hu;
   } else if (aLanguageCode === 'it') {
     return it;
   } else if (aLanguageCode === 'ja') {

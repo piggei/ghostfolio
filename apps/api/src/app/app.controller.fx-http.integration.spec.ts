@@ -157,7 +157,7 @@ const enabled = process.env.FX_BOOTSTRAP_HTTP_INTEGRATION_TEST === '1';
           'Synthetic first FX load failure'
         );
         await expectForeignUnavailable();
-        await cache.set(quoteKey, '0.8');
+        await cache.set(quoteKey, '0.8', 60000);
         await fx.loadCurrencies();
         const recovered = await getCash(userIds[0]);
         expect(recovered.status).toBe(200);

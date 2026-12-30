@@ -14824,6 +14824,54 @@
         <source>Ghostfolio-NG includes targeted dependency updates to mitigate known vulnerabilities. These changes do not guarantee the absence of further vulnerabilities. See PRs #8679 and #8680.</source>
         <target state="translated">Ghostfolio-NG містить цільові оновлення залежностей для зменшення ризиків відомих вразливостей. Ці зміни не гарантують відсутності інших вразливостей. Див. PR #8679 і #8680.</target>
       </trans-unit>
+      <trans-unit id="1873777457365506514" datatype="html">
+        <source>Incomplete portfolio data</source>
+        <target state="translated">Неповні дані портфеля</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
+          <context context-type="linenumber">141</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="621548508221523404" datatype="html">
+        <source>Some values could not be converted because exchange rates are missing.</source>
+        <target state="translated">Деякі значення не вдалося конвертувати через відсутність обмінних курсів.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
+          <context context-type="linenumber">431</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3305717385545135104" datatype="html">
+        <source>Last All Time High</source>
+        <target state="translated">Останній рекордний максимум</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
+          <context context-type="linenumber">101</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5425547984857378790" datatype="html">
+        <source>Change from All Time High</source>
+        <target state="translated">Зміна від Історичного Максимуму</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
+          <context context-type="linenumber">128</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5200395964084802130" datatype="html">
+        <source>Missing exchange rates for</source>
+        <target state="translated">Відсутні обмінні курси для</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
+          <context context-type="linenumber">138</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-performance/portfolio-performance.component.ts</context>
+          <context context-type="linenumber">146</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>

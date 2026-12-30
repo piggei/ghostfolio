@@ -141,10 +141,12 @@
                   <mat-option [value]="null" />
                   <mat-option value="de">Deutsch</mat-option>
                   <mat-option value="en">English</mat-option>
-                  <mat-option value="ca"
-                    >Català (<ng-container i18n>Community</ng-container
-                    >)</mat-option
-                  >
+                  @if (isLanguageAvailable('ca')) {
+                    <mat-option value="ca"
+                      >Català (<ng-container i18n>Community</ng-container
+                      >)</mat-option
+                    >
+                  }
                   <mat-option value="zh"
                     >Chinese / 简体中文 (<ng-container i18n
                       >Community</ng-container
@@ -163,16 +165,24 @@
                     >)</mat-option
                   >
                   <!--
-                    <mat-option value="ja"
-                      >Japanese / 日本語 (<ng-container i18n
-                        >Community</ng-container
-                      >)</mat-option
-                    >
+                    @if (isLanguageAvailable('ja')) {
+                      <mat-option value="ja"
+                        >Japanese / 日本語 (<ng-container i18n
+                          >Community</ng-container
+                        >)</mat-option
+                      >
+                    }
                   -->
                   <mat-option value="ko"
                     >Korean / 한국어 (<ng-container i18n>Community</ng-container
                     >)</mat-option
                   >
+                  @if (isLanguageAvailable('hu')) {
+                    <mat-option value="hu"
+                      >Magyar (<ng-container i18n>Community</ng-container
+                      >)</mat-option
+                    >
+                  }
                   <mat-option value="nl"
                     >Nederlands (<ng-container i18n>Community</ng-container
                     >)</mat-option
@@ -185,19 +195,23 @@
                     >Português (<ng-container i18n>Community</ng-container
                     >)</mat-option
                   >
-                  <mat-option value="sv"
-                    >Svenska (<ng-container i18n>Community</ng-container
-                    >)</mat-option
-                  >
+                  @if (isLanguageAvailable('sv')) {
+                    <mat-option value="sv"
+                      >Svenska (<ng-container i18n>Community</ng-container
+                      >)</mat-option
+                    >
+                  }
                   <mat-option value="tr"
                     >Türkçe (<ng-container i18n>Community</ng-container
                     >)</mat-option
                   >
-                  <mat-option value="uk"
-                    >Ukrainian / Українська (<ng-container i18n
-                      >Community</ng-container
-                    >)</mat-option
-                  >
+                  @if (isLanguageAvailable('uk')) {
+                    <mat-option value="uk"
+                      >Ukrainian / Українська (<ng-container i18n
+                        >Community</ng-container
+                      >)</mat-option
+                    >
+                  }
                 </mat-select>
               </mat-form-field>
             </div>

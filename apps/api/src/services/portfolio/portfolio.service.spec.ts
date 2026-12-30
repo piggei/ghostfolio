@@ -1843,12 +1843,15 @@ describe('PortfolioService', () => {
       } as unknown as Activity;
     }
 
-    function createPortfolioCalculator() {
+    function createPortfolioCalculator(
+      errors: PortfolioSnapshot['errors'] = []
+    ) {
       return {
         getFeesInBaseCurrency: jest.fn().mockResolvedValue(new Big(0)),
         getInterestInBaseCurrency: jest.fn().mockResolvedValue(new Big(0)),
         getLiabilitiesInBaseCurrency: jest.fn().mockResolvedValue(new Big(0)),
         getSnapshot: jest.fn().mockResolvedValue({
+          errors,
           currentValueInBaseCurrency: new Big(3000),
           dividendYieldPercent: new Big(0),
           dividendYieldPercentWithCurrencyEffect: new Big(0),
@@ -2242,6 +2245,101 @@ describe('PortfolioService', () => {
 
       expect(summary.cash).toBeUndefined();
       expect(summary.accountCashInBaseCurrency).toBeUndefined();
+      expect(summary.hasMissingExchangeRates).toBe(true);
+    });
+
+    it('flags missing rates in hidden cash without discarding the known allocation balance', async () => {
+      jest
+        .spyOn(accountService, 'getCashDetails')
+        .mockImplementation(async ({ withHiddenCash }) => ({
+          accounts: [],
+          balanceInBaseCurrency: 1000,
+          hasErrors: Boolean(withHiddenCash)
+        }));
+
+      const summary = await getSummary({
+        balanceInBaseCurrency: 1000,
+        emergencyFundHoldingsValueInBaseCurrency: 0,
+        filteredValueInBaseCurrency: new Big(3000),
+        portfolioCalculator: createPortfolioCalculator(),
+        userCurrency: 'CHF',
+        userId: userDummyData.id
+      });
+
+      expect(summary.cash).toBeUndefined();
+      expect(summary.accountCashInBaseCurrency).toBe(1000);
+      expect(summary.hasMissingExchangeRates).toBe(true);
+    });
+
+    it('should flag hasMissingExchangeRates when an excluded holding has no exchange rate', async () => {
+      jest.spyOn(accountService, 'getCashDetails').mockResolvedValue({
+        accounts: [],
+        balanceInBaseCurrency: 1000,
+        hasErrors: false
+      });
+
+      jest
+        .spyOn(activitiesService, 'getActivitiesForPortfolioCalculator')
+        .mockResolvedValue({
+          activities: [
+            createExcludedActivity({
+              currency: 'USD',
+              quantity: 2,
+              symbol: 'NVDA',
+              type: 'BUY',
+              unitPrice: 120
+            })
+          ],
+          count: 1
+        });
+
+      jest.spyOn(currentRateService, 'getValues').mockResolvedValue({
+        dataProviderInfos: [],
+        errors: [],
+        values: []
+      });
+
+      jest
+        .spyOn(exchangeRateDataService, 'toFinancialCurrency')
+        .mockReturnValue(undefined);
+
+      const summary = await getSummary({
+        balanceInBaseCurrency: 1000,
+        emergencyFundHoldingsValueInBaseCurrency: 0,
+        filteredValueInBaseCurrency: new Big(3000),
+        portfolioCalculator: createPortfolioCalculator(),
+        userCurrency: 'CHF',
+        userId: userDummyData.id
+      });
+
+      expect(summary.excludedAccountsAndActivities).toBe(0);
+      expect(summary.hasMissingExchangeRates).toBe(true);
+    });
+
+    it('should flag hasMissingExchangeRates when the snapshot has a missing exchange rate error', async () => {
+      jest.spyOn(accountService, 'getCashDetails').mockResolvedValue({
+        accounts: [],
+        balanceInBaseCurrency: 1000,
+        hasErrors: false
+      });
+
+      const summary = await getSummary({
+        balanceInBaseCurrency: 1000,
+        emergencyFundHoldingsValueInBaseCurrency: 0,
+        filteredValueInBaseCurrency: new Big(3000),
+        portfolioCalculator: createPortfolioCalculator([
+          {
+            currency: 'USD',
+            dataSource: DataSource.MANUAL,
+            reason: 'MISSING_EXCHANGE_RATE',
+            symbol: 'mortgage-id'
+          }
+        ]),
+        userCurrency: 'CHF',
+        userId: userDummyData.id
+      });
+
+      expect(summary.hasMissingExchangeRates).toBe(true);
     });
   });
 

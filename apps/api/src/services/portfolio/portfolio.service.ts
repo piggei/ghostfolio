@@ -2827,6 +2827,7 @@ export class PortfolioService {
     const {
       dividendYieldPercent,
       dividendYieldPercentWithCurrencyEffect,
+      errors,
       totalCashInBaseCurrency,
       totalInvestment,
       totalInvestmentWithCurrencyEffect,
@@ -2894,7 +2895,10 @@ export class PortfolioService {
 
     const [
       cashDetailsWithExcludedAccounts,
-      valueOfExcludedActivitiesInBaseCurrency
+      {
+        hasErrors: hasExcludedActivitiesErrors,
+        value: valueOfExcludedActivitiesInBaseCurrency
+      }
     ] = await Promise.all([
       this.accountService.getCashDetails({
         allowMissingRate: true,
@@ -2908,6 +2912,17 @@ export class PortfolioService {
         subscriptionType: user?.subscription?.type
       })
     ]);
+
+    const hasMissingExchangeRates =
+      hasCashErrors ||
+      Boolean(recordedCash.hasErrors) ||
+      Boolean(cashDetailsWithExcludedAccounts.hasErrors) ||
+      hasExcludedActivitiesErrors ||
+      Boolean(
+        errors?.some(({ reason }) => {
+          return reason === 'MISSING_EXCHANGE_RATE';
+        })
+      );
 
     const excludedBalanceInBaseCurrency = new Big(
       cashDetailsWithExcludedAccounts.balanceInBaseCurrency
@@ -3000,6 +3015,7 @@ export class PortfolioService {
       )
         .plus(fees)
         .toNumber(),
+      ...(hasMissingExchangeRates ? { hasMissingExchangeRates: true } : {}),
       interestInBaseCurrency: interest.toNumber(),
       liabilitiesInBaseCurrency: liabilities.toNumber(),
       totalAssetsInBaseCurrency: totalAssetsInBaseCurrency
@@ -3325,7 +3341,9 @@ export class PortfolioService {
           })
         : { values: [] };
 
-    return getSum(
+    let hasErrors = false;
+
+    const value = getSum(
       openHoldings.map(({ latestActivity, quantity }) => {
         const { assetProfile, currency, unitPrice } = latestActivity;
 
@@ -3336,27 +3354,34 @@ export class PortfolioService {
           );
         })?.marketPrice;
 
-        if (!marketPrice) {
-          // Fall back to the unit price of the latest activity without a
-          // market price
-          return new Big(
-            this.exchangeRateDataService.toFinancialCurrency(
-              quantity.mul(unitPrice).toNumber(),
-              currency ?? assetProfile.currency ?? userCurrency,
-              userCurrency
-            ) ?? 0
-          );
+        // A missing quote falls back to the last activity's unit price.
+        // Excluded positions can contribute a partial subtotal after FX startup.
+        let positionPrice = unitPrice;
+        let positionCurrency = currency ?? assetProfile.currency;
+
+        if (marketPrice) {
+          positionPrice = marketPrice;
+          positionCurrency = assetProfile.currency;
         }
 
-        return new Big(
-          this.exchangeRateDataService.toFinancialCurrency(
-            quantity.mul(marketPrice).toNumber(),
-            assetProfile.currency ?? userCurrency,
-            userCurrency
-          ) ?? 0
+        const convertedValue = this.exchangeRateDataService.toFinancialCurrency(
+          quantity.mul(positionPrice).toNumber(),
+          positionCurrency ?? userCurrency,
+          userCurrency,
+          { allowMissingRate: true }
         );
+
+        if (convertedValue === undefined) {
+          hasErrors = true;
+
+          return new Big(0);
+        }
+
+        return new Big(convertedValue);
       })
     );
+
+    return { hasErrors, value };
   }
 
   private isExcludedFromAnalysis(activity: Activity) {

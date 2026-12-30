@@ -79,7 +79,11 @@ import type {
 } from './responses/data-provider-response.interface';
 import type { DeleteOrUpdateActivityResponse } from './responses/delete-or-update-activity-response.interface';
 import type { DividendsResponse } from './responses/dividends-response.interface';
-import type { ResponseError } from './responses/errors.interface';
+import type {
+  ResponseError,
+  ResponseErrorItem,
+  ResponseErrorReason
+} from './responses/errors.interface';
 import type { ExchangeRateResponse } from './responses/exchange-rate-response.interface';
 import type { ExportResponse } from './responses/export-response.interface';
 import type { GatherSymbolForDateResponse } from './responses/gather-symbol-for-date-response.interface';
@@ -93,12 +97,13 @@ import type { MarketSentimentResponse } from './responses/market-sentiment-respo
 import type { OAuthResponse } from './responses/oauth-response.interface';
 import type { PlatformResponse } from './responses/platform-response.interface';
 import type { PlatformsResponse } from './responses/platforms-response.interface';
+import type { PortfolioDetailsResponse } from './responses/portfolio-details-response.interface';
 import type { PortfolioDividendsResponse } from './responses/portfolio-dividends-response.interface';
 import type { PortfolioHoldingResponse } from './responses/portfolio-holding-response.interface';
 import type { PortfolioHoldingsResponse } from './responses/portfolio-holdings-response.interface';
-import type { PortfolioInvestmentsResponse } from './responses/portfolio-investments.interface';
+import type { PortfolioInvestmentsResponse } from './responses/portfolio-investments-response.interface';
 import type { PortfolioPerformanceResponse } from './responses/portfolio-performance-response.interface';
-import type { PortfolioReportResponse } from './responses/portfolio-report.interface';
+import type { PortfolioReportResponse } from './responses/portfolio-report-response.interface';
 import type { PublicPortfolioResponse } from './responses/public-portfolio-response.interface';
 import type { QuotesResponse } from './responses/quotes-response.interface';
 import type { RedeemCouponResponse } from './responses/redeem-coupon-response.interface';
@@ -207,6 +212,7 @@ export {
   PlatformsResponse,
   PortfolioChart,
   PortfolioDetails,
+  PortfolioDetailsResponse,
   PortfolioDividendsResponse,
   PortfolioHoldingResponse,
   PortfolioHoldingsResponse,
@@ -227,6 +233,8 @@ export {
   RedeemCouponResponse,
   ReferralPartner,
   ResponseError,
+  ResponseErrorItem,
+  ResponseErrorReason,
   RuleSettings,
   ScraperConfiguration,
   ScratchpadResponse,

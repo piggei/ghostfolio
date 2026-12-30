@@ -5,7 +5,7 @@ import {
   MODULE_METADATA
 } from '@nestjs/common/constants';
 
-import { DailyNavOrchestratorService } from '../../services/portfolio/daily-nav-orchestrator.service';
+import { DailyNavOrchestratorService } from '../../../services/portfolio/daily-nav-orchestrator.service';
 import { PortfolioResponseRevisionInterceptor } from './portfolio-response-revision.interceptor';
 import { PortfolioController } from './portfolio.controller';
 import { PortfolioModule } from './portfolio.module';

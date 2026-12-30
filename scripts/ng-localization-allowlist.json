@@ -1459,6 +1459,52 @@
         "source": "Status",
         "reason": "Established Swedish term for current state."
       }
+    },
+    "hu": {
+      "1965206604774400": {
+        "source": "Alias",
+        "reason": "Alias is an established Hungarian computing term for an alternative name."
+      },
+      "962765493084218985": {
+        "source": "Platform",
+        "reason": "Platform is a Hungarian loanword used for a financial service platform."
+      },
+      "7377728350294749129": {
+        "source": "YTD",
+        "reason": "YTD is the standard financial abbreviation for the year-to-date reporting period."
+      },
+      "7751010942038334793": {
+        "source": "Blog",
+        "reason": "Blog is the established Hungarian spelling for this navigation label."
+      },
+      "assetSubClass.ETF": {
+        "source": "ETF",
+        "reason": "ETF is the standard instrument abbreviation used in Hungarian financial terminology."
+      },
+      "5857197365507636437": {
+        "source": "FIRE",
+        "reason": "FIRE is the standard name of the Financial Independence, Retire Early strategy."
+      },
+      "9167786874272926575": {
+        "source": "Web",
+        "reason": "Web is a standard Hungarian loanword for the browser-based channel."
+      },
+      "399380803601269035": {
+        "source": "MTD",
+        "reason": "MTD is the standard financial abbreviation for the month-to-date reporting period."
+      },
+      "7451343426685730864": {
+        "source": "WTD",
+        "reason": "WTD is the standard financial abbreviation for the week-to-date reporting period."
+      },
+      "4622218074144052433": {
+        "source": "Family Office",
+        "reason": "Family Office names the established wealth-management service category in Hungarian usage."
+      },
+      "3153776932989085054": {
+        "source": "Ghostfolio NG",
+        "reason": "Ghostfolio NG is the product name used unchanged in the interface."
+      }
     }
   },
   "corrections": {
@@ -5809,6 +5855,62 @@
       },
       "ngShowPnlCalendarHint": {
         "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
+      }
+    },
+    "hu": {
+      "2937898953036699236": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "3401045354658415524": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "3824165347269033834": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "3995811497329884593": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "4909535316439940790": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "5100352603258735382": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "5199695670214400859": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "5289957034780335504": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "5298486223740169185": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "5552246967241337741": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "5611965261696422586": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "577204259483334667": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "6228258066916107304": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "6389025757025171607": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "6608617124920241143": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "7314014538091101522": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "7547813413369998179": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
+      },
+      "8375528527939577247": {
+        "reason": "Synchronize XLIFF placeholder metadata with the canonical English source while preserving Hungarian wording and placeholder order."
       }
     }
   },
@@ -14806,6 +14908,118 @@
         "after_sha256": "2b942bc74455cfbd4610ad30e9e9ebb3dfaca8899bd29d6bf2de0e76d5f23415",
         "reason": "Update the saved PnL visibility preference wording because the calendar now belongs to the dedicated navigation page."
       }
+    },
+    "hu": {
+      "12253252641275724": {
+        "before_sha256": "ec73ad70cc74bd6a68ef185e08700b627604f4f2726f404a14ad619ecb4d89f1",
+        "after_sha256": "5a0efe952088b14a0aa56a76eedf934a4947fc01efbe3de8c8900ea513b931df",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "2937898953036699236": {
+        "before_sha256": "4a7f46ee0b43247dc682c96028dd8955f32c9c3849bf7cd768a34e4853a56b8f",
+        "after_sha256": "b5ab2619a4f78c01f78461484b327b45497432f676542ae0e3a6ba7d4e61d777",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "3401045354658415524": {
+        "before_sha256": "488f7987c0f78005fd0f2f70f4b2f45d22bdac528398ba07b3f1e63043c4fc96",
+        "after_sha256": "9bb883a99b5100d429eb553f6cb97acd7c17507bb5b5d1de3c8301fd726a9dff",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "3824165347269033834": {
+        "before_sha256": "a9c66ed530e62296e8b3553756c2d5ab9e0a24050f8aa391fa6bb1932841f219",
+        "after_sha256": "f75fc055b66b9a66d9ceaaadca1e05748b78a6dfa0845167e24554f38dd492d9",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "3846030592263427485": {
+        "before_sha256": "8eb4b337acb43488060d75dcae02e364a4118bad14c33e992f20b321ca4933cc",
+        "after_sha256": "22ab2e5faf4b3da6a22d319745800256369f930d5ef38181b8c7ab428e9bcd67",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "3915660855611041642": {
+        "before_sha256": "ade2a16fe2ddf52cf15dc2dc7762a650271471fdd07fc8ef3b3583e17a201819",
+        "after_sha256": "411a6dba92123a3f590a8d596b647ddb0a288a5fb550cd83fb06c1b7fa39f4a9",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "3995811497329884593": {
+        "before_sha256": "332c0dbfc3052ee7cae2c2c94bf8b042c7378334942f8c6a9ca640d15ea27a94",
+        "after_sha256": "42f6973028c758bb16b423f0237419f79219c06a7d75edb85ba7d87e1cdaf260",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "4909535316439940790": {
+        "before_sha256": "915ce557c7b2b9459e6ee97ba36f8819fedfd8c8f7be88ecaca82e0fb9c755d8",
+        "after_sha256": "258487d12e25de3ce073028e3c567bce219476e8d8b33d840546c7fd417c8220",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "5100352603258735382": {
+        "before_sha256": "f1eacda61589e0021142bcc539ba9f0cf97850c3b45f59acc205eb243948c3e9",
+        "after_sha256": "db1437f73a548d6f149cd822010c38273f2db8e9c2504f8bea5d4b24cd12783e",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "5199695670214400859": {
+        "before_sha256": "853b4360f8b1b9def7b2c221352e43f784a7d0f471afd55a244a38fb092c0c74",
+        "after_sha256": "ee5491514e748074232f1e8efc71bb333bdd4f009f362b3a9dfefe686cdfb5ef",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "5289957034780335504": {
+        "before_sha256": "b9177e96df99e71215aeb688cd79259991366ced378b5fd91835dd4eea1be8a6",
+        "after_sha256": "79616831340533a46e9c1c9f47c7f22f66cdece1b7ffc632d9ed86a820763fbc",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "5298486223740169185": {
+        "before_sha256": "5d07d83c4dea244dccec87610dfe64eefbdfd200046c60c6a251c9f78a72a4b6",
+        "after_sha256": "5024a3b09adeb0a36d5d62f70de67125500e8e03296e1e035f5bb7fadad135c3",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "5552246967241337741": {
+        "before_sha256": "741f47df3776d745293297e4a860c700b655533b77b379e7b382a005a7f5b377",
+        "after_sha256": "38883ea51f41cd561950ed43238cb47af0e1d4014f460732e627bb9be4583d69",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "5611965261696422586": {
+        "before_sha256": "d72be20b8f248fdf2a26d59e3695b0b6f65953e760a492688a4ce69d14292a06",
+        "after_sha256": "4ba4e2f4131c5d9b549678f859d76f73bef04f4be3e192f4f088a39839adcd56",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "577204259483334667": {
+        "before_sha256": "c35754108938be6812382238423d7cb8b40418405df22f29a3b8253c5db22e18",
+        "after_sha256": "7de8fd9799cf54fd3e1f7620fcd240ca90843be0673c476908a65ad054d3ff8d",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "6228258066916107304": {
+        "before_sha256": "ca6a1a6faf9aca4a26c541be996fdecd0ccebe43be40ddc618bda969121b04a1",
+        "after_sha256": "1eeaffae8cb85c93a52c2e525789378569a6a2e15bb0097692df5c6d9c149c75",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "6389025757025171607": {
+        "before_sha256": "b3f83b50cdc2500b8ad29610e952cc85e2852796a00af76b2c5c968340221f89",
+        "after_sha256": "08406a2d42da1fcfe0301f4156db933f1ccdbb898fe4ef7d2ceeb324a28e8f88",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "6608617124920241143": {
+        "before_sha256": "a565b9a024c2a126693e4a86139f74eb2f2cc7c46ce76448d409dfd40d1da5f7",
+        "after_sha256": "239195ff9da67784feca35fb80f695738da88745c495f867cef0671ee2b2a705",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "7314014538091101522": {
+        "before_sha256": "cef4af7ae4d967c85c8b3d489d504855bd60a7b9704bbe67b8f4ca24f100bcdb",
+        "after_sha256": "3b775e2cc01177c5f7986c1db4d0e3a56c8c1b508b874632b1ca4ef011bf4b72",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "7547813413369998179": {
+        "before_sha256": "93c110bc77762bfab1384b45e54e3febde47f3a86859089727b76f17f1d8fc61",
+        "after_sha256": "26d194e092e1e65c7c58265f885955d600a4a79fe4d58bb01076051e87e9b254",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "7855011374247116623": {
+        "before_sha256": "13ead3520b274ed61c7786b7391aac7394489c2094154ad293ce6e0a0c9a41e3",
+        "after_sha256": "59d9d16c65acce8f25d87ba70a4f9a86a45ec3e5214cd419ae02c7c88ce7f554",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      },
+      "8375528527939577247": {
+        "before_sha256": "f4d8a2c3d42dc774c56af1ff320f2978ca367ec324a1bd6cc7619d2314416a48",
+        "after_sha256": "96746dd44a1821823097241f57f25ca14d43d09fedb0e34199ed01ccd176cbfd",
+        "reason": "Synchronize the localized source text and placeholder metadata with the independently extracted English message. Keep the Hungarian wording and existing contexts."
+      }
     }
   },
   "extraction_exceptions": {
@@ -15048,6 +15262,22 @@
       "source_context_sha256": "f3ea7ffeb35244c249dead9858410beaa107bde35fbd29ac8a31ca6a57c976ef",
       "consumer": "Historical web settings for Spookyfolio navigation",
       "reason": "NG-B removes the web controls for mobile navigation. Spookyfolio 0.7.2 stores these choices locally. Preserve the historical translations."
+    },
+    "3305717385545135104": {
+      "classification": "retained-obsolete",
+      "source": "Last All Time High",
+      "source_context_sha256": "844fec767eaf08852b4d675dd84ceebd2557901d700b871450091e32ca1ead8d",
+      "consumer": "Historical benchmark table header",
+      "evidence": "libs/ui/src/lib/benchmark/benchmark.component.html",
+      "reason": "The benchmark table now uses Last ATH. Preserve the former translated heading as a historical catalog unit."
+    },
+    "5425547984857378790": {
+      "classification": "retained-obsolete",
+      "source": "Change from All Time High",
+      "source_context_sha256": "845676fe0883638847f9b254bf1c6d9b585dd60306310dce67b344da1463edd6",
+      "consumer": "Historical benchmark table header",
+      "evidence": "libs/ui/src/lib/benchmark/benchmark.component.html",
+      "reason": "The benchmark table now uses Distance from ATH and from ATH. Preserve the former translated heading as a historical catalog unit."
     }
   }
 }

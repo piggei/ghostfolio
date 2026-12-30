@@ -23,7 +23,11 @@ import { PortfolioService } from './portfolio.service';
 import { RulesService } from './rules.service';
 
 @Module({
-  exports: [DailyNavOrchestratorService, PortfolioService],
+  exports: [
+    DailyNavOrchestratorService,
+    PortfolioCalculatorFactory,
+    PortfolioService
+  ],
   imports: [
     AccountBalanceModule,
     AccountModule,
