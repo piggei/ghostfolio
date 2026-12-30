@@ -1,5 +1,41 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.111.0
+
+### Official Ghostfolio updates
+
+#### [Ghostfolio 3.111.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.111.0)
+
+##### Added
+
+- Added a warning indicator to the net worth in the portfolio summary if the exchange rate is missing
+- Set up the language localization for Hungarian (`hu`)
+- Added support for _Docker Secrets_ via the `_FILE` suffix of the secret environment variables in the _Docker_ image
+
+##### Changed
+
+- Harmonized the style of various buttons
+- Deprecated the `api/v1/portfolio/holding` endpoints in favor of the `api/v1/portfolio/holdings` endpoints
+- Upgraded `countries-and-timezones` from version `3.11.0` to `3.13.0`
+- Upgraded `ngx-skeleton-loader` from version `14.0.0` to `14.1.0`
+- Upgraded `stripe` from version `23.3.0` to `23.4.0`
+
+##### Fixed
+
+- Fixed the unrequested switch to an experimental language for logged-in users
+- Fixed the missing 200-Day trend in the benchmarks of the markets overview and in the watchlist
+- Fixed the warning indicator in the overview if the exchange rate is missing
+
+##### Special Thanks
+
+- @robot2006
+
+### Integration-specific changes
+
+- fix(ci): distinguish Docker Secrets scripts from GitHub secret references (94ca70a62)
+- merge(ng): integrate qualified Ghostfolio 3.111.0 candidate (1e4104868)
+- feat(ui): colorize holdings performance values (eca656f67)
+
 ## 3.110.1
 
 ### Official Ghostfolio updates
