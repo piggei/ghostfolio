@@ -95,7 +95,7 @@
       </trans-unit>
       <trans-unit id="1099393285611854080" datatype="html">
         <source>Wealth</source>
-        <target state="new">Wealth</target>
+        <target state="translated">Капитал</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">142</context>
@@ -163,7 +163,7 @@
       </trans-unit>
       <trans-unit id="1184917049575486230" datatype="html">
         <source>Support Ghostfolio</source>
-        <target state="new">Support Ghostfolio</target>
+        <target state="translated">Поддержать Ghostfolio</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">170</context>
@@ -387,7 +387,7 @@
       </trans-unit>
       <trans-unit id="1325095699053123251" datatype="html">
         <source>The project has been initiated by</source>
-        <target state="new">The project has been initiated by</target>
+        <target state="translated">Проект основан</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">41</context>
@@ -395,7 +395,7 @@
       </trans-unit>
       <trans-unit id="1330590835683843196" datatype="html">
         <source>Self-Hosting</source>
-        <target state="new">Self-Hosting</target>
+        <target state="translated">Самостоятельное размещение</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">240</context>
@@ -463,7 +463,7 @@
       </trans-unit>
       <trans-unit id="1432511762178654597" datatype="html">
         <source>Use anonymously</source>
-        <target state="new">Use anonymously</target>
+        <target state="translated">Анонимное использование</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">279</context>
@@ -523,7 +523,7 @@
       </trans-unit>
       <trans-unit id="1509032395181307486" datatype="html">
         <source>Explore the links below to compare a variety of personal finance tools with Ghostfolio.</source>
-        <target state="new">Explore the links below to compare a variety of personal finance tools with Ghostfolio.</target>
+        <target state="translated">Перейдите по ссылкам ниже, чтобы сравнить различные инструменты для личных финансов с Ghostfolio.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/personal-finance-tools-page.html</context>
           <context context-type="linenumber">17</context>
@@ -819,7 +819,7 @@
       </trans-unit>
       <trans-unit id="1789421195684815451" datatype="html">
         <source>Check the system status at</source>
-        <target state="new">Check the system status at</target>
+        <target state="translated">Проверьте статус системы на</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">59</context>
@@ -827,7 +827,7 @@
       </trans-unit>
       <trans-unit id="1806667489382256324" datatype="html">
         <source>Category</source>
-        <target state="new">Category</target>
+        <target state="translated">Категория</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">78</context>
@@ -903,7 +903,7 @@
       </trans-unit>
       <trans-unit id="1885119601668566713" datatype="html">
         <source>Starting from</source>
-        <target state="new">Starting from</target>
+        <target state="translated">От</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">356</context>
@@ -915,7 +915,7 @@
       </trans-unit>
       <trans-unit id="1899434375092307642" datatype="html">
         <source>Import and Export</source>
-        <target state="new">Import and Export</target>
+        <target state="translated">Импорт и экспорт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">116</context>
@@ -923,7 +923,7 @@
       </trans-unit>
       <trans-unit id="1914201149277662818" datatype="html">
         <source>Personal Finance Tools</source>
-        <target state="new">Personal Finance Tools</target>
+        <target state="translated">Инструменты для личных финансов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">443</context>
@@ -1359,7 +1359,7 @@
       </trans-unit>
       <trans-unit id="2305116864852661861" datatype="html">
         <source>Find Ghostfolio on GitHub</source>
-        <target state="new">Find Ghostfolio on GitHub</target>
+        <target state="translated">Найти Ghostfolio на GitHub</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">20</context>
@@ -1491,7 +1491,7 @@
       </trans-unit>
       <trans-unit id="2372644394241982581" datatype="html">
         <source>❌ No</source>
-        <target state="new">❌ No</target>
+        <target state="translated">❌ Нет</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">216</context>
@@ -1679,7 +1679,7 @@
       </trans-unit>
       <trans-unit id="2555424753565986929" datatype="html">
         <source>Follow Ghostfolio on X (formerly Twitter)</source>
-        <target state="new">Follow Ghostfolio on X (formerly Twitter)</target>
+        <target state="translated">Подписаться на Ghostfolio в X (ранее Twitter)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">122</context>
@@ -1799,7 +1799,7 @@
       </trans-unit>
       <trans-unit id="2655368253225791055" datatype="html">
         <source>Find quick answers to commonly asked questions about Ghostfolio in our Frequently Asked Questions (FAQ) section. Discover what Ghostfolio is, explore its features, and learn about our privacy practices. Get all the information you need in one place.</source>
-        <target state="new">Find quick answers to commonly asked questions about Ghostfolio in our Frequently Asked Questions (FAQ) section. Discover what Ghostfolio is, explore its features, and learn about our privacy practices. Get all the information you need in one place.</target>
+        <target state="translated">Найдите ответы на распространённые вопросы о Ghostfolio в разделе часто задаваемых вопросов (FAQ). Узнайте, что такое Ghostfolio, изучите его функции и принципы конфиденциальности. Вся необходимая информация в одном месте.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
           <context context-type="linenumber">8</context>
@@ -1807,7 +1807,7 @@
       </trans-unit>
       <trans-unit id="2657610384052021428" datatype="html">
         <source>User Experience</source>
-        <target state="new">User Experience</target>
+        <target state="translated">Пользовательский опыт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">141</context>
@@ -1831,7 +1831,7 @@
       </trans-unit>
       <trans-unit id="2667768225333033163" datatype="html">
         <source>Static Analysis</source>
-        <target state="new">Static Analysis</target>
+        <target state="translated">Статический анализ</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">179</context>
@@ -1899,7 +1899,7 @@
       </trans-unit>
       <trans-unit id="2702200797962830082" datatype="html">
         <source>Region</source>
-        <target state="new">Region</target>
+        <target state="translated">Регион</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">121</context>
@@ -1999,7 +1999,7 @@
       </trans-unit>
       <trans-unit id="2813837590488774096" datatype="html">
         <source>Post to Ghostfolio on X (formerly Twitter)</source>
-        <target state="new">Post to Ghostfolio on X (formerly Twitter)</target>
+        <target state="translated">Написать Ghostfolio в X (ранее Twitter)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">85</context>
@@ -2015,7 +2015,7 @@
       </trans-unit>
       <trans-unit id="2818570902941667477" datatype="html">
         <source>App</source>
-        <target state="new">App</target>
+        <target state="translated">Приложение</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">129</context>
@@ -2075,7 +2075,7 @@
       </trans-unit>
       <trans-unit id="2932360890997178383" datatype="html">
         <source>Tool</source>
-        <target state="new">Tool</target>
+        <target state="translated">Инструмент</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">140</context>
@@ -2187,7 +2187,7 @@
       </trans-unit>
       <trans-unit id="2972988968550769837" datatype="html">
         <source>Open Source Software</source>
-        <target state="new">Open Source Software</target>
+        <target state="translated">Программное обеспечение с открытым исходным кодом</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">325</context>
@@ -2279,7 +2279,7 @@
       </trans-unit>
       <trans-unit id="3148027764877909511" datatype="html">
         <source>Self-Hosting</source>
-        <target state="new">Self-Hosting</target>
+        <target state="translated">Самостоятельное размещение</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/faq/faq-page.component.ts</context>
           <context context-type="linenumber">47</context>
@@ -2315,7 +2315,7 @@
       </trans-unit>
       <trans-unit id="3178143531053451735" datatype="html">
         <source>Investor</source>
-        <target state="new">Investor</target>
+        <target state="translated">Инвестор</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">133</context>
@@ -2363,7 +2363,7 @@
       </trans-unit>
       <trans-unit id="3279636347259347513" datatype="html">
         <source>Dark Mode</source>
-        <target state="new">Dark Mode</target>
+        <target state="translated">Тёмный режим</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">258</context>
@@ -2435,7 +2435,7 @@
       </trans-unit>
       <trans-unit id="3358797625330883274" datatype="html">
         <source>Find quick answers to commonly asked questions about self-hosting Ghostfolio in our Frequently Asked Questions (FAQ) section.</source>
-        <target state="new">Find quick answers to commonly asked questions about self-hosting Ghostfolio in our Frequently Asked Questions (FAQ) section.</target>
+        <target state="translated">Найдите ответы на распространённые вопросы о самостоятельном размещении Ghostfolio в разделе часто задаваемых вопросов (FAQ).</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/faq/self-hosting/self-hosting-page.html</context>
           <context context-type="linenumber">8</context>
@@ -2443,7 +2443,7 @@
       </trans-unit>
       <trans-unit id="3375362149606316745" datatype="html">
         <source>Send an e-mail</source>
-        <target state="new">Send an e-mail</target>
+        <target state="translated">Отправить электронное письмо</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">93</context>
@@ -2503,7 +2503,7 @@
       </trans-unit>
       <trans-unit id="3437679369074503203" datatype="html">
         <source>Global</source>
-        <target state="new">Global</target>
+        <target state="translated">Весь мир</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">66</context>
@@ -2623,7 +2623,7 @@
       </trans-unit>
       <trans-unit id="3528767106831563012" datatype="html">
         <source>Ghostfolio is a lightweight wealth management application for individuals to keep track of stocks, ETFs or cryptocurrencies and make solid, data-driven investment decisions.</source>
-        <target state="new">Ghostfolio is a lightweight wealth management application for individuals to keep track of stocks, ETFs or cryptocurrencies and make solid, data-driven investment decisions.</target>
+        <target state="translated">Ghostfolio — лёгкое приложение для управления личным капиталом, отслеживания акций, ETF и криптовалют и принятия обоснованных инвестиционных решений на основе данных.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">10</context>
@@ -2639,7 +2639,7 @@
       </trans-unit>
       <trans-unit id="3551904913859003005" datatype="html">
         <source>Multi-Language</source>
-        <target state="new">Multi-Language</target>
+        <target state="translated">Поддержка нескольких языков</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">284</context>
@@ -2895,7 +2895,7 @@
       </trans-unit>
       <trans-unit id="3885497195825665706" datatype="html">
         <source>Next</source>
-        <target state="new">Next</target>
+        <target state="translated">Далее</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">435</context>
@@ -2919,7 +2919,7 @@
       </trans-unit>
       <trans-unit id="3893742511841789716" datatype="html">
         <source>Discover Open Source Alternatives for Personal Finance Tools</source>
-        <target state="new">Discover Open Source Alternatives for Personal Finance Tools</target>
+        <target state="translated">Откройте для себя альтернативы инструментам для личных финансов с открытым исходным кодом</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/personal-finance-tools-page.html</context>
           <context context-type="linenumber">5</context>
@@ -3167,7 +3167,7 @@
       </trans-unit>
       <trans-unit id="4102764207131986196" datatype="html">
         <source>Contributors to Ghostfolio</source>
-        <target state="new">Contributors to Ghostfolio</target>
+        <target state="translated">Участники разработки Ghostfolio</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">54</context>
@@ -3299,7 +3299,7 @@
       </trans-unit>
       <trans-unit id="4257439615478050183" datatype="html">
         <source>Ghostfolio Status</source>
-        <target state="new">Ghostfolio Status</target>
+        <target state="translated">Статус Ghostfolio</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">64</context>
@@ -3543,7 +3543,7 @@
       </trans-unit>
       <trans-unit id="4452427314943113135" datatype="html">
         <source>Previous</source>
-        <target state="new">Previous</target>
+        <target state="translated">Назад</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">425</context>
@@ -3551,7 +3551,7 @@
       </trans-unit>
       <trans-unit id="4455104386790567151" datatype="html">
         <source>Alternative</source>
-        <target state="new">Alternative</target>
+        <target state="translated">Альтернатива</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">128</context>
@@ -3591,7 +3591,7 @@
       </trans-unit>
       <trans-unit id="4480487606285768952" datatype="html">
         <source>ETFs</source>
-        <target state="new">ETFs</target>
+        <target state="translated">Биржевые фонды (ETF)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">25</context>
@@ -3827,7 +3827,7 @@
       </trans-unit>
       <trans-unit id="4649895231694574166" datatype="html">
         <source>The Open Source Alternative to</source>
-        <target state="new">The Open Source Alternative to</target>
+        <target state="translated">Альтернатива с открытым исходным кодом для</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">101</context>
@@ -4051,7 +4051,7 @@
       </trans-unit>
       <trans-unit id="4925563362569564548" datatype="html">
         <source>Market Mood</source>
-        <target state="new">Market Mood</target>
+        <target state="translated">Настроение рынка</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">240</context>
@@ -4235,7 +4235,7 @@
       </trans-unit>
       <trans-unit id="5020357869062357338" datatype="html">
         <source>Glossary</source>
-        <target state="new">Glossary</target>
+        <target state="translated">Глоссарий</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/glossary/resources-glossary.component.html</context>
           <context context-type="linenumber">4</context>
@@ -4343,7 +4343,7 @@
       </trans-unit>
       <trans-unit id="5093701986340458388" datatype="html">
         <source>Software</source>
-        <target state="new">Software</target>
+        <target state="translated">Программное обеспечение</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">139</context>
@@ -4411,7 +4411,7 @@
       </trans-unit>
       <trans-unit id="5162138648470294706" datatype="html">
         <source>Follow Ghostfolio on LinkedIn</source>
-        <target state="new">Follow Ghostfolio on LinkedIn</target>
+        <target state="translated">Подписаться на Ghostfolio в LinkedIn</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">151</context>
@@ -4575,7 +4575,7 @@
       </trans-unit>
       <trans-unit id="5271053765919315173" datatype="html">
         <source>Website of Thomas Kaul</source>
-        <target state="new">Website of Thomas Kaul</target>
+        <target state="translated">Сайт Томаса Кауля</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">45</context>
@@ -4583,7 +4583,7 @@
       </trans-unit>
       <trans-unit id="5272477568821950840" datatype="html">
         <source>Founded</source>
-        <target state="new">Founded</target>
+        <target state="translated">Основано</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">99</context>
@@ -4771,7 +4771,7 @@
       </trans-unit>
       <trans-unit id="5393065248443550644" datatype="html">
         <source>Frequently Asked Questions (FAQ)</source>
-        <target state="new">Frequently Asked Questions (FAQ)</target>
+        <target state="translated">Часто задаваемые вопросы (FAQ)</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
           <context context-type="linenumber">5</context>
@@ -5011,7 +5011,7 @@
       </trans-unit>
       <trans-unit id="5606994816647505945" datatype="html">
         <source>Join the Ghostfolio Slack community</source>
-        <target state="new">Join the Ghostfolio Slack community</target>
+        <target state="translated">Присоединиться к сообществу Ghostfolio в Slack</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">78</context>
@@ -5499,7 +5499,7 @@
       </trans-unit>
       <trans-unit id="6075566839446502414" datatype="html">
         <source>Available on</source>
-        <target state="new">Available on</target>
+        <target state="translated">Доступно на</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">155</context>
@@ -5539,7 +5539,7 @@
       </trans-unit>
       <trans-unit id="6112478554058115975" datatype="html">
         <source>Multi-Accounts</source>
-        <target state="new">Multi-Accounts</target>
+        <target state="translated">Несколько счетов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">127</context>
@@ -5659,7 +5659,7 @@
       </trans-unit>
       <trans-unit id="6249687295240367729" datatype="html">
         <source>Explore our guides to help you get started with investing and managing your finances.</source>
-        <target state="new">Explore our guides to help you get started with investing and managing your finances.</target>
+        <target state="translated">Изучите наши руководства, которые помогут начать инвестировать и управлять финансами.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/overview/resources-overview.component.ts</context>
           <context context-type="linenumber">21</context>
@@ -5791,7 +5791,7 @@
       </trans-unit>
       <trans-unit id="641154803270226443" datatype="html">
         <source>Find quick answers to commonly asked questions about the fully managed Ghostfolio cloud offering in our Frequently Asked Questions (FAQ) section.</source>
-        <target state="new">Find quick answers to commonly asked questions about the fully managed Ghostfolio cloud offering in our Frequently Asked Questions (FAQ) section.</target>
+        <target state="translated">Найдите ответы на распространённые вопросы о полностью управляемом облачном сервисе Ghostfolio в разделе часто задаваемых вопросов (FAQ).</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/faq/saas/saas-page.html</context>
           <context context-type="linenumber">8</context>
@@ -5815,7 +5815,7 @@
       </trans-unit>
       <trans-unit id="6439365426343089851" datatype="html">
         <source>General</source>
-        <target state="new">General</target>
+        <target state="translated">Общие</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/faq/faq-page.component.ts</context>
           <context context-type="linenumber">36</context>
@@ -6075,7 +6075,7 @@
       </trans-unit>
       <trans-unit id="6623155069376115284" datatype="html">
         <source>Find quick answers to commonly asked questions about Ghostfolio in our Frequently Asked Questions (FAQ) section.</source>
-        <target state="new">Find quick answers to commonly asked questions about Ghostfolio in our Frequently Asked Questions (FAQ) section.</target>
+        <target state="translated">Найдите ответы на распространённые вопросы о Ghostfolio в разделе часто задаваемых вопросов (FAQ).</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/overview/resources-overview.component.ts</context>
           <context context-type="linenumber">16</context>
@@ -6139,7 +6139,7 @@
       </trans-unit>
       <trans-unit id="6664504469290651320" datatype="html">
         <source>send an e-mail to</source>
-        <target state="new">send an e-mail to</target>
+        <target state="translated">отправьте письмо на</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">91</context>
@@ -6155,7 +6155,7 @@
       </trans-unit>
       <trans-unit id="66785722678644243" datatype="html">
         <source>Origin</source>
-        <target state="new">Origin</target>
+        <target state="translated">Происхождение</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">104</context>
@@ -6191,7 +6191,7 @@
       </trans-unit>
       <trans-unit id="6741210557573098119" datatype="html">
         <source>Discover other exciting Open Source Software projects</source>
-        <target state="new">Discover other exciting Open Source Software projects</target>
+        <target state="translated">Познакомьтесь с другими интересными проектами с открытым исходным кодом</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/oss-friends/oss-friends-page.html</context>
           <context context-type="linenumber">9</context>
@@ -6327,7 +6327,7 @@
       </trans-unit>
       <trans-unit id="6809703125566042287" datatype="html">
         <source>Available in</source>
-        <target state="new">Available in</target>
+        <target state="translated">Доступно в</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">178</context>
@@ -6335,7 +6335,7 @@
       </trans-unit>
       <trans-unit id="6823552682337895854" datatype="html">
         <source>Check out the numerous features of Ghostfolio to manage your wealth</source>
-        <target state="new">Check out the numerous features of Ghostfolio to manage your wealth</target>
+        <target state="translated">Ознакомьтесь с многочисленными функциями Ghostfolio для управления капиталом</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">7</context>
@@ -6427,7 +6427,7 @@
       </trans-unit>
       <trans-unit id="6952711292901447467" datatype="html">
         <source>Learn key financial terms and concepts in our comprehensive glossary.</source>
-        <target state="new">Learn key financial terms and concepts in our comprehensive glossary.</target>
+        <target state="translated">Изучите основные финансовые термины и понятия в нашем подробном глоссарии.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/overview/resources-overview.component.ts</context>
           <context context-type="linenumber">31</context>
@@ -6727,7 +6727,7 @@
       </trans-unit>
       <trans-unit id="7201815346028553735" datatype="html">
         <source>Cloud</source>
-        <target state="new">Cloud</target>
+        <target state="translated">Облако</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/faq/faq-page.component.ts</context>
           <context context-type="linenumber">41</context>
@@ -6883,7 +6883,7 @@
       </trans-unit>
       <trans-unit id="7310039385852088297" datatype="html">
         <source>Free Plan</source>
-        <target state="new">Free Plan</target>
+        <target state="translated">Бесплатный тариф</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">317</context>
@@ -6955,7 +6955,7 @@
       </trans-unit>
       <trans-unit id="7387635272539030076" datatype="html">
         <source>new</source>
-        <target state="new">new</target>
+        <target state="translated">новое</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">223</context>
@@ -6987,7 +6987,7 @@
       </trans-unit>
       <trans-unit id="7423212324650924366" datatype="html">
         <source>Guides</source>
-        <target state="new">Guides</target>
+        <target state="translated">Руководства</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
           <context context-type="linenumber">4</context>
@@ -7067,7 +7067,7 @@
       </trans-unit>
       <trans-unit id="7500665368930738879" datatype="html">
         <source>or start a discussion at</source>
-        <target state="new">or start a discussion at</target>
+        <target state="translated">или начните обсуждение на</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
           <context context-type="linenumber">98</context>
@@ -7143,7 +7143,7 @@
       </trans-unit>
       <trans-unit id="7571375880734710634" datatype="html">
         <source>Terms of Service</source>
-        <target state="new">Terms of Service</target>
+        <target state="translated">Условия использования</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/terms-of-service/terms-of-service-page.html</context>
           <context context-type="linenumber">5</context>
@@ -7839,7 +7839,7 @@
       </trans-unit>
       <trans-unit id="8087645773148869654" datatype="html">
         <source>This page has been archived.</source>
-        <target state="new">This page has been archived.</target>
+        <target state="translated">Эта страница находится в архиве.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">15</context>
@@ -7847,7 +7847,7 @@
       </trans-unit>
       <trans-unit id="8094332249009987716" datatype="html">
         <source>✅ Yes</source>
-        <target state="new">✅ Yes</target>
+        <target state="translated">✅ Да</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">209</context>
@@ -7883,7 +7883,7 @@
       </trans-unit>
       <trans-unit id="8104421162933956065" datatype="html">
         <source>Notes</source>
-        <target state="new">Notes</target>
+        <target state="translated">Примечания</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">369</context>
@@ -7959,7 +7959,7 @@
       </trans-unit>
       <trans-unit id="8179926795611607513" datatype="html">
         <source>Wealth Items</source>
-        <target state="new">Wealth Items</target>
+        <target state="translated">Имущество</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">76</context>
@@ -8023,7 +8023,7 @@
       </trans-unit>
       <trans-unit id="8258520439439632724" datatype="html">
         <source>Bonds</source>
-        <target state="new">Bonds</target>
+        <target state="translated">Облигации</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/features/features-page.html</context>
           <context context-type="linenumber">38</context>
@@ -8259,7 +8259,7 @@
       </trans-unit>
       <trans-unit id="8440128775129354214" datatype="html">
         <source>Privacy</source>
-        <target state="new">Privacy</target>
+        <target state="translated">Конфиденциальность</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.component.ts</context>
           <context context-type="linenumber">138</context>
@@ -8347,7 +8347,7 @@
       </trans-unit>
       <trans-unit id="8553089510720906567" datatype="html">
         <source>Visit</source>
-        <target state="new">Visit</target>
+        <target state="translated">Посетить</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/oss-friends/oss-friends-page.html</context>
           <context context-type="linenumber">28</context>
@@ -8967,7 +8967,7 @@
       </trans-unit>
       <trans-unit id="9169772418374159113" datatype="html">
         <source>Effortlessly track, analyze, and visualize your wealth with Ghostfolio.</source>
-        <target state="new">Effortlessly track, analyze, and visualize your wealth with Ghostfolio.</target>
+        <target state="translated">Легко отслеживайте, анализируйте и визуализируйте свой капитал с Ghostfolio.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/personal-finance-tools/product-page.html</context>
           <context context-type="linenumber">396</context>
@@ -8983,7 +8983,7 @@
       </trans-unit>
       <trans-unit id="9179002757707456211" datatype="html">
         <source>Access various market resources and tools to stay informed about financial markets.</source>
-        <target state="new">Access various market resources and tools to stay informed about financial markets.</target>
+        <target state="translated">Используйте различные рыночные ресурсы и инструменты, чтобы быть в курсе событий на финансовых рынках.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/resources/overview/resources-overview.component.ts</context>
           <context context-type="linenumber">26</context>
@@ -9107,7 +9107,7 @@
       </trans-unit>
       <trans-unit id="968149536046938412" datatype="html">
         <source>Our</source>
-        <target state="new">Our</target>
+        <target state="translated">Наши</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/about/oss-friends/oss-friends-page.html</context>
           <context context-type="linenumber">6</context>
@@ -9251,7 +9251,7 @@
       </trans-unit>
       <trans-unit id="metaDescription" datatype="html">
         <source>Ghostfolio is a personal finance dashboard to keep track of your net worth including cash, stocks, ETFs and cryptocurrencies across multiple platforms.</source>
-        <target state="new">Ghostfolio is a personal finance dashboard to keep track of your net worth including cash, stocks, ETFs and cryptocurrencies across multiple platforms.</target>
+        <target state="translated">Ghostfolio — панель управления личными финансами для отслеживания чистого капитала, включая денежные средства, акции, ETF и криптовалюты на разных платформах.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">7</context>
@@ -9259,7 +9259,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.about" datatype="html">
         <source>Learn about Ghostfolio, the open source wealth management application to track stocks, ETFs and cryptocurrencies, and the community behind the project.</source>
-        <target state="new">Learn about Ghostfolio, the open source wealth management application to track stocks, ETFs and cryptocurrencies, and the community behind the project.</target>
+        <target state="translated">Узнайте о Ghostfolio, приложении с открытым исходным кодом для управления капиталом, отслеживания акций, ETF и криптовалют, и о сообществе проекта.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">12</context>
@@ -9267,7 +9267,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.about.changelog" datatype="html">
         <source>See what is new in Ghostfolio. The changelog lists the features, improvements and fixes of each release of the open source wealth management software.</source>
-        <target state="new">See what is new in Ghostfolio. The changelog lists the features, improvements and fixes of each release of the open source wealth management software.</target>
+        <target state="translated">Узнайте, что нового в Ghostfolio. В журнале изменений перечислены функции, улучшения и исправления каждого выпуска программы управления капиталом с открытым исходным кодом.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">17</context>
@@ -9275,7 +9275,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.about.license" datatype="html">
         <source>Ghostfolio is open source software under the AGPL-3.0 license. Read the full license text that applies to the source code of the wealth management software.</source>
-        <target state="new">Ghostfolio is open source software under the AGPL-3.0 license. Read the full license text that applies to the source code of the wealth management software.</target>
+        <target state="translated">Ghostfolio — программное обеспечение с открытым исходным кодом под лицензией AGPL-3.0. Прочитайте полный текст лицензии, распространяющейся на исходный код программы управления капиталом.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">22</context>
@@ -9283,7 +9283,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.about.ossFriends" datatype="html">
         <source>Discover the OSS Friends of Ghostfolio: a collection of other exciting open source software projects that you can explore and support.</source>
-        <target state="new">Discover the OSS Friends of Ghostfolio: a collection of other exciting open source software projects that you can explore and support.</target>
+        <target state="translated">Познакомьтесь с друзьями Ghostfolio в мире открытого ПО: подборкой интересных проектов, которые можно изучить и поддержать.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">27</context>
@@ -9291,7 +9291,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.about.privacyPolicy" datatype="html">
         <source>Read the Privacy Policy of Ghostfolio to learn how the open source wealth management software handles your personal data and protects your privacy.</source>
-        <target state="new">Read the Privacy Policy of Ghostfolio to learn how the open source wealth management software handles your personal data and protects your privacy.</target>
+        <target state="translated">Прочитайте политику конфиденциальности Ghostfolio, чтобы узнать, как программа управления капиталом с открытым исходным кодом обрабатывает персональные данные и защищает вашу конфиденциальность.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">31</context>
@@ -9299,7 +9299,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.about.termsOfService" datatype="html">
         <source>Read the Terms of Service for the use of Ghostfolio, the web application and API of the open source software to manage your wealth.</source>
-        <target state="new">Read the Terms of Service for the use of Ghostfolio, the web application and API of the open source software to manage your wealth.</target>
+        <target state="translated">Прочитайте условия использования Ghostfolio, веб-приложения и API программы управления капиталом с открытым исходным кодом.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">36</context>
@@ -9307,7 +9307,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.blog" datatype="html">
         <source>Read the latest Ghostfolio updates and insights on personal finance: release announcements, investing topics, community news and open source milestones.</source>
-        <target state="new">Read the latest Ghostfolio updates and insights on personal finance: release announcements, investing topics, community news and open source milestones.</target>
+        <target state="translated">Читайте последние новости Ghostfolio и материалы о личных финансах: объявления о выпусках, инвестиционные темы, новости сообщества и достижения открытого проекта.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">40</context>
@@ -9315,7 +9315,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.faq" datatype="html">
         <source>Find answers to common questions about Ghostfolio: what the open source wealth management software does, which assets it tracks and how it protects privacy.</source>
-        <target state="new">Find answers to common questions about Ghostfolio: what the open source wealth management software does, which assets it tracks and how it protects privacy.</target>
+        <target state="translated">Найдите ответы на распространённые вопросы о Ghostfolio: что делает программа управления капиталом с открытым исходным кодом, какие активы отслеживает и как защищает конфиденциальность.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">45</context>
@@ -9323,7 +9323,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.faq.saas" datatype="html">
         <source>Find answers to common questions about the managed Ghostfolio cloud offering: how to sign up, what you get for free and what Ghostfolio Premium includes.</source>
-        <target state="new">Find answers to common questions about the managed Ghostfolio cloud offering: how to sign up, what you get for free and what Ghostfolio Premium includes.</target>
+        <target state="translated">Найдите ответы на распространённые вопросы об управляемом облачном сервисе Ghostfolio: как зарегистрироваться, что доступно бесплатно и что включает Ghostfolio Premium.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">50</context>
@@ -9331,7 +9331,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.faq.selfHosting" datatype="html">
         <source>Find answers to common questions about self-hosting Ghostfolio: how to start, which home server systems are available and how to add a new currency.</source>
-        <target state="new">Find answers to common questions about self-hosting Ghostfolio: how to start, which home server systems are available and how to add a new currency.</target>
+        <target state="translated">Найдите ответы на распространённые вопросы о самостоятельном размещении Ghostfolio: как начать работу, какие домашние серверные системы доступны и как добавить новую валюту.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">55</context>
@@ -9339,7 +9339,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.features" datatype="html">
         <source>Explore the features of Ghostfolio: track stocks, ETFs, bonds, cryptocurrencies, dividends and liabilities, and analyze your portfolio with open source tools.</source>
-        <target state="new">Explore the features of Ghostfolio: track stocks, ETFs, bonds, cryptocurrencies, dividends and liabilities, and analyze your portfolio with open source tools.</target>
+        <target state="translated">Изучите функции Ghostfolio: отслеживайте акции, ETF, облигации, криптовалюты, дивиденды и обязательства, анализируйте портфель с помощью инструментов с открытым исходным кодом.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">60</context>
@@ -9347,7 +9347,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.markets" datatype="html">
         <source>Check the current mood of the financial markets with the Fear and Greed Index and compare the trends of major benchmarks in Ghostfolio.</source>
-        <target state="new">Check the current mood of the financial markets with the Fear and Greed Index and compare the trends of major benchmarks in Ghostfolio.</target>
+        <target state="translated">Узнайте текущее настроение финансовых рынков с помощью индекса страха и жадности и сравните динамику основных бенчмарков в Ghostfolio.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">65</context>
@@ -9355,7 +9355,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.openStartup" datatype="html">
         <source>Ghostfolio is an Open Startup: see the public key metrics of the platform, including active users, GitHub stars, Docker Hub pulls and uptime.</source>
-        <target state="new">Ghostfolio is an Open Startup: see the public key metrics of the platform, including active users, GitHub stars, Docker Hub pulls and uptime.</target>
+        <target state="translated">Ghostfolio — открытый стартап: ознакомьтесь с публичными ключевыми показателями платформы, включая активных пользователей, звёзды GitHub, загрузки Docker Hub и время бесперебойной работы.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">69</context>
@@ -9363,7 +9363,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.pricing" datatype="html">
         <source>Compare the plans of Ghostfolio: run the open source software on your own infrastructure for free or get the managed Ghostfolio Premium cloud offering.</source>
-        <target state="new">Compare the plans of Ghostfolio: run the open source software on your own infrastructure for free or get the managed Ghostfolio Premium cloud offering.</target>
+        <target state="translated">Сравните тарифы Ghostfolio: бесплатно запустите программу с открытым исходным кодом на своей инфраструктуре или воспользуйтесь управляемым облачным сервисом Ghostfolio Premium.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">74</context>
@@ -9371,7 +9371,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.register" datatype="html">
         <source>Create your account and get started with Ghostfolio, the open source software to track stocks, ETFs and cryptocurrencies.</source>
-        <target state="new">Create your account and get started with Ghostfolio, the open source software to track stocks, ETFs and cryptocurrencies.</target>
+        <target state="translated">Создайте аккаунт и начните работу с Ghostfolio, программой с открытым исходным кодом для отслеживания акций, ETF и криптовалют.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">79</context>
@@ -9379,7 +9379,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.resources" datatype="html">
         <source>Explore the Ghostfolio resources on personal finance and investing: guides, a glossary, market tools and comparisons of personal finance tools.</source>
-        <target state="new">Explore the Ghostfolio resources on personal finance and investing: guides, a glossary, market tools and comparisons of personal finance tools.</target>
+        <target state="translated">Изучите ресурсы Ghostfolio по личным финансам и инвестициям: руководства, глоссарий, рыночные инструменты и сравнения приложений для личных финансов.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">83</context>
@@ -9387,7 +9387,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.resources.glossary" datatype="html">
         <source>Learn the key terms of personal finance and investing in the Ghostfolio glossary, from buy and hold and dollar-cost averaging to FIRE and stagflation.</source>
-        <target state="new">Learn the key terms of personal finance and investing in the Ghostfolio glossary, from buy and hold and dollar-cost averaging to FIRE and stagflation.</target>
+        <target state="translated">Изучите основные понятия личных финансов и инвестиций в глоссарии Ghostfolio: от стратегии покупки и удержания и усреднения стоимости до FIRE и стагфляции.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">88</context>
@@ -9395,7 +9395,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.resources.guides" datatype="html">
         <source>Get started with investing with the Ghostfolio guides: a diversified, low-cost strategy and the steps to get your personal finances in order.</source>
-        <target state="new">Get started with investing with the Ghostfolio guides: a diversified, low-cost strategy and the steps to get your personal finances in order.</target>
+        <target state="translated">Начните инвестировать с руководствами Ghostfolio: диверсифицированная стратегия с низкими издержками и шаги для упорядочивания личных финансов.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">93</context>
@@ -9403,7 +9403,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.resources.markets" datatype="html">
         <source>Follow the financial markets with tools such as the Crypto Coins Heatmap, the Fear and Greed Index, the Inflation Chart and the Stock Heatmap.</source>
-        <target state="new">Follow the financial markets with tools such as the Crypto Coins Heatmap, the Fear and Greed Index, the Inflation Chart and the Stock Heatmap.</target>
+        <target state="translated">Следите за финансовыми рынками с помощью тепловой карты криптовалют, индекса страха и жадности, графика инфляции и тепловой карты акций.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">97</context>
@@ -9411,7 +9411,7 @@
       </trans-unit>
       <trans-unit id="metaDescription.resources.personalFinanceTools" datatype="html">
         <source>Discover open source alternatives for personal finance tools. Compare popular apps with Ghostfolio and take control of your finances, data and privacy.</source>
-        <target state="new">Discover open source alternatives for personal finance tools. Compare popular apps with Ghostfolio and take control of your finances, data and privacy.</target>
+        <target state="translated">Откройте для себя альтернативы приложениям для личных финансов с открытым исходным кодом. Сравните популярные приложения с Ghostfolio и возьмите под контроль финансы, данные и конфиденциальность.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">102</context>
@@ -9427,7 +9427,7 @@
       </trans-unit>
       <trans-unit id="metaKeywords" datatype="html">
         <source>app, asset, cryptocurrency, dashboard, etf, finance, management, performance, portfolio, software, stock, trading, wealth, web3</source>
-        <target state="new">app, asset, cryptocurrency, dashboard, etf, finance, management, performance, portfolio, software, stock, trading, wealth, web3</target>
+        <target state="translated">приложение, актив, криптовалюта, панель управления, etf, финансы, управление, доходность, портфель, программа, акция, торговля, капитал, web3</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">111</context>
@@ -9435,7 +9435,7 @@
       </trans-unit>
       <trans-unit id="myAccount" datatype="html">
         <source>My Account</source>
-        <target state="new">My Account</target>
+        <target state="translated">Мой аккаунт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">114</context>
@@ -9729,7 +9729,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRisk.category" datatype="html">
         <source>Account Cluster Risks</source>
-        <target state="new">Account Cluster Risks</target>
+        <target state="translated">Риски концентрации по счетам</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">115</context>
@@ -9753,7 +9753,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskCurrentInvestment.false.invalid" datatype="html">
         <source>No accounts have been set up</source>
-        <target state="new">No accounts have been set up</target>
+        <target state="translated">Счета не настроены</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">122</context>
@@ -9769,7 +9769,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskSingleAccount" datatype="html">
         <source>Single Account</source>
-        <target state="new">Single Account</target>
+        <target state="translated">Единственный счёт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">129</context>
@@ -9777,7 +9777,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskSingleAccount.false" datatype="html">
         <source>The net worth is managed by a single account</source>
-        <target state="new">The net worth is managed by a single account</target>
+        <target state="translated">Весь чистый капитал находится на одном счёте</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">131</context>
@@ -9785,7 +9785,7 @@
       </trans-unit>
       <trans-unit id="rule.accountClusterRiskSingleAccount.false.invalid" datatype="html">
         <source>The net worth is managed by 0 accounts</source>
-        <target state="new">The net worth is managed by 0 accounts</target>
+        <target state="translated">Чистый капитал распределён между 0 счетами</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">134</context>
@@ -9801,7 +9801,7 @@
       </trans-unit>
       <trans-unit id="rule.assetClassClusterRisk.category" datatype="html">
         <source>Asset Class Cluster Risks</source>
-        <target state="new">Asset Class Cluster Risks</target>
+        <target state="translated">Риски концентрации по классам активов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">140</context>
@@ -9873,7 +9873,7 @@
       </trans-unit>
       <trans-unit id="rule.currencyClusterRisk.category" datatype="html">
         <source>Currency Cluster Risks</source>
-        <target state="new">Currency Cluster Risks</target>
+        <target state="translated">Риски валютной концентрации</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">184</context>
@@ -9929,7 +9929,7 @@
       </trans-unit>
       <trans-unit id="rule.economicMarketClusterRisk.category" datatype="html">
         <source>Economic Market Cluster Risks</source>
-        <target state="new">Economic Market Cluster Risks</target>
+        <target state="translated">Риски концентрации по типам рынков</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">207</context>
@@ -9937,7 +9937,7 @@
       </trans-unit>
       <trans-unit id="rule.economicMarketClusterRiskDevelopedMarkets" datatype="html">
         <source>Developed Markets</source>
-        <target state="new">Developed Markets</target>
+        <target state="translated">Развитые рынки</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">210</context>
@@ -9969,7 +9969,7 @@
       </trans-unit>
       <trans-unit id="rule.economicMarketClusterRiskEmergingMarkets" datatype="html">
         <source>Emerging Markets</source>
-        <target state="new">Emerging Markets</target>
+        <target state="translated">Развивающиеся рынки</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">228</context>
@@ -10009,7 +10009,7 @@
       </trans-unit>
       <trans-unit id="rule.emergencyFundCoverage" datatype="html">
         <source>Coverage</source>
-        <target state="new">Coverage</target>
+        <target state="translated">Покрытие</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">246</context>
@@ -10033,7 +10033,7 @@
       </trans-unit>
       <trans-unit id="rule.emergencyFundCoverage.false.unset" datatype="html">
         <source>No emergency fund amount has been set to determine the coverage</source>
-        <target state="new">No emergency fund amount has been set to determine the coverage</target>
+        <target state="translated">Для определения покрытия не задан размер резервного фонда</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">256</context>
@@ -10049,7 +10049,7 @@
       </trans-unit>
       <trans-unit id="rule.emergencyFundSetup" datatype="html">
         <source>Setup</source>
-        <target state="new">Setup</target>
+        <target state="translated">Настройка</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">262</context>
@@ -10057,7 +10057,7 @@
       </trans-unit>
       <trans-unit id="rule.emergencyFundSetup.false" datatype="html">
         <source>No emergency fund has been set up</source>
-        <target state="new">No emergency fund has been set up</target>
+        <target state="translated">Резервный фонд не настроен</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">264</context>
@@ -10065,7 +10065,7 @@
       </trans-unit>
       <trans-unit id="rule.emergencyFundSetup.true" datatype="html">
         <source>An emergency fund has been set up</source>
-        <target state="new">An emergency fund has been set up</target>
+        <target state="translated">Резервный фонд настроен</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">267</context>
@@ -10113,7 +10113,7 @@
       </trans-unit>
       <trans-unit id="rule.liquidityBuyingPower" datatype="html">
         <source>Buying Power</source>
-        <target state="new">Buying Power</target>
+        <target state="translated">Покупательная способность</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">172</context>
@@ -10145,7 +10145,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRisk.category" datatype="html">
         <source>Regional Market Cluster Risks</source>
-        <target state="new">Regional Market Cluster Risks</target>
+        <target state="translated">Риски региональной концентрации</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">280</context>
@@ -10153,7 +10153,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskAsiaPacific" datatype="html">
         <source>Asia-Pacific</source>
-        <target state="new">Asia-Pacific</target>
+        <target state="translated">Азиатско-Тихоокеанский регион</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">282</context>
@@ -10185,7 +10185,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskEmergingMarkets" datatype="html">
         <source>Emerging Markets</source>
-        <target state="new">Emerging Markets</target>
+        <target state="translated">Развивающиеся рынки</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">297</context>
@@ -10217,7 +10217,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskEurope" datatype="html">
         <source>Europe</source>
-        <target state="new">Europe</target>
+        <target state="translated">Европа</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">312</context>
@@ -10249,7 +10249,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskJapan" datatype="html">
         <source>Japan</source>
-        <target state="new">Japan</target>
+        <target state="translated">Япония</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">326</context>
@@ -10281,7 +10281,7 @@
       </trans-unit>
       <trans-unit id="rule.regionalMarketClusterRiskNorthAmerica" datatype="html">
         <source>North America</source>
-        <target state="new">North America</target>
+        <target state="translated">Северная Америка</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">340</context>
@@ -10313,7 +10313,7 @@
       </trans-unit>
       <trans-unit id="slogan" datatype="html">
         <source>Open Source Wealth Management Software</source>
-        <target state="new">Open Source Wealth Management Software</target>
+        <target state="translated">Программа управления капиталом с открытым исходным кодом</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/i18n/i18n-page.html</context>
           <context context-type="linenumber">354</context>
@@ -13220,6 +13220,628 @@
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
           <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="529261375582544700" datatype="html">
+        <source>Positions</source>
+        <target state="translated">Позиции</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/glossary/resources-glossary.component.html</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1072282316515813209" datatype="html">
+        <source>Files are limited to 2 MB and 5,000 records, including the metadata row. Keep metadata, references and activity columns unchanged when restoring an export. The source account is informational: the account open in Cash Balances is always the destination. Account preferences are not imported.</source>
+        <target state="translated">Размер файла ограничен 2 МБ, количество записей — 5 000, включая строку метаданных. При восстановлении экспорта оставьте метаданные, ссылки и столбцы операций без изменений. Исходный счёт указан для справки: назначением всегда является счёт, открытый в разделе остатков денежных средств. Настройки счёта не импортируются.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">205</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1355172892493660713" datatype="html">
+        <source>Use dates in YYYY-MM-DD format, a decimal point and no thousands separators. Save as UTF-8 CSV with commas or semicolons. Currency must match the destination account; importing does not convert currencies. Future dates are not accepted.</source>
+        <target state="translated">Используйте даты в формате YYYY-MM-DD, десятичную точку и числа без разделителей тысяч. Сохраните CSV в кодировке UTF-8 с разделителями в виде запятых или точек с запятой. Валюта должна совпадать с валютой счёта назначения; при импорте конвертация не выполняется. Даты в будущем не принимаются.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1362042384780305276" datatype="html">
+        <source>Import Data accepts JSON. For partial CSV imports, use Import Activities for financial activities, or Import CSV on Accounts or in Cash Balances for account cash. Import activities first, then the linked cash journal. A full JSON restore already includes cash: do not import its cash CSV again.</source>
+        <target state="translated">Функция импорта данных принимает JSON. Для частичного импорта CSV используйте импорт операций для финансовых операций или импорт CSV на странице счетов либо в разделе остатков денежных средств для денежных средств счёта. Сначала импортируйте операции, затем связанный журнал денежных средств. Полное восстановление JSON уже включает денежные средства: не импортируйте его денежный CSV повторно.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1704310588817802232" datatype="html">
+        <source>The required columns are Date, Operation, Amount and Currency. Optional columns are Fee, Sequence, Note and Reference. Italian headings Data, Operazione, Importo, Valuta, Commissione, Sequenza, Nota and Riferimento are also accepted.</source>
+        <target state="translated">Обязательные столбцы: Date, Operation, Amount и Currency. Необязательные столбцы: Fee, Sequence, Note и Reference. Также принимаются итальянские заголовки Data, Operazione, Importo, Valuta, Commissione, Sequenza, Nota и Riferimento.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">146</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1845739519150830205" datatype="html">
+        <source>Money recorded in an account. Deposits, withdrawals, reconciliations and financial activities can change its balance.</source>
+        <target state="translated">Денежные средства, учтённые на счёте. Пополнения, выводы средств, сверки и финансовые операции могут изменять их остаток.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/glossary/resources-glossary.component.html</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1971959555808590141" datatype="html">
+        <source>A CSV containing linked financial activities requires those activities to be present in the selected account. It cannot create them in a new account. For a complete transfer to an empty user, use Export Data and Import Data JSON instead. A new transfer between accounts still requires the complete JSON restore.</source>
+        <target state="translated">Для CSV со связанными финансовыми операциями эти операции должны уже присутствовать на выбранном счёте. Такой CSV не может создать их на новом счёте. Для полного переноса в пустой аккаунт используйте экспорт и импорт данных JSON. Для нового перевода между счетами по-прежнему необходимо полное восстановление JSON.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">126</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1987113614309671760" datatype="html">
+        <source>An error blocks the entire import. Existing entries are never overwritten or deleted. If data changes after previewing, preview the file again. A new or worsened negative cash balance requires explicit confirmation.</source>
+        <target state="translated">Ошибка блокирует весь импорт. Существующие записи никогда не перезаписываются и не удаляются. Если данные изменились после предварительного просмотра, повторите просмотр файла. Новый или увеличившийся отрицательный остаток денежных средств требует явного подтверждения.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">198</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="231703853867651290" datatype="html">
+        <source>On the source instance, open your user settings and choose Export Data. Keep the JSON file private: it contains your financial history.</source>
+        <target state="translated">В исходном экземпляре откройте настройки пользователя и выберите экспорт данных. Храните файл JSON конфиденциально: он содержит вашу финансовую историю.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2514451403457604808" datatype="html">
+        <source>Reconciliation: enter the actual cash balance on the selected date, including zero or a negative balance. This sets the balance rather than adding money. The fee must be zero.</source>
+        <target state="translated">Сверка: введите фактический остаток денежных средств на выбранную дату, включая нулевой или отрицательный остаток. Это устанавливает остаток, а не добавляет деньги. Комиссия должна быть равна нулю.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">82</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2702028197226020576" datatype="html">
+        <source>When starting with an older account, reconcile to a known balance on a known date. A reconciliation does not reconstruct the cash history before that date.</source>
+        <target state="translated">При начале работы со старым счётом выполните сверку до известного остатка на известную дату. Сверка не восстанавливает историю денежных средств до этой даты.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">111</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2782224983365404307" datatype="html">
+        <source>The activities CSV and the cash CSV serve different purposes. When restoring both, import financial activities first using the activities importer, then import the cash CSV into the corresponding account. Check the preview to avoid counting cash effects twice.</source>
+        <target state="translated">CSV операций и CSV денежных средств предназначены для разных целей. При восстановлении обоих файлов сначала импортируйте финансовые операции, затем CSV денежных средств на соответствующий счёт. Проверьте предварительный просмотр, чтобы не учесть денежные эффекты дважды.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">139</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2947353640255067668" datatype="html">
+        <source>The account preference for including cash in portfolio analysis is separate from Update Cash Balance, which controls activity cash effects by default. A chart may also hide cash. A value explicitly labelled Cash still shows recorded cash. Deposits and withdrawals do not themselves represent investment performance.</source>
+        <target state="translated">Настройка включения денежных средств счёта в анализ портфеля не зависит от настройки обновления остатка денежных средств, которая по умолчанию управляет денежными эффектами операций. График также может скрывать денежные средства. Значение с явной меткой «Денежные средства» по-прежнему показывает учтённые средства. Пополнения и выводы сами по себе не являются инвестиционной доходностью.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="299082673790067904" datatype="html">
+        <source>On Accounts, Import JSON restores a portfolio backup; Import CSV imports an account cash journal. With Import CSV, select an existing account or Create a new account. The exported CSV proposes the account name and currency; for a hand-written file, supply the account name. Previewing and cancelling do not create an account. Confirmation creates the new account and its cash movements together.</source>
+        <target state="translated">На странице счетов импорт JSON восстанавливает резервную копию портфеля, а импорт CSV импортирует журнал денежных средств счёта. При импорте CSV выберите существующий счёт или создайте новый. Экспортированный CSV предлагает название и валюту счёта; для файла, созданного вручную, укажите название счёта. Предварительный просмотр и отмена не создают счёт. Подтверждение создаёт новый счёт вместе с его денежными движениями.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">118</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3106361743076878394" datatype="html">
+        <source>Checking the preview</source>
+        <target state="translated">Проверка предварительного просмотра</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3205864243820965405" datatype="html">
+        <source>On the destination instance, sign in and choose Import Data beside Export Data, or choose Import JSON on the Accounts page. Select the JSON file.</source>
+        <target state="translated">В экземпляре назначения войдите в аккаунт и выберите импорт данных рядом с экспортом данных либо импорт JSON на странице счетов. Выберите файл JSON.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3225248010499024538" datatype="html">
+        <source>Importing and exporting account cash</source>
+        <target state="translated">Импорт и экспорт денежных средств счёта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">132</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="350019583642560156" datatype="html">
+        <source>For example, a deposit of 1,000 EUR followed by a withdrawal of 100 EUR leaves 900 EUR before fees. Reconciling to 380 EUR then sets cash to 380 EUR, not 1,280 EUR.</source>
+        <target state="translated">Например, пополнение на 1 000 EUR с последующим выводом 100 EUR оставляет 900 EUR до учёта комиссий. Последующая сверка до 380 EUR устанавливает остаток в 380 EUR, а не 1 280 EUR.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">88</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3518850532575309898" datatype="html">
+        <source>Accounts, activities, custom instruments and their exported prices, platforms, tags and cash ledgers are saved together. An error rolls back the entire restore. Existing data is retained. Base currency and performance method can optionally be restored when the destination portfolio is empty. Login credentials, server configuration and other user preferences are not transferred.</source>
+        <target state="translated">Счета, операции, пользовательские инструменты и их экспортированные цены, платформы, метки и журналы денежных средств сохраняются вместе. При ошибке всё восстановление откатывается. Существующие данные сохраняются. При пустом портфеле назначения можно дополнительно восстановить базовую валюту и метод расчёта доходности. Учётные данные, конфигурация сервера и другие настройки пользователя не переносятся.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3590066162000326286" datatype="html">
+        <source>Operation accepts DEPOSIT, WITHDRAWAL and RECONCILIATION, or Deposito, Prelievo and Riconciliazione. Amount is positive for deposits and withdrawals. For reconciliation, Amount is the actual balance and Fee is zero.</source>
+        <target state="translated">Столбец Operation принимает DEPOSIT, WITHDRAWAL и RECONCILIATION либо Deposito, Prelievo и Riconciliazione. Amount положителен для пополнений и выводов. При сверке Amount — фактический остаток, а Fee равен нулю.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">163</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3773537120339669740" datatype="html">
+        <source>Why can cash differ between portfolio charts?</source>
+        <target state="translated">Почему денежные средства могут различаться на графиках портфеля?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4183580498380396571" datatype="html">
+        <source>Limits and exported files</source>
+        <target state="translated">Ограничения и экспортированные файлы</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">203</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4300604582573433143" datatype="html">
+        <source>Exported activity-linked entries must match financial activities already present in the destination account. If several activities match, choose the correct one in the preview. Missing activities must be imported first. Activity-linked amounts already include their cash effect and costs; do not enter those costs again as a cash fee.</source>
+        <target state="translated">Экспортированные записи, связанные с операциями, должны соответствовать финансовым операциям, уже имеющимся на счёте назначения. Если совпадает несколько операций, выберите правильную при предварительном просмотре. Отсутствующие операции нужно импортировать сначала. Суммы связанных записей уже включают денежный эффект и расходы; не вводите эти расходы повторно как денежную комиссию.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">191</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4389492147881187980" datatype="html">
+        <source>No. Reconciliation sets the cash balance to the actual amount on the selected date. Enter 380 to set the balance to 380, even if a different balance was previously calculated. Its fee must be zero.</source>
+        <target state="translated">Нет. Сверка устанавливает остаток денежных средств равным фактической сумме на выбранную дату. Введите 380, чтобы установить остаток в 380, даже если ранее был рассчитан другой остаток. Комиссия должна быть равна нулю.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4419121194853558605" datatype="html">
+        <source>Withdrawal: enter a positive amount. The amount and any fee are deducted from cash.</source>
+        <target state="translated">Вывод средств: введите положительную сумму. Сумма и любая комиссия вычитаются из денежных средств.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4566803690980358557" datatype="html">
+        <source>A dated correction that sets account cash to a known actual balance. It does not add the entered amount or reconstruct earlier cash history.</source>
+        <target state="translated">Корректировка на определённую дату, устанавливающая денежные средства счёта равными известному фактическому остатку. Она не прибавляет введённую сумму и не восстанавливает более раннюю историю денежных средств.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/glossary/resources-glossary.component.html</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4781812129550311187" datatype="html">
+        <source>Positions together with cash. Analysis settings and chart controls determine whether cash is included in a particular view.</source>
+        <target state="translated">Позиции вместе с денежными средствами. Настройки анализа и элементы управления графиком определяют, включены ли денежные средства в конкретное представление.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/glossary/resources-glossary.component.html</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4812387587624199651" datatype="html">
+        <source>Managing account cash</source>
+        <target state="translated">Управление денежными средствами счёта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4833160559587418887" datatype="html">
+        <source>Where can I restore an Export Data JSON file?</source>
+        <target state="translated">Где можно восстановить файл JSON, полученный при экспорте данных?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="535916750048466623" datatype="html">
+        <source>Check the destination account, currency, new and existing entries, final balance and warnings. An identical Reference already present in this account is skipped. The same Reference with different contents is a conflict. Without a Reference, possible duplicates require review. Use distinct references for genuinely separate identical deposits.</source>
+        <target state="translated">Проверьте счёт назначения, валюту, новые и существующие записи, конечный остаток и предупреждения. Идентичная запись с Reference, уже присутствующая на этом счёте, пропускается. Одинаковый Reference с разным содержимым является конфликтом. Без Reference возможные дубликаты требуют проверки. Используйте разные ссылки для действительно отдельных одинаковых пополнений.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">184</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5435005957589390036" datatype="html">
+        <source>Investment holdings excluding cash, such as shares, bonds, funds, gold and certificates. Market value and acquisition cost are different measures.</source>
+        <target state="translated">Инвестиционные позиции без денежных средств, например акции, облигации, фонды, золото и сертификаты. Рыночная стоимость и стоимость приобретения — разные показатели.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/glossary/resources-glossary.component.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5677760457748636775" datatype="html">
+        <source>Use Import CSV and Export CSV in Accounts → Cash Balances for deposits, withdrawals, reconciliations and linked cash entries. The activities CSV remains for financial activities. When restoring both, import financial activities first, then the cash journal.</source>
+        <target state="translated">Используйте импорт и экспорт CSV в разделе «Счета → Остатки денежных средств» для пополнений, выводов, сверок и связанных денежных записей. CSV операций предназначен для финансовых операций. При восстановлении обоих файлов сначала импортируйте финансовые операции, затем журнал денежных средств.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5960887184095660131" datatype="html">
+        <source>Including cash in portfolio analysis is a separate account preference. Chart controls can also hide cash. Positions are investments excluding cash; total portfolio value includes positions and cash. Values explicitly labelled Cash show the recorded cash balance. Deposits and withdrawals are cash flows, not investment gains or losses.</source>
+        <target state="translated">Включение денежных средств в анализ портфеля — отдельная настройка счёта. Элементы управления графиком также могут скрывать денежные средства. Позиции — инвестиции без денежных средств; общая стоимость портфеля включает позиции и денежные средства. Значения с явной меткой «Денежные средства» показывают учтённый денежный остаток. Пополнения и выводы — денежные потоки, а не инвестиционные прибыли или убытки.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">104</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6341086534239221651" datatype="html">
+        <source>Older JSON exports without cash ledgers remain supported. They cannot reconstruct cash history they do not contain. If a cash ledger refers to activity IDs missing from the file, export again from the updated source instance; the importer cannot safely guess those links.</source>
+        <target state="translated">Старые экспорты JSON без журналов денежных средств по-прежнему поддерживаются. Они не могут восстановить отсутствующую в них денежную историю. Если журнал денежных средств ссылается на идентификаторы операций, отсутствующие в файле, повторите экспорт из обновлённого исходного экземпляра: импорт не может безопасно угадать эти связи.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6607939155129290991" datatype="html">
+        <source>Create an account in Accounts, then open Cash Balances. A new account starts at zero. Enter the first deposit on the date the money arrived; creating an account does not create a cash transaction.</source>
+        <target state="translated">Создайте счёт в разделе счетов, затем откройте остатки денежных средств. Новый счёт начинается с нуля. Введите первое пополнение на дату поступления денег; создание счёта не создаёт денежную операцию.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6681968171117863556" datatype="html">
+        <source>Sequence determines the order of entries on the same day. Supply it when entries share a date with a reconciliation: setting a balance before or after a withdrawal gives different results. Existing sequence conflicts must be resolved before importing.</source>
+        <target state="translated">Sequence определяет порядок записей в один день. Укажите его, если записи имеют общую дату со сверкой: установка остатка до или после вывода даёт разные результаты. Существующие конфликты последовательности необходимо разрешить перед импортом.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">169</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6884251161313768498" datatype="html">
+        <source>Open Accounts, select the destination account and open Cash Balances. Export CSV downloads the whole cash journal. Import CSV opens a preview; nothing is saved until you confirm Insert movements.</source>
+        <target state="translated">Откройте счета, выберите счёт назначения и откройте остатки денежных средств. Экспорт CSV загружает весь денежный журнал. Импорт CSV открывает предварительный просмотр; ничего не сохраняется до подтверждения добавления движений.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">134</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7386551058936193383" datatype="html">
+        <source>Which CSV should I use for cash movements?</source>
+        <target state="translated">Какой CSV использовать для движений денежных средств?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7433476179227743151" datatype="html">
+        <source>Does reconciliation add money to my account?</source>
+        <target state="translated">Добавляет ли сверка деньги на мой счёт?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7616246191649150702" datatype="html">
+        <source>Select the date, operation and amount, then choose Insert. Use the transaction menu to edit or delete a manual entry. For cash linked to a financial activity, edit the original activity instead.</source>
+        <target state="translated">Выберите дату, операцию и сумму, затем добавьте запись. Используйте меню движения, чтобы изменить или удалить ручную запись. Для денежных средств, связанных с финансовой операцией, измените исходную операцию.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">93</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7908088166086306489" datatype="html">
+        <source>Deposit: enter the amount received as a positive number. Any fee reduces the cash credited.</source>
+        <target state="translated">Пополнение: введите полученную сумму положительным числом. Любая комиссия уменьшает зачисленные денежные средства.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8096407294988507140" datatype="html">
+        <source>Choose Import Data beside Export Data in your user settings, or on the Accounts page. Preview and restore the accounts, activities and cash together. For a partial restore, select only the required accounts; both sides of a transfer must be included. CSV files use the separate activities and Cash Balances importers.</source>
+        <target state="translated">Выберите импорт данных рядом с экспортом данных в настройках пользователя или на странице счетов. Проверьте предварительный просмотр и восстановите счета, операции и денежные средства вместе. Для частичного восстановления выберите только необходимые счета; обе стороны перевода должны быть включены. Для CSV используются отдельные функции импорта операций и остатков денежных средств.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/faq/overview/faq-overview-page.html</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8189503416206954413" datatype="html">
+        <source>Shared MANUAL instruments with no owner may be missing their metadata and historical prices in the upstream export. Verify these instruments after restoring; this cash feature does not change that export limit.</source>
+        <target state="translated">У общих инструментов MANUAL без владельца в официальном экспорте могут отсутствовать метаданные и исторические цены. Проверьте эти инструменты после восстановления; функция управления денежными средствами не меняет это ограничение экспорта.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8242608338798873330" datatype="html">
+        <source>Choose Create a new account, an existing destination account, or Exclude for each source account. Names are not matched automatically. To restore cash history, choose a new or empty account, or a compatible account whose activities have already been imported and which has no cash ledger.</source>
+        <target state="translated">Для каждого исходного счёта выберите создание нового счёта, существующий счёт назначения или исключение. Названия не сопоставляются автоматически. Для восстановления денежной истории выберите новый или пустой счёт либо совместимый счёт, операции которого уже импортированы и на котором нет денежного журнала.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8460441305310559222" datatype="html">
+        <source>Exporting and restoring does not activate cash management on historical accounts that only have legacy balance snapshots. Their original balances and any unset currency are preserved. Choose a currency before enabling cash management. To preserve this distinction, create a fresh export from the updated source instance.</source>
+        <target state="translated">Экспорт и восстановление не включают управление денежными средствами на исторических счетах, имеющих только снимки остатка старого формата. Их исходные остатки и незаданная валюта сохраняются. Выберите валюту перед включением управления денежными средствами. Чтобы сохранить это различие, создайте новый экспорт из обновлённого исходного экземпляра.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="849259979303864087" datatype="html">
+        <source>Update Cash Balance controls whether financial activities affect account cash by default. Check the setting on each activity: purchases reduce cash, sales increase it, and activity fees must be counted only once.</source>
+        <target state="translated">Настройка обновления остатка денежных средств определяет, влияют ли финансовые операции на денежные средства счёта по умолчанию. Проверьте настройку каждой операции: покупки уменьшают денежные средства, продажи увеличивают их, а комиссии операций должны учитываться только один раз.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">98</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8908399912271011140" datatype="html">
+        <source>Versioned exports may include zero-amount historical movements, including movements whose only effect is a fee. Those rows are restored without losing their fees. Sequence zero is reserved for reconciliations with an automatic opening, including migrated opening balances. Historical cash dates before 1970 are supported; financial activity date rules are unchanged.</source>
+        <target state="translated">Экспорты с указанием версии могут включать исторические движения с нулевой суммой, в том числе движения, единственным эффектом которых является комиссия. Эти строки восстанавливаются без потери комиссий. Нулевая последовательность зарезервирована для сверок с автоматическим открытием, включая перенесённые начальные остатки. Исторические денежные даты до 1970 года поддерживаются; правила дат финансовых операций не изменяются.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">175</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9040070185916647299" datatype="html">
+        <source>A new transfer between accounts cannot be restored by importing one side alone. Such entries block the import; identical transfers already present can be recognized. A cash CSV is not a complete portfolio backup. Use the full JSON backup for a complete backup or histories exceeding these limits.</source>
+        <target state="translated">Новый перевод между счетами нельзя восстановить импортом только одной стороны. Такие записи блокируют импорт; уже существующие идентичные переводы могут быть распознаны. Денежный CSV не является полной резервной копией портфеля. Используйте полную резервную копию JSON для полного резервирования или историй, превышающих эти ограничения.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">212</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="937539758142979973" datatype="html">
+        <source>Preview the accounts, new activities, existing activities, cash balances and warnings. Transfers require both accounts. Confirm Import Data only when the plan is correct.</source>
+        <target state="translated">Проверьте предварительный просмотр счетов, новых и существующих операций, денежных остатков и предупреждений. Для переводов нужны оба счёта. Подтвердите импорт данных только после проверки плана.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="948355521887038743" datatype="html">
+        <source>Preparing a file</source>
+        <target state="translated">Подготовка файла</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">144</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="952328635279596965" datatype="html">
+        <source>Moving your portfolio to another instance</source>
+        <target state="translated">Перенос портфеля в другой экземпляр</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6012570692642655150" datatype="html">
+        <source>An enhanced version of the open-source Ghostfolio project, featuring additional functionality, improvements and independently developed integrations.</source>
+        <target state="translated">Расширенная версия проекта Ghostfolio с открытым исходным кодом, включающая дополнительные функции, улучшения и независимо разработанные интеграции.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
+          <context context-type="linenumber">185</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3720795905108981664" datatype="html">
+        <source>Ghostfolio NG is an independently maintained distribution and is not an official release of, affiliated with, or endorsed by the original Ghostfolio project or its maintainers.</source>
+        <target state="translated">Ghostfolio NG — независимо поддерживаемый дистрибутив, который не является официальным выпуском исходного проекта Ghostfolio, не связан с ним или его разработчиками и не одобрен ими.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
+          <context context-type="linenumber">191</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7451307105537371468" datatype="html">
+        <source>The original authors are not responsible for this distribution or its modifications.</source>
+        <target state="translated">Авторы оригинального проекта не несут ответственности за этот дистрибутив и его изменения.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
+          <context context-type="linenumber">197</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3762111711856278780" datatype="html">
+        <source>Ghostfolio NG on GitHub</source>
+        <target state="translated">Ghostfolio NG на GitHub</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
+          <context context-type="linenumber">208</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ghostfolioNgVersionLabel" datatype="html">
+        <source>Ghostfolio-NG version:</source>
+        <target state="translated">Версия Ghostfolio-NG:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/overview/about-overview-page.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendar" datatype="html">
+        <source>PnL calendar and charts</source>
+        <target state="translated">Календарь и графики PnL</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/ghostfolio-ng-page.html</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarIntro" datatype="html">
+        <source>Open Home → PnL to find the calendar and charts. The calendar uses historical performance independently of the main portfolio chart. In Presenter View, the calendar shows percentages when the selected performance method supports them.</source>
+        <target state="translated">Откройте «Главная → PnL», чтобы найти календарь и графики. Календарь использует историческую доходность независимо от основного графика портфеля. В режиме презентации календарь показывает проценты, если выбранный метод расчёта доходности их поддерживает.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/calendar.chapter.html</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideReturnsSelection" datatype="html">
+        <source>Open Settings and choose Performance Calculation: ROAI, ROI, TWR or MWR. The selector is unavailable while impersonating another user or without permission to change settings. Review Home and Analysis after changing it. This guide explains the NG implementations.</source>
+        <target state="translated">Откройте настройки и выберите метод расчёта доходности: ROAI, ROI, TWR или MWR. Выбор недоступен при работе от имени другого пользователя или при отсутствии разрешения на изменение настроек. После изменения проверьте главную страницу и анализ. Это руководство описывает реализации NG.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/returns.chapter.html</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="182568157886708525" datatype="html">
+        <source>Replacing an existing portfolio</source>
+        <target state="translated">Замена существующего портфеля</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2201368997396042144" datatype="html">
+        <source>Import Data adds accepted records to your existing portfolio. To replace the existing portfolio instead, open your user settings and choose Replace Data. Export your current portfolio first: replacement cannot be undone.</source>
+        <target state="translated">Импорт данных добавляет принятые записи к существующему портфелю. Чтобы вместо этого заменить существующий портфель, откройте настройки пользователя и выберите замену данных. Сначала экспортируйте текущий портфель: отменить замену невозможно.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8424519232487085214" datatype="html">
+        <source>Select a Ghostfolio JSON backup. Every account in the backup must be recreated; existing destination accounts cannot be selected or retained.</source>
+        <target state="translated">Выберите резервную копию Ghostfolio в формате JSON. Каждый счёт из резервной копии должен быть создан заново; существующие счета назначения нельзя выбрать или сохранить.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4118247772398039395" datatype="html">
+        <source>Review the preview carefully. It shows how many existing accounts, financial activities and cash movements will be deleted, together with the data to be restored.</source>
+        <target state="translated">Внимательно проверьте предварительный просмотр. Он показывает количество существующих счетов, финансовых операций и денежных движений, которые будут удалены, вместе с данными, подлежащими восстановлению.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3259028177441857509" datatype="html">
+        <source>Explicitly acknowledge the permanent replacement and confirm Replace Data. Nothing is deleted during preview.</source>
+        <target state="translated">Явно подтвердите безвозвратную замену и выберите замену данных. При предварительном просмотре ничего не удаляется.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2420230742771462204" datatype="html">
+        <source>Replacement deletes the existing portfolio accounts, financial activities and cash movements and reconstructs them from the selected backup in one database transaction. If reconstruction fails, the previous portfolio remains unchanged.</source>
+        <target state="translated">Замена удаляет существующие счета портфеля, финансовые операции и денежные движения и восстанавливает их из выбранной резервной копии в рамках одной транзакции базы данных. Если восстановление не удаётся, предыдущий портфель остаётся неизменным.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">81</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4705561314252005522" datatype="html">
+        <source>Personal settings, login credentials, watchlist, configured benchmarks, and historical manual asset profiles and prices are preserved. Replacement does not erase these records or repair missing information in an incomplete backup.</source>
+        <target state="translated">Личные настройки, учётные данные, список наблюдения, настроенные бенчмарки и ранее созданные вручную профили активов и цены сохраняются. Замена не удаляет эти записи и не восстанавливает отсутствующие сведения из неполной резервной копии.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/guides/resources-guides.component.html</context>
+          <context context-type="linenumber">87</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerTitle" datatype="html">
+        <source>Broker Import</source>
+        <target state="translated">Импорт из брокерских отчётов</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerOverview" datatype="html">
+        <source>The extensible broker import framework starts with Directa CSV. Each adapter reads a broker format; a shared preview verifies instruments, costs, duplicates and cash before import.</source>
+        <target state="translated">Расширяемая система импорта брокерских отчётов начинается с CSV Directa. Каждый адаптер читает формат брокера; общий предварительный просмотр проверяет инструменты, расходы, дубликаты и денежные средства перед импортом.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerStart" datatype="html">
+        <source>In Settings, open the three-dot menu next to Import Data and choose Import from Directa. The main Import Data button continues to import Ghostfolio backups.</source>
+        <target state="translated">В настройках откройте меню с тремя точками рядом с импортом данных и выберите импорт из Directa. Основная кнопка импорта данных по-прежнему импортирует резервные копии Ghostfolio.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerFormat" datatype="html">
+        <source>Upload a Directa Movimenti UTF-8 CSV with semicolon separators and twelve columns. Excel uploads and other statement layouts are not supported. The source and destination account must use EUR, without a foreign-currency cash leg.</source>
+        <target state="translated">Загрузите CSV Directa Movimenti в кодировке UTF-8 с разделителями в виде точек с запятой и двенадцатью столбцами. Файлы Excel и другие форматы выписок не поддерживаются. Исходный счёт и счёт назначения должны использовать EUR без денежных составляющих в иностранной валюте.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerSupported" datatype="html">
+        <source>Supported movements include purchases, sales, dividends, associated fees and withholding taxes, supported standalone taxes and charges, deposits and withdrawals. Unsupported or ambiguous rows remain blocked.</source>
+        <target state="translated">Поддерживаемые движения включают покупки, продажи, дивиденды, связанные комиссии и удержанные налоги, поддерживаемые отдельные налоги и сборы, пополнения и выводы. Неподдерживаемые или неоднозначные строки остаются заблокированными.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerResolution" datatype="html">
+        <source>A unique verified instrument listing is resolved automatically. When several valid listings exist, choose and confirm one. Missing reliable identification remains unresolved and blocks the affected operation; no ticker is guessed.</source>
+        <target state="translated">Единственный проверенный листинг инструмента определяется автоматически. При наличии нескольких допустимых листингов выберите и подтвердите один. Отсутствие надёжной идентификации остаётся нерешённой проблемой и блокирует соответствующую операцию; тикер не выбирается наугад.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerPreview" datatype="html">
+        <source>Review the preview: instruments, operations, fees, taxes, cash movements, duplicates, blocking issues and cash reconciliation. Excluding an operation also excludes its associated costs. Nothing is saved until your final confirmation.</source>
+        <target state="translated">Проверьте предварительный просмотр: инструменты, операции, комиссии, налоги, денежные движения, дубликаты, блокирующие проблемы и сверку денежных средств. Исключение операции исключает и связанные расходы. До окончательного подтверждения ничего не сохраняется.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerCash" datatype="html">
+        <source>Enable Cash Management on the destination account before starting. The importer never creates an opening balance or changes account preferences. Compare the preview with your statement; reconciliation does not prove that earlier history is complete.</source>
+        <target state="translated">Перед началом включите управление денежными средствами на счёте назначения. Импорт никогда не создаёт начальный остаток и не меняет настройки счёта. Сравните предварительный просмотр с выпиской; сверка не доказывает полноту предыдущей истории.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerDates" datatype="html">
+        <source>Explicitly accept booking cash on the operation date. Settlement dates remain in the import provenance. If the projected balance becomes negative, review the warning and give separate consent before continuing.</source>
+        <target state="translated">Явно примите учёт денежных средств на дату операции. Даты расчётов сохраняются в сведениях о происхождении импорта. Если прогнозируемый остаток становится отрицательным, проверьте предупреждение и дайте отдельное согласие перед продолжением.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerReimport" datatype="html">
+        <source>Persistent source references and provenance detect identical and overlapping imports. Modified records, ambiguous matches and later costs for previously imported operations require manual reconciliation. Existing records are not silently overwritten.</source>
+        <target state="translated">Постоянные исходные ссылки и сведения о происхождении позволяют выявлять идентичные и пересекающиеся импорты. Изменённые записи, неоднозначные совпадения и последующие расходы по ранее импортированным операциям требуют ручной сверки. Существующие записи не перезаписываются без уведомления.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerAtomic" datatype="html">
+        <source>The confirmed batch saves activities, cash movements and import references together, or saves none of them. NG backups preserve import provenance so duplicate detection can continue after restoration.</source>
+        <target state="translated">Подтверждённый пакет сохраняет операции, денежные движения и ссылки импорта вместе либо не сохраняет ничего. Резервные копии NG сохраняют сведения о происхождении импорта, чтобы обнаружение дубликатов продолжало работать после восстановления.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerLimits" datatype="html">
+        <source>Directa is the first adapter, not universal broker coverage. Qualification covers the supported Movimenti export, not every historical format. Other currencies, unverifiable instruments and unresolved associations remain blocked.</source>
+        <target state="translated">Directa — первый адаптер, а не универсальная поддержка брокеров. Квалификация охватывает поддерживаемый экспорт Movimenti, а не все исторические форматы. Другие валюты, непроверяемые инструменты и неразрешённые связи остаются заблокированными.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideBrokerUpstream" datatype="html">
+        <source>NG includes Cash Management integration, detailed provenance and cash reconciliation. The upstream proposal has a reduced accounting scope; its publication does not mean official Ghostfolio support or acceptance.</source>
+        <target state="translated">NG включает интеграцию управления денежными средствами, подробные сведения о происхождении и сверку денежных средств. Предложение для основного проекта имеет сокращённый объём учёта; его публикация не означает официальную поддержку или принятие Ghostfolio.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/about/ghostfolio-ng/chapters/broker.chapter.html</context>
         </context-group>
       </trans-unit>
     </body>
