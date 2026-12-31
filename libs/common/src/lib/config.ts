@@ -225,14 +225,6 @@ export const DERIVED_CURRENCIES = [
 
 export const E_MAIL_LINE_BREAK = '%0D%0A';
 
-export const EXPERIMENTAL_LANGUAGE_CODES = [
-  'ca',
-  'hu',
-  // 'ja',
-  'sv',
-  'uk'
-];
-
 /**
  * Keep equal to GATHER_HISTORICAL_MARKET_DATA_COOLDOWN_IN_MS: Bull removes the
  * completed jobs of all job names by age, so the lower value applies to both.
@@ -296,6 +288,38 @@ export const INVESTMENT_ACTIVITY_TYPES = [
   Type.DIVIDEND,
   Type.SELL
 ] as Type[];
+
+export const LANGUAGE_CODES_EXPERIMENTAL = [
+  'ca',
+  'hu',
+  // 'ja',
+  // 'ru',
+  'sv',
+  'uk'
+] as const;
+
+export const LANGUAGE_CODES_COMMUNITY = [
+  ...LANGUAGE_CODES_EXPERIMENTAL,
+  'es',
+  'fr',
+  'it',
+  'ko',
+  'nl',
+  'pl',
+  'pt',
+  'tr',
+  'zh'
+] as const;
+
+export const LANGUAGE_CODES_SUPPORTED = [
+  'de',
+  'en',
+  ...LANGUAGE_CODES_COMMUNITY
+] as const;
+
+// Compatibility aliases for NG consumers pending repository-wide migration.
+export const EXPERIMENTAL_LANGUAGE_CODES = LANGUAGE_CODES_EXPERIMENTAL;
+export const SUPPORTED_LANGUAGE_CODES = LANGUAGE_CODES_SUPPORTED;
 
 export const NON_INVESTMENT_ACTIVITY_TYPES = Object.values(Type).filter(
   (type) => {
@@ -428,40 +452,6 @@ export const SECTORS = [
 export const STORYBOOK_PATH = '/development/storybook';
 
 export const SUBSCRIPTION_RENEWAL_OFFER_PERIOD = ms('7 days');
-
-export const SUPPORTED_LANGUAGE_CODES = [
-  'ca',
-  'de',
-  'en',
-  'es',
-  'fr',
-  'hu',
-  'it',
-  // 'ja',
-  'ko',
-  'nl',
-  'pl',
-  'pt',
-  'sv',
-  'tr',
-  'uk',
-  'zh'
-] as const;
-
-export const SYMBOL_MAXIMUM_LENGTH = 255;
-
-export const TAG_ID_DEMO = 'efa08cb3-9b9d-4974-ac68-db13a19c4874';
-export const TAG_ID_DRAFT = '0c077abd-eca2-4cbb-818c-6cefbf2d169a';
-export const TAG_ID_EMERGENCY_FUND = '4452656d-9fa4-4bd0-ba38-70492e31d180';
-export const TAG_ID_EXCLUDE_FROM_ANALYSIS =
-  'f2e868af-8333-459f-b161-cbc6544c24bd';
-
-export const TAG_IDS_SYSTEM = [
-  TAG_ID_DEMO,
-  TAG_ID_DRAFT,
-  TAG_ID_EMERGENCY_FUND,
-  TAG_ID_EXCLUDE_FROM_ANALYSIS
-];
 
 export const THROTTLE_AI_ACTIVITIES_LIMIT = 25;
 export const THROTTLE_AI_ACTIVITIES_TTL = ms('1 week');
