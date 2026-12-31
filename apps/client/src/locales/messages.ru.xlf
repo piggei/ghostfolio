@@ -63,7 +63,7 @@
       </trans-unit>
       <trans-unit id="1071146706139680655" datatype="html">
         <source>Add asset to watchlist</source>
-        <target state="new">Add asset to watchlist</target>
+        <target state="translated">Добавить актив в список наблюдения</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/home-watchlist/create-watchlist-item-dialog/create-watchlist-item-dialog.html</context>
           <context context-type="linenumber">7</context>
@@ -155,7 +155,7 @@
       </trans-unit>
       <trans-unit id="1140327701924892323" datatype="html">
         <source>Quick Links</source>
-        <target state="new">Quick Links</target>
+        <target state="translated">Быстрые ссылки</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/assistant/assistant.html</context>
           <context context-type="linenumber">61</context>
@@ -203,7 +203,7 @@
       </trans-unit>
       <trans-unit id="1230154438678955604" datatype="html">
         <source>Change</source>
-        <target state="new">Change</target>
+        <target state="translated">Изменение</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/account-detail-dialog/account-detail-dialog.html</context>
           <context context-type="linenumber">86</context>
@@ -219,7 +219,7 @@
       </trans-unit>
       <trans-unit id="1237494164624005096" datatype="html">
         <source>Ghostfolio in Numbers: Stars on GitHub</source>
-        <target state="new">Ghostfolio in Numbers: Stars on GitHub</target>
+        <target state="translated">Ghostfolio в цифрах: звёзды на GitHub</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/landing/landing-page.html</context>
           <context context-type="linenumber">89</context>
@@ -347,7 +347,7 @@
       </trans-unit>
       <trans-unit id="1308755238280799396" datatype="html">
         <source>Oops! Could not remove the received access.</source>
-        <target state="new">Oops! Could not remove the received access.</target>
+        <target state="translated">Не удалось отказаться от полученного доступа.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-access/user-account-access.component.ts</context>
           <context context-type="linenumber">156</context>
@@ -355,7 +355,7 @@
       </trans-unit>
       <trans-unit id="1322586333669103999" datatype="html">
         <source>Performance</source>
-        <target state="new">Performance</target>
+        <target state="translated">Доходность</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/account-detail-dialog/account-detail-dialog.html</context>
           <context context-type="linenumber">101</context>
@@ -451,7 +451,7 @@
       </trans-unit>
       <trans-unit id="1419479195323304896" datatype="html">
         <source>Cryptocurrencies</source>
-        <target state="new">Cryptocurrencies</target>
+        <target state="translated">Криптовалюты</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/markets/markets.component.ts</context>
           <context context-type="linenumber">59</context>
@@ -1031,7 +1031,7 @@
       </trans-unit>
       <trans-unit id="2029980907058777630" datatype="html">
         <source>Terms of Service</source>
-        <target state="new">Terms of Service</target>
+        <target state="translated">Условия использования</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/footer/footer.component.html</context>
           <context context-type="linenumber">62</context>
@@ -1635,7 +1635,7 @@
       </trans-unit>
       <trans-unit id="2495756706109462943" datatype="html">
         <source>Here is your security token. It is only visible once, please store and keep it in a safe place.</source>
-        <target state="new">Here is your security token. It is only visible once, please store and keep it in a safe place.</target>
+        <target state="translated">Вот ваш токен безопасности. Он отображается только один раз; сохраните его в надёжном месте.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/register/user-account-registration-dialog/user-account-registration-dialog.html</context>
           <context context-type="linenumber">68</context>
@@ -1931,7 +1931,7 @@
       </trans-unit>
       <trans-unit id="2732382861635368484" datatype="html">
         <source>Stocks</source>
-        <target state="new">Stocks</target>
+        <target state="translated">Акции</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/markets/markets.component.ts</context>
           <context context-type="linenumber">58</context>
@@ -2099,7 +2099,7 @@
       </trans-unit>
       <trans-unit id="2939905192702246926" datatype="html">
         <source>Please keep your security token safe. If you lose it, you will not be able to recover your account.</source>
-        <target state="new">Please keep your security token safe. If you lose it, you will not be able to recover your account.</target>
+        <target state="translated">Храните токен безопасности в надёжном месте. При его потере восстановить аккаунт невозможно.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/register/user-account-registration-dialog/user-account-registration-dialog.html</context>
           <context context-type="linenumber">19</context>
@@ -2331,7 +2331,7 @@
       </trans-unit>
       <trans-unit id="322229249598827754" datatype="html">
         <source>someone</source>
-        <target state="new">someone</target>
+        <target state="translated">кто-то</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/public/public-page.component.ts</context>
           <context context-type="linenumber">69</context>
@@ -2455,7 +2455,7 @@
       </trans-unit>
       <trans-unit id="3394346142616268152" datatype="html">
         <source>Oops! Could not revoke the granted access.</source>
-        <target state="new">Oops! Could not revoke the granted access.</target>
+        <target state="translated">Не удалось отозвать предоставленный доступ.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-access/user-account-access.component.ts</context>
           <context context-type="linenumber">135</context>
@@ -2463,7 +2463,7 @@
       </trans-unit>
       <trans-unit id="339860602695747533" datatype="html">
         <source>Registration Date</source>
-        <target state="new">Registration Date</target>
+        <target state="translated">Дата регистрации</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-detail-dialog/user-detail-dialog.html</context>
           <context context-type="linenumber">70</context>
@@ -2927,7 +2927,7 @@
       </trans-unit>
       <trans-unit id="3910789128199500333" datatype="html">
         <source>ETF Tracking</source>
-        <target state="new">ETF Tracking</target>
+        <target state="translated">Отслеживание ETF</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/i18n.ts</context>
           <context context-type="linenumber">111</context>
@@ -2943,7 +2943,7 @@
       </trans-unit>
       <trans-unit id="3920411961658116502" datatype="html">
         <source>Demo user account has been synced.</source>
-        <target state="new">Demo user account has been synced.</target>
+        <target state="translated">Демонстрационный аккаунт синхронизирован.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-overview/admin-overview.component.ts</context>
           <context context-type="linenumber">336</context>
@@ -2951,7 +2951,7 @@
       </trans-unit>
       <trans-unit id="3946393485152934212" datatype="html">
         <source>Privacy First</source>
-        <target state="new">Privacy First</target>
+        <target state="translated">Конфиденциальность прежде всего</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/landing/landing-page.html</context>
           <context context-type="linenumber">160</context>
@@ -2959,7 +2959,7 @@
       </trans-unit>
       <trans-unit id="3955868613858648955" datatype="html">
         <source>Available</source>
-        <target state="new">Available</target>
+        <target state="translated">Доступно</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/data-provider-status/data-provider-status.component.html</context>
           <context context-type="linenumber">3</context>
@@ -3479,7 +3479,7 @@
       </trans-unit>
       <trans-unit id="4391289919356861627" datatype="html">
         <source>Apply</source>
-        <target state="new">Apply</target>
+        <target state="translated">Применить</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.html</context>
           <context context-type="linenumber">157</context>
@@ -3495,7 +3495,7 @@
       </trans-unit>
       <trans-unit id="440264111109852789" datatype="html">
         <source>Live Demo</source>
-        <target state="new">Live Demo</target>
+        <target state="translated">Демонстрационная версия</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/landing/landing-page.html</context>
           <context context-type="linenumber">55</context>
@@ -3643,7 +3643,7 @@
       </trans-unit>
       <trans-unit id="4557093389515038213" datatype="html">
         <source>Experimental features must be enabled in your account settings to authorize Model Context Protocol (MCP) applications.</source>
-        <target state="new">Experimental features must be enabled in your account settings to authorize Model Context Protocol (MCP) applications.</target>
+        <target state="translated">Для авторизации приложений Model Context Protocol (MCP) необходимо включить экспериментальные функции в настройках аккаунта.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/oauth-authorize/oauth-authorize-page.html</context>
           <context context-type="linenumber">205</context>
@@ -3651,7 +3651,7 @@
       </trans-unit>
       <trans-unit id="4558213855845176930" datatype="html">
         <source>Watchlist</source>
-        <target state="new">Watchlist</target>
+        <target state="translated">Список наблюдения</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/home-watchlist/home-watchlist.html</context>
           <context context-type="linenumber">4</context>
@@ -3743,7 +3743,7 @@
       </trans-unit>
       <trans-unit id="4579866450954197004" datatype="html">
         <source>Get Access</source>
-        <target state="new">Get Access</target>
+        <target state="translated">Получить доступ</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-settings/admin-settings.component.html</context>
           <context context-type="linenumber">33</context>
@@ -4463,7 +4463,7 @@
       </trans-unit>
       <trans-unit id="5193539160604294602" datatype="html">
         <source>Generate</source>
-        <target state="new">Generate</target>
+        <target state="translated">Создать</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-access/user-account-access.html</context>
           <context context-type="linenumber">45</context>
@@ -4491,7 +4491,7 @@
       </trans-unit>
       <trans-unit id="5201942929131534075" datatype="html">
         <source>Data Gathering is off</source>
-        <target state="new">Data Gathering is off</target>
+        <target state="translated">Сбор данных отключён</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/admin-market-data.html</context>
           <context context-type="linenumber">38</context>
@@ -4567,7 +4567,7 @@
       </trans-unit>
       <trans-unit id="5263776643657358606" datatype="html">
         <source>Open Source Alternative to</source>
-        <target state="new">Open Source Alternative to</target>
+        <target state="translated">Альтернатива с открытым исходным кодом для</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/common/src/lib/routes/routes.ts</context>
           <context context-type="linenumber">416</context>
@@ -4711,7 +4711,7 @@
       </trans-unit>
       <trans-unit id="5323883986770878166" datatype="html">
         <source>Calculations are based on delayed market data and may not be displayed in real-time.</source>
-        <target state="new">Calculations are based on delayed market data and may not be displayed in real-time.</target>
+        <target state="translated">Расчёты основаны на рыночных данных с задержкой и могут не отображаться в реальном времени.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/markets/markets.html</context>
           <context context-type="linenumber">65</context>
@@ -4719,7 +4719,7 @@
       </trans-unit>
       <trans-unit id="5342678948449903412" datatype="html">
         <source>Sync Demo User Account</source>
-        <target state="new">Sync Demo User Account</target>
+        <target state="translated">Синхронизировать демонстрационный аккаунт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-overview/admin-overview.html</context>
           <context context-type="linenumber">134</context>
@@ -4735,7 +4735,7 @@
       </trans-unit>
       <trans-unit id="5343721620901142551" datatype="html">
         <source>Generate Security Token</source>
-        <target state="new">Generate Security Token</target>
+        <target state="translated">Создать токен безопасности</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-users/admin-users.html</context>
           <context context-type="linenumber">265</context>
@@ -5023,7 +5023,7 @@
       </trans-unit>
       <trans-unit id="5608465303990699628" datatype="html">
         <source>Do you really want to generate a new security token?</source>
-        <target state="new">Do you really want to generate a new security token?</target>
+        <target state="translated">Вы действительно хотите создать новый токен безопасности?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-access/user-account-access.component.ts</context>
           <context context-type="linenumber">197</context>
@@ -5059,7 +5059,7 @@
       </trans-unit>
       <trans-unit id="5643561794785412000" datatype="html">
         <source>Unavailable</source>
-        <target state="new">Unavailable</target>
+        <target state="translated">Недоступно</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/data-provider-status/data-provider-status.component.html</context>
           <context context-type="linenumber">5</context>
@@ -5075,7 +5075,7 @@
       </trans-unit>
       <trans-unit id="5674286808255988565" datatype="html">
         <source>Create</source>
-        <target state="new">Create</target>
+        <target state="translated">Создать</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/tags-selector/tags-selector.component.html</context>
           <context context-type="linenumber">62</context>
@@ -5123,7 +5123,7 @@
       </trans-unit>
       <trans-unit id="5743832581969115624" datatype="html">
         <source>Limited Offer!</source>
-        <target state="new">Limited Offer!</target>
+        <target state="translated">Ограниченное предложение!</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-membership/user-account-membership.html</context>
           <context context-type="linenumber">50</context>
@@ -5707,7 +5707,7 @@
       </trans-unit>
       <trans-unit id="627795342008207050" datatype="html">
         <source>Do you really want to delete this item?</source>
-        <target state="new">Do you really want to delete this item?</target>
+        <target state="translated">Вы действительно хотите удалить этот элемент?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.ts</context>
           <context context-type="linenumber">156</context>
@@ -5883,7 +5883,7 @@
       </trans-unit>
       <trans-unit id="6480721176754917879" datatype="html">
         <source>No results found...</source>
-        <target state="new">No results found...</target>
+        <target state="translated">Ничего не найдено...</target>
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/assistant/assistant.html</context>
           <context context-type="linenumber">53</context>
@@ -6119,7 +6119,7 @@
       </trans-unit>
       <trans-unit id="664573589261423471" datatype="html">
         <source>Terms and Conditions</source>
-        <target state="new">Terms and Conditions</target>
+        <target state="translated">Условия использования</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/register/user-account-registration-dialog/user-account-registration-dialog.html</context>
           <context context-type="linenumber">16</context>
@@ -6207,7 +6207,7 @@
       </trans-unit>
       <trans-unit id="6751986162338860240" datatype="html">
         <source>Do you really want to generate a new security token for this user?</source>
-        <target state="new">Do you really want to generate a new security token for this user?</target>
+        <target state="translated">Вы действительно хотите создать новый токен безопасности для этого пользователя?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-users/admin-users.component.ts</context>
           <context context-type="linenumber">281</context>
@@ -6311,7 +6311,7 @@
       </trans-unit>
       <trans-unit id="6806222370958348229" datatype="html">
         <source>with API access for</source>
-        <target state="new">with API access for</target>
+        <target state="translated">с доступом к API для</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/pricing/pricing-page.html</context>
           <context context-type="linenumber">158</context>
@@ -6459,7 +6459,7 @@
       </trans-unit>
       <trans-unit id="6962699013778688473" datatype="html">
         <source>Continue</source>
-        <target state="new">Continue</target>
+        <target state="translated">Продолжить</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/register/user-account-registration-dialog/user-account-registration-dialog.html</context>
           <context context-type="linenumber">58</context>
@@ -6947,7 +6947,7 @@
       </trans-unit>
       <trans-unit id="7383756232563820625" datatype="html">
         <source>Current month</source>
-        <target state="new">Current month</target>
+        <target state="translated">Текущий месяц</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts</context>
           <context context-type="linenumber">270</context>
@@ -7095,7 +7095,7 @@
       </trans-unit>
       <trans-unit id="7507948636555938109" datatype="html">
         <source>Log out</source>
-        <target state="new">Log out</target>
+        <target state="translated">Выйти</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/header/header.component.html</context>
           <context context-type="linenumber">322</context>
@@ -7991,7 +7991,7 @@
       </trans-unit>
       <trans-unit id="819996403327805209" datatype="html">
         <source>Learn more</source>
-        <target state="new">Learn more</target>
+        <target state="translated">Подробнее</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-settings/admin-settings.component.html</context>
           <context context-type="linenumber">44</context>
@@ -8415,7 +8415,7 @@
       </trans-unit>
       <trans-unit id="8635324470284879211" datatype="html">
         <source>end of day</source>
-        <target state="new">end of day</target>
+        <target state="translated">конец дня</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-market-data/asset-profile-dialog/asset-profile-dialog.component.ts</context>
           <context context-type="linenumber">304</context>
@@ -8607,7 +8607,7 @@
       </trans-unit>
       <trans-unit id="8816331549575943119" datatype="html">
         <source>Additional requests are granted while you are setting up your instance</source>
-        <target state="new">Additional requests are granted while you are setting up your instance</target>
+        <target state="translated">Во время настройки экземпляра предоставляются дополнительные запросы</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-settings/admin-settings.component.ts</context>
           <context context-type="linenumber">91</context>
@@ -8623,7 +8623,7 @@
       </trans-unit>
       <trans-unit id="8857575912903799298" datatype="html">
         <source>I understand that if I lose my security token, I cannot recover my account</source>
-        <target state="new">I understand that if I lose my security token, I cannot recover my account</target>
+        <target state="translated">Я понимаю, что при потере токена безопасности восстановить аккаунт невозможно</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/register/user-account-registration-dialog/user-account-registration-dialog.html</context>
           <context context-type="linenumber">29</context>
@@ -8723,7 +8723,7 @@
       </trans-unit>
       <trans-unit id="8944214829054650479" datatype="html">
         <source>Security token</source>
-        <target state="new">Security token</target>
+        <target state="translated">Токен безопасности</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/admin-users/admin-users.component.ts</context>
           <context context-type="linenumber">276</context>
@@ -13858,6 +13858,498 @@
         <context-group purpose="location">
           <context context-type="sourcefile">libs/ui/src/lib/benchmark/benchmark.component.html</context>
           <context context-type="linenumber">128</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1764971482765200566" datatype="html">
+        <source>Include cash</source>
+        <target state="translated">Включить денежные средства</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/home-overview/home-overview.html</context>
+          <context context-type="linenumber">91</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
+          <context context-type="linenumber">511</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8914004681377217867" datatype="html">
+        <source>For manual CSV files use Date, Operation, Amount, Currency and optionally Fee, Sequence, Note and Reference. Use positive amounts for DEPOSIT and WITHDRAWAL; RECONCILIATION sets the balance. Use YYYY-MM-DD dates and a decimal point.</source>
+        <target state="translated">Для CSV, созданных вручную, используйте Date, Operation, Amount, Currency и при необходимости Fee, Sequence, Note и Reference. Для DEPOSIT и WITHDRAWAL указывайте положительные суммы; RECONCILIATION устанавливает остаток. Используйте даты YYYY-MM-DD и десятичную точку.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">81</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="910340284649270207" datatype="html">
+        <source>This change would create or worsen a negative cash balance. Continue?</source>
+        <target state="translated">Это изменение создаст или увеличит отрицательный остаток денежных средств. Продолжить?</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/services/data.service.ts</context>
+          <context context-type="linenumber">1164</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3428153135769985599" datatype="html">
+        <source>Import JSON</source>
+        <target state="translated">Импорт JSON</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/accounts/accounts-page.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4957048586790684223" datatype="html">
+        <source>Delete investment activities? Cash transactions will remain in the account history.</source>
+        <target state="translated">Удалить инвестиционные операции? Движения денежных средств останутся в истории счёта.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/activities-table/activities-table.component.ts</context>
+          <context context-type="linenumber">338</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7476272024604715851" datatype="html">
+        <source>Delete investment activities</source>
+        <target state="translated">Удалить инвестиционные операции</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/activities-table/activities-table.component.html</context>
+          <context context-type="linenumber">109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ngGuideTeam" datatype="html">
+        <source>The Ghostfolio-NG Team</source>
+        <target state="translated">Команда Ghostfolio-NG</target>
+      </trans-unit>
+      <trans-unit id="ngGuideIntroduction" datatype="html">
+        <source>Ghostfolio-NG is an independently maintained distribution of Ghostfolio that extends the original open-source project with additional portfolio management, financial analysis and usability features.</source>
+        <target state="translated">Ghostfolio-NG — независимо поддерживаемый дистрибутив Ghostfolio, расширяющий исходный проект с открытым исходным кодом дополнительными функциями управления портфелем, финансового анализа и удобства использования.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideAiCollaboration" datatype="html">
+        <source>The project combines hands-on software development with AI-assisted analysis, implementation, testing and technical review. Codex and ChatGPT are AI assistants, not human contributors.</source>
+        <target state="translated">Проект сочетает практическую разработку программного обеспечения с анализом, реализацией, тестированием и технической проверкой при помощи ИИ. Codex и ChatGPT — помощники на основе ИИ, а не люди-разработчики.</target>
+      </trans-unit>
+      <trans-unit id="ngGuidePjRole" datatype="html">
+        <source>PJ — Project maintainer and developer</source>
+        <target state="translated">PJ — сопровождающий проекта и разработчик</target>
+      </trans-unit>
+      <trans-unit id="ngGuidePjDescription" datatype="html">
+        <source>PJ coordinates Ghostfolio-NG development, defines requirements, designs and validates features, and oversees integration, testing and release decisions.</source>
+        <target state="translated">PJ координирует разработку Ghostfolio-NG, определяет требования, проектирует и проверяет функции, контролирует интеграцию, тестирование и решения о выпуске.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCodexRole" datatype="html">
+        <source>Codex — AI development assistant</source>
+        <target state="translated">Codex — помощник по разработке на основе ИИ</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCodexDescription" datatype="html">
+        <source>Codex supports implementation, code analysis, automated testing, debugging and verification of changes.</source>
+        <target state="translated">Codex помогает реализовывать функции, анализировать код, проводить автоматизированное тестирование, отладку и проверку изменений.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideChatgptRole" datatype="html">
+        <source>ChatGPT — AI analysis and design assistant</source>
+        <target state="translated">ChatGPT — помощник по анализу и проектированию на основе ИИ</target>
+      </trans-unit>
+      <trans-unit id="ngGuideChatgptDescription" datatype="html">
+        <source>ChatGPT supports technical planning, architectural analysis, financial reasoning, documentation and code review.</source>
+        <target state="translated">ChatGPT помогает в техническом планировании, архитектурном анализе, финансовых рассуждениях, документировании и проверке кода.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideAttribution" datatype="html">
+        <source>Ghostfolio-NG builds on the original Ghostfolio open-source project and the work of its contributors. It is an independent distribution, not an official upstream edition or a replacement for the upstream project.</source>
+        <target state="translated">Ghostfolio-NG основан на исходном проекте Ghostfolio с открытым исходным кодом и работе его участников. Это независимый дистрибутив, а не официальный выпуск или замена исходного проекта.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTeamImageAlt" datatype="html">
+        <source>Illustration of PJ with PJ on his shirt, Codex represented as a robot, and ChatGPT represented as a person; Codex and ChatGPT are AI assistants</source>
+        <target state="translated">Иллюстрация PJ с надписью PJ на футболке, Codex в образе робота и ChatGPT в образе человека; Codex и ChatGPT — помощники на основе ИИ</target>
+      </trans-unit>
+      <trans-unit id="ngGuideUpstreamLink" datatype="html">
+        <source>Original Ghostfolio project</source>
+        <target state="translated">Исходный проект Ghostfolio</target>
+      </trans-unit>
+      <trans-unit id="ngGuideProjectLink" datatype="html">
+        <source>Ghostfolio-NG project</source>
+        <target state="translated">Проект Ghostfolio-NG</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCash" datatype="html">
+        <source>Cash Management</source>
+        <target state="translated">Управление денежными средствами</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashIntro" datatype="html">
+        <source>Cash Management records cash entering, leaving and moving between accounts alongside investment activities. Cash and holdings are distinct: positions represent investments, while total portfolio wealth also includes the cash that you choose to include.</source>
+        <target state="translated">Управление денежными средствами учитывает поступления, выводы и переводы между счетами наряду с инвестиционными операциями. Денежные средства и позиции различаются: позиции представляют инвестиции, а общий капитал портфеля также включает денежные средства, которые вы решили учитывать.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashAccounts" datatype="html">
+        <source>Accounts and cash balances</source>
+        <target state="translated">Счета и остатки денежных средств</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashAccountStep" datatype="html">
+        <source>Open Accounts, create or select an account with a currency, then open its details and Cash Balances. Creating an account alone does not create a deposit.</source>
+        <target state="translated">Откройте раздел счетов, создайте или выберите счёт с заданной валютой, затем откройте его сведения и остатки денежных средств. Само создание счёта не создаёт пополнение.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashOpeningStep" datatype="html">
+        <source>For a new account, enter the first deposit on its actual date. For an older account, review the existing balances and reconcile to a known balance on a known date. Opening the view alone does not activate a historical account’s cash ledger; saving a movement or preference does. Existing balance snapshots are retained as dated reconciliations when management starts.</source>
+        <target state="translated">Для нового счёта введите первое пополнение на фактическую дату. Для старого счёта проверьте существующие остатки и выполните сверку до известного остатка на известную дату. Само открытие представления не активирует журнал денежных средств исторического счёта; его активирует сохранение движения или настройки. При начале управления существующие снимки остатков сохраняются как датированные сверки.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashPreferences" datatype="html">
+        <source>Review the two independent preferences: Update Cash Balance by default for new activities, and Consider this account’s cash in analyses and allocations. Check Update Cash Balance on each financial activity; changing the default is not a replay of every past activity. These preferences can also be configured directly when creating or editing accounts.</source>
+        <target state="translated">Проверьте две независимые настройки: обновление остатка денежных средств по умолчанию для новых операций и учёт денежных средств этого счёта при анализе и распределении активов. Проверяйте настройку обновления остатка каждой финансовой операции; изменение значения по умолчанию не приводит к повторному применению всех прошлых операций. Эти настройки также можно задать при создании или редактировании счетов.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashMovements" datatype="html">
+        <source>Deposits, withdrawals and reconciliation</source>
+        <target state="translated">Пополнения, выводы и сверка</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashMovementStep" datatype="html">
+        <source>In Cash Balances, select the date and operation, enter the amount and any note, and choose Insert. The account determines the currency. Deposits and withdrawals require positive amounts; the application subtracts withdrawals automatically. Future dates are not accepted.</source>
+        <target state="translated">В разделе остатков денежных средств выберите дату и операцию, введите сумму и примечание при необходимости, затем добавьте запись. Валюта определяется счётом. Пополнения и выводы требуют положительных сумм; приложение автоматически вычитает выводы. Даты в будущем не принимаются.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashFeeStep" datatype="html">
+        <source>For a deposit, cash increases by amount minus fee. For a withdrawal, cash decreases by amount plus fee. Enter a non-negative fee in the account currency. Financial activity-linked amounts already include their fees: do not add the same fee again as a manual cash movement.</source>
+        <target state="translated">При пополнении денежные средства увеличиваются на сумму за вычетом комиссии. При выводе денежные средства уменьшаются на сумму плюс комиссия. Введите неотрицательную комиссию в валюте счёта. Суммы, связанные с финансовыми операциями, уже включают их комиссии: не добавляйте ту же комиссию повторно вручную.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashReconciliationStep" datatype="html">
+        <source>Choose Reconciliation and enter the actual cash balance, including zero or a negative balance. Its fee must be zero. It replaces the calculated balance at that point in the journal; it is not an extra deposit and does not reconstruct missing earlier transactions. Later movements continue from the reconciled balance.</source>
+        <target state="translated">Выберите сверку и введите фактический остаток денежных средств, включая нулевой или отрицательный остаток. Комиссия должна быть равна нулю. Сверка заменяет расчётный остаток в этой точке журнала; это не дополнительное пополнение, и она не восстанавливает отсутствующие более ранние транзакции. Последующие движения рассчитываются от сверенного остатка.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashCorrections" datatype="html">
+        <source>Review the running balance in the journal. Use the movement’s Actions menu to edit or delete a manual entry. For linked investment movements, open and correct the original financial activity. A newly negative or worsened negative balance requires confirmation; review the warning rather than using reconciliation to conceal an error.</source>
+        <target state="translated">Проверьте текущий остаток в журнале. Используйте меню действий движения, чтобы изменить или удалить ручную запись. Для связанных инвестиционных движений откройте и исправьте исходную финансовую операцию. Новый или увеличившийся отрицательный остаток требует подтверждения; изучите предупреждение, а не скрывайте ошибку с помощью сверки.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashTransfers" datatype="html">
+        <source>Transfers between accounts</source>
+        <target state="translated">Переводы между счетами</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashTransferSteps" datatype="html">
+        <source>From Accounts, choose Transfer Cash Balance, select From and To, enter a positive Value in the source account’s currency and confirm Transfer. The transfer uses today’s date. For different currencies, the application converts the destination amount with the available exchange rate for today; this dialog has no historical date or custom destination-amount control. Review both balances afterward.</source>
+        <target state="translated">В разделе счетов выберите перевод денежных средств, укажите счета отправления и назначения, введите положительную сумму в валюте исходного счёта и подтвердите перевод. Используется сегодняшняя дата. При разных валютах приложение конвертирует сумму назначения по доступному курсу на сегодня; в этом диалоге нельзя задать историческую дату или произвольную сумму назначения. После перевода проверьте оба остатка.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashTransferLimits" datatype="html">
+        <source>A transfer between your accounts is an internal movement, not a new deposit from outside your portfolio. Managed accounts retain linked counterpart entries; legacy accounts remain supported. Transfer entries cannot be edited or deleted separately: use a new reverse transfer if needed. This version has no separate source-fee or destination-fee fields in the transfer dialog; do not assume a bank’s two fees have been recorded automatically.</source>
+        <target state="translated">Перевод между вашими счетами — внутреннее движение, а не новое пополнение извне портфеля. Управляемые счета сохраняют связанные встречные записи; счета старого формата по-прежнему поддерживаются. Записи перевода нельзя изменять или удалять по отдельности: при необходимости создайте обратный перевод. В этой версии диалог перевода не содержит отдельных полей комиссии отправления и назначения; не предполагайте, что обе банковские комиссии учтены автоматически.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashPerformance" datatype="html">
+        <source>Cash is not investment profit</source>
+        <target state="translated">Денежные средства не являются инвестиционной прибылью</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashBoundary" datatype="html">
+        <source>Deposits, withdrawals and reconciliations change recorded wealth, not investment gains. Base-currency cash is outside the investment-return boundary; foreign-currency cash can contribute currency effects. Cash visibility and inclusion settings are separate from the selected return method. Cash fees reduce cash and appear in fee totals, but the ROI/ROAI investment-only result excludes standalone fee activities: the change in total wealth need not equal the investment-only result.</source>
+        <target state="translated">Пополнения, выводы и сверки изменяют учтённый капитал, а не инвестиционную прибыль. Денежные средства в базовой валюте находятся за пределами расчёта инвестиционной доходности; денежные средства в иностранной валюте могут создавать валютный эффект. Настройки видимости и включения денежных средств независимы от выбранного метода доходности. Денежные комиссии уменьшают остаток и отражаются в общих комиссиях, но инвестиционный результат ROI/ROAI исключает отдельные операции комиссий: изменение общего капитала не обязательно равно инвестиционному результату.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashExample" datatype="html">
+        <source>Example in EUR: deposit 1,000 with a fee of 2 → cash 998; withdraw 100 with a fee of 1 → cash 897; reconcile to the bank’s actual 880 → cash 880, not 1,777. A later internal transfer of 200 to another EUR account leaves 680 here and adds 200 there. With no transfer fees or exchange effects, the transfer itself leaves total wealth unchanged. None of these amounts is an investment gain.</source>
+        <target state="translated">Пример в EUR: пополнение 1,000 с комиссией 2 → остаток 998; вывод 100 с комиссией 1 → остаток 897; сверка до фактического банковского остатка 880 → остаток 880, а не 1,777. Последующий внутренний перевод 200 на другой счёт EUR оставляет здесь 680 и добавляет туда 200. При отсутствии комиссий за перевод и валютного эффекта сам перевод не меняет общий капитал. Ни одна из этих сумм не является инвестиционной прибылью.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashCsv" datatype="html">
+        <source>Cash CSV import and export</source>
+        <target state="translated">Импорт и экспорт CSV денежных средств</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashCsvStep1" datatype="html">
+        <source>Use Export CSV in Cash Balances for the whole account journal. To import, use Import CSV there or on Accounts, select the destination account or create a new one, and inspect the preview. Previewing and cancelling do not create an account or save movements.</source>
+        <target state="translated">Используйте экспорт CSV в разделе остатков денежных средств для всего журнала счёта. Для импорта используйте импорт CSV там же или в разделе счетов, выберите счёт назначения либо создайте новый и проверьте предварительный просмотр. Предварительный просмотр и отмена не создают счёт и не сохраняют движения.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashCsvStep2" datatype="html">
+        <source>Required columns: Date, Operation, Amount, Currency. Optional: Fee, Sequence, Note, Reference. Use UTF-8, comma or semicolon separators, YYYY-MM-DD dates, a decimal point and no thousands separator. The currency must match the destination account: CSV import does not exchange currencies. Italian column headings are accepted too.</source>
+        <target state="translated">Обязательные столбцы: Date, Operation, Amount, Currency. Необязательные: Fee, Sequence, Note, Reference. Используйте UTF-8, запятые или точки с запятой в качестве разделителей, даты YYYY-MM-DD, десятичную точку и числа без разделителей тысяч. Валюта должна совпадать с валютой счёта назначения: импорт CSV не конвертирует валюты. Итальянские заголовки столбцов также принимаются.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashCsvStep3" datatype="html">
+        <source>For hand-written files use DEPOSIT, WITHDRAWAL or RECONCILIATION. Deposit and withdrawal amounts are positive; reconciliation uses the actual balance and Fee 0. Supply Sequence to order same-day movements, especially around a reconciliation. The example below ends at 880 EUR.</source>
+        <target state="translated">Для файлов, созданных вручную, используйте DEPOSIT, WITHDRAWAL или RECONCILIATION. Суммы пополнений и выводов положительны; при сверке используется фактический остаток и Fee 0. Укажите Sequence для упорядочивания движений одного дня, особенно при наличии сверки. Пример ниже заканчивается остатком 880 EUR.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashCsvPreview" datatype="html">
+        <source>Check new and existing rows, final and minimum balances, currency and warnings before confirming Insert movements. An identical Reference in the same account is skipped; changed contents under the same reference are a conflict. Possible duplicates without references need review. Errors block the whole import; existing entries are not overwritten. If the journal changes after previewing, preview again.</source>
+        <target state="translated">Проверьте новые и существующие строки, конечный и минимальный остатки, валюту и предупреждения перед подтверждением добавления движений. Идентичный Reference на том же счёте пропускается; изменённое содержимое с той же ссылкой является конфликтом. Возможные дубликаты без ссылок требуют проверки. Ошибки блокируют весь импорт; существующие записи не перезаписываются. Если журнал изменился после предварительного просмотра, повторите просмотр.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashCsvLimits" datatype="html">
+        <source>Cash CSV does not create financial activities. Import those first, then match linked cash rows to the correct existing activities; ambiguous matches need your selection. Keep exported metadata and linked-activity columns unchanged. Files are limited to 2 MB and 5,000 records including metadata. A new transfer cannot be reconstructed from one side alone: use the complete JSON restore for both accounts. Cash CSV is not a full portfolio backup. Linked amounts are already net and are not taxed again. Identical stored historical rows can be recognized as existing, but new rows must match the current activity’s net cash amount. Use full JSON restore to preserve older journals whose stored amounts predate the tax correction.</source>
+        <target state="translated">CSV денежных средств не создаёт финансовые операции. Сначала импортируйте их, затем сопоставьте связанные денежные строки с правильными существующими операциями; неоднозначные совпадения требуют вашего выбора. Сохраняйте экспортированные метаданные и столбцы связанных операций без изменений. Файлы ограничены 2 МБ и 5,000 записями, включая метаданные. Новый перевод нельзя восстановить только с одной стороны: используйте полное восстановление JSON для обоих счетов. CSV денежных средств не является полной резервной копией портфеля. Связанные суммы уже являются чистыми, и налог повторно не вычитается. Идентичные сохранённые исторические строки могут быть распознаны как существующие, но новые строки должны соответствовать текущей чистой денежной сумме операции. Используйте полное восстановление JSON для сохранения старых журналов, суммы которых были сохранены до исправления учёта налогов.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCsvExampleLabel" datatype="html">
+        <source>Cash CSV example</source>
+        <target state="translated">Пример CSV денежных средств</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTaxIntro" datatype="html">
+        <source>Record actual tax amounts separately from investment values and fees. This feature tracks taxes you enter; it does not calculate tax rates, choose a jurisdiction, generate a tax return or file it for you.</source>
+        <target state="translated">Учитывайте фактические суммы налогов отдельно от стоимости инвестиций и комиссий. Эта функция учитывает введённые вами налоги; она не рассчитывает налоговые ставки, не выбирает юрисдикцию, не формирует налоговую декларацию и не подаёт её за вас.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTaxEntry" datatype="html">
+        <source>Open Activities and create or edit a Buy, Sell, Dividend or Interest activity. Enter its date, account, instrument or currency, quantity and unit price as usual, then enter the monetary Tax amount separately from Fee. Tax uses the currency displayed beside the field; it is an amount, not a percentage.</source>
+        <target state="translated">Откройте операции и создайте или измените покупку, продажу, дивиденд или процентный доход. Как обычно, введите дату, счёт, инструмент или валюту, количество и цену за единицу, затем введите денежную сумму налога отдельно от комиссии. Налог указывается в валюте рядом с полем; это сумма, а не процент.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTaxCash" datatype="html">
+        <source>When Update Cash Balance is enabled, a buy debits gross value plus fee and tax; a sell, dividend or interest activity credits gross value minus fee and tax. The combined net amount is calculated in the activity currency, then converted to the account currency at the activity date. There is one linked movement, not a separate tax debit. Previously saved movements keep their recorded amounts: reading, editing only a note or restoring a JSON backup does not repair earlier tax omissions. An explicit financial edit recalculates the linked amount; review any manual corrections you previously entered before changing historical activities.</source>
+        <target state="translated">При включённом обновлении остатка денежных средств покупка списывает стоимость брутто плюс комиссию и налог; продажа, дивиденд или процентный доход зачисляет стоимость брутто за вычетом комиссии и налога. Общая чистая сумма рассчитывается в валюте операции, затем конвертируется в валюту счёта на дату операции. Создаётся одно связанное движение, а не отдельное списание налога. Ранее сохранённые движения сохраняют записанные суммы: чтение, изменение только примечания или восстановление резервной копии JSON не исправляют прежние пропуски налогов. Явное изменение финансовых параметров пересчитывает связанную сумму; перед изменением исторических операций проверьте ранее внесённые ручные корректировки.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTaxReview" datatype="html">
+        <source>Review Tax in the activities table and edit the original activity to correct the amount, date, currency or account. Do not duplicate the same tax as a standalone fee or cash withdrawal. JSON import/export preserves tax; activity CSV import accepts Tax and Withholding Tax columns. Older entries without a tax amount use zero.</source>
+        <target state="translated">Проверьте налог в таблице операций и измените исходную операцию для исправления суммы, даты, валюты или счёта. Не дублируйте тот же налог отдельной комиссией или выводом денежных средств. Импорт и экспорт JSON сохраняют налог; импорт CSV операций принимает столбцы Tax и Withholding Tax. Для старых записей без суммы налога используется ноль.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTaxPerformance" datatype="html">
+        <source>Tax reduces monetary net investment performance while gross performance and gross dividend/interest amounts remain distinct. ROAI and ROI use this net result. The current TWR and MWR percentage routines have no explicit tax adjustment: do not interpret those percentages as after-tax returns. Use ROAI or ROI when reviewing the net result after recorded taxes.</source>
+        <target state="translated">Налог уменьшает денежный чистый инвестиционный результат, при этом валовой результат и валовые суммы дивидендов и процентов остаются отдельными показателями. ROAI и ROI используют этот чистый результат. Текущие процентные расчёты TWR и MWR не содержат явной налоговой корректировки: не интерпретируйте эти проценты как доходность после налогообложения. Используйте ROAI или ROI при анализе чистого результата после учтённых налогов.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTaxExample" datatype="html">
+        <source>Example: a new dividend of 100 EUR with Tax 26 EUR and Fee 0 remains a gross dividend of 100 EUR and credits 74 EUR of linked cash. Tax remains recorded separately as 26 EUR. Changing Tax to 20 updates the same linked movement to 80 EUR without another tax debit. Deleting the activity removes its linked cash effect. Monetary net investment performance already deducts the recorded tax; do not change the gross dividend to 74 or enter the same tax as another cash withdrawal.</source>
+        <target state="translated">Пример: новый дивиденд 100 EUR с налогом 26 EUR и комиссией 0 остаётся валовым дивидендом 100 EUR и зачисляет 74 EUR связанных денежных средств. Налог отдельно учитывается как 26 EUR. Изменение налога на 20 обновляет то же связанное движение до 80 EUR без дополнительного списания налога. Удаление операции устраняет связанный денежный эффект. Денежный чистый инвестиционный результат уже учитывает записанный налог; не меняйте валовый дивиденд на 74 и не вводите тот же налог как отдельный вывод денежных средств.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTaxDisclaimer" datatype="html">
+        <source>Recorded tax information is not a substitute for professional tax advice. Check your records against broker statements and consult a qualified adviser for your situation.</source>
+        <target state="translated">Учтённая налоговая информация не заменяет профессиональную налоговую консультацию. Сверяйте записи с брокерскими выписками и обращайтесь к квалифицированному консультанту по вашей ситуации.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarControls" datatype="html">
+        <source>Choose Daily or Weekly to inspect the selected month, Monthly for the selected year, or Last 30 days for the current rolling window. Previous and Next move one month, or one year in Monthly view. Last 30 days resets to the current date and has no historical-period arrows. Weeks run Monday to Sunday and weekly totals use only the portion inside the selected month.</source>
+        <target state="translated">Выберите ежедневный или еженедельный режим для выбранного месяца, ежемесячный для выбранного года или последние 30 дней для текущего скользящего периода. Кнопки назад и далее перемещают на один месяц или на один год в ежемесячном режиме. Последние 30 дней возвращают к текущей дате и не имеют стрелок исторических периодов. Недели идут с понедельника по воскресенье, а недельные итоги используют только часть недели внутри выбранного месяца.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarUnits" datatype="html">
+        <source>Where your permissions and view mode allow amounts, switch between the base-currency amount and %. Restricted or hidden-value views do not expose monetary amounts. Positive and negative values use different colors and signed numbers; a dash means unavailable, not zero.</source>
+        <target state="translated">Если разрешения и режим просмотра допускают отображение сумм, переключайтесь между суммой в базовой валюте и %. Ограниченные представления и режимы скрытия значений не раскрывают денежные суммы. Положительные и отрицательные значения используют разные цвета и числа со знаком; прочерк означает недоступность, а не ноль.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarAmounts" datatype="html">
+        <source>What the amounts mean</source>
+        <target state="translated">Что означают суммы</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarFormula" datatype="html">
+        <source>Each day’s monetary PnL is the difference between two consecutive calendar dates’ cumulative net performance including currency effects. Weekly and monthly amounts sum those daily differences. A gap in historical dates is not assigned entirely to the next day; incomplete elapsed daily data can make period totals unavailable. Non-trading days are included when valuations are available and may still reflect income, costs or currency changes.</source>
+        <target state="translated">Денежный PnL каждого дня — разница накопленного чистого результата с учётом валютного эффекта между двумя последовательными календарными датами. Недельные и месячные суммы складывают эти дневные разницы. Пробел в исторических датах не относится целиком к следующему дню; неполные данные за прошедшие дни могут сделать итоги периода недоступными. Неторговые дни включаются при наличии оценок и могут отражать доходы, расходы или изменения валютных курсов.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarPercentages" datatype="html">
+        <source>The % view requests a separate ROAI calculation for each period; it is not the daily monetary PnL divided by yesterday’s balance, nor the change in a cumulative percentage. In this version it is available only when ROAI is selected. With ROI, TWR or MWR, percentage cells may show a dash even when monetary PnL is available. Percentages must not be added to obtain a monthly return.</source>
+        <target state="translated">Представление % запрашивает отдельный расчёт ROAI для каждого периода; это не дневной денежный PnL, делённый на вчерашний остаток, и не изменение накопленного процента. В этой версии оно доступно только при выборе ROAI. При ROI, TWR или MWR процентные ячейки могут показывать прочерк даже при наличии денежного PnL. Проценты нельзя складывать для получения месячной доходности.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarFlows" datatype="html">
+        <source>The calendar reuses net investment performance: contributions themselves are not gains, investment dividends and applicable investment fees/taxes affect net amounts, and foreign-currency conversion affects the currency-adjusted series. It is not a bank-account balance calendar or a complete change-in-wealth statement; the cash and standalone-fee boundaries described in Cash Management still apply.</source>
+        <target state="translated">Календарь использует чистый инвестиционный результат: сами взносы не являются прибылью, инвестиционные дивиденды и применимые инвестиционные комиссии и налоги влияют на чистые суммы, а валютная конвертация влияет на ряд с учётом валютного эффекта. Это не календарь остатков банковского счёта и не полный отчёт об изменении капитала; ограничения в отношении денежных средств и отдельных комиссий, описанные в разделе управления денежными средствами, по-прежнему применяются.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCalendarExample" datatype="html">
+        <source>Example: consecutive cumulative net results of 0, 12, 7 and 10 EUR produce daily PnL of +12, −5 and +3 EUR, totaling +10 EUR. A missing observation between 12 and 7 does not justify labelling −5 as a one-day result. A deposit of 500 EUR alone is not +500 EUR of PnL.</source>
+        <target state="translated">Пример: последовательные накопленные чистые результаты 0, 12, 7 и 10 EUR дают дневной PnL +12, −5 и +3 EUR, всего +10 EUR. Отсутствие наблюдения между 12 и 7 не позволяет обозначать −5 как результат одного дня. Одно лишь пополнение 500 EUR не является PnL +500 EUR.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideReturns" datatype="html">
+        <source>Financial Performance and Returns</source>
+        <target state="translated">Финансовый результат и доходность</target>
+      </trans-unit>
+      <trans-unit id="ngGuideReturnsIntro" datatype="html">
+        <source>A monetary gain and a percentage return answer different questions. Always compare the same date range, currency, portfolio scope and gross/net basis. These methods reuse your recorded activities and available prices; missing data or incorrect activity dates cannot be repaired by switching the method.</source>
+        <target state="translated">Денежная прибыль и процентная доходность отвечают на разные вопросы. Всегда сравнивайте одинаковые диапазоны дат, валюту, охват портфеля и основу расчёта брутто или нетто. Эти методы используют учтённые операции и доступные цены; переключение метода не исправляет отсутствующие данные или неверные даты операций.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRoi" datatype="html">
+        <source>ROI — Return on Investment</source>
+        <target state="translated">ROI — доходность инвестиций</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRoiDefinition" datatype="html">
+        <source>ROI divides net investment performance by invested capital, without time weighting. Net performance includes realized and unrealized investment gains and income, less applicable investment fees and taxes. At portfolio level the denominator accumulates positive net changes in remaining invested cost; a sale does not subtract from capital already counted. Same-day internal reinvestment is netted, and capital invested and released intraday is included through the daily peak adjustment. A holding’s denominator instead uses its buy amounts.</source>
+        <target state="translated">ROI делит чистый инвестиционный результат на инвестированный капитал без временного взвешивания. Чистый результат включает реализованные и нереализованные инвестиционные прибыли и доходы за вычетом применимых инвестиционных комиссий и налогов. На уровне портфеля знаменатель накапливает положительные чистые изменения оставшейся инвестиционной себестоимости; продажа не вычитает уже учтённый капитал. Внутреннее реинвестирование в тот же день сальдируется, а капитал, инвестированный и высвобожденный внутри дня, учитывается посредством корректировки по дневному максимуму. Знаменатель отдельной позиции вместо этого использует суммы покупок.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRoiRange" datatype="html">
+        <source>For a selected date range, ROI starts with the opening market value and adds positive subsequent net investment changes and the relevant intraday adjustments. Reinvestment on different dates can count capital again. It is not simply gain divided by your latest bank balance, nor by all cash deposits.</source>
+        <target state="translated">Для выбранного диапазона дат ROI начинается с начальной рыночной стоимости и добавляет последующие положительные чистые изменения инвестиций и соответствующие внутридневные корректировки. Реинвестирование в разные даты может учитывать капитал повторно. Это не просто прибыль, делённая на последний банковский остаток или все денежные пополнения.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRoai" datatype="html">
+        <source>ROAI — Return on Average Investment</source>
+        <target state="translated">ROAI — доходность средних инвестиций</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRoaiDefinition" datatype="html">
+        <source>ROAI divides net monetary investment performance by average invested capital. For a holding’s whole history, remaining invested cost is weighted by elapsed calendar intervals between investment activities and the terminal valuation. The portfolio sums the included holdings’ averages. For a selected date range, the calculator includes opening unrealized performance in the opening capital and counts the final valuation day in the daily average. These conventions can produce different averages in whole-history holding statistics and date-range charts. Calendar-day weighting avoids daylight-saving distortions. ROAI is neither TWR nor an annualized XIRR.</source>
+        <target state="translated">ROAI делит чистый денежный инвестиционный результат на средний инвестированный капитал. Для всей истории отдельной позиции оставшаяся инвестиционная себестоимость взвешивается по прошедшим календарным интервалам между инвестиционными операциями и конечной оценкой. Портфель суммирует средние значения включённых позиций. Для выбранного диапазона дат калькулятор включает начальный нереализованный результат в начальный капитал и учитывает последний день оценки в дневном среднем. Эти соглашения могут давать разные средние значения в статистике позиции за всю историю и графиках за диапазон дат. Взвешивание по календарным дням исключает искажения из-за перехода на летнее время. ROAI не является ни TWR, ни годовым XIRR.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTwr" datatype="html">
+        <source>TWR — Time-Weighted Return</source>
+        <target state="translated">TWR — доходность, взвешенная по времени</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTwrDefinition" datatype="html">
+        <source>TWR geometrically links daily growth factors. When the preceding value is positive, the factor is (current value − net investment cash inflow + performance adjustments) ÷ preceding value; the total return is the product of factors minus one. At this investment boundary buys add capital and sells release it; same-day flows across holdings are netted. Dividends and interest are return, and fees are negative adjustments. This reduces the effect of contribution timing rather than treating new capital as a gain.</source>
+        <target state="translated">TWR геометрически связывает дневные коэффициенты роста. Если предыдущее значение положительно, коэффициент равен (текущая стоимость − чистый приток инвестиционного капитала + корректировки результата) ÷ предыдущая стоимость; общая доходность равна произведению коэффициентов минус один. В этих границах инвестиционного расчёта покупки добавляют капитал, продажи высвобождают его; потоки одного дня по позициям сальдируются. Дивиденды и проценты являются доходом, а комиссии — отрицательными корректировками. Это снижает влияние времени внесения капитала, а не рассматривает новый капитал как прибыль.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMwr" datatype="html">
+        <source>MWR — Money-Weighted Return</source>
+        <target state="translated">MWR — доходность, взвешенная по денежным потокам</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMwrDefinition" datatype="html">
+        <source>MWR solves an annualized XIRR from dated investor cash flows and the terminal investment value. Buys are negative, sells and investment income positive, fees negative and terminal value positive. Same-day flows are combined. The solver uses actual calendar days divided by 365: a short-period MWR is still annualized. Date ranges start with a negative opening market value. Base-currency cash remains outside this investment boundary; merely depositing money into that cash account is not an investment cash flow.</source>
+        <target state="translated">MWR определяет годовой XIRR по датированным денежным потокам инвестора и конечной стоимости инвестиций. Покупки отрицательны, продажи и инвестиционные доходы положительны, комиссии отрицательны, конечная стоимость положительна. Потоки одного дня объединяются. Решатель использует фактическое количество календарных дней, делённое на 365: MWR за короткий период также выражается в годовом исчислении. Диапазоны дат начинаются с отрицательной начальной рыночной стоимости. Денежные средства в базовой валюте остаются вне этих границ инвестиционного расчёта; простое пополнение такого денежного счёта не является инвестиционным денежным потоком.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideMwrLimits" datatype="html">
+        <source>An XIRR can have multiple solutions or no valid solution. This implementation starts its solver at zero and can return zero when it cannot determine a valid root or when dated flows are insufficient. A displayed zero therefore does not always prove that the investment broke even. TWR/MWR percentage routines do not explicitly deduct the Tax field in this baseline; use the monetary net result and ROAI/ROI for reviewing recorded taxes.</source>
+        <target state="translated">XIRR может иметь несколько решений или не иметь допустимого решения. Эта реализация начинает поиск решения с нуля и может возвращать ноль, если не удаётся определить допустимый корень или датированных потоков недостаточно. Поэтому отображаемый ноль не всегда доказывает безубыточность инвестиций. Процентные расчёты TWR/MWR в этой базовой версии явно не вычитают поле Tax; для анализа учтённых налогов используйте чистый денежный результат и ROAI/ROI.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideReturnExamples" datatype="html">
+        <source>Worked examples</source>
+        <target state="translated">Примеры расчётов</target>
+      </trans-unit>
+      <trans-unit id="ngGuideNoFlowsExample" datatype="html">
+        <source>No external investment flows: invest 1,000 EUR, keep the same invested capital for 365 days and end with 1,100 EUR, with no income, fees, taxes or currency effects. Profit is 100 EUR; ROI and ROAI are 10%, cumulative TWR is 10% and annualized MWR is 10%.</source>
+        <target state="translated">Без внешних инвестиционных потоков: инвестируйте 1,000 EUR, сохраняйте тот же инвестированный капитал 365 дней и завершите период с 1,100 EUR без доходов, комиссий, налогов или валютного эффекта. Прибыль составляет 100 EUR; ROI и ROAI равны 10%, накопленный TWR — 10%, годовой MWR — 10%.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideDepositExample" datatype="html">
+        <source>Additional contribution: invest 1,000 EUR on day 1 and another 1,000 on day 3 at unchanged prices; the final value on day 4 is 2,100 EUR. The extra money is invested, not just left in base-currency cash. Gain is 100, not 1,100. ROI uses 2,000 of capital → 5%. In the day-1-to-day-4 chart, ROAI uses (1,000 × 2 + 2,000 × 2) ÷ 4 = 1,500 → about 6.67%. The whole-history holding average uses the three elapsed days: (1,000 × 2 + 2,000 × 1) ÷ 3 ≈ 1,333.33 → 7.5%. Compare like-for-like displays. Assume no costs, income or currency effects.</source>
+        <target state="translated">Дополнительный взнос: инвестируйте 1,000 EUR в день 1 и ещё 1,000 в день 3 по неизменным ценам; конечная стоимость в день 4 равна 2,100 EUR. Дополнительные деньги инвестируются, а не просто остаются в денежных средствах базовой валюты. Прибыль составляет 100, а не 1,100. ROI использует капитал 2,000 → 5%. На графике с дня 1 по день 4 ROAI использует (1,000 × 2 + 2,000 × 2) ÷ 4 = 1,500 → около 6.67%. Среднее по всей истории позиции использует три прошедших дня: (1,000 × 2 + 2,000 × 1) ÷ 3 ≈ 1,333.33 → 7.5%. Сравнивайте сопоставимые представления. Предполагается отсутствие расходов, доходов и валютного эффекта.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideTimingExample" datatype="html">
+        <source>Timing matters: invest 1,000 EUR, gain 20% over 365 days to reach 1,200, then invest another 1,000. Lose 10% over the next 365 days and finish at 1,980. TWR is 1.20 × 0.90 − 1 = +8% over both periods, about +3.92% annualized for comparison. MWR solves −1,000 − 1,000 ÷ (1 + r) + 1,980 ÷ (1 + r)² = 0 and is about −0.67% annually. More money was exposed to the losing period. The application’s cumulative TWR and annualized MWR have different time bases; compare them accordingly.</source>
+        <target state="translated">Время имеет значение: инвестируйте 1,000 EUR, получите 20% за 365 дней до 1,200, затем инвестируйте ещё 1,000. Потеряйте 10% за следующие 365 дней и завершите с 1,980. TWR равен 1.20 × 0.90 − 1 = +8% за оба периода, около +3.92% годовых для сравнения. MWR решает уравнение −1,000 − 1,000 ÷ (1 + r) + 1,980 ÷ (1 + r)² = 0 и составляет около −0.67% годовых. Больше денег подвергалось риску в убыточный период. Накопленный TWR и годовой MWR приложения имеют разные временные основы; сравнивайте их соответственно.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideBenchmarksDefinition" datatype="html">
+        <source>In Analysis, choose an available benchmark in the comparator. Its line is the benchmark price change from its first available point in the portfolio range, adjusted for the benchmark currency’s change against your base currency. It is not recalculated with your deposits, fees, taxes or MWR timing, and no separate dividend reinvestment is added by the comparator. The market-data provider determines the supplied price series. For example, a price from 100 to 110 with unchanged currency gives a +10% benchmark.</source>
+        <target state="translated">В разделе анализа выберите доступный бенчмарк в инструменте сравнения. Его линия показывает изменение цены бенчмарка от первой доступной точки в диапазоне портфеля с корректировкой на изменение курса валюты бенчмарка к вашей базовой валюте. Она не пересчитывается с учётом ваших пополнений, комиссий, налогов или времени потоков MWR, а инструмент сравнения не добавляет отдельное реинвестирование дивидендов. Поставщик рыночных данных определяет предоставляемый ценовой ряд. Например, изменение цены со 100 до 110 при неизменной валюте даёт +10% по бенчмарку.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideBenchmarkCaution" datatype="html">
+        <source>The portfolio line uses your selected performance method; the benchmark remains a price-based comparison, not an identical investor experience. MWR is annualized while the benchmark price change is cumulative. Missing baseline prices or exchange data can limit the comparison. Check dates, currency, income and cost treatment before interpreting a gap as outperformance.</source>
+        <target state="translated">Линия портфеля использует выбранный метод расчёта доходности; бенчмарк остаётся сравнением на основе цен, а не идентичным опытом инвестора. MWR выражается в годовом исчислении, тогда как изменение цены бенчмарка является накопленным. Отсутствие начальных цен или валютных данных может ограничивать сравнение. Проверьте даты, валюту, учёт доходов и расходов, прежде чем интерпретировать разницу как превышение доходности.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideImprovements" datatype="html">
+        <source>Other Ghostfolio-NG Improvements</source>
+        <target state="translated">Другие улучшения Ghostfolio-NG</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRestore" datatype="html">
+        <source>Complete portfolio restore</source>
+        <target state="translated">Полное восстановление портфеля</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRestoreExport" datatype="html">
+        <source>On the source instance, open Settings → Export Data and keep the JSON backup private. On the destination, use Import Data beside Export Data, or Accounts → Import JSON.</source>
+        <target state="translated">В исходном экземпляре откройте «Настройки → Экспорт данных» и храните резервную копию JSON конфиденциально. В экземпляре назначения используйте импорт данных рядом с экспортом данных или «Счета → Импорт JSON».</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRestoreMap" datatype="html">
+        <source>For each source account, choose a new account, an existing compatible account or Exclude. Names are not matched automatically. To restore a cash ledger use a new or empty account, or a compatible account with its financial activities already imported and no existing ledger. Include both accounts of every restored transfer.</source>
+        <target state="translated">Для каждого исходного счёта выберите новый счёт, существующий совместимый счёт или исключение. Названия не сопоставляются автоматически. Для восстановления журнала денежных средств используйте новый или пустой счёт либо совместимый счёт с уже импортированными финансовыми операциями и без существующего журнала. Включите оба счёта каждого восстанавливаемого перевода.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRestoreConfirm" datatype="html">
+        <source>Review the preview and warnings before Import Data. Accounts, activities, exported custom-instrument data, tags, platforms and cash history are restored together; an error rolls back the restore. Existing data is retained. A complete JSON restore already includes cash, so do not import the same cash CSV again.</source>
+        <target state="translated">Проверьте предварительный просмотр и предупреждения перед импортом данных. Счета, операции, экспортированные данные пользовательских инструментов, метки, платформы и денежная история восстанавливаются вместе; ошибка откатывает восстановление. Существующие данные сохраняются. Полное восстановление JSON уже включает денежные средства, поэтому не импортируйте тот же CSV денежных средств повторно.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideRestoreLimits" datatype="html">
+        <source>Older exports cannot reconstruct cash history or activity links they never contained. Unmanaged legacy accounts remain unmanaged. Login credentials and server configuration are not transferred; base currency and performance method can optionally be restored only into an empty portfolio. Shared manual instruments without an owner can lack metadata or historical prices in the upstream export: verify them afterward.</source>
+        <target state="translated">Старые экспорты не могут восстановить денежную историю или связи операций, которых в них никогда не было. Неуправляемые счета старого формата остаются неуправляемыми. Учётные данные и конфигурация сервера не переносятся; базовую валюту и метод расчёта доходности можно восстановить по выбору только в пустой портфель. У общих ручных инструментов без владельца могут отсутствовать метаданные или исторические цены в официальном экспорте: проверьте их после восстановления.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCostBasis" datatype="html">
+        <source>Remaining cost basis after partial sales</source>
+        <target state="translated">Оставшаяся себестоимость после частичных продаж</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCostBasisDescription" datatype="html">
+        <source>Realized performance uses the remaining cost basis when you sell part of a holding and later buy more. Example without fees: buy 10 at 100, sell 5 at 110, buy 5 at 200, then sell 10 at 210. Gross realized gain is 50 + 600 = 650. Previously sold quantities must not dilute the average cost of the remaining position. Review the holding’s activity history when reconciling this result with broker records.</source>
+        <target state="translated">Реализованный результат использует оставшуюся себестоимость, когда вы продаёте часть позиции и затем покупаете ещё. Пример без комиссий: купите 10 по 100, продайте 5 по 110, купите 5 по 200, затем продайте 10 по 210. Валовая реализованная прибыль равна 50 + 600 = 650. Ранее проданные количества не должны размывать среднюю себестоимость оставшейся позиции. Проверьте историю операций позиции при сверке результата с брокерскими записями.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideSameDay" datatype="html">
+        <source>Same-day capital reuse</source>
+        <target state="translated">Повторное использование капитала в течение дня</target>
+      </trans-unit>
+      <trans-unit id="ngGuideSameDayDescription" datatype="html">
+        <source>ROI also recognizes capital invested and released before the end of a day. Buy and sell 1,000 on the same day and the capital is not zero. If you then reinvest 1,100 that day, the same-day peak is 1,100, not the sum 2,100. Dates and transaction order matter; enter the real activity sequence instead of changing dates to force a desired return.</source>
+        <target state="translated">ROI также учитывает капитал, инвестированный и высвобожденный до конца дня. Купите и продайте на 1,000 в тот же день, и капитал не будет равен нулю. Если затем реинвестировать 1,100 в тот же день, дневной максимум составит 1,100, а не сумму 2,100. Даты и порядок транзакций имеют значение; вводите фактическую последовательность операций, а не меняйте даты ради желаемой доходности.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideFeeNames" datatype="html">
+        <source>Editable fee descriptions</source>
+        <target state="translated">Редактируемые описания комиссий</target>
+      </trans-unit>
+      <trans-unit id="ngGuideFeeNamesDescription" datatype="html">
+        <source>In Activities, edit a standalone Fee activity to correct its name. A shared or administrator-owned instrument profile is separated when necessary so renaming your fee does not rename other activities. This changes the description, not the fee amount; check both fields before saving.</source>
+        <target state="translated">В разделе операций измените отдельную операцию комиссии, чтобы исправить её название. Общий профиль инструмента или профиль, принадлежащий администратору, при необходимости отделяется, чтобы переименование вашей комиссии не переименовало другие операции. Изменяется описание, а не сумма комиссии; проверьте оба поля перед сохранением.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideEtfComposition" datatype="html">
+        <source>ETF Composition Enrichment</source>
+        <target state="translated">Обогащение состава ETF</target>
+      </trans-unit>
+      <trans-unit id="ngGuideEtfCompositionDescription" datatype="html">
+        <source>Automatically resolves ETF identifiers and retrieves geographic and sector allocations from official issuer sources, including iShares, Vanguard, Xtrackers, WisdomTree, Invesco, and Amundi. Incomplete compositions are improved when more comprehensive, verified data are available, while existing information is preserved when no reliable improvement can be made.</source>
+        <target state="translated">Автоматически определяет идентификаторы ETF и получает географическое и отраслевое распределение из официальных источников эмитентов, включая iShares, Vanguard, Xtrackers, WisdomTree, Invesco и Amundi. Неполные данные о составе улучшаются при наличии более полных проверенных данных, а существующая информация сохраняется, если надёжное улучшение невозможно.</target>
+      </trans-unit>
+      <trans-unit id="ngGuidePageIntro" datatype="html">
+        <source>Meet the team and learn how to use the additional features integrated into Ghostfolio-NG. This guide describes the application’s behavior, including its current limits.</source>
+        <target state="translated">Познакомьтесь с командой и узнайте, как использовать дополнительные функции Ghostfolio-NG. Это руководство описывает поведение приложения, включая текущие ограничения.</target>
+      </trans-unit>
+      <trans-unit id="ngGuideContents" datatype="html">
+        <source>Chapters</source>
+        <target state="translated">Разделы</target>
+      </trans-unit>
+      <trans-unit id="ngGuideCashScreenshotAlt" datatype="html">
+        <source>Cash management transaction journal and balances</source>
+        <target state="translated">Журнал движений и остатков денежных средств</target>
+      </trans-unit>
+      <trans-unit id="ngGuideReturnsScreenshotAlt" datatype="html">
+        <source>Performance calculation selector with ROI, ROAI, TWR and MWR</source>
+        <target state="translated">Выбор метода расчёта доходности с ROI, ROAI, TWR и MWR</target>
+      </trans-unit>
+      <trans-unit id="ngGuideBackToIndex" datatype="html">
+        <source>Back to chapters</source>
+        <target state="translated">Вернуться к разделам</target>
+      </trans-unit>
+      <trans-unit id="cashEconomicClassification" datatype="html">
+        <source>Economic classification</source>
+        <target state="translated">Экономическая классификация</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationUnclassified" datatype="html">
+        <source>Unclassified</source>
+        <target state="translated">Без классификации</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationExternalCapital" datatype="html">
+        <source>External capital</source>
+        <target state="translated">Внешний капитал</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationIncome" datatype="html">
+        <source>Income</source>
+        <target state="translated">Доход</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationExpense" datatype="html">
+        <source>Expense</source>
+        <target state="translated">Расход</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationHistoricalWarning" datatype="html">
+        <source>Changing the economic classification of an existing movement may change historical portfolio performance.</source>
+        <target state="translated">Изменение экономической классификации существующего движения может изменить историческую доходность портфеля.</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationInvalid" datatype="html">
+        <source>Select a valid economic classification.</source>
+        <target state="translated">Выберите допустимую экономическую классификацию.</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationCheckpointError" datatype="html">
+        <source>Clear the economic classification explicitly before changing this movement to a reconciliation.</source>
+        <target state="translated">Явно очистите экономическую классификацию перед изменением этого движения на сверку.</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationClear" datatype="html">
+        <source>Clear classification</source>
+        <target state="translated">Очистить классификацию</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationDirectionHelp" datatype="html">
+        <source>Deposit and Withdrawal describe the cash direction. Choose the economic classification independently.</source>
+        <target state="translated">Пополнение и вывод описывают направление денежных средств. Выбирайте экономическую классификацию независимо.</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationCsvVersion" datatype="html">
+        <source>Economic classification requires CSV version 2.</source>
+        <target state="translated">Экономическая классификация требует CSV версии 2.</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationManualOnly" datatype="html">
+        <source>Economic classification is available only for manual cash movements.</source>
+        <target state="translated">Экономическая классификация доступна только для ручных движений денежных средств.</target>
+      </trans-unit>
+      <trans-unit id="cashClassificationConflict" datatype="html">
+        <source>This movement already has a different economic classification. Edit the movement explicitly; import will not overwrite it.</source>
+        <target state="translated">Это движение уже имеет другую экономическую классификацию. Измените движение явно; импорт не перезапишет её.</target>
+      </trans-unit>
+      <trans-unit id="4854396465510517671" datatype="html">
+        <source>Target</source>
+        <target state="translated">Цель</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">158</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">211</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5493343199328160416" datatype="html">
+        <source>Each percentage must be between 0 and 100, and the total must equal 100%.</source>
+        <target state="translated">Каждое процентное значение должно быть от 0 до 100, а сумма должна равняться 100%.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/target-configuration-dialog.component.html</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5604865068436994524" datatype="html">
+        <source>Save target</source>
+        <target state="translated">Сохранить цель</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/target-configuration-dialog.component.html</context>
+          <context context-type="linenumber">81</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="643581205340245996" datatype="html">
+        <source>Maximum deviation</source>
+        <target state="translated">Максимальное отклонение</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">134</context>
         </context-group>
       </trans-unit>
     </body>
