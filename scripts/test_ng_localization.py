@@ -46,6 +46,7 @@ class LocalizationAuditTests(unittest.TestCase):
 
     def write_catalogs(self, directory):
         root = Path(directory)
+        root.mkdir(parents=True, exist_ok=True)
         xml = ('<xliff xmlns="urn:oasis:names:tc:xliff:document:1.2">'
                '<file><body>{}</body></file></xliff>')
         source = '<trans-unit id="greeting"><source>Hello</source></trans-unit>'
@@ -91,6 +92,58 @@ class LocalizationAuditTests(unittest.TestCase):
             target = audit.display(audit.child(units[identifier], "target"))
             for category in ("=1", "one", "few", "many", "other"):
                 self.assertIn(category + " {", target, identifier)
+
+    def test_new_russian_baseline_requires_explicit_authorization(self):
+        with tempfile.TemporaryDirectory() as directory:
+            current = self.write_catalogs(Path(directory) / "current")
+            baseline = self.write_catalogs(Path(directory) / "baseline")
+            (baseline / "messages.ru.xlf").unlink()
+            result = audit.audit(current, baseline_dir=baseline)
+            self.assertTrue(any(e["locale"] == "ru" for e in result["errors"]))
+            result = audit.audit(current, baseline_dir=baseline, allow_new_locale="ru")
+            self.assertEqual(result["errors"], [])
+            self.assertEqual(result["locales"]["ru"]["added_translations"], 1)
+
+    def test_new_russian_authorization_does_not_skip_other_missing_baselines(self):
+        with tempfile.TemporaryDirectory() as directory:
+            current = self.write_catalogs(Path(directory) / "current")
+            baseline = self.write_catalogs(Path(directory) / "baseline")
+            (baseline / "messages.ru.xlf").unlink()
+            (baseline / "messages.it.xlf").unlink()
+            result = audit.audit(current, baseline_dir=baseline, allow_new_locale="ru")
+            self.assertTrue(any(e["locale"] == "it" for e in result["errors"]))
+            self.assertFalse(any(e["locale"] == "ru" for e in result["errors"]))
+
+    def test_new_russian_authorization_does_not_bypass_catalog_validation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            current = self.write_catalogs(Path(directory) / "current")
+            baseline = self.write_catalogs(Path(directory) / "baseline")
+            (baseline / "messages.ru.xlf").unlink()
+            path = current / "messages.ru.xlf"
+            path.write_text(path.read_text().replace('state="translated"', 'state="new"'))
+            result = audit.audit(current, baseline_dir=baseline, allow_new_locale="ru")
+            self.assertIn({"locale": "ru", "id": "greeting",
+                           "error": "unreviewed target state: new"}, result["errors"])
+
+    def test_new_locale_authorization_cannot_disable_existing_baseline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            current = self.write_catalogs(Path(directory) / "current")
+            baseline = self.write_catalogs(Path(directory) / "baseline")
+            path = current / "messages.ru.xlf"
+            path.write_text(path.read_text().replace("Bonjour", "Changed"))
+            result = audit.audit(current, baseline_dir=baseline, allow_new_locale="ru")
+            errors = [e["error"] for e in result["errors"] if e["locale"] == "ru"]
+            self.assertIn("new locale authorization is unnecessary: baseline catalog exists", errors)
+            self.assertIn("unrelated valid translation changed", errors)
+
+    def test_new_locale_authorization_requires_baseline_and_approved_locale(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.write_catalogs(directory)
+            for locale in ("ru", "it"):
+                result = audit.audit(root, allow_new_locale=locale)
+                self.assertIn({"locale": locale,
+                               "error": "new locale authorization requires a baseline and an approved locale"},
+                              result["errors"])
 
     def test_unexpected_locale_catalog_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

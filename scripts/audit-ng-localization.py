@@ -2,6 +2,7 @@
 
 Usage: python3 scripts/audit-ng-localization.py --json /tmp/localization.json
 Add --baseline-dir DIRECTORY to verify preservation against an input snapshot.
+Use --allow-new-locale ru only when the input snapshot predates the Russian catalog.
 Obsolete units are reported and preserved, never deleted or treated as active.
 Use --extracted-source FILE to detect drift from an independent Angular extraction.
 English baseline bytes remain protected except for exact, hash-authorized additions.
@@ -331,7 +332,8 @@ def compare_extracted_sources(sources, extracted_path, policy=None):
     return comparison, errors
 
 
-def audit(locales_dir=LOCALES, policy=None, baseline_dir=None, extracted_source=None):
+def audit(locales_dir=LOCALES, policy=None, baseline_dir=None, extracted_source=None,
+          allow_new_locale=None):
     policy = policy or {}
     source_path = locales_dir / "messages.xlf"
     sources, duplicates = load_units(source_path)
@@ -343,6 +345,13 @@ def audit(locales_dir=LOCALES, policy=None, baseline_dir=None, extracted_source=
     if baseline_dir:
         result["errors"].extend(source_baseline_errors(
             source_path, baseline_dir / "messages.xlf", policy))
+    if allow_new_locale is not None:
+        if allow_new_locale != "ru" or baseline_dir is None:
+            result["errors"].append({"locale": allow_new_locale,
+                                     "error": "new locale authorization requires a baseline and an approved locale"})
+        elif (baseline_dir / "messages.ru.xlf").exists():
+            result["errors"].append({"locale": "ru",
+                                     "error": "new locale authorization is unnecessary: baseline catalog exists"})
     if extracted_source:
         result["extraction_comparison"], errors = compare_extracted_sources(sources, extracted_source, policy)
         result["errors"].extend(errors)
@@ -356,7 +365,17 @@ def audit(locales_dir=LOCALES, policy=None, baseline_dir=None, extracted_source=
         locale = path.name[len("messages."):-len(".xlf")]
         try:
             units, duplicates = load_units(path)
-            baseline = load_units(baseline_dir / path.name)[0] if baseline_dir else None
+            baseline = None
+            if baseline_dir is not None:
+                baseline_path = baseline_dir / path.name
+                if locale == "ru" and allow_new_locale == "ru" and not baseline_path.exists():
+                    baseline = {}
+                else:
+                    baseline, baseline_duplicates = load_units(baseline_path)
+                    if baseline_duplicates:
+                        result["errors"].append({"locale": locale,
+                                                 "error": "duplicate baseline identifiers",
+                                                 "details": baseline_duplicates})
             stats, errors = audit_catalog(sources, units, locale, policy, baseline)
             stats["duplicate_identifiers"] = duplicates
             stats["obsolete_identifiers"] = sorted(set(units) - set(sources))
@@ -374,13 +393,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", type=Path, help="Write the full machine-readable report")
     parser.add_argument("--baseline-dir", type=Path, help="Input catalog snapshot for preservation checks")
+    parser.add_argument("--allow-new-locale", choices=("ru",),
+                        help="Explicitly authorize Russian only when absent from the input snapshot")
     parser.add_argument("--allowlist", type=Path, default=ALLOWLIST)
     parser.add_argument("--extracted-source", type=Path,
                         help="Independent Angular extraction to compare with the maintained English catalog")
     args = parser.parse_args()
     policy = json.loads(args.allowlist.read_text()) if args.allowlist.exists() else {}
     result = audit(policy=policy, baseline_dir=args.baseline_dir,
-                   extracted_source=args.extracted_source)
+                   extracted_source=args.extracted_source,
+                   allow_new_locale=args.allow_new_locale)
     if args.json:
         args.json.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print("Active English source identifiers:", result["source_identifiers"])
