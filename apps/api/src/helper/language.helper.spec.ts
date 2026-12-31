@@ -10,6 +10,12 @@ describe('getLanguageCodeFromHeader', () => {
     expect(getLanguageCodeFromHeader('de-CH,de;q=0.9,en;q=0.8')).toEqual('de');
   });
 
+  it('should fall back for Russian while the language is disabled', () => {
+    expect(getLanguageCodeFromHeader('ru-RU,ru;q=0.9')).toEqual(
+      DEFAULT_LANGUAGE_CODE
+    );
+  });
+
   it('should use the default language code if the header is missing', () => {
     expect(getLanguageCodeFromHeader()).toEqual(DEFAULT_LANGUAGE_CODE);
   });
@@ -23,6 +29,15 @@ describe('getSupportedLanguageCode', () => {
   it('should return a supported language code', () => {
     expect(getSupportedLanguageCode('de')).toEqual('de');
   });
+
+  it.each(['ru', 'ru-RU', 'RU'])(
+    'should fall back for disabled Russian language %s',
+    (languageCode) => {
+      expect(getSupportedLanguageCode(languageCode)).toEqual(
+        DEFAULT_LANGUAGE_CODE
+      );
+    }
+  );
 
   it('should ignore the region subtag', () => {
     expect(getSupportedLanguageCode('de-CH')).toEqual('de');

@@ -51,11 +51,16 @@ test('packages shared assets and fonts while retaining localized output and Stor
   const f = fixture();
   try {
     f.write('output/en/main.js', 'qualified bundle');
+    f.write('output/ru/main.js', 'qualified Russian bundle');
     f.write('output/development/storybook/index.html', 'qualified storybook');
     assert.deepEqual(packageClientAssets(f.output, f.source).errors, []);
     assert.equal(
       readFileSync(join(f.output, 'en/main.js'), 'utf8'),
       'qualified bundle'
+    );
+    assert.equal(
+      readFileSync(join(f.output, 'ru/main.js'), 'utf8'),
+      'qualified Russian bundle'
     );
     assert.equal(
       readFileSync(join(f.output, 'development/storybook/index.html'), 'utf8'),

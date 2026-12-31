@@ -130,6 +130,29 @@ test('rejects a missing locale', (t) => {
   assert.ok(auditBuild(root).errors.some((error) => error.startsWith('ja:')));
 });
 
+test('rejects a missing Russian locale', (t) => {
+  const root = fixture(t);
+
+  rmSync(join(root, 'ru'), { recursive: true });
+
+  assert.ok(auditBuild(root).errors.some((error) => error.startsWith('ru:')));
+});
+
+test('rejects a Russian manifest pointing to English assets', (t) => {
+  const root = fixture(t);
+
+  updateManifest(root, 'ru', (manifest) => {
+    manifest.index = '/en/index.html';
+  });
+
+  assert.ok(
+    auditBuild(root).errors.some(
+      (error) =>
+        error.startsWith('ru:') && error.includes('Unexpected manifest index')
+    )
+  );
+});
+
 test('rejects an obsolete placeholder', (t) => {
   const root = fixture(t);
 

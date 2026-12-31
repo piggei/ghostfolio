@@ -64,6 +64,34 @@ class LocalizationAuditTests(unittest.TestCase):
             self.assertIn({"locale": "it", "error": "missing expected locale catalog"},
                           result["errors"])
 
+    def test_missing_russian_catalog_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.write_catalogs(directory)
+            (root / "messages.ru.xlf").unlink()
+            self.assertIn({"locale": "ru", "error": "missing expected locale catalog"},
+                          audit.audit(root)["errors"])
+
+    def test_russian_catalog_is_complete_and_preserves_runtime_parameters(self):
+        sources, _ = audit.load_units(audit.LOCALES / "messages.xlf")
+        units, duplicates = audit.load_units(audit.LOCALES / "messages.ru.xlf")
+        self.assertEqual(duplicates, [])
+        self.assertEqual(set(units), set(sources))
+        for identifier, original in sources.items():
+            source = audit.child(original, "source")
+            target = audit.child(units[identifier], "target")
+            self.assertEqual(target.attrib["state"], "translated", identifier)
+            self.assertEqual(audit.metadata(source), audit.metadata(target), identifier)
+            self.assertEqual(audit.template_parameters(source),
+                             audit.template_parameters(target), identifier)
+
+    def test_russian_icu_plural_categories(self):
+        units, _ = audit.load_units(audit.LOCALES / "messages.ru.xlf")
+        for identifier in ("1541521390115871091", "7309206099560156141",
+                           "6278975207599702712"):
+            target = audit.display(audit.child(units[identifier], "target"))
+            for category in ("=1", "one", "few", "many", "other"):
+                self.assertIn(category + " {", target, identifier)
+
     def test_unexpected_locale_catalog_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self.write_catalogs(directory)

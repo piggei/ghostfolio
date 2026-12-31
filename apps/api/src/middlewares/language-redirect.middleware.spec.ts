@@ -84,6 +84,37 @@ describe('languageRedirectMiddleware', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
+  it('redirects Russian OAuth requests to English without changing the query', () => {
+    const request = {
+      headers: { 'accept-language': 'ru-RU,ru;q=0.9' },
+      method: 'GET',
+      path: '/oauth/authorize',
+      url: '/oauth/authorize?state=xyz&client_id=https%3A%2F%2Fclient.example.com'
+    } as unknown as Request;
+
+    languageRedirectMiddleware(request, response, next);
+
+    expect(redirect).toHaveBeenCalledWith(
+      StatusCodes.MOVED_TEMPORARILY,
+      '/en/oauth/authorize?state=xyz&client_id=https%3A%2F%2Fclient.example.com'
+    );
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('redirects Russian root requests to English while Russian is disabled', () => {
+    const request = {
+      headers: { 'accept-language': 'ru-RU' },
+      method: 'GET',
+      path: '/',
+      url: '/'
+    } as unknown as Request;
+
+    languageRedirectMiddleware(request, response, next);
+
+    expect(redirect).toHaveBeenCalledWith(StatusCodes.MOVED_PERMANENTLY, '/en');
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it('redirects /oauth/authorize/ with 302 for HEAD requests', () => {
     const request = {
       headers: {},

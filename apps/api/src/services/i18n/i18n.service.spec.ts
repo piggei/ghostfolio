@@ -32,6 +32,23 @@ const germanLocale = `
   </xliff>
 `;
 
+const russianLocale = `
+  <xliff>
+    <trans-unit id="metaDescription.translated">
+      <source>Translated</source>
+      <target state="translated">Переведено</target>
+    </trans-unit>
+    <trans-unit id="routes.faq">
+      <source>faq</source>
+      <target state="translated">faq</target>
+    </trans-unit>
+    <trans-unit id="rule.liquidityBuyingPower.true">
+      <source>The buying power exceeds \${thresholdMin} \${baseCurrency}</source>
+      <target state="translated">Покупательная способность превышает \${thresholdMin} \${baseCurrency}</target>
+    </trans-unit>
+  </xliff>
+`;
+
 describe('I18nService', () => {
   let i18nService: I18nService;
   let warnSpy: jest.SpyInstance;
@@ -89,6 +106,43 @@ describe('I18nService', () => {
         })
       ).toBe('');
       expect(warnSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Russian catalog', () => {
+    beforeEach(() => {
+      (readdirSync as jest.Mock).mockReturnValue(['messages.ru.xlf']);
+      (readFileSync as jest.Mock).mockReturnValue(russianLocale);
+      i18nService.onModuleInit();
+    });
+
+    it('loads reviewed Russian text independently of language selection', () => {
+      expect(
+        i18nService.getTranslation({
+          id: 'metaDescription.translated',
+          languageCode: 'ru',
+          skipUntranslated: true
+        })
+      ).toBe('Переведено');
+    });
+
+    it('substitutes Russian runtime parameters', () => {
+      expect(
+        i18nService.getTranslation({
+          id: 'rule.liquidityBuyingPower.true',
+          languageCode: 'ru',
+          placeholders: { thresholdMin: 100, baseCurrency: 'EUR' }
+        })
+      ).toBe('Покупательная способность превышает 100 EUR');
+    });
+
+    it('preserves stable Russian URL segments', () => {
+      expect(
+        i18nService.getLocalizedRouterLink({
+          languageCode: 'ru',
+          routerLink: ['/:kebab-case@@routes.faq:faq', 'saas']
+        })
+      ).toEqual(['faq', 'saas']);
     });
   });
 
