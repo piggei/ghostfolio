@@ -5,6 +5,36 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.112.0 - 2026-12-31
+
+### Added
+
+- Set up the language localization for Russian (`ru`)
+
+### Changed
+
+- Upgraded `@nestjs/throttler` from version `6.5.0` to `6.8.0`
+
+### Fixed
+
+- Fixed the error message in the _Live Demo_ if the language of the URL differs from the language in the user settings
+- Fixed the missing reset of the user on logout (e.g. after an expired session or the creation of an account from the _Live Demo_)
+- Fixed the missing reset of the impersonation mode on logout (e.g. after an expired session)
+- Fixed the localization of the month in the tooltip of the dividend and investment timeline
+- Fixed the validation of the start date in the endpoint to get the market data of a benchmark
+- Fixed the redaction of the values in the dividend timeline in a restricted view
+- Fixed the redaction of the values in the investment timeline in a restricted view
+- Fixed the date shift of the splits in the asset profile dialog of the admin control panel for users in a time zone behind UTC (experimental)
+- Fixed the missing validation of dates in the future in the endpoint to add a split of an asset profile (experimental)
+
+### Ghostfolio NG
+
+- Completed the Russian catalog for upstream and NG-specific features; language selection remains disabled pending qualification.
+- Extended localization checks to include the new catalog, locale-specific bundles, runtime parameters, and Docker image artifacts.
+- Extended OAuth consent clickjacking protection to inactive locale prefixes.
+- Preserved NG Scratchpad session isolation and cash-management behavior while integrating upstream session and restricted-view fixes.
+- Added regression coverage for session reset, language permissions, restricted monetary series, and stock split calendar dates.
+
 ## 3.111.0 - 2026-12-29
 
 ### Added
