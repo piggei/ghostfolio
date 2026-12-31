@@ -11332,6 +11332,1896 @@
           <context context-type="linenumber">16</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1283895920974679461" datatype="html">
+        <source>Operation</source>
+        <target state="translated">Операция</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">165</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">133</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">261</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">329</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1528785906944905722" datatype="html">
+        <source>Currency not set</source>
+        <target state="translated">Валюта не задана</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">217</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1715853014853355323" datatype="html">
+        <source>The name and currency are proposed from the CSV. No account is created until you confirm a valid preview. If the file references financial activities, import those into an existing account first or use the full JSON restore.</source>
+        <target state="translated">Название и валюта предлагаются на основе CSV. Счёт создаётся только после подтверждения корректного предварительного просмотра. Если файл ссылается на финансовые операции, сначала импортируйте их в существующий счёт или выполните полное восстановление из JSON.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">116</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1784286428578141467" datatype="html">
+        <source>Cash movements:</source>
+        <target state="translated">Движения денежных средств:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">173</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1802392088130455634" datatype="html">
+        <source>Existing data is retained. Restore cash into a new or empty account, or an account whose activities match the backup and has no cash ledger. Transfers require both accounts. Nothing is saved during preview.</source>
+        <target state="translated">Существующие данные сохраняются. Восстановите денежные средства на новом или пустом счёте либо на счёте, операции которого совпадают с резервной копией и на котором отсутствует журнал денежных средств. Для переводов необходимы оба счёта. При предварительном просмотре ничего не сохраняется.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">130</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2223700828915661260" datatype="html">
+        <source>New movements:</source>
+        <target state="translated">Новые движения:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">142</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2330577642930707695" datatype="html">
+        <source>Cancel</source>
+        <target state="translated">Отмена</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">244</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">233</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">309</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">193</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2486732028739751975" datatype="html">
+        <source>Processing data…</source>
+        <target state="translated">Обработка данных…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">239</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2774868576744554132" datatype="html">
+        <source>Import summary</source>
+        <target state="translated">Сводка импорта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">149</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2928157094104449368" datatype="html">
+        <source>Import failed. Preview the file again.</source>
+        <target state="translated">Импорт не удался. Повторите предварительный просмотр файла.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">332</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3115037951715864221" datatype="html">
+        <source>I confirm the negative cash balance shown in the preview</source>
+        <target state="translated">Я подтверждаю отрицательный остаток денежных средств, показанный при предварительном просмотре</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">232</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3510368925425726029" datatype="html">
+        <source>Confirm only after checking the selected accounts. All accepted data is saved together; an error cancels the whole restore.</source>
+        <target state="translated">Подтверждайте только после проверки выбранных счетов. Все принятые данные сохраняются вместе; при ошибке всё восстановление отменяется.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">182</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3971100408152984961" datatype="html">
+        <source>Next</source>
+        <target state="translated">Далее</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">227</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">204</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4386920621005005841" datatype="html">
+        <source>Existing account</source>
+        <target state="translated">Существующий счёт</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4474222713366070999" datatype="html">
+        <source>Choose a destination for each source account. Accounts are never matched automatically by name.</source>
+        <target state="translated">Выберите счёт назначения для каждого исходного счёта. Счета никогда не сопоставляются автоматически по названию.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">92</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="466863011947044750" datatype="html">
+        <source>Further errors are listed beside the affected rows below.</source>
+        <target state="translated">Дополнительные ошибки указаны рядом с соответствующими строками ниже.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4668958435641699719" datatype="html">
+        <source>The JSON backup must not exceed 10 MB.</source>
+        <target state="translated">Размер резервной копии JSON не должен превышать 10 МБ.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">255</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4809416382909447437" datatype="html">
+        <source>Import CSV</source>
+        <target state="translated">Импорт CSV</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">257</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/accounts/accounts-page.html</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4815532365267521652" datatype="html">
+        <source>New account</source>
+        <target state="translated">Новый счёт</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">155</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5008175190726097996" datatype="html">
+        <source>New activities:</source>
+        <target state="translated">Новые операции:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">171</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5035936718591395188" datatype="html">
+        <source>Cash CSV exceeds the 2 MB limit.</source>
+        <target state="translated">Размер CSV с движениями денежных средств превышает ограничение в 2 МБ.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">309</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">330</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5252749665666437793" datatype="html">
+        <source>Import Data</source>
+        <target state="translated">Импорт данных</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">201</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">347</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5382993007441749473" datatype="html">
+        <source>Cash CSV preview</source>
+        <target state="translated">Предварительный просмотр CSV с движениями денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">136</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">89</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5646035883377382015" datatype="html">
+        <source>Destination:</source>
+        <target state="translated">Назначение:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">138</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5724807861422435890" datatype="html">
+        <source>Import cash CSV</source>
+        <target state="translated">Импорт CSV с движениями денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5815563916448873642" datatype="html">
+        <source>Already present:</source>
+        <target state="translated">Уже существует:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">143</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">172</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5967865088189507862" datatype="html">
+        <source>Unable to import the cash CSV.</source>
+        <target state="translated">Не удалось импортировать CSV с движениями денежных средств.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">420</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6388120834312159849" datatype="html">
+        <source>Imported cash account</source>
+        <target state="translated">Импортированный денежный счёт</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">317</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6533918067030990396" datatype="html">
+        <source>Amount</source>
+        <target state="translated">Сумма</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">166</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">134</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">272</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">330</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6575164270960732036" datatype="html">
+        <source>Previous</source>
+        <target state="translated">Назад</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">213</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">192</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6884089523183972489" datatype="html">
+        <source>Restore base currency and performance method when the destination portfolio is empty</source>
+        <target state="translated">Восстановить базовую валюту и метод расчёта доходности, если портфель назначения пуст</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">126</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6969445338945867053" datatype="html">
+        <source>Create a new account</source>
+        <target state="translated">Создать новый счёт</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">97</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">110</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7241677841926471699" datatype="html">
+        <source>Restore a JSON file created with Export Data. Accounts, financial activities and account cash are restored together. Your login credentials are not imported.</source>
+        <target state="translated">Восстановите файл JSON, созданный с помощью функции экспорта данных. Счета, финансовые операции и денежные средства на счетах восстанавливаются вместе. Ваши учётные данные для входа не импортируются.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7264838797878508480" datatype="html">
+        <source>Import Data</source>
+        <target state="translated">Импорт данных</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7577584799230303691" datatype="html">
+        <source>Destination account</source>
+        <target state="translated">Счёт назначения</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">91</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">92</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7729298162050391480" datatype="html">
+        <source>Choose a Ghostfolio Export Data JSON file.</source>
+        <target state="translated">Выберите файл JSON, созданный при экспорте данных Ghostfolio.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">263</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8180815937797258234" datatype="html">
+        <source>Unsupported Ghostfolio backup format.</source>
+        <target state="translated">Неподдерживаемый формат резервной копии Ghostfolio.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">350</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7848756452109947727" datatype="html">
+        <source>Linked activity</source>
+        <target state="translated">Связанная операция</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">183</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">159</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8227572950444391837" datatype="html">
+        <source>Expected cash balance:</source>
+        <target state="translated">Ожидаемый остаток денежных средств:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">146</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9042753203304665653" datatype="html">
+        <source>Exclude this account</source>
+        <target state="translated">Исключить этот счёт</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">111</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9088692615869676510" datatype="html">
+        <source>Preview import</source>
+        <target state="translated">Предварительный просмотр импорта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">128</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">141</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9180299238162026813" datatype="html">
+        <source>For CSV files, use Import Activities or Import CSV in the account's Cash Balances.</source>
+        <target state="translated">Для файлов CSV используйте импорт операций или импорт CSV в разделе остатков денежных средств счёта.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="952149109787160538" datatype="html">
+        <source>New account name</source>
+        <target state="translated">Название нового счёта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">107</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="982799871758493197" datatype="html">
+        <source>Import a cash journal into an existing account or create a new account from the CSV. Financial activities are not created by this importer. Use Import Data JSON to move an entire portfolio.</source>
+        <target state="translated">Импортируйте журнал денежных средств на существующий счёт или создайте новый счёт из CSV. Этот импорт не создаёт финансовые операции. Для переноса всего портфеля используйте импорт данных JSON.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/account-csv-import-dialog/account-csv-import-dialog.component.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1688919451892877117" datatype="html">
+        <source>Preview import</source>
+        <target state="translated">Предварительный просмотр импорта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">171,175</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4301332859389365347" datatype="html">
+        <source>Preview replacement</source>
+        <target state="translated">Предварительный просмотр замены</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">169,171</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="464539777100755499" datatype="html">
+        <source> This operation permanently replaces your existing portfolio accounts, activities and cash movements with the selected JSON backup. It cannot be undone. </source>
+        <target state="translated"> Эта операция безвозвратно заменяет существующие счета портфеля, операции и движения денежных средств данными из выбранной резервной копии JSON. Отменить её невозможно. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">86,91</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5432325108000928172" datatype="html">
+        <source>Replacement summary</source>
+        <target state="translated">Сводка замены</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">182,184</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5530632815790254330" datatype="html">
+        <source>Replace Data</source>
+        <target state="translated">Заменить данные</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">78,80</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">277,279</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6462770237800128862" datatype="html">
+        <source> I understand that my existing portfolio data will be permanently replaced. </source>
+        <target state="translated"> Я понимаю, что существующие данные моего портфеля будут безвозвратно заменены. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">245,248</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="798019187921862124" datatype="html">
+        <source>Select a Ghostfolio JSON backup</source>
+        <target state="translated">Выберите резервную копию Ghostfolio в формате JSON</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">108,111</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8057594014461775458" datatype="html">
+        <source> Your personal settings, login credentials, watchlist, configured benchmarks, and historical manual asset profiles and prices are preserved. Export your current data before proceeding. </source>
+        <target state="translated"> Ваши личные настройки, учётные данные для входа, список наблюдения, настроенные бенчмарки, а также ранее созданные вручную профили активов и цены сохраняются. Экспортируйте текущие данные перед продолжением. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">91,96</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8151950475493176284" datatype="html">
+        <source> The replacement is performed as one transaction. If an error occurs, the existing portfolio is preserved. </source>
+        <target state="translated"> Замена выполняется в рамках одной транзакции. При возникновении ошибки существующий портфель сохраняется. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">235,238</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="924739497731560128" datatype="html">
+        <source> Every account in the backup will be created as a new account. Existing accounts cannot be retained or matched. </source>
+        <target state="translated"> Каждый счёт из резервной копии будет создан как новый. Существующие счета нельзя сохранить или сопоставить. </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-restore-dialog/portfolio-restore-dialog.component.ts</context>
+          <context context-type="linenumber">118,122</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_title" datatype="html">
+        <source>Import from Interactive Brokers</source>
+        <target state="translated">Импорт из Interactive Brokers</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_notice" datatype="html">
+        <source>Experimental preview only. Nothing is saved. This report is not a complete account history.</source>
+        <target state="translated">Только экспериментальный предварительный просмотр. Ничего не сохраняется. Этот отчёт не содержит полной истории счёта.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_file" datatype="html">
+        <source>Select an IBKR Activity Flex CSV</source>
+        <target state="translated">Выберите CSV IBKR Activity Flex</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_invalidFile" datatype="html">
+        <source>Choose a UTF-8 Activity Flex CSV under 2 MB.</source>
+        <target state="translated">Выберите CSV Activity Flex в кодировке UTF-8 размером менее 2 МБ.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_profile" datatype="html">
+        <source>Profile compatibility</source>
+        <target state="translated">Совместимость профиля</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_accounts" datatype="html">
+        <source>Source accounts</source>
+        <target state="translated">Исходные счета</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_sections" datatype="html">
+        <source>Sections found</source>
+        <target state="translated">Найденные разделы</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_missing" datatype="html">
+        <source>Sections missing</source>
+        <target state="translated">Отсутствующие разделы</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_compatible" datatype="html">
+        <source>Compatible</source>
+        <target state="translated">Совместимо</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_partial" datatype="html">
+        <source>Partial</source>
+        <target state="translated">Частично совместимо</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_incompatible" datatype="html">
+        <source>Incompatible</source>
+        <target state="translated">Несовместимо</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_supported" datatype="html">
+        <source>Supported operation structure</source>
+        <target state="translated">Поддерживаемая структура операции</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_unsupported" datatype="html">
+        <source>Unsupported</source>
+        <target state="translated">Не поддерживается</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_invalid" datatype="html">
+        <source>Invalid</source>
+        <target state="translated">Недействительно</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_verified" datatype="html">
+        <source>Verified instrument</source>
+        <target state="translated">Проверенный инструмент</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_multiple" datatype="html">
+        <source>Multiple verified listings</source>
+        <target state="translated">Несколько проверенных листингов</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_insufficient" datatype="html">
+        <source>Insufficient identity evidence</source>
+        <target state="translated">Недостаточно данных для идентификации</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_quantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Количество</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_price" datatype="html">
+        <source>Price</source>
+        <target state="translated">Цена</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_derived" datatype="html">
+        <source>Derived</source>
+        <target state="translated">Расчётное значение</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_accountCurrency" datatype="html">
+        <source>Account currency</source>
+        <target state="translated">Валюта счёта</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_instrumentCurrency" datatype="html">
+        <source>Instrument currency</source>
+        <target state="translated">Валюта инструмента</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_tradeCurrency" datatype="html">
+        <source>Trade currency</source>
+        <target state="translated">Валюта сделки</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_commissionCurrency" datatype="html">
+        <source>Commission currency</source>
+        <target state="translated">Валюта комиссии</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_cashCurrency" datatype="html">
+        <source>Cash movement currency</source>
+        <target state="translated">Валюта движения денежных средств</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_STRUCTURE" datatype="html">
+        <source>Check CSV quoting, unique headers and the column count of the indicated rows.</source>
+        <target state="translated">Проверьте кавычки в CSV, уникальность заголовков и количество столбцов в указанных строках.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CONFIGURATION" datatype="html">
+        <source>Use Activity Flex CSV with section codes and HEADER/DATA records, without trailer records.</source>
+        <target state="translated">Используйте CSV Activity Flex с кодами разделов и записями HEADER/DATA, без завершающих записей.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_IDENTITY" datatype="html">
+        <source>Include one source account, a transaction ID and an ISIN or Conid for every trade.</source>
+        <target state="translated">Укажите один исходный счёт, идентификатор транзакции и ISIN или Conid для каждой сделки.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_FIELDS" datatype="html">
+        <source>Add the indicated fields to the Flex Query and export the report again.</source>
+        <target state="translated">Добавьте указанные поля в Flex Query и повторно экспортируйте отчёт.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_MISSING_SECTIONS" datatype="html">
+        <source>Include the missing sections; their absence does not prove that no movements occurred.</source>
+        <target state="translated">Включите отсутствующие разделы; их отсутствие не доказывает, что движений не было.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_COVERAGE" datatype="html">
+        <source>Cash and position coverage is unverified. No balances or movements are created.</source>
+        <target state="translated">Полнота данных о денежных средствах и позициях не подтверждена. Остатки и движения не создаются.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_DATE" datatype="html">
+        <source>Check the date and time fields. Use yyyyMMdd dates and yyyyMMdd;HHmmss timestamps.</source>
+        <target state="translated">Проверьте поля даты и времени. Используйте даты yyyyMMdd и метки времени yyyyMMdd;HHmmss.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_NUMBER" datatype="html">
+        <source>Check numeric fields, signed quantities, positive prices and a multiplier of one.</source>
+        <target state="translated">Проверьте числовые поля, знаки количества, положительные цены и множитель, равный единице.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_CURRENCY" datatype="html">
+        <source>Check each currency separately. Cross-currency costs remain blocked; no conversion is inferred.</source>
+        <target state="translated">Проверьте каждую валюту отдельно. Расходы в другой валюте остаются заблокированными; конвертация не предполагается.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_UNSUPPORTED" datatype="html">
+        <source>This section, asset class or activity is outside the ordinary equity/ETF preview scope.</source>
+        <target state="translated">Этот раздел, класс активов или операция выходят за рамки предварительного просмотра обычных сделок с акциями и ETF.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_LIFECYCLE" datatype="html">
+        <source>Book entries, exercises, assignments, expirations and corporate actions are not ordinary trades.</source>
+        <target state="translated">Бухгалтерские записи, исполнение опционов, назначения, истечения сроков и корпоративные действия не являются обычными сделками.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_POSITION" datatype="html">
+        <source>Only BUY to open a long position and SELL to close a long position are recognized.</source>
+        <target state="translated">Распознаются только BUY для открытия длинной позиции и SELL для закрытия длинной позиции.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_DUPLICATE_ID" datatype="html">
+        <source>A transaction ID occurs more than once. Reconcile executions instead of silently removing rows.</source>
+        <target state="translated">Идентификатор транзакции встречается более одного раза. Сверьте исполнения сделок, не удаляя строки без проверки.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_INSTRUMENT" datatype="html">
+        <source>No unique verified listing is selected. A ticker or Conid alone does not prove identity.</source>
+        <target state="translated">Не выбран однозначно идентифицированный проверенный листинг. Одного тикера или Conid недостаточно для подтверждения идентичности.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_PROVIDER" datatype="html">
+        <source>Instrument evidence is temporarily unavailable. Refresh the preview later.</source>
+        <target state="translated">Данные для подтверждения инструмента временно недоступны. Повторите предварительный просмотр позже.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_IDENTIFIER" datatype="html">
+        <source>Check the ISIN checksum and the numeric Conid. Neither identifier replaces the other.</source>
+        <target state="translated">Проверьте контрольную сумму ISIN и числовой Conid. Ни один идентификатор не заменяет другой.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="ibkrPreview_AMOUNTS" datatype="html">
+        <source>Check gross, net, commission and tax amounts. Refunds and inconsistent amounts require review.</source>
+        <target state="translated">Проверьте суммы брутто, нетто, комиссий и налогов. Возвраты и несогласованные суммы требуют проверки.</target>
+        <context-group purpose="location"><context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/ibkr-flex-preview.messages.ts</context></context-group>
+      </trans-unit>
+      <trans-unit id="broker2_CASH_REQUIRED" datatype="html">
+        <source>Enable Cash Management for the selected account, then refresh the preview.</source>
+        <target state="translated">Включите управление денежными средствами для выбранного счёта, затем обновите предварительный просмотр.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_CHANGED_IMPORT" datatype="html">
+        <source>Previously imported data changed. Reconcile the existing records.</source>
+        <target state="translated">Ранее импортированные данные изменились. Сверьте существующие записи.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_COST_ASSOCIATION" datatype="html">
+        <source>Choose a compatible activity for this cost. A date alone is not sufficient.</source>
+        <target state="translated">Выберите совместимую операцию для этого расхода. Одной даты недостаточно.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_CURRENCY" datatype="html">
+        <source>This source currency or monetary leg is unsupported.</source>
+        <target state="translated">Эта исходная валюта или денежная составляющая операции не поддерживается.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_DATE_POLICY" datatype="html">
+        <source>Accept the operation-date policy before importing.</source>
+        <target state="translated">Примите правила учёта дат операций перед импортом.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_EXCLUSIONS" datatype="html">
+        <source>Excluded operations and their associated costs will not be imported.</source>
+        <target state="translated">Исключённые операции и связанные с ними расходы не будут импортированы.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_EXISTING_RECORD" datatype="html">
+        <source>A similar or previously imported record needs manual review.</source>
+        <target state="translated">Похожая или ранее импортированная запись требует ручной проверки.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">63</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_HISTORY_CONFLICT" datatype="html">
+        <source>Review the account opening and existing cash history before importing this period.</source>
+        <target state="translated">Проверьте дату открытия счёта и существующую историю денежных средств перед импортом этого периода.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_CHOICE" datatype="html">
+        <source>Choose one of the verified listings below.</source>
+        <target state="translated">Выберите один из проверенных листингов ниже.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_INSTRUMENT_UNRESOLVED" datatype="html">
+        <source>No reliable listing match was found for this ISIN. It remains blocked.</source>
+        <target state="translated">Для этого ISIN не найдено надёжного соответствия листингу. Он остаётся заблокированным.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_INVALID_SOURCE" datatype="html">
+        <source>Check the source value, sign, date or identity in these rows.</source>
+        <target state="translated">Проверьте исходное значение, знак, дату или идентификационные данные в этих строках.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_PROFILE_CONFLICT" datatype="html">
+        <source>The saved instrument conflicts with verified listing data.</source>
+        <target state="translated">Сохранённый инструмент противоречит проверенным данным листинга.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>A data source is unavailable. Retry, or choose a listing already verified.</source>
+        <target state="translated">Источник данных недоступен. Повторите попытку или выберите уже проверенный листинг.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_RECONCILIATION" datatype="html">
+        <source>Blocked source rows still contribute to the unreconciled amount.</source>
+        <target state="translated">Заблокированные исходные строки по-прежнему учитываются в несверенной сумме.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_SOURCE_DATES" datatype="html">
+        <source>Cash uses operation dates. Settlement dates remain in the source details.</source>
+        <target state="translated">Для денежных средств используются даты операций. Даты расчётов сохраняются в исходных сведениях.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_SOURCE_ORDER" datatype="html">
+        <source>The statement is replayed chronologically; intraday execution times are unavailable.</source>
+        <target state="translated">Выписка воспроизводится в хронологическом порядке; время исполнения внутри дня недоступно.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_VALUATION_CURRENCY" datatype="html">
+        <source>The chosen listing has another currency. Activity amounts retain the source currency.</source>
+        <target state="translated">Выбранный листинг имеет другую валюту. Суммы операций сохраняют исходную валюту.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_action" datatype="html">
+        <source>Action</source>
+        <target state="translated">Действие</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_affected" datatype="html">
+        <source>Affected operations</source>
+        <target state="translated">Затронутые операции</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_all" datatype="html">
+        <source>All</source>
+        <target state="translated">Все</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_automatic" datatype="html">
+        <source>Automatic</source>
+        <target state="translated">Автоматически</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_balance" datatype="html">
+        <source>Expected cash balance</source>
+        <target state="translated">Ожидаемый остаток денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_blocked" datatype="html">
+        <source>Blocked</source>
+        <target state="translated">Заблокировано</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_buy" datatype="html">
+        <source>Buy</source>
+        <target state="translated">Покупка</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_cancel" datatype="html">
+        <source>Cancel</source>
+        <target state="translated">Отмена</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_cash" datatype="html">
+        <source>Cash reconciliation</source>
+        <target state="translated">Сверка денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_checking" datatype="html">
+        <source>Verifying listings and reconciling cash…</source>
+        <target state="translated">Проверка листингов и сверка денежных средств…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_choose" datatype="html">
+        <source>Needs confirmation</source>
+        <target state="translated">Требуется подтверждение</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_confirm" datatype="html">
+        <source>I reviewed the account, verified choices and cash reconciliation.</source>
+        <target state="translated">Я проверил счёт, проверенные варианты выбора и сверку денежных средств.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_confirmed" datatype="html">
+        <source>Resolved with confirmation</source>
+        <target state="translated">Разрешено с подтверждением</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_datePolicy" datatype="html">
+        <source>Book cash on the operation date and retain settlement dates in the source details.</source>
+        <target state="translated">Учитывать денежные средства на дату операции и сохранять даты расчётов в исходных сведениях.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_deposit" datatype="html">
+        <source>Deposit</source>
+        <target state="translated">Пополнение</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_destination" datatype="html">
+        <source>Destination account</source>
+        <target state="translated">Счёт назначения</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_details" datatype="html">
+        <source>Source rows and diagnostics</source>
+        <target state="translated">Исходные строки и диагностика</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_difference" datatype="html">
+        <source>Unreconciled</source>
+        <target state="translated">Несверенная сумма</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_excluded" datatype="html">
+        <source>Excluded</source>
+        <target state="translated">Исключено</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_existing" datatype="html">
+        <source>Already present</source>
+        <target state="translated">Уже существует</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_expense" datatype="html">
+        <source>Expense</source>
+        <target state="translated">Расход</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_file" datatype="html">
+        <source>Select a Directa CSV</source>
+        <target state="translated">Выберите CSV Directa</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_gross" datatype="html">
+        <source>Gross</source>
+        <target state="translated">Брутто</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_import" datatype="html">
+        <source>Import Data</source>
+        <target state="translated">Импорт данных</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_include" datatype="html">
+        <source>Include</source>
+        <target state="translated">Включить</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_instructions" datatype="html">
+        <source>Choose the CSV and a destination account with Cash Management enabled.</source>
+        <target state="translated">Выберите CSV и счёт назначения с включённым управлением денежными средствами.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_instruments" datatype="html">
+        <source>Instruments</source>
+        <target state="translated">Инструменты</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 Directa CSV under 2 MB.</source>
+        <target state="translated">Выберите корректный CSV Directa в кодировке UTF-8 размером менее 2 МБ.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_listing" datatype="html">
+        <source>Listing</source>
+        <target state="translated">Листинг</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_loadError" datatype="html">
+        <source>Unable to load the preview. Check the file and try again.</source>
+        <target state="translated">Не удалось загрузить предварительный просмотр. Проверьте файл и повторите попытку.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_market" datatype="html">
+        <source>Market</source>
+        <target state="translated">Рынок</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_minimum" datatype="html">
+        <source>Minimum balance</source>
+        <target state="translated">Минимальный остаток</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_name" datatype="html">
+        <source>Instrument</source>
+        <target state="translated">Инструмент</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_negative" datatype="html">
+        <source>Allow the negative balance shown in this preview.</source>
+        <target state="translated">Разрешить отрицательный остаток, показанный при предварительном просмотре.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_net" datatype="html">
+        <source>Net cash</source>
+        <target state="translated">Чистая сумма денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_new" datatype="html">
+        <source>New</source>
+        <target state="translated">Новые</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_permission" datatype="html">
+        <source>Import from your own unrestricted profile with account and activity permissions.</source>
+        <target state="translated">Импортируйте из собственного профиля без ограничений, с правами на управление счетами и операциями.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_planned" datatype="html">
+        <source>To import</source>
+        <target state="translated">К импорту</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_preview" datatype="html">
+        <source>Refresh preview</source>
+        <target state="translated">Обновить предварительный просмотр</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_previewAgain" datatype="html">
+        <source>The choices or destination changed. Refresh the preview.</source>
+        <target state="translated">Выбранные параметры или назначение изменились. Обновите предварительный просмотр.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_ready" datatype="html">
+        <source>Ready to import</source>
+        <target state="translated">Готово к импорту</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_recognized" datatype="html">
+        <source>Recognized</source>
+        <target state="translated">Распознано</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_rows" datatype="html">
+        <source>Source rows</source>
+        <target state="translated">Исходные строки</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_sell" datatype="html">
+        <source>Sell</source>
+        <target state="translated">Продажа</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_source" datatype="html">
+        <source>Source</source>
+        <target state="translated">Источник</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_summary" datatype="html">
+        <source>Import summary</source>
+        <target state="translated">Сводка импорта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_unresolved" datatype="html">
+        <source>Unresolvable</source>
+        <target state="translated">Не удаётся разрешить</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_verification" datatype="html">
+        <source>Verification</source>
+        <target state="translated">Проверка</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_warnings" datatype="html">
+        <source>Warnings</source>
+        <target state="translated">Предупреждения</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="broker2_withdrawal" datatype="html">
+        <source>Withdrawal</source>
+        <target state="translated">Вывод средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import.messages.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="brokerImportDirecta" datatype="html">
+        <source>Import from Directa</source>
+        <target state="translated">Импорт из Directa</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/broker-import-dialog.html</context>
+          <context context-type="linenumber">4,7</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">453,456</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT" datatype="html">
+        <source>Invalid account</source>
+        <target state="translated">Недействительный счёт</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible account currency</source>
+        <target state="translated">Несовместимая валюта счёта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">75</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_INACTIVE" datatype="html">
+        <source>Cash Management is not active</source>
+        <target state="translated">Управление денежными средствами не включено</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">76</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_CASH_CURRENCY_MISMATCH" datatype="html">
+        <source>Incompatible cash ledger currency</source>
+        <target state="translated">Несовместимая валюта журнала денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">77</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_INCOMPATIBLE" datatype="html">
+        <source>Incompatible destination account</source>
+        <target state="translated">Несовместимый счёт назначения</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_REQUIRED" datatype="html">
+        <source>Select a destination account</source>
+        <target state="translated">Выберите счёт назначения</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">41</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ACCOUNT_TYPE_CONFLICT" datatype="html">
+        <source>Conflicting source account types</source>
+        <target state="translated">Противоречивые типы исходных счетов</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS" datatype="html">
+        <source>Ambiguous</source>
+        <target state="translated">Неоднозначно</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_IDENTITY" datatype="html">
+        <source>Identical source rows</source>
+        <target state="translated">Идентичные исходные строки</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_AMBIGUOUS_ROW" datatype="html">
+        <source>Ambiguous source rows</source>
+        <target state="translated">Неоднозначные исходные строки</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">46</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_AMOUNTS" datatype="html">
+        <source>Inconsistent amounts</source>
+        <target state="translated">Несогласованные суммы</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_BEFORE_OPENING" datatype="html">
+        <source>Activity before ledger opening</source>
+        <target state="translated">Операция до открытия журнала денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_BUY" datatype="html">
+        <source>Buy</source>
+        <target state="translated">Покупка</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_candidate" datatype="html">
+        <source>Candidate net cash</source>
+        <target state="translated">Предполагаемая чистая сумма денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMATION_REQUIRED" datatype="html">
+        <source>Confirmation required</source>
+        <target state="translated">Требуется подтверждение</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_CONFIRMED" datatype="html">
+        <source>Confirmed</source>
+        <target state="translated">Подтверждено</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_conflict" datatype="html">
+        <source>Conflicting net cash</source>
+        <target state="translated">Противоречивые чистые суммы денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_CURRENCY" datatype="html">
+        <source>Invalid or unsupported currency</source>
+        <target state="translated">Недействительная или неподдерживаемая валюта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DATE" datatype="html">
+        <source>Invalid date</source>
+        <target state="translated">Недействительная дата</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DATE_POLICY" datatype="html">
+        <source>Accept the transaction-date policy</source>
+        <target state="translated">Примите правила учёта дат транзакций</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DESCRIPTION_CONFLICT" datatype="html">
+        <source>Conflicting instrument descriptions</source>
+        <target state="translated">Противоречивые описания инструмента</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">61</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DESTINATION_CONFLICT" datatype="html">
+        <source>Already imported into another account</source>
+        <target state="translated">Уже импортировано на другой счёт</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">67</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_DUPLICATE" datatype="html">
+        <source>Already imported</source>
+        <target state="translated">Уже импортировано</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_exclude" datatype="html">
+        <source>Exclude unsupported row</source>
+        <target state="translated">Исключить неподдерживаемую строку</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_EXISTING_PROFILE" datatype="html">
+        <source>Existing profile</source>
+        <target state="translated">Существующий профиль</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_file" datatype="html">
+        <source>Select a Questrade account activity CSV</source>
+        <target state="translated">Выберите CSV с операциями счёта Questrade</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">4</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_FUTURE_OPERATION" datatype="html">
+        <source>Future activity</source>
+        <target state="translated">Операция в будущем</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">49</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_group" datatype="html">
+        <source>Source account and currency</source>
+        <target state="translated">Исходный счёт и валюта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT" datatype="html">
+        <source>Invalid instrument</source>
+        <target state="translated">Недействительный инструмент</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INSTRUMENT_REQUIRED" datatype="html">
+        <source>Confirm the instrument</source>
+        <target state="translated">Подтвердите инструмент</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">50</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID" datatype="html">
+        <source>Invalid</source>
+        <target state="translated">Недействительно</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">31</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_CHOICE" datatype="html">
+        <source>Invalid or stale selection</source>
+        <target state="translated">Недействительный или устаревший выбор</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_ROW" datatype="html">
+        <source>Invalid source rows</source>
+        <target state="translated">Недействительные исходные строки</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_INVALID_TICKER" datatype="html">
+        <source>Invalid ticker</source>
+        <target state="translated">Недействительный тикер</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_invalidFile" datatype="html">
+        <source>Choose a valid UTF-8 CSV no larger than 2 MB.</source>
+        <target state="translated">Выберите корректный CSV в кодировке UTF-8 размером не более 2 МБ.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">5</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_CANDIDATE_LIMIT" datatype="html">
+        <source>Too many matching listings; instrument cannot be resolved in this preview</source>
+        <target state="translated">Слишком много совпадающих листингов; инструмент невозможно идентифицировать при этом предварительном просмотре</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">74</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_LOOKUP_LIMIT" datatype="html">
+        <source>Lookup limit reached; not all instruments were checked</source>
+        <target state="translated">Достигнут предел поиска; проверены не все инструменты</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_CASH_MATCH" datatype="html">
+        <source>Possible existing manual cash movement</source>
+        <target state="translated">Возможное совпадение с существующим ручным движением денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">72</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_MANUAL_MATCH" datatype="html">
+        <source>Possible existing manual activity</source>
+        <target state="translated">Возможное совпадение с существующей ручной операцией</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">71</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NEW" datatype="html">
+        <source>New</source>
+        <target state="translated">Новые</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NEW_PROFILE" datatype="html">
+        <source>New profile</source>
+        <target state="translated">Новый профиль</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">63</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_next" datatype="html">
+        <source>Next</source>
+        <target state="translated">Далее</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NO_CANDIDATES" datatype="html">
+        <source>No trade candidates</source>
+        <target state="translated">Нет предполагаемых сделок</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NO_MATCH" datatype="html">
+        <source>No matching listing</source>
+        <target state="translated">Нет совпадающего листинга</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_noAccounts" datatype="html">
+        <source>No compatible account with Cash Management enabled.</source>
+        <target state="translated">Нет совместимого счёта с включённым управлением денежными средствами.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">9</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_none" datatype="html">
+        <source>Select an option</source>
+        <target state="translated">Выберите вариант</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_notice" datatype="html">
+        <source>Read-only preview. Import is not available yet.</source>
+        <target state="translated">Предварительный просмотр только для чтения. Импорт пока недоступен.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">3</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_notSearched" datatype="html">
+        <source>Not searched yet</source>
+        <target state="translated">Поиск ещё не выполнен</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">25</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_NUMBER" datatype="html">
+        <source>Invalid number</source>
+        <target state="translated">Недействительное число</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_observed" datatype="html">
+        <source>Observed net cash</source>
+        <target state="translated">Наблюдаемая чистая сумма денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_ORPHAN_CASH" datatype="html">
+        <source>Cash reference without provenance</source>
+        <target state="translated">Ссылка на движение денежных средств без сведений о происхождении</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">73</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_CHANGED" datatype="html">
+        <source>Imported activity or cash movement changed</source>
+        <target state="translated">Импортированная операция или движение денежных средств изменены</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_OUTPUT_MISSING" datatype="html">
+        <source>Imported activity or cash movement missing</source>
+        <target state="translated">Импортированная операция или движение денежных средств отсутствуют</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">69</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_previous" datatype="html">
+        <source>Previous</source>
+        <target state="translated">Назад</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_price" datatype="html">
+        <source>Unit price</source>
+        <target state="translated">Цена за единицу</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_PROFILE_CONFLICT" datatype="html">
+        <source>Saved profile conflicts with the listing</source>
+        <target state="translated">Сохранённый профиль противоречит данным листинга</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_projectionUnavailable" datatype="html">
+        <source>Cash projection is not available.</source>
+        <target state="translated">Прогноз денежных средств недоступен.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_PROVENANCE_CONFLICT" datatype="html">
+        <source>Conflicting import provenance</source>
+        <target state="translated">Противоречивые сведения о происхождении импорта</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">68</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_PROVIDER_UNAVAILABLE" datatype="html">
+        <source>Provider unavailable</source>
+        <target state="translated">Поставщик данных недоступен</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_quantity" datatype="html">
+        <source>Quantity</source>
+        <target state="translated">Количество</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_resetGroup" datatype="html">
+        <source>Change source group</source>
+        <target state="translated">Изменить исходную группу</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_resolveNext" datatype="html">
+        <source>Resolve next instruments</source>
+        <target state="translated">Идентифицировать следующие инструменты</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_retryLookup" datatype="html">
+        <source>Retry incomplete lookups</source>
+        <target state="translated">Повторить незавершённые поиски</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_SELL" datatype="html">
+        <source>Sell</source>
+        <target state="translated">Продажа</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">28</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_settlementDate" datatype="html">
+        <source>Settlement date</source>
+        <target state="translated">Дата расчётов</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_title" datatype="html">
+        <source>Import from Questrade</source>
+        <target state="translated">Импорт из Questrade</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">463</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_TRADE_CANDIDATE" datatype="html">
+        <source>Trade candidate</source>
+        <target state="translated">Предполагаемая сделка</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_tradeDate" datatype="html">
+        <source>Transaction date</source>
+        <target state="translated">Дата транзакции</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_unassigned" datatype="html">
+        <source>Rows without an account and currency group</source>
+        <target state="translated">Строки без группы счёта и валюты</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">17</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_UNASSIGNED_ROWS" datatype="html">
+        <source>Rows without a source group</source>
+        <target state="translated">Строки без исходной группы</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_unknown" datatype="html">
+        <source>Unknown or unsupported</source>
+        <target state="translated">Неизвестно или не поддерживается</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_UNRESOLVED" datatype="html">
+        <source>Unresolved</source>
+        <target state="translated">Не разрешено</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED" datatype="html">
+        <source>Unsupported</source>
+        <target state="translated">Не поддерживается</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">30</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_UNSUPPORTED_ROW" datatype="html">
+        <source>Unsupported source rows</source>
+        <target state="translated">Неподдерживаемые исходные строки</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="questrade_USER_CHOICE" datatype="html">
+        <source>User choice</source>
+        <target state="translated">Выбор пользователя</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/broker-import-dialog/questrade-preview.messages.ts</context>
+          <context context-type="linenumber">56</context>
+        </context-group>
+      </trans-unit>
     </body>
   </file>
 </xliff>
