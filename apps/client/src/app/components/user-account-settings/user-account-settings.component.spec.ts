@@ -151,6 +151,49 @@ describe('NG benchmark settings selector', () => {
     }
   );
 
+  it.each([undefined, false, true])(
+    'keeps Russian unavailable and preserves experimental language gating (%s)',
+    async (experimental) => {
+      const { fixture, putUserSetting } = await create(true, experimental, {
+        userPermissions: [permissions.updateUserSettings]
+      });
+      const language = requiredTestValue(
+        fixture.debugElement.query(By.css('mat-select[name="language"]'))
+          ?.componentInstance as MatSelect | undefined
+      );
+      const values = language.options.map(({ value }) => value);
+
+      expect(values).not.toContain('ru');
+      expect(values).not.toContain('ja');
+      expect(values).toEqual(
+        expect.arrayContaining(['de', 'en', 'it', 'fr', 'es', 'ko', 'zh'])
+      );
+      for (const code of ['ca', 'hu', 'sv', 'uk']) {
+        expect(values.includes(code)).toBe(experimental === true);
+      }
+      expect(putUserSetting).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([
+    { language: 'it', community: true },
+    { language: 'en', community: false },
+    { language: 'ru', community: false }
+  ])('shows the translation contribution hint only for community languages: %p', async ({ language, community }) => {
+    const originalLanguage = document.documentElement.lang;
+    document.documentElement.lang = language;
+
+    try {
+      const { fixture } = await create(true, false);
+      const page = fixture.nativeElement as HTMLElement;
+      expect(
+        page.querySelector('a[href*="/apps/client/src/locales/messages."]') !== null
+      ).toBe(community);
+    } finally {
+      document.documentElement.lang = originalLanguage;
+    }
+  });
+
   function visibilityToggle(
     fixture: Awaited<ReturnType<typeof create>>['fixture'],
     name: string

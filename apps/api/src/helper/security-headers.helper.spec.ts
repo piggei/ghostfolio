@@ -155,6 +155,31 @@ describe('oauthAuthorizeSecurityHeadersMiddleware', () => {
     }
   );
 
+  it.each(['/ru/oauth/authorize', '/ru/oauth/authorize/', '/ja/oauth/authorize', '/RU/oauth/authorize'])(
+    'protects consent routes independently of language activation: %s',
+    (path) => {
+      const { headers, next } = runMiddleware(path, {
+        'Content-Security-Policy': "default-src 'self'; frame-ancestors 'self'"
+      });
+
+      expect(next).toHaveBeenCalledWith();
+      expect(headers.get('x-frame-options')).toBe('DENY');
+      expect(headers.get('content-security-policy')).toBe(
+        "default-src 'self'; frame-ancestors 'none'"
+      );
+    }
+  );
+
+  it.each(['/ru/home', '/ru/oauth/authorize/other', '/api/oauth/authorize'])(
+    'does not modify unrelated paths: %s',
+    (path) => {
+      const { headers, next } = runMiddleware(path);
+
+      expect(next).toHaveBeenCalledWith();
+      expect(headers.size).toBe(0);
+    }
+  );
+
   it('replaces existing Helmet frame-ancestors directive while preserving other CSP directives', () => {
     const { headers, next } = runMiddleware('/en/oauth/authorize', {
       'Content-Security-Policy':

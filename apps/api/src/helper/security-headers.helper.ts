@@ -1,11 +1,8 @@
-import { LANGUAGE_CODES_SUPPORTED } from '@ghostfolio/common/config';
-
 import { NextFunction, Request, Response } from 'express';
 import { HelmetOptions } from 'helmet';
 
-const OAUTH_AUTHORIZE_ROUTE_PATTERN = new RegExp(
-  `^/(?:(?:${LANGUAGE_CODES_SUPPORTED.join('|')})/)?oauth/authorize/?$`
-);
+// Protect locale-prefixed consent pages even for built but inactive languages.
+const OAUTH_AUTHORIZE_ROUTE_PATTERN = /^\/(?:[a-z]{2}\/)?oauth\/authorize\/?$/i;
 
 export function getHelmetOptions({
   isSubscriptionEnabled

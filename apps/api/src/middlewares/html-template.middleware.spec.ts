@@ -93,6 +93,46 @@ describe('HtmlTemplateMiddleware', () => {
     jest.restoreAllMocks();
   });
 
+  it('uses the English HTML template for inactive Russian even when its bundle exists', () => {
+    (readdirSync as jest.Mock).mockReturnValue([
+      'messages.xlf',
+      'messages.ru.xlf'
+    ]);
+    const read = readFileSync as jest.Mock;
+    read.mockImplementation((path: string) => {
+      if (path.endsWith('messages.ru.xlf')) {
+        return '<xliff><trans-unit id="metaDescription"><source>Generic description</source><target state="translated">Описание</target></trans-unit></xliff>';
+      }
+
+      if (path.endsWith('/ru/index.html')) {
+        return '<html lang="ru">' + indexHtml + '</html>';
+      }
+
+      if (path.endsWith('index.html')) {
+        return '<html lang="en">' + indexHtml + '</html>';
+      }
+
+      return createLocale({ productDescription: 'Compare ${name}' });
+    });
+    const i18nService = new I18nService();
+    i18nService.onModuleInit();
+    const send = jest.fn();
+    const next = jest.fn();
+
+    new HtmlTemplateMiddleware(i18nService).use(
+      { originalUrl: '/ru/pricing' } as Request,
+      { send } as unknown as Response,
+      next
+    );
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][0]).toContain('<html lang="en">');
+    expect(send.mock.calls[0][0]).toContain('content="Generic description"');
+    expect(send.mock.calls[0][0]).not.toContain('Описание');
+    expect(next).not.toHaveBeenCalled();
+    expect(read.mock.calls.some(([path]) => path.endsWith('/ru/index.html'))).toBe(false);
+  });
+
   it('serves the description of a public route', () => {
     expect(
       getResponseBody({
