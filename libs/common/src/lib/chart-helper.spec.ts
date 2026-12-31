@@ -1,4 +1,9 @@
-import { getTooltipOptions, transformTickToAbbreviation } from './chart-helper';
+import {
+  formatGroupedDate,
+  getTooltipOptions,
+  transformTickToAbbreviation
+} from './chart-helper';
+import { getDateFnsLocale } from './helper';
 
 describe('getTooltipOptions', () => {
   const getLabel = ({
@@ -95,5 +100,55 @@ describe('transformTickToAbbreviation', () => {
     expect(
       transformTickToAbbreviation({ locale: 'en-US', value: 1200500 })
     ).toBe('1.2005M');
+  });
+});
+
+describe('localized chart dates', () => {
+  const date = new Date(2026, 0, 15, 12).getTime();
+
+  it.each(['en-US', 'it-IT', 'ru-RU'])(
+    'formats the monthly tooltip in %s',
+    (locale) => {
+      const expected = new Intl.DateTimeFormat(locale, {
+        month: 'long',
+        year: 'numeric'
+      }).format(date);
+      expect(formatGroupedDate({ date, groupBy: 'month', locale })).toBe(
+        expected
+      );
+
+      const { callbacks } = getTooltipOptions({ groupBy: 'month', locale });
+      expect(
+        (callbacks?.title as (contexts: unknown) => string)([
+          { parsed: { x: date, y: 1 }, label: 'fallback' }
+        ])
+      ).toBe(expected);
+    }
+  );
+
+  it('uses the Russian date-fns locale', () => {
+    expect(getDateFnsLocale('ru')?.code).toBe('ru');
+  });
+
+  it('preserves the year format and ungrouped tooltip label', () => {
+    expect(formatGroupedDate({ date, groupBy: 'year', locale: 'ru-RU' })).toBe(
+      '2026'
+    );
+    const { callbacks } = getTooltipOptions({ locale: 'ru-RU' });
+    expect(
+      (callbacks?.title as (contexts: unknown) => string)([
+        { parsed: { x: date, y: 1 }, label: 'original date' }
+      ])
+    ).toBe('original date');
+  });
+
+  it('formats Russian numeric tooltip values without changing precision', () => {
+    const { callbacks } = getTooltipOptions({ locale: 'ru-RU', unit: '%' });
+    expect(
+      (callbacks?.label as (context: unknown) => string)({
+        dataset: { label: 'Performance' },
+        parsed: { x: date, y: -1234.5 }
+      })
+    ).toBe('Performance: -1\u00a0234,50 %');
   });
 });
