@@ -121,3 +121,39 @@ test('NG qualification enables dedicated workspace and PostgreSQL environments',
 
   assert.doesNotMatch(concurrency, /ng_qualification: true/);
 });
+
+test('localization qualification gates workspace and native image export', () => {
+  const catalogs = workflow.indexOf('name: Qualify localization catalogs');
+  const workspace = workflow.indexOf('name: Qualify workspace');
+  const image = workflow.indexOf('name: Build Ghostfolio-NG architecture image');
+  const artifacts = workflow.indexOf('name: Audit localized Docker artifacts');
+  const smoke = workflow.indexOf('name: Run Ghostfolio-NG runtime smoke test');
+  const exported = workflow.indexOf('name: Export qualified Docker image');
+
+  assert.ok(catalogs >= 0 && catalogs < workspace);
+  assert.ok(image >= 0 && image < artifacts && artifacts < smoke && smoke < exported);
+  const catalogGate = workflow.slice(catalogs, workspace);
+  for (const command of [
+    'python3 scripts/audit-ng-localization.py',
+    "python3 -m unittest discover -s scripts -p 'test_ng_localization.py'",
+    'python3 scripts/test-ibkr-preview-i18n.py',
+    'scripts/audit-ng-build.test.mjs',
+    'scripts/package-ng-client-assets.test.mjs'
+  ]) {
+    assert.ok(catalogGate.includes(command), command);
+  }
+  const imageGate = workflow.slice(artifacts, smoke);
+  for (const command of [
+    'set -euo pipefail',
+    'docker create "$IMAGE:$TAG"',
+    'docker cp "$container_id:/ghostfolio/apps/client"',
+    'docker cp "$container_id:/ghostfolio/apps/api/assets/locales"',
+    'node scripts/audit-ng-build.mjs "$audit_dir/client"',
+    'node scripts/package-ng-client-assets.mjs "$audit_dir/client" --audit-only',
+    'diff -r apps/client/src/locales "$audit_dir/locales"',
+    'trap cleanup EXIT'
+  ]) {
+    assert.ok(imageGate.includes(command), command);
+  }
+  assert.doesNotMatch(catalogGate + imageGate, /continue-on-error|if: always\(\)/);
+});
