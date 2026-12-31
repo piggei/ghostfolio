@@ -35,7 +35,7 @@
       </trans-unit>
       <trans-unit id="104509087727626192" datatype="html">
         <source>Currency Performance</source>
-        <target state="new">Currency Performance</target>
+        <target state="translated">Доходность от изменения валютных курсов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">218</context>
@@ -71,7 +71,7 @@
       </trans-unit>
       <trans-unit id="1071721880474488785" datatype="html">
         <source>Import</source>
-        <target state="new">Import</target>
+        <target state="translated">Импорт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.html</context>
           <context context-type="linenumber">196</context>
@@ -139,7 +139,7 @@
       </trans-unit>
       <trans-unit id="1111435290645444471" datatype="html">
         <source>Update activity</source>
-        <target state="new">Update activity</target>
+        <target state="translated">Изменить операцию</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">10</context>
@@ -331,7 +331,7 @@
       </trans-unit>
       <trans-unit id="1274567513688786374" datatype="html">
         <source>Ghostfolio X-ray uses static analysis to uncover potential issues and risks in the portfolio.</source>
-        <target state="new">Ghostfolio X-ray uses static analysis to uncover potential issues and risks in the portfolio.</target>
+        <target state="translated">Ghostfolio X-ray использует статический анализ для выявления потенциальных проблем и рисков в портфеле.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.html</context>
           <context context-type="linenumber">7</context>
@@ -471,7 +471,7 @@
       </trans-unit>
       <trans-unit id="1440519383036502539" datatype="html">
         <source>Current Streak</source>
-        <target state="new">Current Streak</target>
+        <target state="translated">Текущая серия</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">525</context>
@@ -651,7 +651,7 @@
       </trans-unit>
       <trans-unit id="1599232533055023845" datatype="html">
         <source>Unit Price</source>
-        <target state="new">Unit Price</target>
+        <target state="translated">Цена за единицу</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">190</context>
@@ -663,7 +663,7 @@
       </trans-unit>
       <trans-unit id="1600023202562292052" datatype="html">
         <source>Close Holding</source>
-        <target state="new">Close Holding</target>
+        <target state="translated">Закрыть позицию</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.html</context>
           <context context-type="linenumber">469</context>
@@ -671,7 +671,7 @@
       </trans-unit>
       <trans-unit id="1605678350626749943" datatype="html">
         <source>Absolute Asset Performance</source>
-        <target state="new">Absolute Asset Performance</target>
+        <target state="translated">Абсолютный результат по активу</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">157</context>
@@ -711,7 +711,7 @@
       </trans-unit>
       <trans-unit id="1643550403192555232" datatype="html">
         <source>By Holding</source>
-        <target state="new">By Holding</target>
+        <target state="translated">По позициям</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">106</context>
@@ -843,7 +843,7 @@
       </trans-unit>
       <trans-unit id="1817902710689724227" datatype="html">
         <source>Import Activities</source>
-        <target state="new">Import Activities</target>
+        <target state="translated">Импорт операций</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts</context>
           <context context-type="linenumber">165</context>
@@ -879,7 +879,7 @@
       </trans-unit>
       <trans-unit id="1859131936150262113" datatype="html">
         <source>Inactive</source>
-        <target state="new">Inactive</target>
+        <target state="translated">Неактивно</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.html</context>
           <context context-type="linenumber">95</context>
@@ -1015,7 +1015,7 @@
       </trans-unit>
       <trans-unit id="2003818202621229370" datatype="html">
         <source>Sustainable retirement income</source>
-        <target state="new">Sustainable retirement income</target>
+        <target state="translated">Устойчивый доход на пенсии</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/fire/fire-page.html</context>
           <context context-type="linenumber">42</context>
@@ -1111,7 +1111,7 @@
       </trans-unit>
       <trans-unit id="2067863610333602482" datatype="html">
         <source>Minimum Price</source>
-        <target state="new">Minimum Price</target>
+        <target state="translated">Минимальная цена</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.html</context>
           <context context-type="linenumber">138</context>
@@ -1147,7 +1147,7 @@
       </trans-unit>
       <trans-unit id="2105957921933737059" datatype="html">
         <source>Excluded from Analysis</source>
-        <target state="new">Excluded from Analysis</target>
+        <target state="translated">Исключено из анализа</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">374</context>
@@ -1199,7 +1199,7 @@
       </trans-unit>
       <trans-unit id="2149165958319691680" datatype="html">
         <source>Buy</source>
-        <target state="new">Buy</target>
+        <target state="translated">Покупка</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">43</context>
@@ -1299,7 +1299,7 @@
       </trans-unit>
       <trans-unit id="2228771480313313055" datatype="html">
         <source>AI-assisted import</source>
-        <target state="new">AI-assisted import</target>
+        <target state="translated">Импорт с помощью ИИ</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.html</context>
           <context context-type="linenumber">97</context>
@@ -1703,7 +1703,7 @@
       </trans-unit>
       <trans-unit id="2598036136305355831" datatype="html">
         <source>Time in Market</source>
-        <target state="new">Time in Market</target>
+        <target state="translated">Время на рынке</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">3</context>
@@ -1787,7 +1787,7 @@
       </trans-unit>
       <trans-unit id="2647097511076811769" datatype="html">
         <source>Other Markets</source>
-        <target state="new">Other Markets</target>
+        <target state="translated">Прочие рынки</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">243</context>
@@ -1815,7 +1815,7 @@
       </trans-unit>
       <trans-unit id="2666668717343771434" datatype="html">
         <source>Allocations</source>
-        <target state="new">Allocations</target>
+        <target state="translated">Распределение активов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">4</context>
@@ -1855,7 +1855,7 @@
       </trans-unit>
       <trans-unit id="2674923893812666804" datatype="html">
         <source>out of</source>
-        <target state="new">out of</target>
+        <target state="translated">из</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.html</context>
           <context context-type="linenumber">66</context>
@@ -1863,7 +1863,7 @@
       </trans-unit>
       <trans-unit id="2678116732907988505" datatype="html">
         <source>Approximation based on the top holdings of each ETF</source>
-        <target state="new">Approximation based on the top holdings of each ETF</target>
+        <target state="translated">Приблизительная оценка на основе крупнейших позиций каждого ETF</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">343</context>
@@ -2023,7 +2023,7 @@
       </trans-unit>
       <trans-unit id="2826581353496868063" datatype="html">
         <source>Language</source>
-        <target state="new">Language</target>
+        <target state="translated">Язык</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">70</context>
@@ -2083,7 +2083,7 @@
       </trans-unit>
       <trans-unit id="293512063893966488" datatype="html">
         <source>Annualized Performance</source>
-        <target state="new">Annualized Performance</target>
+        <target state="translated">Доходность в годовом выражении</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">452</context>
@@ -2123,7 +2123,7 @@
       </trans-unit>
       <trans-unit id="2948175671993825247" datatype="html">
         <source>Analysis</source>
-        <target state="new">Analysis</target>
+        <target state="translated">Анализ</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">2</context>
@@ -2227,7 +2227,7 @@
       </trans-unit>
       <trans-unit id="3014406080070038652" datatype="html">
         <source>Biometric Authentication</source>
-        <target state="new">Biometric Authentication</target>
+        <target state="translated">Биометрическая аутентификация</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">288</context>
@@ -2235,7 +2235,7 @@
       </trans-unit>
       <trans-unit id="3045345384616728418" datatype="html">
         <source>By Platform</source>
-        <target state="new">By Platform</target>
+        <target state="translated">По платформам</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">43</context>
@@ -2295,7 +2295,7 @@
       </trans-unit>
       <trans-unit id="317298331587354132" datatype="html">
         <source>One-time fee, annual account fees</source>
-        <target state="new">One-time fee, annual account fees</target>
+        <target state="translated">Разовая комиссия, ежегодные комиссии за обслуживание счёта</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">33</context>
@@ -2371,7 +2371,7 @@
       </trans-unit>
       <trans-unit id="3297368978787046560" datatype="html">
         <source>Stocks, ETFs, bonds, cryptocurrencies, commodities</source>
-        <target state="new">Stocks, ETFs, bonds, cryptocurrencies, commodities</target>
+        <target state="translated">Акции, ETF, облигации, криптовалюты, сырьевые товары</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">25</context>
@@ -2655,7 +2655,7 @@
       </trans-unit>
       <trans-unit id="3568940932272598597" datatype="html">
         <source>Bottom</source>
-        <target state="new">Bottom</target>
+        <target state="translated">Худшие</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">389</context>
@@ -2703,7 +2703,7 @@
       </trans-unit>
       <trans-unit id="3643912586250780865" datatype="html">
         <source>Holding</source>
-        <target state="new">Holding</target>
+        <target state="translated">Позиция</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.html</context>
           <context context-type="linenumber">33</context>
@@ -2731,7 +2731,7 @@
       </trans-unit>
       <trans-unit id="366169681580494481" datatype="html">
         <source>Performance with currency effect</source>
-        <target state="new">Performance with currency effect</target>
+        <target state="translated">Доходность с учётом валютного эффекта</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">125</context>
@@ -2847,7 +2847,7 @@
       </trans-unit>
       <trans-unit id="3796488546909223546" datatype="html">
         <source>Absolute Currency Performance</source>
-        <target state="new">Absolute Currency Performance</target>
+        <target state="translated">Абсолютный результат от изменения валютных курсов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">194</context>
@@ -2879,7 +2879,7 @@
       </trans-unit>
       <trans-unit id="385370743150031888" datatype="html">
         <source>Presenter View</source>
-        <target state="new">Presenter View</target>
+        <target state="translated">Режим презентации</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">253</context>
@@ -2911,7 +2911,7 @@
       </trans-unit>
       <trans-unit id="3892161059518616136" datatype="html">
         <source>Dark</source>
-        <target state="new">Dark</target>
+        <target state="translated">Тёмная</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">244</context>
@@ -2967,7 +2967,7 @@
       </trans-unit>
       <trans-unit id="3970743474991126664" datatype="html">
         <source>By Country</source>
-        <target state="new">By Country</target>
+        <target state="translated">По странам</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">269</context>
@@ -3031,7 +3031,7 @@
       </trans-unit>
       <trans-unit id="4022507644751907059" datatype="html">
         <source>Manage Asset Profile</source>
-        <target state="new">Manage Asset Profile</target>
+        <target state="translated">Управление профилем актива</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.html</context>
           <context context-type="linenumber">496</context>
@@ -3083,7 +3083,7 @@
       </trans-unit>
       <trans-unit id="4047492371613211663" datatype="html">
         <source>Sign in with fingerprint</source>
-        <target state="new">Sign in with fingerprint</target>
+        <target state="translated">Вход по отпечатку пальца</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">290</context>
@@ -3119,7 +3119,7 @@
       </trans-unit>
       <trans-unit id="4072809765904753879" datatype="html">
         <source>Absolute Net Performance</source>
-        <target state="new">Absolute Net Performance</target>
+        <target state="translated">Абсолютный результат после вычета расходов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">136</context>
@@ -3131,7 +3131,7 @@
       </trans-unit>
       <trans-unit id="4086606389696938932" datatype="html">
         <source>Account</source>
-        <target state="new">Account</target>
+        <target state="translated">Счёт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.component.ts</context>
           <context context-type="linenumber">105</context>
@@ -3175,7 +3175,7 @@
       </trans-unit>
       <trans-unit id="413116577994876478" datatype="html">
         <source>Light</source>
-        <target state="new">Light</target>
+        <target state="translated">Светлая</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">243</context>
@@ -3323,7 +3323,7 @@
       </trans-unit>
       <trans-unit id="4307523302777915144" datatype="html">
         <source>Protection for sensitive information like absolute performances and quantity values</source>
-        <target state="new">Protection for sensitive information like absolute performances and quantity values</target>
+        <target state="translated">Защита конфиденциальных данных, таких как абсолютные финансовые результаты и количество активов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">255</context>
@@ -3331,7 +3331,7 @@
       </trans-unit>
       <trans-unit id="4310394964982912017" datatype="html">
         <source>Close Account</source>
-        <target state="new">Close Account</target>
+        <target state="translated">Закрыть аккаунт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">443</context>
@@ -3427,7 +3427,7 @@
       </trans-unit>
       <trans-unit id="4347553215219271086" datatype="html">
         <source>Select File</source>
-        <target state="new">Select File</target>
+        <target state="translated">Выбрать файл</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.html</context>
           <context context-type="linenumber">22</context>
@@ -3599,7 +3599,7 @@
       </trans-unit>
       <trans-unit id="4489207161748215824" datatype="html">
         <source>For security reasons, please delete all activities and accounts first before your Ghostfolio account can be closed.</source>
-        <target state="new">For security reasons, please delete all activities and accounts first before your Ghostfolio account can be closed.</target>
+        <target state="translated">В целях безопасности перед закрытием аккаунта Ghostfolio необходимо удалить все операции и счета.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">434</context>
@@ -3667,7 +3667,7 @@
       </trans-unit>
       <trans-unit id="4558422042251216201" datatype="html">
         <source>Zen Mode</source>
-        <target state="new">Zen Mode</target>
+        <target state="translated">Режим дзен</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">271</context>
@@ -3703,7 +3703,7 @@
       </trans-unit>
       <trans-unit id="457461496511383061" datatype="html">
         <source>Longest Streak</source>
-        <target state="new">Longest Streak</target>
+        <target state="translated">Самая длинная серия</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">534</context>
@@ -3811,7 +3811,7 @@
       </trans-unit>
       <trans-unit id="4632243449121794584" datatype="html">
         <source>By Account</source>
-        <target state="new">By Account</target>
+        <target state="translated">По счетам</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">291</context>
@@ -3895,7 +3895,7 @@
       </trans-unit>
       <trans-unit id="4798457301875181136" datatype="html">
         <source>Market Data</source>
-        <target state="new">Market Data</target>
+        <target state="translated">Рыночные данные</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.html</context>
           <context context-type="linenumber">428</context>
@@ -3963,7 +3963,7 @@
       </trans-unit>
       <trans-unit id="4851909424194643897" datatype="html">
         <source>Absolute Gross Performance</source>
-        <target state="new">Absolute Gross Performance</target>
+        <target state="translated">Абсолютный результат до вычета расходов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">88</context>
@@ -3983,7 +3983,7 @@
       </trans-unit>
       <trans-unit id="4881880242577556" datatype="html">
         <source>Sell</source>
-        <target state="new">Sell</target>
+        <target state="translated">Продажа</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">57</context>
@@ -4003,7 +4003,7 @@
       </trans-unit>
       <trans-unit id="4893616715766810081" datatype="html">
         <source>No data available</source>
-        <target state="new">No data available</target>
+        <target state="translated">Нет доступных данных</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">255</context>
@@ -4059,7 +4059,7 @@
       </trans-unit>
       <trans-unit id="4930506384627295710" datatype="html">
         <source>Settings</source>
-        <target state="new">Settings</target>
+        <target state="translated">Настройки</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">2</context>
@@ -4079,7 +4079,7 @@
       </trans-unit>
       <trans-unit id="4931386094893319473" datatype="html">
         <source>By ETF Holding</source>
-        <target state="new">By ETF Holding</target>
+        <target state="translated">По активам в составе ETF</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">336</context>
@@ -4087,7 +4087,7 @@
       </trans-unit>
       <trans-unit id="4939001214826529053" datatype="html">
         <source>Calculator</source>
-        <target state="new">Calculator</target>
+        <target state="translated">Калькулятор</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/fire/fire-page.html</context>
           <context context-type="linenumber">7</context>
@@ -4095,7 +4095,7 @@
       </trans-unit>
       <trans-unit id="4941836956820527118" datatype="html">
         <source>Do you really want to close your Ghostfolio account?</source>
-        <target state="new">Do you really want to close your Ghostfolio account?</target>
+        <target state="translated">Вы действительно хотите закрыть свой аккаунт Ghostfolio?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.component.ts</context>
           <context context-type="linenumber">333</context>
@@ -4111,7 +4111,7 @@
       </trans-unit>
       <trans-unit id="4945362562621747155" datatype="html">
         <source>Proportion of Net Worth</source>
-        <target state="new">Proportion of Net Worth</target>
+        <target state="translated">Доля чистого капитала</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">15</context>
@@ -4135,7 +4135,7 @@
       </trans-unit>
       <trans-unit id="4980697492087090765" datatype="html">
         <source>Total Assets</source>
-        <target state="new">Total Assets</target>
+        <target state="translated">Всего активов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">202</context>
@@ -4143,7 +4143,7 @@
       </trans-unit>
       <trans-unit id="4985580900729034424" datatype="html">
         <source>Mortgages, personal loans, credit cards</source>
-        <target state="new">Mortgages, personal loans, credit cards</target>
+        <target state="translated">Ипотека, потребительские кредиты, кредитные карты</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">57</context>
@@ -4151,7 +4151,7 @@
       </trans-unit>
       <trans-unit id="4993097165849036956" datatype="html">
         <source>Buying Power</source>
-        <target state="new">Buying Power</target>
+        <target state="translated">Покупательная способность</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">342</context>
@@ -4159,7 +4159,7 @@
       </trans-unit>
       <trans-unit id="5003799027167349722" datatype="html">
         <source>Liabilities</source>
-        <target state="new">Liabilities</target>
+        <target state="translated">Обязательства</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">405</context>
@@ -4171,7 +4171,7 @@
       </trans-unit>
       <trans-unit id="5004550577313573215" datatype="html">
         <source>Total amount</source>
-        <target state="new">Total amount</target>
+        <target state="translated">Общая сумма</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">91</context>
@@ -4299,7 +4299,7 @@
       </trans-unit>
       <trans-unit id="5053948923184155554" datatype="html">
         <source>Average Unit Price</source>
-        <target state="new">Average Unit Price</target>
+        <target state="translated">Средняя цена за единицу</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.component.ts</context>
           <context context-type="linenumber">152</context>
@@ -4427,7 +4427,7 @@
       </trans-unit>
       <trans-unit id="5176578390795646240" datatype="html">
         <source>thereof Dividend Performance</source>
-        <target state="new">thereof Dividend Performance</target>
+        <target state="translated">В том числе доходность от дивидендов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">185</context>
@@ -4439,7 +4439,7 @@
       </trans-unit>
       <trans-unit id="5180854365496977862" datatype="html">
         <source>Update Cash Balance</source>
-        <target state="new">Update Cash Balance</target>
+        <target state="translated">Обновить остаток денежных средств</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">91</context>
@@ -4499,7 +4499,7 @@
       </trans-unit>
       <trans-unit id="5202474511401349610" datatype="html">
         <source>By Asset Class</source>
-        <target state="new">By Asset Class</target>
+        <target state="translated">По классам активов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">84</context>
@@ -4751,7 +4751,7 @@
       </trans-unit>
       <trans-unit id="5376727317218692773" datatype="html">
         <source>Report Data Glitch</source>
-        <target state="new">Report Data Glitch</target>
+        <target state="translated">Сообщить об ошибке в данных</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.html</context>
           <context context-type="linenumber">482</context>
@@ -4795,7 +4795,7 @@
       </trans-unit>
       <trans-unit id="5403336912114537863" datatype="html">
         <source>Please set the amount of your emergency fund.</source>
-        <target state="new">Please set the amount of your emergency fund.</target>
+        <target state="translated">Укажите размер резервного фонда.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.ts</context>
           <context context-type="linenumber">176</context>
@@ -4851,7 +4851,7 @@
       </trans-unit>
       <trans-unit id="54566436799650845" datatype="html">
         <source>Base Currency</source>
-        <target state="new">Base Currency</target>
+        <target state="translated">Базовая валюта</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">14</context>
@@ -4867,7 +4867,7 @@
       </trans-unit>
       <trans-unit id="5476411008332808987" datatype="html">
         <source>By Currency</source>
-        <target state="new">By Currency</target>
+        <target state="translated">По валютам</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">62</context>
@@ -5107,7 +5107,7 @@
       </trans-unit>
       <trans-unit id="572144971466916440" datatype="html">
         <source>Derived from the portfolio you are viewing</source>
-        <target state="new">Derived from the portfolio you are viewing</target>
+        <target state="translated">На основе просматриваемого портфеля</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">31</context>
@@ -5115,7 +5115,7 @@
       </trans-unit>
       <trans-unit id="5724720497710437101" datatype="html">
         <source>Oops! There was an error setting up biometric authentication.</source>
-        <target state="new">Oops! There was an error setting up biometric authentication.</target>
+        <target state="translated">Не удалось настроить биометрическую аутентификацию.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.component.ts</context>
           <context context-type="linenumber">468</context>
@@ -5239,7 +5239,7 @@
       </trans-unit>
       <trans-unit id="5820004732096162369" datatype="html">
         <source>Revenue for lending out money</source>
-        <target state="new">Revenue for lending out money</target>
+        <target state="translated">Доход от предоставления денег взаймы</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">49</context>
@@ -5247,7 +5247,7 @@
       </trans-unit>
       <trans-unit id="5834699998566428689" datatype="html">
         <source>Maximum Price</source>
-        <target state="new">Maximum Price</target>
+        <target state="translated">Максимальная цена</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.html</context>
           <context context-type="linenumber">157</context>
@@ -5279,7 +5279,7 @@
       </trans-unit>
       <trans-unit id="5846710799659551429" datatype="html">
         <source>Copy portfolio data to clipboard for AI prompt</source>
-        <target state="new">Copy portfolio data to clipboard for AI prompt</target>
+        <target state="translated">Скопировать данные портфеля в буфер обмена для запроса к ИИ</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">42</context>
@@ -5323,7 +5323,7 @@
       </trans-unit>
       <trans-unit id="5898670583267408093" datatype="html">
         <source>By Market</source>
-        <target state="new">By Market</target>
+        <target state="translated">По рынкам</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">174</context>
@@ -5375,7 +5375,7 @@
       </trans-unit>
       <trans-unit id="5940479294111486613" datatype="html">
         <source>Invested Capital</source>
-        <target state="new">Invested Capital</target>
+        <target state="translated">Инвестированный капитал</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.html</context>
           <context context-type="linenumber">183</context>
@@ -5507,7 +5507,7 @@
       </trans-unit>
       <trans-unit id="6077108904130724618" datatype="html">
         <source>Export Data</source>
-        <target state="new">Export Data</target>
+        <target state="translated">Экспорт данных</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">358</context>
@@ -5555,7 +5555,7 @@
       </trans-unit>
       <trans-unit id="6131560364436366828" datatype="html">
         <source>Apply current market price</source>
-        <target state="new">Apply current market price</target>
+        <target state="translated">Применить текущую рыночную цену</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">221</context>
@@ -5571,7 +5571,7 @@
       </trans-unit>
       <trans-unit id="616064537937996961" datatype="html">
         <source>Auto</source>
-        <target state="new">Auto</target>
+        <target state="translated">Автоматически</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.component.ts</context>
           <context context-type="linenumber">84</context>
@@ -5667,7 +5667,7 @@
       </trans-unit>
       <trans-unit id="6268497822578092660" datatype="html">
         <source>Sneak peek at upcoming functionality</source>
-        <target state="new">Sneak peek at upcoming functionality</target>
+        <target state="translated">Предварительный доступ к будущим функциям</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">309</context>
@@ -5735,7 +5735,7 @@
       </trans-unit>
       <trans-unit id="6293970137138896363" datatype="html">
         <source>Top</source>
-        <target state="new">Top</target>
+        <target state="translated">Лучшие</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">336</context>
@@ -5759,7 +5759,7 @@
       </trans-unit>
       <trans-unit id="6337822466854281629" datatype="html">
         <source>Distraction-free experience for turbulent times</source>
-        <target state="new">Distraction-free experience for turbulent times</target>
+        <target state="translated">Интерфейс без отвлекающих элементов в периоды нестабильности</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">273</context>
@@ -5915,7 +5915,7 @@
       </trans-unit>
       <trans-unit id="6497317414838585777" datatype="html">
         <source>Distribution of corporate earnings</source>
-        <target state="new">Distribution of corporate earnings</target>
+        <target state="translated">Распределение прибыли компании</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">41</context>
@@ -6175,7 +6175,7 @@
       </trans-unit>
       <trans-unit id="6718675045548890054" datatype="html">
         <source>Select Activities</source>
-        <target state="new">Select Activities</target>
+        <target state="translated">Выбрать операции</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.html</context>
           <context context-type="linenumber">123</context>
@@ -6215,7 +6215,7 @@
       </trans-unit>
       <trans-unit id="6762504134540024018" datatype="html">
         <source>Quantity</source>
-        <target state="new">Quantity</target>
+        <target state="translated">Количество</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.html</context>
           <context context-type="linenumber">168</context>
@@ -6239,7 +6239,7 @@
       </trans-unit>
       <trans-unit id="6762743264882388498" datatype="html">
         <source>Monthly</source>
-        <target state="new">Monthly</target>
+        <target state="translated">Ежемесячно</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.component.ts</context>
           <context context-type="linenumber">101</context>
@@ -6411,7 +6411,7 @@
       </trans-unit>
       <trans-unit id="6923918313254424829" datatype="html">
         <source>rules align with the portfolio.</source>
-        <target state="new">rules align with the portfolio.</target>
+        <target state="translated">правил выполняются в портфеле.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.html</context>
           <context context-type="linenumber">68</context>
@@ -6467,7 +6467,7 @@
       </trans-unit>
       <trans-unit id="6966271594418371336" datatype="html">
         <source>Emerging Markets</source>
-        <target state="new">Emerging Markets</target>
+        <target state="translated">Развивающиеся рынки</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">232</context>
@@ -6519,7 +6519,7 @@
       </trans-unit>
       <trans-unit id="699590710757792843" datatype="html">
         <source>Regions</source>
-        <target state="new">Regions</target>
+        <target state="translated">Регионы</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">197</context>
@@ -6651,7 +6651,7 @@
       </trans-unit>
       <trans-unit id="7109040016560023658" datatype="html">
         <source>Open Duck.ai</source>
-        <target state="new">Open Duck.ai</target>
+        <target state="translated">Открыть Duck.ai</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.component.ts</context>
           <context context-type="linenumber">212</context>
@@ -6695,7 +6695,7 @@
       </trans-unit>
       <trans-unit id="7172024491891757913" datatype="html">
         <source>Select Holding</source>
-        <target state="new">Select Holding</target>
+        <target state="translated">Выбрать позицию</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.html</context>
           <context context-type="linenumber">20</context>
@@ -6755,7 +6755,7 @@
       </trans-unit>
       <trans-unit id="7224997887539831269" datatype="html">
         <source>Oops! Something went wrong.</source>
-        <target state="new">Oops! Something went wrong.</target>
+        <target state="translated">Что-то пошло не так.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.component.ts</context>
           <context context-type="linenumber">319</context>
@@ -6779,7 +6779,7 @@
       </trans-unit>
       <trans-unit id="72640258012696878" datatype="html">
         <source>Import Dividends</source>
-        <target state="new">Import Dividends</target>
+        <target state="translated">Импорт дивидендов</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts</context>
           <context context-type="linenumber">245</context>
@@ -7015,7 +7015,7 @@
       </trans-unit>
       <trans-unit id="7462039419171681274" datatype="html">
         <source>By ETF Provider</source>
-        <target state="new">By ETF Provider</target>
+        <target state="translated">По провайдерам ETF</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">311</context>
@@ -7039,7 +7039,7 @@
       </trans-unit>
       <trans-unit id="749104632257292438" datatype="html">
         <source>Powered by third-party AI providers</source>
-        <target state="new">Powered by third-party AI providers</target>
+        <target state="translated">На основе сторонних сервисов ИИ</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">327</context>
@@ -7059,7 +7059,7 @@
       </trans-unit>
       <trans-unit id="7500216440144530775" datatype="html">
         <source>Import has been completed</source>
-        <target state="new">Import has been completed</target>
+        <target state="translated">Импорт завершён</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts</context>
           <context context-type="linenumber">301</context>
@@ -7179,7 +7179,7 @@
       </trans-unit>
       <trans-unit id="7588205374923801261" datatype="html">
         <source>Performance Calculation</source>
-        <target state="new">Performance Calculation</target>
+        <target state="translated">Расчёт доходности</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">40</context>
@@ -7251,7 +7251,7 @@
       </trans-unit>
       <trans-unit id="7671845130083878280" datatype="html">
         <source>Ghostfolio AI is processing the file...</source>
-        <target state="new">Ghostfolio AI is processing the file...</target>
+        <target state="translated">Ghostfolio AI обрабатывает файл...</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts</context>
           <context context-type="linenumber">167</context>
@@ -7259,7 +7259,7 @@
       </trans-unit>
       <trans-unit id="7688524604816022346" datatype="html">
         <source>Do you really want to close this holding?</source>
-        <target state="new">Do you really want to close this holding?</target>
+        <target state="translated">Вы действительно хотите закрыть эту позицию?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/holding-detail-dialog/holding-detail-dialog.component.ts</context>
           <context context-type="linenumber">686</context>
@@ -7435,7 +7435,7 @@
       </trans-unit>
       <trans-unit id="775717789032174431" datatype="html">
         <source>Asset Performance</source>
-        <target state="new">Asset Performance</target>
+        <target state="translated">Доходность актива</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">176</context>
@@ -7495,7 +7495,7 @@
       </trans-unit>
       <trans-unit id="7803225195017107428" datatype="html">
         <source>thereof Dividend</source>
-        <target state="new">thereof Dividend</target>
+        <target state="translated">В том числе дивиденды</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">102</context>
@@ -7559,7 +7559,7 @@
       </trans-unit>
       <trans-unit id="7825231215382064101" datatype="html">
         <source>Change with currency effect</source>
-        <target state="new">Change with currency effect</target>
+        <target state="translated">Изменение с учётом валютного эффекта</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">109</context>
@@ -7567,7 +7567,7 @@
       </trans-unit>
       <trans-unit id="7826234236931647519" datatype="html">
         <source>AI prompt has been copied to the clipboard</source>
-        <target state="new">AI prompt has been copied to the clipboard</target>
+        <target state="translated">Запрос к ИИ скопирован в буфер обмена</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.component.ts</context>
           <context context-type="linenumber">211</context>
@@ -7615,7 +7615,7 @@
       </trans-unit>
       <trans-unit id="7886488678158186238" datatype="html">
         <source>Luxury items, real estate, private companies</source>
-        <target state="new">Luxury items, real estate, private companies</target>
+        <target state="translated">Предметы роскоши, недвижимость, непубличные компании</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/create-or-update-activity-dialog/create-or-update-activity-dialog.html</context>
           <context context-type="linenumber">73</context>
@@ -7675,7 +7675,7 @@
       </trans-unit>
       <trans-unit id="7933224491555830845" datatype="html">
         <source>Developed Markets</source>
-        <target state="new">Developed Markets</target>
+        <target state="translated">Развитые рынки</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">221</context>
@@ -7703,7 +7703,7 @@
       </trans-unit>
       <trans-unit id="7963559562180316948" datatype="html">
         <source>Do you really want to remove this sign in method?</source>
-        <target state="new">Do you really want to remove this sign in method?</target>
+        <target state="translated">Вы действительно хотите удалить этот способ входа?</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.component.ts</context>
           <context context-type="linenumber">419</context>
@@ -7711,7 +7711,7 @@
       </trans-unit>
       <trans-unit id="7964027719228566479" datatype="html">
         <source>By Continent</source>
-        <target state="new">By Continent</target>
+        <target state="translated">По континентам</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">152</context>
@@ -7727,7 +7727,7 @@
       </trans-unit>
       <trans-unit id="7969271348484693017" datatype="html">
         <source>Net Worth</source>
-        <target state="new">Net Worth</target>
+        <target state="translated">Чистый капитал</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/portfolio-summary/portfolio-summary.component.html</context>
           <context context-type="linenumber">426</context>
@@ -7759,7 +7759,7 @@
       </trans-unit>
       <trans-unit id="8036977202721714375" datatype="html">
         <source>Yearly</source>
-        <target state="new">Yearly</target>
+        <target state="translated">Ежегодно</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.component.ts</context>
           <context context-type="linenumber">102</context>
@@ -7815,7 +7815,7 @@
       </trans-unit>
       <trans-unit id="8055597157861644302" datatype="html">
         <source>Experimental Features</source>
-        <target state="new">Experimental Features</target>
+        <target state="translated">Экспериментальные функции</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">307</context>
@@ -8131,7 +8131,7 @@
       </trans-unit>
       <trans-unit id="8308132509772582313" datatype="html">
         <source>Adjust the rules below and set custom thresholds to align with a personal investment strategy.</source>
-        <target state="new">Adjust the rules below and set custom thresholds to align with a personal investment strategy.</target>
+        <target state="translated">Настройте приведённые ниже правила и задайте собственные пороговые значения в соответствии с вашей инвестиционной стратегией.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/x-ray/x-ray-page.component.html</context>
           <context context-type="linenumber">12</context>
@@ -8147,7 +8147,7 @@
       </trans-unit>
       <trans-unit id="8330037678926820011" datatype="html">
         <source>The content of your file will be processed by third-party AI providers. Please remove any personal data before uploading.</source>
-        <target state="new">The content of your file will be processed by third-party AI providers. Please remove any personal data before uploading.</target>
+        <target state="translated">Содержимое файла будет обработано сторонними сервисами ИИ. Перед загрузкой удалите все персональные данные.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts</context>
           <context context-type="linenumber">168</context>
@@ -8227,7 +8227,7 @@
       </trans-unit>
       <trans-unit id="8423347267877569584" datatype="html">
         <source>Select Dividends</source>
-        <target state="new">Select Dividends</target>
+        <target state="translated">Выбрать дивиденды</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.html</context>
           <context context-type="linenumber">121</context>
@@ -8295,7 +8295,7 @@
       </trans-unit>
       <trans-unit id="848497846891931418" datatype="html">
         <source>Importing data...</source>
-        <target state="new">Importing data...</target>
+        <target state="translated">Импорт данных...</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts</context>
           <context context-type="linenumber">290</context>
@@ -8363,7 +8363,7 @@
       </trans-unit>
       <trans-unit id="8555430830140981847" datatype="html">
         <source>Danger Zone</source>
-        <target state="new">Danger Zone</target>
+        <target state="translated">Опасная зона</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">367</context>
@@ -8467,7 +8467,7 @@
       </trans-unit>
       <trans-unit id="8664947843178872012" datatype="html">
         <source>Close Account</source>
-        <target state="new">Close Account</target>
+        <target state="translated">Закрыть аккаунт</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">414</context>
@@ -8483,7 +8483,7 @@
       </trans-unit>
       <trans-unit id="8671234314555525900" datatype="html">
         <source>Appearance</source>
-        <target state="new">Appearance</target>
+        <target state="translated">Внешний вид</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">228</context>
@@ -8507,7 +8507,7 @@
       </trans-unit>
       <trans-unit id="8716714788752456736" datatype="html">
         <source>Load Dividends</source>
-        <target state="new">Load Dividends</target>
+        <target state="translated">Загрузить дивиденды</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.html</context>
           <context context-type="linenumber">71</context>
@@ -8543,7 +8543,7 @@
       </trans-unit>
       <trans-unit id="8744522689106625438" datatype="html">
         <source>By Sector</source>
-        <target state="new">By Sector</target>
+        <target state="translated">По отраслям</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
           <context context-type="linenumber">129</context>
@@ -8559,7 +8559,7 @@
       </trans-unit>
       <trans-unit id="8747033965522343128" datatype="html">
         <source>Copy AI prompt to clipboard for analysis</source>
-        <target state="new">Copy AI prompt to clipboard for analysis</target>
+        <target state="translated">Скопировать запрос к ИИ в буфер обмена для анализа</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">67</context>
@@ -8575,7 +8575,7 @@
       </trans-unit>
       <trans-unit id="8763985977445247551" datatype="html">
         <source>Validating data...</source>
-        <target state="new">Validating data...</target>
+        <target state="translated">Проверка данных...</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.component.ts</context>
           <context context-type="linenumber">410</context>
@@ -8615,7 +8615,7 @@
       </trans-unit>
       <trans-unit id="8856226707842477077" datatype="html">
         <source>Performance Timeline</source>
-        <target state="new">Performance Timeline</target>
+        <target state="translated">Динамика доходности</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
           <context context-type="linenumber">447</context>
@@ -8639,7 +8639,7 @@
       </trans-unit>
       <trans-unit id="8890553633144307762" datatype="html">
         <source>Back</source>
-        <target state="new">Back</target>
+        <target state="translated">Назад</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/import-activities-dialog/import-activities-dialog.html</context>
           <context context-type="linenumber">187</context>
@@ -9043,7 +9043,7 @@
       </trans-unit>
       <trans-unit id="9210529516601016341" datatype="html">
         <source>Date and number format</source>
-        <target state="new">Date and number format</target>
+        <target state="translated">Формат дат и чисел</target>
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
           <context context-type="linenumber">185</context>
@@ -10670,6 +10670,666 @@
         <context-group purpose="location">
           <context context-type="sourcefile">apps/client/src/app/components/financial-context/financial-context.html</context>
           <context context-type="linenumber">32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2176951232915772261" datatype="html">
+        <source>Traditional (Ghostfolio)</source>
+        <target state="translated">Традиционный (Ghostfolio)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">88</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1117462812167292254" datatype="html">
+        <source>Transfer information</source>
+        <target state="translated">Сведения о переводе</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">376</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1314795394712571903" datatype="html">
+        <source>Selected account</source>
+        <target state="translated">Выбранный счёт</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">84</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1389365686493259931" datatype="html">
+        <source>Cash and CSV guide (opens in a new tab)</source>
+        <target state="translated">Руководство по денежным средствам и CSV (откроется в новой вкладке)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1407560924967345762" datatype="html">
+        <source>Page</source>
+        <target state="translated">Страница</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">194</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="185723189276109603" datatype="html">
+        <source>Enter a positive amount.</source>
+        <target state="translated">Введите положительную сумму.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">147</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1947187602289377594" datatype="html">
+        <source>Import adds new cash movements to this account. Existing movements and financial activities are not overwritten. Import linked financial activities first.</source>
+        <target state="translated">При импорте на этот счёт добавляются новые движения денежных средств. Существующие движения и финансовые операции не перезаписываются. Сначала импортируйте связанные финансовые операции.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">209</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2014694668412418346" datatype="html">
+        <source>Export CSV</source>
+        <target state="translated">Экспорт CSV</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">58</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2099926152201934495" datatype="html">
+        <source>Row</source>
+        <target state="translated">Строка</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">132</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2412614725070327775" datatype="html">
+        <source>No cash transactions yet.</source>
+        <target state="translated">Движений денежных средств пока нет.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">403</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2455479180943655680" datatype="html">
+        <source>Unable to load cash transactions.</source>
+        <target state="translated">Не удалось загрузить движения денежных средств.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">134</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2869636265596901063" datatype="html">
+        <source>Actual cash balance</source>
+        <target state="translated">Фактический остаток денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">270</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3193976279273491157" datatype="html">
+        <source>Actions</source>
+        <target state="translated">Действия</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">334</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">356</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3200342440195656274" datatype="html">
+        <source>Insert</source>
+        <target state="translated">Добавить</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">304</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3507084280003273564" datatype="html">
+        <source>Consider this account's cash in analyses and allocations</source>
+        <target state="translated">Учитывать денежные средства на этом счёте при анализе и распределении активов</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">251</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3716680654015576467" datatype="html">
+        <source>Create an account before inserting a cash transaction.</source>
+        <target state="translated">Создайте счёт перед добавлением движения денежных средств.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/cash-activity-dialog.component.ts</context>
+          <context context-type="linenumber">40</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3883598964234233440" datatype="html">
+        <source>View linked operation</source>
+        <target state="translated">Просмотреть связанную операцию</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">373</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4241376129761716710" datatype="html">
+        <source>Reconciliation</source>
+        <target state="translated">Сверка</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">265</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">248</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/activities-page.component.ts</context>
+          <context context-type="linenumber">457</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/resources/glossary/resources-glossary.component.html</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/activities-table/activities-table.component.html</context>
+          <context context-type="linenumber">223</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4285804789642395818" datatype="html">
+        <source>Unable to process the cash CSV.</source>
+        <target state="translated">Не удалось обработать CSV с движениями денежных средств.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">411</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4305948505187761990" datatype="html">
+        <source>Unable to reload cash transactions. Reload the page and try again.</source>
+        <target state="translated">Не удалось повторно загрузить движения денежных средств. Обновите страницу и попробуйте ещё раз.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">445</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4810522151834649957" datatype="html">
+        <source>Already present</source>
+        <target state="translated">Уже существует</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">98</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">292</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5280218112746407598" datatype="html">
+        <source>New</source>
+        <target state="translated">Новые</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">290</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5547981558491672240" datatype="html">
+        <source>Close</source>
+        <target state="translated">Закрыть</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/cash-activity-dialog.component.ts</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5668201086160127531" datatype="html">
+        <source>Currency effect on performance</source>
+        <target state="translated">Влияние валютных курсов на доходность</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.html</context>
+          <context context-type="linenumber">219</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5848799802788400848" datatype="html">
+        <source>Unable to save. Reload the account and try again.</source>
+        <target state="translated">Не удалось сохранить. Обновите данные счёта и попробуйте ещё раз.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">435</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5901666886780057753" datatype="html">
+        <source>Insert movements</source>
+        <target state="translated">Добавить движения</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">224</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6622331332719930606" datatype="html">
+        <source>Minimum cash balance</source>
+        <target state="translated">Минимальный остаток денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">106</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6635136898822365582" datatype="html">
+        <source>Update Cash Balance by default for new activities</source>
+        <target state="translated">По умолчанию обновлять остаток денежных средств при добавлении новых операций</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">244</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6691810268713581510" datatype="html">
+        <source>Withdrawal</source>
+        <target state="translated">Вывод средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">264</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.ts</context>
+          <context context-type="linenumber">251</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/activities-page.component.ts</context>
+          <context context-type="linenumber">459</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/ui/src/lib/activities-table/activities-table.component.html</context>
+          <context context-type="linenumber">220</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6715381200666611312" datatype="html">
+        <source>First affected date</source>
+        <target state="translated">Первая затронутая дата</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">111</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="674128348870464219" datatype="html">
+        <source>Enter a positive amount. Withdrawals are subtracted automatically.</source>
+        <target state="translated">Введите положительную сумму. Суммы вывода вычитаются автоматически.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">320</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6894774542036311047" datatype="html">
+        <source>Enter the actual balance at this date. A reconciliation replaces the calculated balance; it is not an additional deposit.</source>
+        <target state="translated">Введите фактический остаток на эту дату. Сверка заменяет расчётный остаток и не является дополнительным пополнением.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">315</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6975029879144544698" datatype="html">
+        <source>This transfer has a matching entry in the other account. Use a new transfer to reverse it.</source>
+        <target state="translated">Этому переводу соответствует запись на другом счёте. Для его отмены создайте обратный перевод.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">26</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7000649363168371045" datatype="html">
+        <source>Save changes</source>
+        <target state="translated">Сохранить изменения</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">302</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7071426059085343634" datatype="html">
+        <source>Cash transaction</source>
+        <target state="translated">Движение денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/cash-activity-dialog.component.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7376690044124691144" datatype="html">
+        <source>New movements</source>
+        <target state="translated">Новые движения</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">97</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7507454494204582076" datatype="html">
+        <source>Show cash</source>
+        <target state="translated">Показать денежные средства</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/allocations/allocations-page.html</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7923700420698430993" datatype="html">
+        <source>Expected cash balance</source>
+        <target state="translated">Ожидаемый остаток денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">102</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8073098442107520381" datatype="html">
+        <source>More errors are present. Fix the file and preview it again.</source>
+        <target state="translated">Обнаружены дополнительные ошибки. Исправьте файл и повторите предварительный просмотр.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">124</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8151462925194582415" datatype="html">
+        <source>Transfer reference</source>
+        <target state="translated">Идентификатор перевода</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">22</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8192659182584513450" datatype="html">
+        <source>Net invested capital</source>
+        <target state="translated">Чистый инвестированный капитал</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/analysis/analysis-page.component.ts</context>
+          <context context-type="linenumber">117</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8539689055164073311" datatype="html">
+        <source>Cash Transactions</source>
+        <target state="translated">Движения денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9183163733233783857" datatype="html">
+        <source>Loading cash transactions…</source>
+        <target state="translated">Загрузка движений денежных средств…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/cash-management/cash-management.component.html</context>
+          <context context-type="linenumber">410</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5214883642943193877" datatype="html">
+        <source>Insert cash transaction</source>
+        <target state="translated">Добавить движение денежных средств</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/activities/activities-page.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1192111898662393172" datatype="html">
+        <source>Next period</source>
+        <target state="translated">Следующий период</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">91</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="146032589680248904" datatype="html">
+        <source>Period return calculated using Ghostfolio ROAI (return on average investment). Unavailable percentages are shown as a dash.</source>
+        <target state="translated">Доходность за период рассчитана по методу Ghostfolio ROAI (доходность средних инвестиций). Недоступные процентные значения отображаются в виде прочерка.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">166</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1512674408805303805" datatype="html">
+        <source>Daily</source>
+        <target state="translated">Ежедневно</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">20</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1893848480580927888" datatype="html">
+        <source>Calendar unit</source>
+        <target state="translated">Единица календаря</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">52</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2618910943006045137" datatype="html">
+        <source>Previous period</source>
+        <target state="translated">Предыдущий период</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">79</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4365132828048506079" datatype="html">
+        <source>Weekly</source>
+        <target state="translated">Еженедельно</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">29</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4905876234269399589" datatype="html">
+        <source>Loading calendar…</source>
+        <target state="translated">Загрузка календаря…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">102</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5148884741694416012" datatype="html">
+        <source>Period change</source>
+        <target state="translated">Изменение за период</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">157</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="599261299338968067" datatype="html">
+        <source>Last 30 days</source>
+        <target state="translated">Последние 30 дней</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">47</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6227291956598711151" datatype="html">
+        <source>Monthly</source>
+        <target state="translated">Ежемесячно</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">38</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6331903198105025974" datatype="html">
+        <source>Calendar view</source>
+        <target state="translated">Вид календаря</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7881587321477186559" datatype="html">
+        <source>No historical performance data available.</source>
+        <target state="translated">Исторические данные о доходности отсутствуют.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/portfolio-pnl-calendar/portfolio-pnl-calendar.component.html</context>
+          <context context-type="linenumber">105</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9070904295955121346" datatype="html">
+        <source> Replace Data </source>
+        <target state="translated"> Заменить данные </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/components/user-account-settings/user-account-settings.html</context>
+          <context context-type="linenumber">409,413</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1279657346672539085" datatype="html">
+        <source>Deviation details</source>
+        <target state="translated">Сведения об отклонениях</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">202</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1389467201711090519" datatype="html">
+        <source>Account values, holdings and cash cannot be reconciled. The allocation comparison is unavailable.</source>
+        <target state="translated">Не удалось согласовать стоимость счетов, позиции и денежные средства. Сравнение распределения активов недоступно.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">92</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="206912233070797860" datatype="html">
+        <source>Create a target to compare the actual asset allocation with your desired allocation.</source>
+        <target state="translated">Создайте цель, чтобы сравнить фактическое распределение активов с желаемым.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">60</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2215120771329635253" datatype="html">
+        <source>Moderate (60/40)</source>
+        <target state="translated">Умеренный (60/40)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/target-presets.ts</context>
+          <context context-type="linenumber">13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2434927374458229739" datatype="html">
+        <source>Total allocation drift</source>
+        <target state="translated">Общее отклонение распределения</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">123</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2603620551566373483" datatype="html">
+        <source>Targets</source>
+        <target state="translated">Цели</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">2</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.routes.ts</context>
+          <context context-type="linenumber">12</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">libs/common/src/lib/routes/routes.ts</context>
+          <context context-type="linenumber">220</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2628961601867476622" datatype="html">
+        <source>Actual</source>
+        <target state="translated">Фактическое</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">154</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">210</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2983995128934049177" datatype="html">
+        <source>No target configured yet</source>
+        <target state="translated">Цели ещё не настроены</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3320457525737616436" datatype="html">
+        <source>Comparing the selected account with the global portfolio target.</source>
+        <target state="translated">Сравнение выбранного счёта с общей целью портфеля.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">45</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3415352235608266819" datatype="html">
+        <source>Allowed deviation</source>
+        <target state="translated">Допустимое отклонение</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/target-configuration-dialog.component.html</context>
+          <context context-type="linenumber">54</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3951507582953079153" datatype="html">
+        <source>Allowed deviation:</source>
+        <target state="translated">Допустимое отклонение:</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">10</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4017112821868737046" datatype="html">
+        <source>Aggressive (80/20)</source>
+        <target state="translated">Агрессивный (80/20)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/target-presets.ts</context>
+          <context context-type="linenumber">15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4048030472122153871" datatype="html">
+        <source>Outside tolerance</source>
+        <target state="translated">За пределами допуска</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.component.ts</context>
+          <context context-type="linenumber">188</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">233</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4067040415107758654" datatype="html">
+        <source>Conservative (40/60)</source>
+        <target state="translated">Консервативный (40/60)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/target-presets.ts</context>
+          <context context-type="linenumber">11</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4075475815080399514" datatype="html">
+        <source>Loading portfolio allocation…</source>
+        <target state="translated">Загрузка распределения активов портфеля…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">66</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4324057463345695429" datatype="html">
+        <source>Some holdings have no asset classification. The reported allocation is incomplete.</source>
+        <target state="translated">Некоторые позиции не имеют классификации активов. Представленное распределение неполное.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">100</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4421939531351296583" datatype="html">
+        <source>Negative cash balances, short positions and liabilities can be valid financial data, but are not supported by this version of the allocation comparison.</source>
+        <target state="translated">Отрицательные остатки денежных средств, короткие позиции и обязательства могут быть корректными финансовыми данными, но не поддерживаются в этой версии сравнения распределения активов.</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/targets-page.html</context>
+          <context context-type="linenumber">82</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4735839210169832471" datatype="html">
+        <source>Golden Butterfly (simplified)</source>
+        <target state="translated">Золотая бабочка (упрощённый вариант)</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">apps/client/src/app/pages/portfolio/targets/target-presets.ts</context>
+          <context context-type="linenumber">16</context>
         </context-group>
       </trans-unit>
     </body>
