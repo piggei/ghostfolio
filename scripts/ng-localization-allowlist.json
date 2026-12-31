@@ -1,5 +1,91 @@
 {
   "identical": {
+    "ru": {
+      "routes.about": {
+        "source": "about",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.faq": {
+        "source": "faq",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.features": {
+        "source": "features",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.about.license": {
+        "source": "license",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.markets": {
+        "source": "markets",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.pricing": {
+        "source": "pricing",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.about.privacyPolicy": {
+        "source": "privacy-policy",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.register": {
+        "source": "register",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.resources": {
+        "source": "resources",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "assetSubClass.ETF": {
+        "source": "ETF",
+        "reason": "Internationally recognized financial acronym ETF; the asset subclass is conventionally identified by this acronym in Russian."
+      },
+      "5857197365507636437": {
+        "source": "FIRE",
+        "reason": "Internationally recognized financial independence and early retirement acronym FIRE; its expanded explanation is localized separately."
+      },
+      "routes.resources.personalFinanceTools.openSourceAlternativeTo": {
+        "source": "open-source-alternative-to",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.faq.selfHosting": {
+        "source": "self-hosting",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.resources.glossary": {
+        "source": "glossary",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.resources.guides": {
+        "source": "guides",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.about.termsOfService": {
+        "source": "terms-of-service",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.about.changelog": {
+        "source": "changelog",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.resources.personalFinanceTools": {
+        "source": "personal-finance-tools",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.resources.markets": {
+        "source": "markets",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "routes.start": {
+        "source": "start",
+        "reason": "Stable URL path segment retained in Russian, as in the Japanese catalog; its display title is localized separately."
+      },
+      "3153776932989085054": {
+        "source": "Ghostfolio NG",
+        "reason": "Official product name of the independent Ghostfolio NG distribution; brand spelling is preserved."
+      }
+    },
     "ca": {
       "routes.faq": {
         "source": "faq",
