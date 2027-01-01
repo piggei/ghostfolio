@@ -179,20 +179,25 @@ describe('NG benchmark settings selector', () => {
     { language: 'it', community: true },
     { language: 'en', community: false },
     { language: 'ru', community: false }
-  ])('shows the translation contribution hint only for community languages: %p', async ({ language, community }) => {
-    const originalLanguage = document.documentElement.lang;
-    document.documentElement.lang = language;
+  ])(
+    'shows the translation contribution hint only for community languages: %p',
+    async ({ language, community }) => {
+      const originalLanguage = document.documentElement.lang;
+      document.documentElement.lang = language;
 
-    try {
-      const { fixture } = await create(true, false);
-      const page = fixture.nativeElement as HTMLElement;
-      expect(
-        page.querySelector('a[href*="/apps/client/src/locales/messages."]') !== null
-      ).toBe(community);
-    } finally {
-      document.documentElement.lang = originalLanguage;
+      try {
+        const { fixture } = await create(true, false);
+        const page = fixture.nativeElement as HTMLElement;
+        expect(
+          page.querySelector(
+            'a[href*="/apps/client/src/locales/messages."]'
+          ) !== null
+        ).toBe(community);
+      } finally {
+        document.documentElement.lang = originalLanguage;
+      }
     }
-  });
+  );
 
   function visibilityToggle(
     fixture: Awaited<ReturnType<typeof create>>['fixture'],

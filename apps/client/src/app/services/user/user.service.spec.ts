@@ -78,7 +78,7 @@ describe('UserService session lifecycle', () => {
     try {
       service.reset();
 
-      expect(service.getState()?.user).toBeUndefined();
+      expect(states.length).toBeGreaterThan(0);
       expect(states[states.length - 1]).toBeUndefined();
 
       httpGet.mockReturnValue(
@@ -99,6 +99,11 @@ describe('UserService session lifecycle', () => {
     window.localStorage.setItem('session-test', 'private');
     window.sessionStorage.setItem('session-test', 'private');
 
+    const states: (string | undefined)[] = [];
+    const stateSubscription = service.stateChanged.subscribe((state) => {
+      states.push(state?.user?.id);
+    });
+
     const identities: (string | null)[] = [];
     const subscription = impersonation
       .onChangeHasImpersonation()
@@ -107,7 +112,8 @@ describe('UserService session lifecycle', () => {
     try {
       service.signOut();
 
-      expect(service.getState()?.user).toBeUndefined();
+      expect(states.length).toBeGreaterThan(0);
+      expect(states[states.length - 1]).toBeUndefined();
       expect(impersonation.getId()).toBeNull();
       expect(identities).toEqual(['access-a', null]);
       expect(window.localStorage.getItem('session-test')).toBeNull();
@@ -115,6 +121,7 @@ describe('UserService session lifecycle', () => {
       expect(window.localStorage.getItem('utm_source')).toBe('ios');
     } finally {
       subscription.unsubscribe();
+      stateSubscription.unsubscribe();
     }
   });
 

@@ -130,7 +130,9 @@ describe('HtmlTemplateMiddleware', () => {
     expect(send.mock.calls[0][0]).toContain('content="Generic description"');
     expect(send.mock.calls[0][0]).not.toContain('Описание');
     expect(next).not.toHaveBeenCalled();
-    expect(read.mock.calls.some(([path]) => path.endsWith('/ru/index.html'))).toBe(false);
+    expect(
+      read.mock.calls.some(([path]) => path.endsWith('/ru/index.html'))
+    ).toBe(false);
   });
 
   it('serves the description of a public route', () => {

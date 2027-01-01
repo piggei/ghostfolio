@@ -125,13 +125,17 @@ test('NG qualification enables dedicated workspace and PostgreSQL environments',
 test('localization qualification gates workspace and native image export', () => {
   const catalogs = workflow.indexOf('name: Qualify localization catalogs');
   const workspace = workflow.indexOf('name: Qualify workspace');
-  const image = workflow.indexOf('name: Build Ghostfolio-NG architecture image');
+  const image = workflow.indexOf(
+    'name: Build Ghostfolio-NG architecture image'
+  );
   const artifacts = workflow.indexOf('name: Audit localized Docker artifacts');
   const smoke = workflow.indexOf('name: Run Ghostfolio-NG runtime smoke test');
   const exported = workflow.indexOf('name: Export qualified Docker image');
 
   assert.ok(catalogs >= 0 && catalogs < workspace);
-  assert.ok(image >= 0 && image < artifacts && artifacts < smoke && smoke < exported);
+  assert.ok(
+    image >= 0 && image < artifacts && artifacts < smoke && smoke < exported
+  );
   const catalogGate = workflow.slice(catalogs, workspace);
   for (const command of [
     'python3 scripts/audit-ng-localization.py',
@@ -155,5 +159,8 @@ test('localization qualification gates workspace and native image export', () =>
   ]) {
     assert.ok(imageGate.includes(command), command);
   }
-  assert.doesNotMatch(catalogGate + imageGate, /continue-on-error|if: always\(\)/);
+  assert.doesNotMatch(
+    catalogGate + imageGate,
+    /continue-on-error|if: always\(\)/
+  );
 });

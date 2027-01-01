@@ -117,7 +117,11 @@ describe('localized chart dates', () => {
         expected
       );
 
-      const { callbacks } = getTooltipOptions({ groupBy: 'month', locale });
+      const { callbacks } = getTooltipOptions({
+        colorScheme: 'LIGHT',
+        groupBy: 'month',
+        locale
+      });
       expect(
         (callbacks?.title as (contexts: unknown) => string)([
           { parsed: { x: date, y: 1 }, label: 'fallback' }
@@ -134,7 +138,10 @@ describe('localized chart dates', () => {
     expect(formatGroupedDate({ date, groupBy: 'year', locale: 'ru-RU' })).toBe(
       '2026'
     );
-    const { callbacks } = getTooltipOptions({ locale: 'ru-RU' });
+    const { callbacks } = getTooltipOptions({
+      colorScheme: 'LIGHT',
+      locale: 'ru-RU'
+    });
     expect(
       (callbacks?.title as (contexts: unknown) => string)([
         { parsed: { x: date, y: 1 }, label: 'original date' }
@@ -143,7 +150,11 @@ describe('localized chart dates', () => {
   });
 
   it('formats Russian numeric tooltip values without changing precision', () => {
-    const { callbacks } = getTooltipOptions({ locale: 'ru-RU', unit: '%' });
+    const { callbacks } = getTooltipOptions({
+      colorScheme: 'LIGHT',
+      locale: 'ru-RU',
+      unit: '%'
+    });
     expect(
       (callbacks?.label as (context: unknown) => string)({
         dataset: { label: 'Performance' },

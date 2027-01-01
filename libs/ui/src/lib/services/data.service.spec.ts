@@ -20,7 +20,12 @@ describe('DataService market data calendar dates', () => {
     TestBed.resetTestingModule();
   });
 
-  function expectLocalCalendarDate(date: Date, year: number, month: number, day: number) {
+  function expectLocalCalendarDate(
+    date: Date,
+    year: number,
+    month: number,
+    day: number
+  ) {
     expect(date).toBeInstanceOf(Date);
     expect(date.getFullYear()).toBe(year);
     expect(date.getMonth()).toBe(month - 1);
@@ -66,7 +71,9 @@ describe('DataService market data calendar dates', () => {
 
   it('accepts a response without splits', async () => {
     get.mockReturnValue(
-      of({ marketData: [{ date: '2026-01-01T00:00:00.000Z', marketPrice: 125 }] })
+      of({
+        marketData: [{ date: '2026-01-01T00:00:00.000Z', marketPrice: 125 }]
+      })
     );
 
     const result = await firstValueFrom(

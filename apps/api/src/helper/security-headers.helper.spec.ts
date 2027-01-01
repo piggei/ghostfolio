@@ -155,7 +155,12 @@ describe('oauthAuthorizeSecurityHeadersMiddleware', () => {
     }
   );
 
-  it.each(['/ru/oauth/authorize', '/ru/oauth/authorize/', '/ja/oauth/authorize', '/RU/oauth/authorize'])(
+  it.each([
+    '/ru/oauth/authorize',
+    '/ru/oauth/authorize/',
+    '/ja/oauth/authorize',
+    '/RU/oauth/authorize'
+  ])(
     'protects consent routes independently of language activation: %s',
     (path) => {
       const { headers, next } = runMiddleware(path, {

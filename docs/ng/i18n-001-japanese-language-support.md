@@ -12,7 +12,7 @@ Deferred by the NG maintainer during the 3.107.0 upgrade.
 Japanese is included in the Angular localization
 configuration and its XLIFF catalog is present.
 
-The shared SUPPORTED_LANGUAGE_CODES configuration
+The shared LANGUAGE_CODES_SUPPORTED configuration
 excludes Japanese through a commented entry.
 
 The exclusion originates from the upstream Japanese
