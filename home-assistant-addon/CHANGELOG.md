@@ -1,5 +1,69 @@
 # Ghostfolio-NG Home Assistant Add-on Changelog
 
+## 3.112.0
+
+### Official Ghostfolio updates
+
+#### [Ghostfolio 3.112.0](https://github.com/ghostfolio/ghostfolio/releases/tag/3.112.0)
+
+##### Added
+
+- Set up the language localization for Russian (`ru`)
+
+##### Changed
+
+- Upgraded `@nestjs/throttler` from version `6.5.0` to `6.8.0`
+
+##### Fixed
+
+- Fixed the error message in the _Live Demo_ if the language of the URL differs from the language in the user settings
+- Fixed the missing reset of the user on logout (e.g. after an expired session or the creation of an account from the _Live Demo_)
+- Fixed the missing reset of the impersonation mode on logout (e.g. after an expired session)
+- Fixed the localization of the month in the tooltip of the dividend and investment timeline
+- Fixed the validation of the start date in the endpoint to get the market data of a benchmark
+- Fixed the redaction of the values in the dividend timeline in a restricted view
+- Fixed the redaction of the values in the investment timeline in a restricted view
+- Fixed the date shift of the splits in the asset profile dialog of the admin control panel for users in a time zone behind UTC (experimental)
+- Fixed the missing validation of dates in the future in the endpoint to add a split of an asset profile (experimental)
+
+##### Special Thanks
+
+- @resenorlando
+
+### Integration-specific changes
+
+- fix(ng): finalize Ghostfolio 3.112.0 qualification (77d5c4129)
+- chore(ng): prepare 3.112.0 release candidate metadata (I09) (f5378c484)
+- fix(ng): preserve stock split calendar dates in market data responses (I08b) (5dd1d1cf9)
+- fix(ng): normalize restricted investment and dividend series by absolute maximum (I08a) (bd4a7f5b3)
+- test(ng): cover real session reset, Scratchpad isolation and language permissions (I07b) (97d0c1009)
+- fix(ng): integrate upstream session reset and permission-aware language navigation (I07a) (aa3387406)
+- ci(ng): gate candidate qualification on localized catalogs and Docker artifacts (I06f.4) (5fec2ac7e)
+- fix(ng): protect inactive locale consent routes and test language selection (I06f.3) (72c4c7a20)
+- fix(i18n): require explicit authorization for new Russian baseline catalog (I06f.2) (5be9a6374)
+- test(ng): cover Russian catalog, bundle and disabled locale behavior (I06f.1) (01e0824e4)
+- feat(i18n): complete Russian catalog with reviewed stable routes and terms (I06e.9) (f03f941ec)
+- feat(i18n): translate Russian dynamic messages and ICU plurals (I06e.8) (438b8d372)
+- feat(i18n): reconcile Russian catalog and complete plain NG translations (I06e.7c) (6d9e1d20a)
+- feat(i18n): translate Russian advanced financial guides (I06e.7b) (4ad08c58d)
+- feat(i18n): translate Russian benchmark and remaining interface labels (I06e.7a) (13ff89270)
+- feat(i18n): translate Russian documentation and financial resources (I06e.6) (4f54f453a)
+- feat(i18n): translate Russian navigation and authentication messages (I06e.5) (fdf55e257)
+- feat(i18n): translate Russian broker import and restore messages (I06e.4) (4026398bb)
+- feat(i18n): translate Russian portfolio and cash management labels (I06e.3) (21b642530)
+- feat(i18n): translate Russian operational and administrative labels (I06e.2) (655a24155)
+- feat(i18n): translate Russian financial terminology (I06e.1) (ff69c3657)
+- build(ng): import upstream Russian catalog and extend locale audits (I06d) (91ffb70ca)
+- fix(ng): localize chart tooltips and cover Russian formatting (I06c) (313213052)
+- refactor(ng): reconcile upstream language selection and public pages (I06b) (6bd3a8933)
+- refactor(ng): reconcile upstream language configuration and API consumers (I06a) (78c5bcf6b)
+- build(ng): integrate upstream throttler 6.8.0 (I05) (1561581e3)
+- fix(ng): integrate upstream stock split date validation (I04) (2e247d970)
+- fix(ng): correct Jest transformer pattern insertion (I03) (01cbc6dbe)
+- test(ng): reconcile upstream Jest ESM transformer (I03) (6ae8888a2)
+- refactor(ng): integrate upstream watchlist service relocation (I02) (764dfa865)
+- chore(ng): integrate upstream 3.112.0 standalone changes (I01) (8e6df3d38)
+
 ## 3.111.0
 
 ### Official Ghostfolio updates
